@@ -6,7 +6,8 @@ import threading
 import time
 from contextlib import suppress
 
-from .detectors import Registry, fixture_detector, identity
+from .approval import Catalog
+from .detectors import Monitor, Registry, fixture_detector, identity
 from .guards import ACTIONS, SCHEMA, STOP_PRIORITY, Profile, capabilities_error, text_id
 from .ledger import Ledger
 from .runtime import Runtime
@@ -20,6 +21,12 @@ def principal_fields(principal):
     if principal.get("role") != "HOUSEHOLD":
         raise PermissionError("HOUSEHOLD_ROLE_REQUIRED")
     return principal["user_id"], principal["session_id"]
+
+
+def maintainer(principal):
+    if (not isinstance(principal, dict) or principal.get("role") != "MAINTAINER"
+            or not all(text_id(principal.get(k)) for k in ("user_id", "session_id"))):
+        raise PermissionError("MAINTAINER_REQUIRED")
 
 
 def intent_error(intent, source):
@@ -58,7 +65,7 @@ class Engine:
 
     def __init__(self, adapter, *, db=":memory:", profile=None, detector=None,
                  source="synthetic", clock=time.monotonic, inline=False,
-                 expected_capabilities=None):
+                 expected_capabilities=None, releases=()):
         profile = profile or Profile()
         detector = detector or fixture_detector()
         caps = copy.deepcopy(adapter.capabilities())
@@ -78,11 +85,13 @@ class Engine:
         self._closed = False
         self._thread = None
         self._stop = threading.Event()
+        self._wake = threading.Event()
         self._ledger = Ledger(db)
         self._executor = Inline() if inline else worker()
         try:
+            self._catalog = Catalog(self._ledger, selected, releases, source)
             generation = self._ledger.restart(clock())
-            self._rt = Runtime(adapter, caps, profile, selected, clock, self._executor,
+            self._rt = Runtime(adapter, caps, profile, self._catalog.selected(), clock, self._executor,
                                self._ledger, source, generation)
         except BaseException:
             self._executor.shutdown(wait=False, cancel_futures=True)
@@ -146,6 +155,7 @@ class Engine:
                 self._ledger.register(user, key, digest, receipt)
                 if not error:
                     self._intents.append((copy.deepcopy(intent), user, session))
+                    self._wake.set()
                 return receipt
             except sqlite3.Error:
                 r.storage_failed()
@@ -166,6 +176,10 @@ class Engine:
                     self._ledger._finish(user, intent["idempotency_key"], dict(
                         request_id=intent["request_id"], disposition="REJECTED", reason_code=error))
             else:
+                if intent["action"] == "START":
+                    self._rt.detector = self._catalog.selected()
+                    self._rt.monitor = Monitor(self._rt.detector)
+                    self._rt.release = self._catalog.active
                 self._rt.accept_intent(intent, user, session)
 
     def tick(self):
@@ -178,7 +192,8 @@ class Engine:
                 return
             try:
                 owner, session = r.t.owner, r.t.session
-                previously_accepted = r.accepted
+                self._wake.clear()
+                previous_job, previously_accepted = r.pending, r.accepted
                 r.watchdog()
                 if session and r.t.session != session:
                     self._revoked.add((owner, session))
@@ -201,6 +216,8 @@ class Engine:
                     self._revoked.add((r.t.owner, session))
                 if r.accepted is None or previously_accepted is r.accepted:
                     r.drive()
+                if r.pending is not None and r.pending is not previous_job:
+                    r.pending["future"].add_done_callback(lambda _: self._wake.set())
                 if session and r.t.session != session:
                     self._revoked.add((r.t.owner, session))
             except sqlite3.Error:
@@ -293,13 +310,30 @@ class Engine:
                 raise ValueError("INVALID_TASK_ID")
             return self._ledger.record(user, task_id)
 
+    def change_model(self, principal, key, *, action="ACTIVATE"):
+        """Trusted release ID only. No registration, file loading or scoring under the lock."""
+        with self._lock:
+            maintainer(principal)
+            r = self._rt
+            if self._closed or r.broken:
+                raise RuntimeError("CATALOG_UNAVAILABLE")
+            try:
+                r.watchdog()
+                blocked = None
+                if r.lost or r.halt or r.stop != "CONFIRMED":
+                    blocked = "REST_REQUIRED"
+                elif r.t.live or r.validation or any(i["action"] == "START" for i, _, _ in self._intents):
+                    blocked = "TASK_OR_START_PENDING"
+                return self._catalog.decide(principal, key, action, blocked)
+            except sqlite3.Error:
+                r.storage_failed()
+                raise
+
     def append_evaluation(self, principal, task_id, *, quality, reason, evidence_ref):
         """Append a separate, attributed offline evaluation. Do not reopen a task."""
         with self._lock:
             r = self._rt
-            if (not isinstance(principal, dict) or principal.get("role") != "MAINTAINER"
-                    or not all(text_id(principal.get(k)) for k in ("user_id", "session_id"))):
-                raise PermissionError("MAINTAINER_REQUIRED")
+            maintainer(principal)
             if (quality not in ("PASS", "FAIL", "NOT_ASSESSED") or not text_id(reason)
                     or not text_id(evidence_ref)):
                 raise ValueError("INVALID_REVIEW")
@@ -315,6 +349,17 @@ class Engine:
                 r.t.quality, r.t.quality_reason = quality, reason
                 r.t.seq = seq
 
+    def wait_for_work(self, interval):
+        """Wait off-lock. Requests and score completion can preempt the polling interval."""
+        with self._lock:
+            if self._closed or self._stop.is_set() or self._intents:
+                return
+            r = self._rt
+            if r.pending:
+                deadline = r.pending["started"] + 2.
+                interval = min(interval, max(0., deadline - r.clock()))
+        self._wake.wait(interval)
+
     def start(self, interval=.01):
         if not math.isfinite(interval) or not 0 < interval <= .25:
             raise ValueError("INVALID_INTERVAL")
@@ -326,7 +371,7 @@ class Engine:
                 try:
                     while not self._stop.is_set():
                         self.tick()
-                        self._stop.wait(interval)
+                        self.wait_for_work(interval)
                 except Exception:
                     with self._lock:
                         self._rt.fatal("LOOP_FAILED", disconnected=True)
@@ -338,6 +383,7 @@ class Engine:
 
     def close(self):
         self._stop.set()
+        self._wake.set()
         if self._thread:
             self._thread.join()
         with self._lock:

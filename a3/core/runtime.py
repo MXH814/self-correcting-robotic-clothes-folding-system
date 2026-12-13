@@ -25,6 +25,7 @@ class Runtime:
         self.detector, self.monitor = detector, Monitor(detector)
         self.clock, self.executor, self.ledger = clock, executor, ledger
         self.generation, self.order_seq = generation, 0
+        self.release = None
         self.t = Task()
         self.budget = Budget(profile)
         self.stop, self.proof_at, self.halt = "UNCONFIRMED", None, None
@@ -379,7 +380,7 @@ class Runtime:
         receipt = dict(request_id=t.request_id, disposition="ACCEPTED", reason_code=None, task_id=t.task_id)
         self.log("VALIDATION_ACCEPTED", receipt=(intent["idempotency_key"], receipt),
                  origin=origin, observation_id=obs["observation_id"], proof_id=self.proof,
-                 profile=self.profile.snapshot(), detector=self.detector.metadata(),
+                 profile=self.profile.snapshot(), detector=self.detector.metadata(), release=self.release,
                  capabilities=self.caps)
 
     def feedback(self, msg):

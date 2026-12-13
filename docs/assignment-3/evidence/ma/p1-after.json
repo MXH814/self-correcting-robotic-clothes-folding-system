@@ -1,0 +1,33 @@
+{
+  "source": "synthetic",
+  "change": "PRAGMA query_only=ON after durable ORDER_ACCEPTED before dispatch tick",
+  "revision": "f1ea5aaa79f73a8f4eaa37c74431862144d0ab21",
+  "task_id": "4a040c98d40647a1844859e675187f20",
+  "event": "ORDER_ACCEPTED",
+  "accepted": "538c15144bd1468bb917674cbd498fb6",
+  "attempts": 1,
+  "expected_dispatches": 0,
+  "dispatches": 0,
+  "observed_orders": [
+    {
+      "command_id": "b20e1ed8dd4a44329bee50b7d21e05b0",
+      "operation": "OBSERVE"
+    },
+    {
+      "command_id": "e6d6900cee5c45b58c29a4a58e6cbfb1",
+      "operation": "HALT"
+    },
+    {
+      "command_id": "1e6c941607a248ebb27d4ae730c43ba1",
+      "operation": "OBSERVE"
+    },
+    {
+      "command_id": "8fac2af106864c3c8f40d08f822449d6",
+      "operation": "HALT"
+    }
+  ],
+  "state": "FAILED",
+  "stop": "UNCONFIRMED",
+  "integrity": "WRITE_FAILED",
+  "passed": true
+}

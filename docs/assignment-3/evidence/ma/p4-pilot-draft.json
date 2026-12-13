@@ -1,0 +1,83 @@
+{
+  "schema": "a3-p4-plan/1",
+  "study": "pilot",
+  "frozen": false,
+  "profile_sha256": null,
+  "controller_sha256": null,
+  "detector_sha256": null,
+  "protocol_sha256": null,
+  "blocks": [
+    {
+      "block_id": "P01",
+      "seed": 17,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    },
+    {
+      "block_id": "P02",
+      "seed": 17,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    },
+    {
+      "block_id": "P03",
+      "seed": 23,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    },
+    {
+      "block_id": "P04",
+      "seed": 23,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    },
+    {
+      "block_id": "P05",
+      "seed": 41,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    },
+    {
+      "block_id": "P06",
+      "seed": 41,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": null,
+      "reserve_for": null
+    }
+  ]
+}

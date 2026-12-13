@@ -1,0 +1,66 @@
+{
+  "schema": "a3-t10-inventory/1",
+  "scope": "P2 only, no sealed trial labels opened",
+  "trials": [
+    {
+      "trial_id": "eff5d921-804f-4aeb-b1cb-2fe6d462ee23",
+      "garment": "TCLC_018",
+      "use": "fit",
+      "trajectory_sha256": "0bb1aa7a828c0d22c1d64bd0b115a19fa4e9489d361802308137c14de674a7df",
+      "lineage": null
+    },
+    {
+      "trial_id": "a4d9c33f-d5e9-40d2-985d-0b06f5f3a61e",
+      "garment": "TCLC_018",
+      "use": "calibration",
+      "trajectory_sha256": "c5ac132d7d88f17f1dc9d0c5bd51eb8d7dde59a068ee14d622f232061eaa9be0",
+      "lineage": null
+    },
+    {
+      "trial_id": "c9eb5255-24f9-451e-88c1-837a1842b73a",
+      "garment": "TCLC_018",
+      "use": "calibration",
+      "trajectory_sha256": "be913ba86af4018285dada7b3c21ab00eb8f9db3dbda8de89afd88e262704e36",
+      "lineage": null
+    },
+    {
+      "trial_id": "94f7069b-ac87-4db6-8c6b-858e3dc3c795",
+      "garment": "TCLC_018",
+      "use": "calibration",
+      "trajectory_sha256": "1fae1645e364bbfae38b4d1a898a36f6159726f55f7a973060dbb0191e72ade6",
+      "lineage": null
+    },
+    {
+      "trial_id": "045e146f-ce0e-4a74-8dae-9af37eeab272",
+      "garment": "TCLC_018",
+      "use": "calibration",
+      "trajectory_sha256": "d0522560a3b76055c032d298b3527581b9cb07fb53a5e03ee17d914265def890",
+      "lineage": null
+    },
+    {
+      "trial_id": "db18b274-f2e2-4cf2-9962-856a8364aad7",
+      "garment": "TCLC_018",
+      "use": "development_replay",
+      "trajectory_sha256": "37572097de100bdb8ebf69c561576e3b9787a96b88499bf8ccfdb6443d21c730",
+      "lineage": "db18b274-f2e2-4cf2-9962-856a8364aad7"
+    },
+    {
+      "trial_id": "b5e90454-5cda-4cc0-8ec2-5606971bdf38",
+      "garment": "TCLC_018",
+      "use": "development_replay",
+      "trajectory_sha256": "8bd3f243e24607e87b43dd7e5e45c9df8bf3e52fc104a5fc592c3910894e0427",
+      "lineage": "b5e90454-5cda-4cc0-8ec2-5606971bdf38"
+    }
+  ],
+  "unique_instances": [
+    "TCLC_018"
+  ],
+  "eligibility_issues": [
+    "CROSS_SPLIT_GARMENT",
+    "INVALID_LINEAGE",
+    "MISSING_SEALED_TEST"
+  ],
+  "sealed_test_trials": 0,
+  "activation_eligible": false,
+  "development_only": true
+}
