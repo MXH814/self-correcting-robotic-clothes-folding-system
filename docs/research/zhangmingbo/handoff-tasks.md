@@ -1,5 +1,7 @@
 # 张茗博待办：仿真环境交接、研究接入与课程 Design
 
+> **2026-12-13 更新**　本页为 A2 历史交接。[A3 张茗博任务书](../../assignment-3/zhang.md) 覆盖执行适配、仿真测量、演示与录像。A3 幻灯由胡知鱼统筹，马祥珲上传。
+
 **2026-11-10 按组长反馈更新。** PR31 已获批准并合并，完整材料接收、新模型 A/B 分数独立复算和几何核验通过。PR32 已完成两条新增正常记录及 B 原始图像的独立技术判读。Z1、Z2、Z3 的当前开发交付与复核已完成。[组长审核](../../reviews/pr30-31-review.md) · [胡的案例判读](../../design/hu-abc-case-review.md)
 
 **截至 2026-11-20 的展示记录。** 组长已转达老师的三条课堂反馈，涉及系统定位、检测与执行的解耦，以及仿真与实机的差距。各条意见对应的报告章节和复核进度见[主分支课堂反馈记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/docs/design/presentation-feedback.md)。实际展示时间、全员出席、课堂设备测试、三人排练实测时长及 Canvas 上传回执均未核实。

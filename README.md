@@ -1,5 +1,24 @@
 # Self Correcting Robotic Clothes Folding System
 
+同济大学《系统分析与设计》第三组 · 面向家庭叠衣的异常恢复与人工接管。固定桌面、双臂、一类上衣。当前以仿真验证为主。
+
+## Assignment 3 · 从这里开始
+
+**[三人总计划与交接日期](docs/assignment-3/README.md)** · [接口及合成样例](docs/assignment-3/interfaces.md) · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
+
+| 个人任务书 | 本阶段独立负责 | 展示与交付 |
+|---|---|---|
+| [马祥珲](docs/assignment-3/ma.md) | 任务核心、授权、检测器替换、集成与评价 | 技术合稿、版本和 Canvas 上传 |
+| [张茗博](docs/assignment-3/zhang.md) | 仿真适配、故障注入、停止测量、几何依赖验证 | 工作站、备份实录、部署与生产计划 |
+| [胡知鱼](docs/assignment-3/hu.md) | 网页网关、家庭交互、回放、用户与质量验证 | 全组幻灯、讲稿、计时、反馈及回执复核 |
+
+先运行 `python docs/assignment-3/starter.py` 核对合成样例。各自用替身独立开发，阶段确认后再组合。12 分钟含问答，具体场次以 Canvas 为准，课前交幻灯和视频，最终截止 2027/01/01 19:00（上海）。
+
+[老师反馈与设计修订](docs/design/presentation-feedback.md) · [A2 诊断能力边界](docs/design/pre-current-runtime-contract.md) · [仿真环境约定](docs/research/shared-simulation-workflow.md)。A2 已有仿真案例与独立界面原型。A3 的任务贯通、替换实验与各项验收按新证据登记，计划不代表完成。
+
+<details>
+<summary>历史记录 · Assignment 2 课堂准备、旧版演讲安排和研究进度（2026 年 11 月）</summary>
+
 **PR30 / PR31 / PR32已审合并，当前新包的数值复核已完成。** 四个原始ZIP共801,546,907字节、228个内部文件核验通过；用完整RGB和checkpoint重算A 465次、B 493次记录调用（含1次前检刷新），判定字段一致。本机205项软件测试通过。[独立审阅与重算证据](docs/reviews/pr30-31-review.md) · [团队原始材料下载](docs/research/zhangmingbo/shared-pre-artifacts-20261109/README.md)
 
 **已实际运行正常A、告警恢复B和缺包求助C。** B由RGB告警触发五步宏，宏后13份几何报告包含12次预热与1份HELD，之后建立新代次基线并进行23次接续检查，最终区域2002/2048。恢复接续依赖声明的仿真内部几何。胡已交最新案例判读及可见分离区间，新增两条正常性的独立技术审核也已通过PR32验收；统计效果、正式质量和产品停车保留各自验收。[当前设计和时序](docs/design/pre-current-runtime-contract.md) · [ADR-MA-007](docs/design/decisions/ADR-MA-007-phase-conditioned-detection-and-verified-continuation.md) · [案例表](docs/design/hu-abc-case-review.md)
@@ -16,7 +35,7 @@
 
 面向仿真环境的机器人叠衣系统，覆盖失败检测、自主恢复、人工协助与任务结果回放。
 
-## 当前进度
+## 当时进度
 
 已完成选题、软件需求规格说明（SRS）、九张可编辑系统模型和五屏界面原型。
 胡知鱼分工已有可操作测试桩原型、需求追踪、数据规范、用户走查材料和英文 Design 工作稿，具体证据与待办见 [Design 交付状态](docs/design/delivery-status.md)。
@@ -36,7 +55,9 @@
 
 **Assignment 2最终截止仍为2026-11-20 19:00。** 展示后纳入实际课堂反馈，完成 **[九项正式交付与验收清单](docs/assignment-2-checklist.md)**；完整训练和研究诊断不是本次展示的前置条件。
 
-## 文件导航
+</details>
+
+## A1 / A2 资料导航
 
 | 路径 | 内容 |
 | --- | --- |
@@ -92,23 +113,8 @@ Draw.io 模型是系统图的编辑源。修改后需同步 Word 和最终 PDF�
 实现任务准备、闭环运行、有限恢复、暂停/终止、人工接管、结果与回放。
 当前不包含实体家庭部署、行走、混合衣物分拣或任意打结处理。
 
-## 团队
-
-| 成员 | 后续主要职责 |
-| --- | --- |
-| 马祥珲 | 恢复策略、数据标签、模型训练、对照与消融实验 |
-| 胡知鱼 | 用户交互、界面实现、可用性测试、回放与结果展示 |
-| 张茗博 | 仿真集成、正常控制基线、状态机、失败注入与实验执行工具；Pre PPT/完整演讲稿、排练与上传统筹 |
-
-第一阶段具体分工：马祥珲主责最近邻方法、创新假设和诊断算法；胡知鱼主责评价证据、数据质量及交互设计；张茗博主责仿真验证、控制架构和接口。三人共同评审研究结论、Design 与需求追踪，详细交付见第一阶段计划。
-
 ## 本地历史归档
 
 旧提交、压缩包、中文版、审阅报告、生成工具链与渲染截图保存在课程目录的
 `archive/2026-11-02-initial-organization/`，不上传 Git。
 课程课件继续保留在课程目录。迁移及校验记录同样保存在本地归档内。
-
-## 后续开发
-
-按第一阶段计划并行推进科研核验与 Design 交付：课程设计可基于明确假设先完成，实验结果推动有记录的修订；再依据证据决定核心方法、扩大训练与正式比较。
-第一阶段同时覆盖 Assignment 2 的九项设计交付并推进 G1/G2；科研诊断和最小集成是增强目标，完整训练及 180 次比较不属于本次 Design 硬性要求。技术未知项用备选、风险和 Part III PoC 说明；尚未选定的框架不预先写入依赖文件。
