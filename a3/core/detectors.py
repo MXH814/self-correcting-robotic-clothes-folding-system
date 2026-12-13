@@ -8,6 +8,7 @@ import json
 import math
 from collections import deque
 from dataclasses import dataclass
+from functools import partial
 from typing import Callable, Optional, Tuple
 
 
@@ -153,6 +154,10 @@ def rnd_detector(model, meta):
                     meta["window"], meta["max_gap_s"], score)
 
 
+def _rms(centers, phase, values):
+    return math.dist(values, centers[phase]) / math.sqrt(512)
+
+
 def distance_detector(centers, thresholds, *, context, encoder, window, max_gap_s):
     """RMS distance to the training centroid for the current hold phase."""
     frozen = {k: tuple(v) for k, v in centers.items()}
@@ -160,16 +165,17 @@ def distance_detector(centers, thresholds, *, context, encoder, window, max_gap_
             or any(len(row) != 512 or not all(number(x) for x in row) for row in frozen.values())):
         raise ValueError("INVALID_CENTROIDS")
 
-    def score(phase, values):
-        return math.dist(values, frozen[phase]) / math.sqrt(512)
-
     method = "phase-centroid-rms/1"
     calibration = identity([method, frozen, thresholds, context, encoder, window, max_gap_s])
     return Detector(method, calibration, context, encoder, 512,
-                    tuple(sorted(thresholds.items())), window, max_gap_s, score)
+                    tuple(sorted(thresholds.items())), window, max_gap_s, partial(_rms, frozen))
+
+
+def _scalar(phase, values):
+    return abs(values[0])
 
 
 def fixture_detector():
     return Detector("fixture-distance/1", "fixture-only", "fixture", "scalar/1", 1,
                     (("LEFT_SLEEVE_HOLD", 0.5), ("RIGHT_SLEEVE_HOLD", 0.5)),
-                    1, 0.25, lambda phase, x: abs(x[0]), synthetic_only=True)
+                    1, 0.25, _scalar, synthetic_only=True)

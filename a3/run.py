@@ -36,13 +36,13 @@ def serve(args):
         config = read(args.config)
         options = simulation_options(config)
     else:
-        options = dict(source="synthetic")
+        options = dict(source="synthetic", clock=time.perf_counter, isolate=True)
     gateway = entry("gateway", "serve")
     with ExitStack() as stack:
         if args.source == "simulation":
             adapter = factory(config["adapter"])
         else:
-            adapter = FakeAdapter(time.monotonic, args.case or "A")
+            adapter = FakeAdapter(options["clock"], args.case or "A")
         close = getattr(adapter, "close", None)
         if callable(close):
             stack.callback(close)

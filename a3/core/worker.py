@@ -12,6 +12,7 @@ class Computation:
     started: float
     finished: float
     error: Optional[str] = None
+    stopped_at: Optional[float] = None
 
 
 def score(detector, phase, features, captured, clock):

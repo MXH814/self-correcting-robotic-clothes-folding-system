@@ -109,15 +109,35 @@ def evidence():
         expected = gaps[0]["methods"][row["method"]]
         check(row["status"] == expected["status"] and abs(row["score"]-expected["score"]) < 1e-5,
               "conflict bridge mismatch")
-    for stem, suffix in (("t18", "-decisions"), ("t18-polling-paired", "")):
+    isolated = ("t18-cold", "t18-overlap-1", "t18-overlap-2", "t18-overlap-3", "t18-rms")
+    for stem in ("t18", "t18-polling-paired", *isolated):
+        suffix = "-decisions" if stem == "t18" else ""
         summary = read(stem+".json")
         with (HERE / (stem+suffix+".csv")).open(encoding="utf-8") as file:
             rows = list(csv.DictReader(file))
-        check(len(rows) == summary["decisions"] == 128, "timing denominator")
+        check(len(rows) == summary["decisions"] == (292 if stem == "t18-rms" else 128),
+              "timing denominator")
         check(len({(v["run"], v["sequence_no"]) for v in rows}) == len(rows), "duplicate timing")
         check(Counter(v["status"] for v in rows) == summary["statuses"], "different timeouts")
         check(stats([float(v["elapsed_ms"]) for v in rows]) == summary["decision_timing"], "quantiles")
         check(all(float(v["age_dispatch_ms"] or 0) <= 1000 for v in rows), "late authorization")
+        decisions = [v for v in rows if v["status"] != "WINDOW_WARMUP"]
+        check(len(decisions) == 128 and summary["unusable"] == 6 and
+              sum(v["status"] == "FINDING" for v in decisions) == 122, "decision statuses")
+        if stem in isolated:
+            delays = [v for v in rows if v["status"] == "DECISION_TIMEOUT"]
+            check(len(delays) == 3 and all(1900 <= float(v["worker_exit_ms"]) <=
+                  float(v["worker_deadline_ms"]) <= float(v["elapsed_ms"]) <= 2000
+                  for v in delays), "isolated timeout or missing process exit")
+            check(summary["worker_exit_ms"] == [float(v["worker_exit_ms"]) for v in delays]
+                  and summary["timeout_observed_ms"] == [float(v["worker_deadline_ms"]) for v in delays]
+                  and summary["injected_case_motion_count"] == 0, "exit summary")
+        if stem == "t18-rms":
+            ref = summary["historical_inputs"]
+            check(ref["unique_frames"] == 14 and ref["trial_id"] in p2["results"] and
+                  ref["calibration"] == p2["methods"][1]["calibration"], "RMS input identity")
+            check(stats([float(r["elapsed_ms"]) for r in decisions]) ==
+                  summary["non_warmup_timing"], "RMS timing")
     check(pilot_draft() == read("p4-pilot-draft.json"), "draft changed")
     check(summarize("pilot") == read("p4-pilot-gap.json"), "pilot gap")
     check(summarize("formal") == read("t17-formal-gap.json"), "formal gap")

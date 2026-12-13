@@ -9,6 +9,7 @@ from contextlib import suppress
 from .approval import Catalog
 from .detectors import Monitor, Registry, fixture_detector, identity
 from .guards import ACTIONS, SCHEMA, STOP_PRIORITY, Profile, capabilities_error, text_id
+from .isolated import IsolatedScorer
 from .ledger import Ledger
 from .runtime import Runtime
 from .worker import Inline, worker
@@ -65,7 +66,7 @@ class Engine:
 
     def __init__(self, adapter, *, db=":memory:", profile=None, detector=None,
                  source="synthetic", clock=time.monotonic, inline=False,
-                 expected_capabilities=None, releases=()):
+                 expected_capabilities=None, releases=(), isolate=False):
         profile = profile or Profile()
         detector = detector or fixture_detector()
         caps = copy.deepcopy(adapter.capabilities())
@@ -75,7 +76,7 @@ class Engine:
         if source == "simulation":
             from .assembly import validate_simulation
             validate_simulation(detector, caps, expected_capabilities)
-        if inline and source != "synthetic":
+        if inline and (source != "synthetic" or isolate):
             raise ValueError("INLINE_FOR_FIXTURES_ONLY")
         selected = Registry(detector).select(detector.method, calibration=detector.calibration,
                                               context=detector.context, encoder=detector.encoder,
@@ -87,7 +88,8 @@ class Engine:
         self._stop = threading.Event()
         self._wake = threading.Event()
         self._ledger = Ledger(db)
-        self._executor = Inline() if inline else worker()
+        self._executor = (IsolatedScorer() if isolate or source == "simulation"
+                          else Inline() if inline else worker())
         try:
             self._catalog = Catalog(self._ledger, selected, releases, source)
             generation = self._ledger.restart(clock())
@@ -370,6 +372,8 @@ class Engine:
         with self._lock:
             if self._thread or self._closed:
                 raise RuntimeError("ALREADY_STARTED_OR_CLOSED")
+            if isinstance(self._executor, IsolatedScorer):
+                self._executor.prewarm(self._rt.detector)
 
             def loop():
                 try:
@@ -396,9 +400,11 @@ class Engine:
             if self._rt.t.live:
                 with suppress(sqlite3.Error):
                     self._rt.fatal("APPLICATION_CLOSED", disconnected=True)
-            self._executor.shutdown(wait=False, cancel_futures=True)
-            self._ledger.close()
-            self._closed = True
+            try:
+                self._executor.shutdown(wait=False, cancel_futures=True)
+            finally:
+                self._ledger.close()
+                self._closed = True
 
     def __enter__(self):
         return self

@@ -119,9 +119,12 @@ class Runtime:
         self.t.authority = "NONE"
 
     def _discard_worker(self, job):
-        # A running library call cannot be force-killed by Future.cancel().
-        # Keep its immutable result detached from the control state.
+        # The service can stop the isolated child off-lock. The reference
+        # thread cannot kill a running library call. Neither can change state.
         if not job["future"].cancel():
+            interrupt = getattr(self.executor, "interrupt", None)
+            if interrupt:
+                interrupt(job["future"])
             self.orphans.append((job["future"], job["id"], job["generation"], self.t.task_id))
 
     def _audit_late(self):
@@ -574,12 +577,20 @@ class Runtime:
             return
         self.pending = None
         self.budget.release(job["id"])
+        outcome = job["future"].result() if job["future"].done() else None
+        if outcome and outcome.error == "WORKER_EXIT_UNCONFIRMED":
+            self.fatal(outcome.error)
+            return
+        if outcome and outcome.error == "DECISION_TIMEOUT":
+            self.log("DECISION_TIMEOUT", decision_id=job["id"], elapsed_s=now-job["started"],
+                     worker_exit_s=outcome.stopped_at-job["started"], worker_exit_confirmed=True)
+            self._unusable("DECISION_TIMEOUT", job["id"])
+            return
         if expired:
             self._discard_worker(job)
             self.log("DECISION_TIMEOUT", decision_id=job["id"], elapsed_s=now-job["started"])
             self._unusable("DECISION_TIMEOUT", job["id"])
             return
-        outcome = job["future"].result()
         obs = job["obs"]
         if job["generation"] != self.generation:
             self.log("OLD_GENERATION", decision_id=job["id"])
