@@ -14,7 +14,8 @@ def read(name):
 def build():
     evidence = {k: read(k) for k in (
         "p1", "p1-before", "p1-after", "p1-stale", "p2-conflict", "p2-replay",
-        "verification", "t18", "t18-polling-paired", "p4-pilot-gap", "t17-formal-gap")}
+        "verification", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
+        "t18-overlap-3", "t18-rms", "p4-pilot-gap", "t17-formal-gap")}
     figures = {k: "data:image/svg+xml;base64," + base64.b64encode(
         (ROOT / (k + ".svg")).read_bytes()).decode("ascii")
                for k in ("logical", "sequence", "deployment")}
@@ -161,10 +162,12 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <article class="feature">
 <h3>本机通过了什么</h3>
 <div id="tests"></div>
-<p class="sub">原有测试 207 项，核心测试 65 项。两个 Python 版本的同一套核心测试不重复相加。</p>
+<p class="sub">原有测试 207 项，核心测试 70 项。两个 Python 版本的同一套核心测试不重复相加。</p>
 <h3 style="margin-top:20px">策略计时</h3>
 <table><thead><tr><th>调度</th><th>决策</th><th>不可用</th><th>P95 毫秒</th></tr></thead><tbody id="latency"></tbody></table>
-<p class="sub">6 次不可用中包含连续 3 次超时。事件唤醒组最晚在两秒后 11.93 毫秒发现超时。两个调度方法只做了受控软件测试，早期另一次轮询 P95 为 18.18 毫秒。不能推断稳定加速。</p>
+<p class="sub">每轮 6 次不可用均含连续 3 次超时。原线程最晚超过 2 秒约 11.93 毫秒才发现。评分改用独立进程，1.90 秒起中止已过期计算，给退出确认留出 100 毫秒。</p>
+<p class="note" id="exits"></p>
+<p class="sub">最后一行单列实际距离法。14 张历史图像的特征重复用于计时，292 次中滑窗预热 164 次，剩余 128 次含失败。未计入相机和在线编码。不能用这组数据判断算法更快或设备已停稳。</p>
 </article>
 <aside><h3>距离验收还缺什么</h3>
 <div id="remaining"></div>
@@ -241,7 +244,11 @@ Object.values(e['p2-replay'].results).forEach((s,i)=>Object.values(s.by_method).
 const ver=e.verification;
 metric('tests','全仓库自动测试',ver.tests[2].tests+' 项通过');
 metric('tests','60 组操作序列',ver.exploration.ticks.toLocaleString('en-US')+' 步');
-for(const k of ['t18-polling-paired','t18']){const t=e[k];row('latency',[k==='t18'?'事件唤醒':'固定轮询',t.decisions,t.unusable,t.decision_timing.p95_ms.toFixed(2)])}
+const namesTime=['固定轮询','事件唤醒','进程冷启动','预载 1','预载 2','预载 3','预载距离法'];
+const timed=['t18-polling-paired','t18','t18-cold','t18-overlap-1','t18-overlap-2','t18-overlap-3','t18-rms'];
+timed.forEach((k,i)=>{const t=e[k];row('latency',[namesTime[i],t.non_warmup||t.decisions,t.unusable,(t.non_warmup_timing||t.decision_timing).p95_ms.toFixed(2)])});
+const exits=timed.slice(2).flatMap(k=>e[k].worker_exit_ms);
+$('exits').textContent='五组进程试验中，'+exits.filter(x=>x!==null&&x<=2000).length+' / '+exits.length+' 次超时在两秒内确认退出。最晚 '+(Math.max(...exits)/1000).toFixed(3)+' 秒。故障任务零动作。';
 for(const k of ['p4-pilot-gap','t17-formal-gap']){const g=e[k];metric('remaining',g.study==='pilot'?'P4 先导实测':'T17 正式盲测',g.submitted_runs+' / '+g.planned)}
 </script>
 </body>

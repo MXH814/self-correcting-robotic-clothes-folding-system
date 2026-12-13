@@ -50,17 +50,22 @@ python -m unittest discover -s tests/a3_core -p 'test_deadlines.py' -v
 $cpu = (Get-CimInstance Win32_Processor | Select-Object -ExpandProperty Name)
 python -m a3.core.latency --cpu $cpu --polling --out runs/run-01/poll
 python -m a3.core.latency --cpu $cpu --out runs/run-01/wake
+python -m a3.core.latency --cpu $cpu --isolate --out runs/run-01/cold
+foreach ($n in 1,2,3) {
+    python -m a3.core.latency --cpu $cpu --isolate --prewarm --out "runs/run-01/overlap-$n"
+}
 python -m a3.core.study --study pilot --out runs/run-01/pilot-gap.json
 python -m a3.core.study --study formal --out runs/run-01/formal-gap.json
 ```
 
-在其他系统可省略 `--cpu $cpu`。计时刻意使用真实等待和工作线程，运行时不要同时训练模型。保留 `t18-decisions.csv`、摘要以及本机数据库。只把脱敏小表和摘要带入报告。`.002` 秒是请求等待间隔，实际调度有抖动。异步线程能使过期决定失效，不能保证在操作系统调度前强制结束第三方库调用。费用列按本地未租用计费 GPU 记录，未接云账单。P4 冻结、配对与导入口径见[验收表](evaluation.md)。
+在其他系统可省略 `--cpu $cpu`。计时刻意使用真实等待和工作线程，运行时不要同时训练模型。保留 `t18-decisions.csv`、摘要以及本机数据库。只把脱敏小表和摘要带入报告。`.002` 秒是请求等待间隔，实际调度有抖动。前两组是线程对照。`--isolate` 用单独的评分进程，`--prewarm` 将启动和初始停稳检查部分重叠。服务模式默认使用后者。1.90 秒后，当帧已不可能有效时开始终止本次评分，预留 100 毫秒核对退出。分别检查子进程退出、控制器发现及日志事件三列。进程停止没有替代设备停止。费用列按本地未租用计费 GPU 记录，未接云账单。P4 冻结、配对与导入口径见[验收表](evaluation.md)。
 
 ## 4　用真实历史输入复现第二个方法
 
 这条路径需私有原件。依赖为 Python 3.9.13、PyTorch 2.8.0 CPU、NumPy 2.0.2、Pillow 11.3.0，编码脚本还用到仓库现有的模型依赖。训练与回放目录只读。查看[历史档案清单](../../../research/zhangmingbo/shared-pre-artifacts-20261109/archive-manifest.json)。本机以下目录已核过，其他机器需挂载相同版本。仅克隆 Git 足够运行前面三节。
 
 ```powershell
+$cpu = (Get-CimInstance Win32_Processor | Select-Object -ExpandProperty Name)
 $original = 'tmp/pr26-packages/extracted'
 $assets = '../archive/pr31-assets-20261109/extracted'
 $weights = 'checkpoints/detection/resnet18-f37072fd.pth'
@@ -68,9 +73,12 @@ python -m a3.core.data_audit --original $original --assets $assets --out runs/ru
 python -m a3.core.replay --original $original --assets $assets --weights $weights --out runs/run-01/p2
 python -m a3.core.conflict --assets $assets --weights $weights --centroids runs/run-01/p2/centroids.json --out runs/run-01/bridge.json
 Get-FileHash -Algorithm SHA256 -LiteralPath runs/run-01/p2/predictions.jsonl
+python -m a3.core.policy_latency --assets $assets --weights $weights --centroids runs/run-01/p2/centroids.json --cpu $cpu --out runs/run-01/rms
 ```
 
-原始输入为三条 `normal-01…03`、两条额外校准轨迹、两个 official A/B 文件夹以及 `detector-b9df07d4`。先检查归档清单与输入指纹，再加载模型。生成的质心文件仅供本机复核。三次原环境逐帧文件 SHA-256 为 `6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e`。运行时间随环境变化。更换硬件或数值库后先核身份、历史分类和误差，不能只改摘要哈希。原 RND 的 `online_authorized=false`，保留在历史回放路径。
+原始输入为三条 `normal-01…03`、两条额外校准轨迹、两个 official A/B 文件夹以及 `detector-b9df07d4`。先检查归档清单与输入指纹，再加载模型。生成的质心文件仅供本机复核。四次原环境逐帧文件 SHA-256 为 `6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e`。运行时间随环境变化。更换硬件或数值库后先核身份、历史分类和误差，不能只改摘要哈希。原 RND 的 `online_authorized=false`，保留在历史回放路径。
+
+最后一条仅取历史 A 左右袖各 7 帧经冻结编码器生成的特征，重用这些向量计时。验算 292 次评分路径、164 次滑窗预热、128 次非预热决策和 6 次故障。图龄由软件替身设置，不复用旧观测作为新动作许可。先核对帧号、质心和模型指纹，再比较时间。
 
 ## 5　接入两位组员后再运行
 

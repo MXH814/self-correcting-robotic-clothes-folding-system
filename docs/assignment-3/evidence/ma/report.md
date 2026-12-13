@@ -40,14 +40,14 @@ An interruption after sending is inherently ambiguous. The external device may a
 
 ![Implemented reference deployment and missing simulator connection](deployment.svg)
 
-One Python process owns the controller and an embedded SQLite journal. The real-time implementation delegates scoring to one worker and wakes the writer on requests and completed scores. The deterministic test configuration can instead evaluate a score immediately on a controlled clock. Additional offline processes audit manifests, replay frozen RGB and count paired trials. The proposed local gateway and separately isolated simulator need integration measurements for device leases, queue cancellation, transport, startup and clock comparability.
+One Python process owns the controller and an embedded SQLite journal. The local service starts a separate scoring process during boot checks. A supervisor isolates delays and can stop the scorer without waiting in the control loop. Requests and completed scores wake the writer. The deterministic test configuration can instead evaluate a score immediately on a controlled clock. Additional offline processes audit manifests, replay frozen RGB and count paired trials. The proposed local gateway and separately isolated simulator need integration measurements for device leases, queue cancellation, transport, startup and clock comparability.
 
 | Decision | Alternative considered | Basis and cost |
 |---|---|---|
 | ADR-A3-01 · Single task writer | Let the gateway and recovery script both update state | One writer establishes the order of pause, termination and scoring. The adapter must guarantee bounded send and poll calls. |
 | ADR-A3-02 · SQLite journal and a second write | Treat acceptance as permission to send later | The write-failure test exposed an unwanted order. The additional commit adds measured latency and leaves a residual uncertainty across process boundaries. |
 | ADR-A3-03 · Registered detector with pinned context | Embed one algorithm name in the coordinator | Two different methods share the same authorization path. Each method still needs a frozen calibration, encoder, score direction and phase mapping. |
-| ADR-A3-04 · Event-driven wake with a bounded wait | Poll on a fixed interval | A slow score no longer owns the control path. Timing samples varied across runs, and cancelling a running library call remains an open issue. |
+| ADR-A3-04 · Isolated scorer and event-driven wake | Let the worker thread finish late | A separate process can be stopped. Starting it on demand increased tail latency, so the service overlaps startup with the initial device checks. |
 | ADR-A3-05 · Explicit diagnostic evidence | Let privileged geometry silently settle disagreements | The frame 989 disagreement motivates conservative handling. Additional requests for assistance are a possible cost to measure in P3 and P4. |
 | ADR-A3-06 · Fixed diagnostic recovery | Deploy an unverified learned ranker | We can exercise the full authorization loop while preserving the probability requirement for a later calibrated model. |
 
@@ -65,7 +65,7 @@ These refinements preserve the original SRS thresholds. The diagnostic profile i
 
 ## 3 Prototype and PoC
 
-[Repository and tested code](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/d3f9b173afeb9c5e79499e678e786bcbb98ef236) · [Reproduction instructions](run.md) · [Interface sample](handoff-B.json)
+[Repository and tested code](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/f23533e09b119ec3ee52304ecaebb2643dda3327) · [Reproduction instructions](run.md) · [Interface sample](handoff-B.json)
 
 From the repository root, use Python 3.9 or later. The local exercise needs only the standard library.
 
@@ -86,7 +86,11 @@ The six cases exercise normal operation, recovery, missing evidence, failed retu
 | P3. Can observable evidence support continuation without simulated material points? | A software conflict case is available. Matched observable windows, missing-input controls and independent blind labels are pending. | Keep the conservative refusal and track the extra assistance it may require. |
 | P4. Does recovery reduce supervision while preserving quality? Pair recovery-off and fixed recovery under normal and sleeve-release conditions. | [Planned pilot](p4-pilot-gap.json) has 0 of 12 runs. [Formal comparison](t17-formal-gap.json) has 0 of 180. Both tables retain empty denominators. | Collect quality and cost alongside help rates. Keep failures before injection and only exclude independently reproduced environment errors. |
 
-A separate [timing run](t18.json) measured 128 synthetic policy decisions on one Windows CPU using an asynchronous worker and full SQLite synchronization. Six decisions were unusable, including three consecutive timeouts. The median and 95th percentile were 5.13 and 29.04 ms. The paired polling run had a 47.58 ms 95th percentile, while an earlier polling run reached 18.18 ms. The spread precludes a general speed claim. The latest observed timeout in the event-driven run exceeded the two-second deadline by 11.93 ms. No expired result authorized motion. Precise cancellation, actual camera latency and physical stopping remain separate acceptance tests.
+A separate [timing run](t18.json) measured 128 synthetic policy decisions on one Windows CPU using an asynchronous worker and full SQLite synchronization. Six decisions were unusable, including three consecutive timeouts. The median and 95th percentile were 5.13 and 29.04 ms. The paired polling run had a 47.58 ms 95th percentile, while an earlier polling run reached 18.18 ms. The spread precludes a general speed claim. The latest observed timeout in the event-driven run exceeded the two-second deadline by 11.93 ms. No expired result authorized motion. A running thread could still consume resources after its output had expired.
+
+The service now runs scoring in a separate process. At 1.90 seconds the input is already too old to authorize motion. The supervisor uses the remaining 100 ms to stop the scorer and check that it has exited. Starting on the [first call](t18-cold.json) raised the 95th percentile to 224.66 ms. Overlapping startup with device checks produced 81.69, 54.10 and 32.17 ms across [three runs](evaluation.md). We retain this arrangement and report its variability.
+
+A [separate run](t18-rms.json) used the registered distance method with repeated vectors from 14 historical images. Of 292 scoring requests, 164 initialized windows. The other 128 included six failures and had a 95th percentile of 7.21 ms. Across all five isolated runs, the supervisor confirmed all 15 forced exits within two seconds. The last confirmation took 1.922 seconds. These measurements exclude online encoding and transport. Device stopping and deadline behavior under simulator load remain open.
 
 ## 6 Agentic development reflection
 
@@ -94,6 +98,6 @@ Codex inspected the prior contracts and proposed a Python control loop with isol
 
 The next test waited for a durable recovery acceptance and enabled SQLite's actual query-only mode. The original [failure trace](p1-before.json) contains a recovery followed by a halt. The expected dispatch count was zero. We added a durable preparation step and moved the final freshness and authority checks after that write. The [retest](p1-after.json) shows a halt without a recovery, while the accepted attempt remains charged. A separate process test kills a child immediately after acceptance and opens the journal twice. Both openings show the same interruption record and no repeated movement.
 
-The harness itself needed review. A budget test initially expected 0.35 seconds of residual motion. The simulation had also advanced by 0.10 seconds before termination, with that update still awaiting delivery. The test now accounts for both intervals. A coarse monotonic timer also hid scheduler jitter. Repeating the experiment with both participants on the same high-resolution clock exposed the delay. These corrections distinguish an implementation defect from a mistaken test expectation.
+The harness itself needed review. A budget test initially expected 0.35 seconds of residual motion. The simulation had also advanced by 0.10 seconds before termination, with that update still awaiting delivery. The test now accounts for both intervals. A coarse monotonic timer also hid scheduler jitter. Repeating the experiment with both participants on the same high-resolution clock exposed the delay. We then tested a separate scoring process under delay, child failure and pause. The exit times and startup penalty informed our final choice.
 
 The checks cover software behavior and recorded data. They cannot assess a first-time user's interpretation, verify an SDK's stopping behavior or supply missing ground truth. Personal contributions, independent reviews and the team's classroom feedback remain to be confirmed before submission.

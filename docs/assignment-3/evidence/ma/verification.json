@@ -1,26 +1,26 @@
 {
   "schema": "a3-ma-verification/1",
   "date_shanghai": "2026-12-14",
-  "source_revision": "d3f9b173afeb9c5e79499e678e786bcbb98ef236",
+  "source_revision": "f23533e09b119ec3ee52304ecaebb2643dda3327",
   "os": "Windows",
   "check_scope": "Software only, local CPU, no browser-to-simulator or human acceptance",
   "tests": [
     {
       "python": "Python 3.9.13",
       "suite": "tests/a3_core",
-      "tests": 65,
+      "tests": 70,
       "result": "OK"
     },
     {
       "python": "Python 3.12.14",
       "suite": "tests/a3_core",
-      "tests": 65,
+      "tests": 70,
       "result": "OK"
     },
     {
       "python": "Python 3.9.13",
       "suite": "tests",
-      "tests": 272,
+      "tests": 277,
       "result": "OK"
     }
   ],
@@ -47,13 +47,24 @@
   "replay_prediction_files_sha256": [
     "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e",
     "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e",
+    "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e",
     "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e"
   ],
   "bridge_json_sha256": "8e30de1f915351e2e55857e459021e9109d4a9c780f22e072226196be2180d68",
   "evidence_generators": {
     "P2": "cdec789",
     "P1,T18,study": "71adfa5",
-    "handoff,stale_alert": "d3f9b17"
+    "handoff,stale_alert": "d3f9b17",
+    "process isolation, frozen RMS timing": "f23533e",
+    "P2 recheck with serializable RMS scorer": "f23533e"
   },
-  "reviewer": "automated self-check, independent review pending"
+  "reviewer": "automated self-check, independent review pending",
+  "isolation_recheck": {
+    "runs": 5,
+    "timeouts": 15,
+    "exited_by_deadline": 15,
+    "max_exit_from_submission_ms": 1921.5525,
+    "max_timeout_event_from_decision_start_ms": 1924.0003,
+    "real_camera_or_device": false
+  }
 }
