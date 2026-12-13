@@ -12,7 +12,9 @@ from typing import Callable, Optional, Tuple
 
 
 def number(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) is int:
+        return value.bit_length() <= 1023
+    return type(value) is float and math.isfinite(value)
 
 
 def identity(data):
@@ -128,7 +130,7 @@ class Monitor:
         limit = self._threshold[phase]
         if len(self._window) < self.detector.window:
             return Finding("UNKNOWN", "WINDOW_WARMUP", raw, threshold=limit)
-        score = sum(self._window) / len(self._window)
+        score = sum(float(x) for x in self._window) / len(self._window)
         if not number(score):
             self.reset()
             return Finding("UNKNOWN", "INVALID_SCORE_OR_CLOCK")
