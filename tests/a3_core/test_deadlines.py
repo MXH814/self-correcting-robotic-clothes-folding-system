@@ -47,7 +47,7 @@ class DeadlineTests(unittest.TestCase):
             self.assertEqual(len(called), 1)
         for value in (None, float("nan"), -1., True):
             with self.subTest(value=value), Lab(detector=replace(
-                    fixture_detector(), score=lambda phase, data: value)) as x:
+                    fixture_detector(), score=lambda phase, data, v=value: v)) as x:
                 x.start()
                 self.assertEqual(x.wait("WAITING_ASSISTANCE")["reason_code"], "INVALID_SCORE_OR_CLOCK")
                 self.assertFalse(x.a.executed)

@@ -58,7 +58,7 @@ class StartTests(unittest.TestCase):
                              ("ready", False), ("clock_domain", "unmapped"),
                              ("capture_wall_monotonic_s", 200.), ("read_sim_time_s", -1.)):
             with self.subTest(field=key), Lab() as x:
-                x.a.mutate_observation = lambda o, p: o.update({key: invalid})
+                x.a.mutate_observation = lambda o, p, k=key, v=invalid: o.update({k: v})
                 request = x.command("START", profile_version="shirt-1", prepared=True)
                 x.step(3)
                 self.assertEqual(x.view()["state"], "READY")
@@ -183,7 +183,7 @@ class AuthorityTests(unittest.TestCase):
         with Lab("B") as x:
             x.start()
             for attempt in range(1, 4):
-                x.until(lambda v: v["attempts"] == attempt)
+                x.until(lambda v, n=attempt: v["attempts"] == n)
                 x.command("PAUSE")
                 x.wait("PAUSED", "CONFIRMED")
                 x.command("RESUME")
@@ -195,7 +195,7 @@ class AuthorityTests(unittest.TestCase):
     def test_refreshed_alert_must_be_new_and_still_supported(self):
         for fault in ("cleared", "changed-phase", "invalid-ref", "repeated"):
             with self.subTest(fault=fault), Lab("B") as x:
-                def mutate(o, p):
+                def mutate(o, p, fault=fault):
                     if p != "PREFLIGHT":
                         return
                     if fault == "cleared":
@@ -215,7 +215,7 @@ class AuthorityTests(unittest.TestCase):
     def test_conflict_and_missing_hold_do_not_allow_continuation(self):
         for fault in ("geometry", "missing", "wrong-id", "conflict", "late-conflict"):
             with self.subTest(fault=fault), Lab("B") as x:
-                def mutate(o, p):
+                def mutate(o, p, fault=fault):
                     if fault == "late-conflict" and p == "MONITOR" and "hold" in o:
                         o["embedding"] = [.99]
                     if p != "VERIFY":
@@ -231,7 +231,8 @@ class AuthorityTests(unittest.TestCase):
                 x.a.mutate_observation = mutate
                 x.start()
                 v = x.wait("WAITING_ASSISTANCE", "CONFIRMED")
-                self.assertEqual(v["reason_code"], "CONFLICT_OR_HOLD_UNCONFIRMED")
+                self.assertEqual(v["reason_code"], "UNDECLARED_HOLD_SOURCE" if fault == "geometry"
+                                 else "CONFLICT_OR_HOLD_UNCONFIRMED")
                 self.assertEqual([o["operation"] for o in x.a.executed], ["RECOVERY"])
 
     def test_malformed_or_mismatched_candidate_never_counts(self):
@@ -240,7 +241,7 @@ class AuthorityTests(unittest.TestCase):
                            ("duration_sim_s", float("nan")), ("duration_sim_s", 1.01),
                            ("preconditions_met", False), ("proposal_ref", "")):
             with self.subTest(field=key), Lab("B") as x:
-                x.a.mutate_observation = lambda o, p: o["proposal"].update({key: value})
+                x.a.mutate_observation = lambda o, p, k=key, v=value: o["proposal"].update({k: v})
                 x.start()
                 v = x.wait("WAITING_ASSISTANCE")
                 self.assertEqual(v["reason_code"], "INVALID_PROPOSAL")
@@ -258,7 +259,7 @@ class AuthorityTests(unittest.TestCase):
             x.command("PAUSE")
             x.wait("PAUSED", "CONFIRMED")
             owner = x.view()["task_id"]
-            x.a.mutate_observation = lambda o, p: o.update(stage="LEFT")
+            x.a.mutate_observation = lambda o, p: o.update(stage="LEFT", phase="LEFT_SLEEVE_HOLD")
             x.command("RESUME")
             v = x.wait("PAUSED")
             self.assertEqual(v["reason_code"], "STAGE_MISMATCH")

@@ -1,0 +1,812 @@
+{
+  "schema_version": "folding-a3/1",
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "scope": "ordered excerpts; intermediate heartbeat and clear windows omitted",
+  "capabilities": {
+    "schema_version": "folding-a3/1",
+    "source": "synthetic",
+    "device_session": "3c7607a94a884189822bc5391775bf3a",
+    "profile_version": "shirt-1",
+    "adapter_version": "software-double/1",
+    "clock_domain": "fixture",
+    "clock_comparable": true,
+    "can_measure_rest": true,
+    "queue_visible": true,
+    "generation_barrier": true,
+    "channels": {
+      "joint": "rad/s",
+      "gripper": "m/s"
+    },
+    "operations": [
+      "HALT",
+      "OBSERVE",
+      "NORMAL",
+      "RECOVERY",
+      "ADJUST"
+    ],
+    "phase_rules": {
+      "LEFT": {
+        "LEFT_SLEEVE_HOLD": true
+      },
+      "RIGHT": {
+        "RIGHT_SLEEVE_HOLD": true
+      },
+      "FINISH": {
+        "RELEASE": false
+      }
+    },
+    "stages": [
+      "LEFT",
+      "RIGHT",
+      "FINISH"
+    ],
+    "adjustments": [
+      "realign"
+    ]
+  },
+  "intent": {
+    "schema_version": "folding-a3/1",
+    "source": "synthetic",
+    "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+    "idempotency_key": "fixture-request.403fbcedf1e24a809c8b3570a1775be0",
+    "action": "START",
+    "task_id": null,
+    "control_generation": null,
+    "payload": {
+      "profile_version": "shirt-1",
+      "prepared": true
+    }
+  },
+  "receipt": {
+    "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+    "disposition": "QUEUED",
+    "reason_code": null
+  },
+  "retry": {
+    "disposition": "DUPLICATE",
+    "reason_code": null,
+    "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+    "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+    "original": {
+      "disposition": "ACCEPTED",
+      "reason_code": null,
+      "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+      "task_id": "2939ecd8bb82449d9bc4580e2fc49f67"
+    }
+  },
+  "accepted": {
+    "authority": "AUTO",
+    "control_generation": 1,
+    "details": {
+      "capabilities": {
+        "adapter_version": "software-double/1",
+        "adjustments": [
+          "realign"
+        ],
+        "can_measure_rest": true,
+        "channels": {
+          "gripper": "m/s",
+          "joint": "rad/s"
+        },
+        "clock_comparable": true,
+        "clock_domain": "fixture",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "generation_barrier": true,
+        "operations": [
+          "HALT",
+          "OBSERVE",
+          "NORMAL",
+          "RECOVERY",
+          "ADJUST"
+        ],
+        "phase_rules": {
+          "FINISH": {
+            "RELEASE": false
+          },
+          "LEFT": {
+            "LEFT_SLEEVE_HOLD": true
+          },
+          "RIGHT": {
+            "RIGHT_SLEEVE_HOLD": true
+          }
+        },
+        "profile_version": "shirt-1",
+        "queue_visible": true,
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "stages": [
+          "LEFT",
+          "RIGHT",
+          "FINISH"
+        ]
+      },
+      "detector": {
+        "calibration": "fixture-only",
+        "context": "fixture",
+        "dimensions": 1,
+        "direction": "above",
+        "encoder": "scalar/1",
+        "max_gap_s": 0.25,
+        "method": "fixture-distance/1",
+        "phase_thresholds": {
+          "LEFT_SLEEVE_HOLD": 0.5,
+          "RIGHT_SLEEVE_HOLD": 0.5
+        },
+        "synthetic_only": true,
+        "window": 1
+      },
+      "observation_id": "obs-1",
+      "origin": "START",
+      "profile": {
+        "allow_geometry": false,
+        "attempts": 3,
+        "cap_usd": 0.25,
+        "garment": "TCLC_018",
+        "goal": "fold-tops/1",
+        "hourly_usd": 0.0,
+        "max_active_s": 300.0,
+        "max_segment_s": 1.0,
+        "recovery": true,
+        "seed": 17,
+        "version": "shirt-1"
+      },
+      "proof_id": "2419ef3c93404cc7af6bc4c5054052c6",
+      "recovery_request_id": null,
+      "release": null
+    },
+    "event": "VALIDATION_ACCEPTED",
+    "reason_code": null,
+    "remaining": {
+      "active_sim_s": 300.0,
+      "attempts": 3,
+      "cost_usd": 0.25,
+      "reserved_usd": 0
+    },
+    "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+    "schema_version": "folding-a3/1",
+    "sequence_no": 1,
+    "source": "synthetic",
+    "state": "RUNNING",
+    "stop": "CONFIRMED",
+    "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+    "utc": "2026-12-13T16:10:26.536366+00:00",
+    "wall_monotonic_s": 100.25
+  },
+  "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+  "messages": [
+    {
+      "kind": "view",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 1,
+        "sequence_no": 2,
+        "state": "RUNNING",
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "reason_code": null,
+        "stop": "CONFIRMED",
+        "authority": "AUTO",
+        "allowed": [
+          "TERMINATE",
+          "PAUSE"
+        ],
+        "stage": "LEFT",
+        "attempts": 0,
+        "remaining": {
+          "attempts": 3,
+          "active_sim_s": 300.0,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 100.1,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": null,
+          "terminal_reason": null,
+          "local_recovery": null,
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": null
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 0.0,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    {
+      "kind": "order",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "control_generation": 1,
+        "sequence_no": 3,
+        "command_id": "f941295b472a43158585860e47dfac13",
+        "operation": "OBSERVE",
+        "profile_version": "shirt-1",
+        "purpose": "MONITOR",
+        "requested_at": 100.25,
+        "adjustment_id": null
+      }
+    },
+    {
+      "kind": "feedback",
+      "message": {
+        "event": "OBSERVATION",
+        "source": "synthetic",
+        "schema_version": "folding-a3/1",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 1,
+        "command_id": "f941295b472a43158585860e47dfac13",
+        "device_sim_s": 0.2,
+        "sequence_no": 9,
+        "observation": {
+          "observation_id": "obs-2",
+          "frame_id": "2",
+          "sim_time_s": 0.2,
+          "read_sim_time_s": 0.2,
+          "stage": "LEFT",
+          "phase": "LEFT_SLEEVE_HOLD",
+          "expected_hold": true,
+          "clock_domain": "fixture",
+          "capture_wall_monotonic_s": 100.3,
+          "camera_ref": "fixture:camera:2",
+          "joint_ref": "fixture:joints:2",
+          "encoder_reference": "scalar/1",
+          "context_reference": "fixture",
+          "embedding": [
+            0.99
+          ],
+          "profile_version": "shirt-1",
+          "garment": "TCLC_018",
+          "goal": "fold-tops/1",
+          "confidence": 0.99,
+          "calibrated": true,
+          "ready": true,
+          "inside_workspace": true,
+          "pose_valid": true,
+          "joints_finite": true,
+          "queue_empty": true,
+          "segment_active": false,
+          "deviation_clear": false,
+          "goal_visible": false,
+          "grippers_released": false,
+          "iou": 0.91,
+          "centroid_error_w0": 0.02,
+          "proposal": {
+            "proposal_ref": "fixture:2",
+            "profile_version": "shirt-1",
+            "observation_id": "obs-2",
+            "operation": "NORMAL",
+            "adjustment_id": null,
+            "duration_sim_s": 0.2,
+            "max_wall_s": 0.8,
+            "path_checked": true,
+            "bounds_checked": true,
+            "speed_checked": true,
+            "preconditions_met": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "event",
+      "message": {
+        "authority": "AUTO",
+        "control_generation": 1,
+        "details": {
+          "decision_id": "1126a6ebd44042e1bd76f119decc225a",
+          "method": "fixture-distance/1",
+          "observation_id": "obs-2",
+          "raw_score": 0.99,
+          "reason": "OBSERVATION_OOD",
+          "score": 0.99,
+          "status": "ANOMALY",
+          "threshold": 0.5
+        },
+        "event": "FINDING",
+        "reason_code": null,
+        "remaining": {
+          "active_sim_s": 299.9,
+          "attempts": 3,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "schema_version": "folding-a3/1",
+        "sequence_no": 6,
+        "source": "synthetic",
+        "state": "RUNNING",
+        "stop": "CONFIRMED",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "utc": "2026-12-13T16:10:26.537678+00:00",
+        "wall_monotonic_s": 100.3
+      }
+    },
+    {
+      "kind": "order",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "control_generation": 2,
+        "sequence_no": 4,
+        "command_id": "03dfda172acf403ab61d4a9bccbf7048",
+        "operation": "HALT",
+        "profile_version": "shirt-1",
+        "stop_request_id": "0c3d9921fb3d44af8d896c5a606b9b8d",
+        "last_command_id": null,
+        "accepted_at": 100.3
+      }
+    },
+    {
+      "kind": "feedback",
+      "message": {
+        "event": "HALT_ACK",
+        "source": "synthetic",
+        "schema_version": "folding-a3/1",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 2,
+        "command_id": "03dfda172acf403ab61d4a9bccbf7048",
+        "device_sim_s": 0.2,
+        "sequence_no": 11,
+        "stop_request_id": "0c3d9921fb3d44af8d896c5a606b9b8d"
+      }
+    },
+    {
+      "kind": "feedback",
+      "message": {
+        "event": "REST_SAMPLES",
+        "source": "synthetic",
+        "schema_version": "folding-a3/1",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 2,
+        "command_id": "03dfda172acf403ab61d4a9bccbf7048",
+        "device_sim_s": 0.2,
+        "sequence_no": 13,
+        "samples": [
+          {
+            "wall_s": 100.3,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          },
+          {
+            "wall_s": 100.32,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          },
+          {
+            "wall_s": 100.34,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          },
+          {
+            "wall_s": 100.36,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          },
+          {
+            "wall_s": 100.38,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          },
+          {
+            "wall_s": 100.39999999999999,
+            "velocities": {
+              "joint": 0.002,
+              "gripper": 0.001
+            }
+          }
+        ],
+        "stop_request_id": "0c3d9921fb3d44af8d896c5a606b9b8d",
+        "last_command_id": null,
+        "clock_domain": "fixture",
+        "barrier_installed": true,
+        "queue_empty": true,
+        "segment_active": false
+      }
+    },
+    {
+      "kind": "order",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "control_generation": 2,
+        "sequence_no": 5,
+        "command_id": "cfcb9debbc734bbb90e2bf05b1c7ff0b",
+        "operation": "OBSERVE",
+        "profile_version": "shirt-1",
+        "purpose": "PREFLIGHT",
+        "requested_at": 100.4,
+        "adjustment_id": null
+      }
+    },
+    {
+      "kind": "feedback",
+      "message": {
+        "event": "OBSERVATION",
+        "source": "synthetic",
+        "schema_version": "folding-a3/1",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 2,
+        "command_id": "cfcb9debbc734bbb90e2bf05b1c7ff0b",
+        "device_sim_s": 0.3,
+        "sequence_no": 15,
+        "observation": {
+          "observation_id": "obs-3",
+          "frame_id": "3",
+          "sim_time_s": 0.3,
+          "read_sim_time_s": 0.3,
+          "stage": "LEFT",
+          "phase": "LEFT_SLEEVE_HOLD",
+          "expected_hold": true,
+          "clock_domain": "fixture",
+          "capture_wall_monotonic_s": 100.45,
+          "camera_ref": "fixture:camera:3",
+          "joint_ref": "fixture:joints:3",
+          "encoder_reference": "scalar/1",
+          "context_reference": "fixture",
+          "embedding": [
+            0.99
+          ],
+          "profile_version": "shirt-1",
+          "garment": "TCLC_018",
+          "goal": "fold-tops/1",
+          "confidence": 0.99,
+          "calibrated": true,
+          "ready": true,
+          "inside_workspace": true,
+          "pose_valid": true,
+          "joints_finite": true,
+          "queue_empty": true,
+          "segment_active": false,
+          "deviation_clear": false,
+          "goal_visible": false,
+          "grippers_released": false,
+          "iou": 0.91,
+          "centroid_error_w0": 0.02,
+          "proposal": {
+            "proposal_ref": "fixture:3",
+            "profile_version": "shirt-1",
+            "observation_id": "obs-3",
+            "operation": "RECOVERY",
+            "adjustment_id": null,
+            "duration_sim_s": 0.2,
+            "max_wall_s": 0.8,
+            "path_checked": true,
+            "bounds_checked": true,
+            "speed_checked": true,
+            "preconditions_met": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "event",
+      "message": {
+        "authority": "NONE",
+        "control_generation": 2,
+        "details": {
+          "decision_id": "847d7d659cf148a5b3661f2c6ab725c0",
+          "method": "fixture-distance/1",
+          "observation_id": "obs-3",
+          "raw_score": 0.99,
+          "reason": "OBSERVATION_OOD",
+          "score": 0.99,
+          "status": "ANOMALY",
+          "threshold": 0.5
+        },
+        "event": "FINDING",
+        "reason_code": "RECHECK_REQUIRED",
+        "remaining": {
+          "active_sim_s": 299.8,
+          "attempts": 3,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "schema_version": "folding-a3/1",
+        "sequence_no": 13,
+        "source": "synthetic",
+        "state": "RECOVERING",
+        "stop": "CONFIRMED",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "utc": "2026-12-13T16:10:26.538181+00:00",
+        "wall_monotonic_s": 100.45
+      }
+    },
+    {
+      "kind": "event",
+      "message": {
+        "authority": "AUTO",
+        "control_generation": 2,
+        "details": {
+          "attempts": 1,
+          "order": {
+            "attempt": 1,
+            "authorization_id": "035ac5f55f0f4693a53ac6a9de1664ba",
+            "capture_wall_monotonic_s": 100.45,
+            "clock_domain": "fixture",
+            "command_id": "083ff5488d9e462dbc8259ed8b3dc164",
+            "conditional_full_task_success": null,
+            "control_generation": 2,
+            "decision_id": "847d7d659cf148a5b3661f2c6ab725c0",
+            "device_session": "3c7607a94a884189822bc5391775bf3a",
+            "duration_sim_s": 0.2,
+            "max_wall_s": 0.8,
+            "observation_id": "obs-3",
+            "operation": "RECOVERY",
+            "phase": "LEFT_SLEEVE_HOLD",
+            "policy": "fixed_diagnostic",
+            "profile_version": "shirt-1",
+            "proof_id": "0c3d9921fb3d44af8d896c5a606b9b8d",
+            "proposal_ref": "fixture:3",
+            "recovery_request_id": "1126a6ebd44042e1bd76f119decc225a",
+            "schema_version": "folding-a3/1",
+            "sequence_no": 6,
+            "source": "synthetic",
+            "stage": "LEFT",
+            "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+            "valid_until_wall_s": 101.45
+          }
+        },
+        "event": "ORDER_ACCEPTED",
+        "reason_code": "RECOVERY_ACCEPTED",
+        "remaining": {
+          "active_sim_s": 299.8,
+          "attempts": 2,
+          "cost_usd": 0.25,
+          "reserved_usd": 0.0
+        },
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "schema_version": "folding-a3/1",
+        "sequence_no": 14,
+        "source": "synthetic",
+        "state": "RECOVERING",
+        "stop": "CONFIRMED",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "utc": "2026-12-13T16:10:26.538181+00:00",
+        "wall_monotonic_s": 100.45
+      }
+    },
+    {
+      "kind": "event",
+      "message": {
+        "authority": "AUTO",
+        "control_generation": 2,
+        "details": {
+          "command_id": "083ff5488d9e462dbc8259ed8b3dc164",
+          "decision_id": "847d7d659cf148a5b3661f2c6ab725c0"
+        },
+        "event": "DISPATCH_PREPARED",
+        "reason_code": "RECOVERY_ACCEPTED",
+        "remaining": {
+          "active_sim_s": 299.8,
+          "attempts": 2,
+          "cost_usd": 0.25,
+          "reserved_usd": 0.0
+        },
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "schema_version": "folding-a3/1",
+        "sequence_no": 15,
+        "source": "synthetic",
+        "state": "RECOVERING",
+        "stop": "CONFIRMED",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "utc": "2026-12-13T16:10:26.539185+00:00",
+        "wall_monotonic_s": 100.5
+      }
+    },
+    {
+      "kind": "order",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "control_generation": 2,
+        "sequence_no": 6,
+        "command_id": "083ff5488d9e462dbc8259ed8b3dc164",
+        "operation": "RECOVERY",
+        "profile_version": "shirt-1",
+        "observation_id": "obs-3",
+        "decision_id": "847d7d659cf148a5b3661f2c6ab725c0",
+        "clock_domain": "fixture",
+        "capture_wall_monotonic_s": 100.45,
+        "valid_until_wall_s": 101.45,
+        "stage": "LEFT",
+        "phase": "LEFT_SLEEVE_HOLD",
+        "proposal_ref": "fixture:3",
+        "authorization_id": "035ac5f55f0f4693a53ac6a9de1664ba",
+        "proof_id": "0c3d9921fb3d44af8d896c5a606b9b8d",
+        "duration_sim_s": 0.2,
+        "max_wall_s": 0.8,
+        "attempt": 1,
+        "recovery_request_id": "1126a6ebd44042e1bd76f119decc225a",
+        "policy": "fixed_diagnostic",
+        "conditional_full_task_success": null
+      }
+    },
+    {
+      "kind": "feedback",
+      "message": {
+        "event": "SEGMENT_FINISHED",
+        "source": "synthetic",
+        "schema_version": "folding-a3/1",
+        "device_session": "3c7607a94a884189822bc5391775bf3a",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 2,
+        "command_id": "083ff5488d9e462dbc8259ed8b3dc164",
+        "device_sim_s": 0.5,
+        "sequence_no": 18,
+        "queue_empty": true,
+        "segment_active": false,
+        "stage_complete": true,
+        "stage": "LEFT",
+        "evidence_ref": "fixture:done"
+      }
+    },
+    {
+      "kind": "view",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 2,
+        "sequence_no": 17,
+        "state": "RECOVERING",
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "reason_code": "HOLD_CHECK_PENDING",
+        "stop": "NOT_REQUESTED",
+        "authority": "NONE",
+        "allowed": [
+          "TERMINATE",
+          "PAUSE"
+        ],
+        "stage": "LEFT",
+        "attempts": 1,
+        "remaining": {
+          "attempts": 2,
+          "active_sim_s": 299.6,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 100.39999999999999,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": null,
+          "terminal_reason": null,
+          "local_recovery": "CHECK_PENDING",
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": null
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 0.4,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    {
+      "kind": "event",
+      "message": {
+        "authority": "AUTO",
+        "control_generation": 2,
+        "details": {
+          "decision_id": "f3867a75292741b8bfb540c0b987b047",
+          "evidence": {
+            "evidence_ref": "fixture:6",
+            "observation_id": "obs-6",
+            "source": "camera_gripper",
+            "status": "HELD"
+          }
+        },
+        "event": "RECOVERY_VERIFIED",
+        "reason_code": "LOCAL_HOLD_ONLY",
+        "remaining": {
+          "active_sim_s": 299.3,
+          "attempts": 2,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "schema_version": "folding-a3/1",
+        "sequence_no": 30,
+        "source": "synthetic",
+        "state": "RUNNING",
+        "stop": "NOT_REQUESTED",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "utc": "2026-12-13T16:10:26.542316+00:00",
+        "wall_monotonic_s": 100.8
+      }
+    },
+    {
+      "kind": "view",
+      "message": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "2939ecd8bb82449d9bc4580e2fc49f67",
+        "control_generation": 3,
+        "sequence_no": 98,
+        "state": "COMPLETED",
+        "request_id": "403fbcedf1e24a809c8b3570a1775be0",
+        "reason_code": "DR03_AND_REST",
+        "stop": "CONFIRMED",
+        "authority": "NONE",
+        "allowed": [
+          "START"
+        ],
+        "stage": "FINISH",
+        "attempts": 1,
+        "remaining": {
+          "attempts": 2,
+          "active_sim_s": 296.7,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 102.44999999999999,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "COMPLETED",
+          "terminal_reason": "DR03_AND_REST",
+          "local_recovery": "HELD",
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": null
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 3.3,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    }
+  ]
+}

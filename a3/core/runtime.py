@@ -354,8 +354,8 @@ class Runtime:
         if obs["stage"] != self.caps["stages"][stage_index]:
             self._validation_failure("STAGE_MISMATCH")
             return
-        if (target == "RUNNING" and obs.get("deviation_clear") is not True
-                or target == "RECOVERING" and type(obs.get("deviation_clear")) is not bool):
+        if ((target == "RUNNING" and obs.get("deviation_clear") is not True)
+                or (target == "RECOVERING" and type(obs.get("deviation_clear")) is not bool)):
             self._validation_failure("DEVIATION_UNRESOLVED")
             return
         if origin == "START":
@@ -380,6 +380,7 @@ class Runtime:
         receipt = dict(request_id=t.request_id, disposition="ACCEPTED", reason_code=None, task_id=t.task_id)
         self.log("VALIDATION_ACCEPTED", receipt=(intent["idempotency_key"], receipt),
                  origin=origin, observation_id=obs["observation_id"], proof_id=self.proof,
+                 recovery_request_id=self.preflight["id"] if self.preflight else None,
                  profile=self.profile.snapshot(), detector=self.detector.metadata(), release=self.release,
                  capabilities=self.caps)
 
@@ -471,6 +472,7 @@ class Runtime:
             self.t.stages.append(order["stage"])
         self.t.clear.clear()
         self.log("SEGMENT_FINISHED", command_id=order["command_id"], operation=op,
+                 stage_complete=msg.get("stage_complete") is True, queue_empty=True, segment_active=False,
                  stage=order["stage"], stages=list(self.t.stages), evidence_ref=msg["evidence_ref"],
                  device_sim_s=msg["device_sim_s"])
 
@@ -516,7 +518,14 @@ class Runtime:
         self.t.stage = obs["stage"]
         self.log("OBSERVATION", observation_id=obs["observation_id"], frame_id=obs["frame_id"],
                  phase=obs["phase"], stage=self.t.stage, sim_time_s=obs["sim_time_s"],
-                 capture_wall_monotonic_s=self.last_capture, decision_id=decision)
+                 capture_wall_monotonic_s=self.last_capture, decision_id=decision,
+                 confidence=obs["confidence"], expected_hold=obs["expected_hold"],
+                 read_sim_time_s=obs["read_sim_time_s"], clear=obs.get("deviation_clear") is True,
+                 visible_goal=obs.get("goal_visible") is True,
+                 released=obs.get("grippers_released") is True,
+                 iou=obs.get("iou") if number(obs.get("iou")) else None,
+                 centroid_error_w0=obs.get("centroid_error_w0")
+                 if number(obs.get("centroid_error_w0")) else None)
         if self.adjustment:
             self._authorize("ADJUST", obs, decision)
             return
@@ -599,6 +608,9 @@ class Runtime:
         t = self.t
         now = obs["sim_time_s"]
         if finding.status == "NORMAL":
+            if obs["expected_hold"] and obs.get("hold", {}).get("status") == "NOT_HELD":
+                self._help("CONFLICT_OR_HOLD_UNCONFIRMED")
+                return
             t.unusable = 0
         if self.verifying:
             if (now <= self.verifying["finish_sim_s"] or obs["phase"] != self.verifying["phase"]
@@ -620,6 +632,14 @@ class Runtime:
             if (finding.status != "ANOMALY" or obs["phase"] != self.preflight["phase"]
                     or obs["capture_wall_monotonic_s"] <= self.preflight["captured"]):
                 self._help("ALERT_NOT_RECONFIRMED")
+                return
+            if not fresh(self.proof_at, self.clock()) and not self.preflight.get("renewed"):
+                # The refreshed anomaly is evidence, never authority. Renew the
+                # stop barrier once and require another observation in that generation.
+                self.preflight.update(renewed=True, captured=obs["capture_wall_monotonic_s"])
+                self.log("PREFLIGHT_RENEWAL", recovery_request_id=self.preflight["id"],
+                         superseded_observation_id=obs["observation_id"])
+                self._halt("RENEW_RECOVERY_PROOF")
                 return
             self._authorize("RECOVERY", obs, decision)
             return
@@ -666,7 +686,7 @@ class Runtime:
                 and hold.get("observation_id") == obs["observation_id"]
                 and text_id(hold.get("evidence_ref"))
                 and (hold.get("source") == "camera_gripper"
-                     or self.profile.allow_geometry and hold.get("source") == "geometry_diagnostic"))
+                     or (self.profile.allow_geometry and hold.get("source") == "geometry_diagnostic")))
 
     def _authorize(self, op, obs, decision):
         t = self.t
@@ -708,7 +728,7 @@ class Runtime:
             return
         if op == "RECOVERY":
             t.attempts += 1
-            t.authority = "AUTO"
+            t.authority, t.reason = "AUTO", "RECOVERY_ACCEPTED"
             order.update(attempt=t.attempts, recovery_request_id=self.preflight["id"],
                          policy="fixed_diagnostic", conditional_full_task_success=None)
         if op == "ADJUST":
@@ -757,10 +777,19 @@ class Runtime:
         self.proof = None
         self.command_deadline = now + order["max_wall_s"]
         if op == "RECOVERY":
-            t.recovery = "CHECK_PENDING"
+            t.recovery, t.reason = "CHECK_PENDING", "EXECUTING_RECOVERY"
         t.unusable = 0
-        self.adapter.send(dict(order))
+        if not self._send(order):
+            return
         self.log("ORDER_SENT", order=order, age_at_dispatch_s=now-order["capture_wall_monotonic_s"])
+
+    def _send(self, order):
+        try:
+            self.adapter.send(dict(order))
+        except Exception:
+            self.fatal("ADAPTER_DISCONNECTED", disconnected=True)
+            return False
+        return True
 
     def drive(self):
         self._audit_late()
@@ -792,4 +821,4 @@ class Runtime:
         order = self._order("OBSERVE", purpose=purpose, requested_at=self.clock(),
                             adjustment_id=self.adjustment)
         self.acquisition = order
-        self.adapter.send(dict(order))
+        self._send(order)

@@ -197,7 +197,11 @@ class Engine:
                 r.watchdog()
                 if session and r.t.session != session:
                     self._revoked.add((owner, session))
-                batch = r.adapter.poll(0)
+                try:
+                    batch = r.adapter.poll(0)
+                except Exception:
+                    r.fatal("ADAPTER_DISCONNECTED", disconnected=True)
+                    return
                 if not isinstance(batch, list) or len(batch) > 256:
                     r.fatal("INVALID_ADAPTER_BATCH", disconnected=True)
                     return

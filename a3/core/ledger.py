@@ -68,7 +68,7 @@ class Ledger:
     def restart(self, now):
         """Seal interrupted tasks. Never replay pending motion, even after acceptance."""
         with self.db:
-            for task, owner, raw in self.db.execute(
+            for _task, owner, raw in self.db.execute(
                     "SELECT task,owner,view FROM tasks WHERE terminal IS NULL").fetchall():
                 view = json.loads(raw)
                 view.update(state="FAILED", stop="UNCONFIRMED", authority="NONE", allowed=[],
@@ -162,8 +162,8 @@ class Ledger:
                                  params).fetchone()[0]
         reset = after > cursor
         records = self.db.execute(
-            "SELECT body FROM events WHERE " + query + " AND cursor>? ORDER BY cursor LIMIT 257",
+            "SELECT cursor,body FROM events WHERE " + query + " AND cursor>? ORDER BY cursor LIMIT 257",
             params + [after]).fetchall()
         if reset or len(records) > 256:
             return [], cursor, True
-        return [json.loads(row[0]) for row in records], cursor, False
+        return [dict(json.loads(row[1]), event_cursor=row[0]) for row in records], cursor, False

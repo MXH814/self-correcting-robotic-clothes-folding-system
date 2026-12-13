@@ -33,6 +33,9 @@ class FakeAdapter:
                          queue_visible=True, generation_barrier=True,
                          channels={"joint": "rad/s", "gripper": "m/s"},
                          operations=["HALT", "OBSERVE", "NORMAL", "RECOVERY", "ADJUST"],
+                         phase_rules={"LEFT": {"LEFT_SLEEVE_HOLD": True},
+                                      "RIGHT": {"RIGHT_SLEEVE_HOLD": True},
+                                      "FINISH": {"RELEASE": False}},
                          stages=["LEFT", "RIGHT", "FINISH"], adjustments=["realign"])
         self.sent, self.executed, self.rejected = [], [], []
         self._seen, self._feedback = set(), []
@@ -119,10 +122,11 @@ class FakeAdapter:
         proposal = dict(proposal_ref="fixture:" + frame, profile_version="shirt-1",
                         observation_id="obs-" + frame, operation=op, adjustment_id=order["adjustment_id"],
                         duration_sim_s=.2, max_wall_s=.8, path_checked=True, bounds_checked=True,
-                        preconditions_met=True)
+                        speed_checked=True, preconditions_met=True)
         obs = dict(observation_id="obs-" + frame, frame_id=frame, sim_time_s=self._sim,
                    read_sim_time_s=self._sim, stage=stage, phase=phase, expected_hold=self._step < 2,
                    clock_domain="fixture", capture_wall_monotonic_s=self.clock() - self.age_s,
+                   camera_ref="fixture:camera:" + frame, joint_ref="fixture:joints:" + frame,
                    encoder_reference="scalar/1", context_reference="fixture",
                    embedding=[.99 if anomaly else .01], profile_version="shirt-1",
                    garment="TCLC_018", goal="fold-tops/1", confidence=.99,
@@ -175,7 +179,8 @@ class FakeAdapter:
 def intent(view, action, **payload):
     request = uuid4().hex
     start = action in ("START", "CANCEL_START")
-    return dict(request_id=request, idempotency_key="key-" + request, action=action,
+    return dict(schema_version=SCHEMA, source="synthetic",
+                request_id=request, idempotency_key="fixture-request." + request, action=action,
                 task_id=None if start else view["task_id"],
                 control_generation=None if start else view["control_generation"], payload=payload)
 

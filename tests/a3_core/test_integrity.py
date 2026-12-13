@@ -9,7 +9,7 @@ from pathlib import Path
 
 from a3.core import Engine, Profile
 from a3.core.demo import Lab
-from a3.core.fixtures import FakeAdapter, FakeClock, HOUSEHOLD, REVIEWER, intent
+from a3.core.fixtures import FakeAdapter, HOUSEHOLD, REVIEWER, intent
 from a3.core.ledger import read_record
 from a3.core.state import Budget
 

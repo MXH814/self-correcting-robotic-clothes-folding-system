@@ -10,6 +10,15 @@ ACTIVE = frozenset(("RUNNING", "RECOVERING"))
 ACTIONS = ("START", "CANCEL_START", "PAUSE", "RESUME", "ASK_HELP", "TAKE_CONTROL",
            "ADJUST", "RETURN", "TERMINATE")
 STOP_PRIORITY = ("TERMINATE", "CANCEL_START", "PAUSE", "ASK_HELP", "RETURN")
+VISIBLE_FIELDS = frozenset((
+    "observation_id", "frame_id", "sim_time_s", "read_sim_time_s", "stage", "phase",
+    "expected_hold", "clock_domain", "capture_wall_monotonic_s", "encoder_reference",
+    "context_reference", "embedding", "profile_version", "garment", "goal", "confidence",
+    "calibrated", "ready", "inside_workspace", "pose_valid", "joints_finite", "queue_empty",
+    "segment_active", "deviation_clear", "goal_visible", "grippers_released", "iou",
+    "centroid_error_w0", "proposal", "hold", "input_error", "camera_ref", "joint_ref",
+    "history_ref",
+))
 
 
 def text_id(x):
@@ -69,6 +78,12 @@ def capabilities_error(caps, profile, source):
             or len(set(caps["stages"])) != len(caps["stages"])
             or ("ADJUST" in caps["operations"]) != bool(caps["adjustments"])):
         return "INVALID_CAPABILITIES"
+    rules = caps.get("phase_rules")
+    if (not isinstance(rules, dict) or set(rules) != set(caps["stages"])
+            or not all(isinstance(row, dict) and row and all(
+                text_id(phase) and type(hold) is bool for phase, hold in row.items())
+                       for row in rules.values())):
+        return "INVALID_STAGE_PROFILE"
     return None
 
 
@@ -97,7 +112,7 @@ def rest_error(msg, halt, caps, now):
             return "REST_SAMPLE"
         t, values = sample.get("wall_s"), sample.get("velocities")
         if (not number(t) or not halt["accepted_at"] <= t <= now
-                or previous is not None and not 0 < t - previous <= .020000001):
+                or (previous is not None and not 0 < t - previous <= .020000001)):
             return "REST_TIME"
         if first is None:
             first = t
@@ -115,6 +130,20 @@ def rest_error(msg, halt, caps, now):
 
 def scene_error(obs, profile):
     """DR01/DR05 checks from the adapter's registered scene profile."""
+    if not obs.keys() <= VISIBLE_FIELDS:
+        return "UNDECLARED_OBSERVATION_FIELD"
+    if "hold" in obs:
+        hold = obs["hold"]
+        if (not isinstance(hold, dict) or not hold.keys() <= {
+                "observation_id", "status", "source", "evidence_ref"}
+                or not text_id(hold.get("observation_id")) or not text_id(hold.get("evidence_ref"))
+                or hold.get("status") not in ("HELD", "NOT_HELD", "UNKNOWN")):
+            return "INVALID_HOLD_EVIDENCE"
+        if hold.get("source") != "camera_gripper" and not (
+                profile.allow_geometry and hold.get("source") == "geometry_diagnostic"):
+            return "UNDECLARED_HOLD_SOURCE"
+        if hold["status"] == "UNKNOWN":
+            return "HOLD_UNKNOWN"
     if (obs.get("profile_version") != profile.version or obs.get("garment") != profile.garment
             or obs.get("goal") != profile.goal):
         return "SCENE_MISMATCH"
@@ -135,6 +164,8 @@ def observation_error(obs, caps, now):
             or not text_id(obs.get("phase")) or obs.get("stage") not in caps["stages"]
             or type(obs.get("expected_hold")) is not bool):
         return "OBSERVATION_SCHEMA"
+    if caps["phase_rules"][obs["stage"]].get(obs["phase"]) != obs["expected_hold"]:
+        return "UNEXPECTED_PHASE"
     captured, rendered, read = (obs.get(k) for k in
                                 ("capture_wall_monotonic_s", "sim_time_s", "read_sim_time_s"))
     if not fresh(captured, now):
@@ -149,6 +180,9 @@ def proposal_error(proposal, operation, obs, caps, profile):
     if operation not in caps["operations"]:
         return "UNSUPPORTED_OPERATION"
     if (not isinstance(proposal, dict) or not text_id(proposal.get("proposal_ref"))
+            or not proposal.keys() <= {"proposal_ref", "profile_version", "observation_id", "operation",
+                                       "adjustment_id", "duration_sim_s", "max_wall_s", "bounds_checked",
+                                       "path_checked", "speed_checked", "preconditions_met"}
             or proposal.get("operation") != operation
             or proposal.get("observation_id") != obs.get("observation_id")
             or proposal.get("profile_version") != profile.version
@@ -156,7 +190,7 @@ def proposal_error(proposal, operation, obs, caps, profile):
             or not 0 < proposal["duration_sim_s"] <= profile.max_segment_s
             or not number(proposal.get("max_wall_s")) or not 0 < proposal["max_wall_s"] <= 60.
             or not all(proposal.get(k) is True for k in
-                       ("bounds_checked", "path_checked", "preconditions_met"))):
+                       ("bounds_checked", "path_checked", "speed_checked", "preconditions_met"))):
         return "INVALID_PROPOSAL"
     return None
 

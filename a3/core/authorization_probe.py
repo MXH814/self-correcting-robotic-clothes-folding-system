@@ -118,7 +118,8 @@ def paired_overhead(samples):
                 with Lab(db=db) as x:
                     original = x.e._ledger.append
 
-                    def timed(owner, view, event, now, fields, receipt=None):
+                    def timed(owner, view, event, now, fields, receipt=None,
+                              *, original=original, mode=mode):
                         start = time.perf_counter_ns()
                         original(owner, view, event, now, fields, receipt)
                         if event in ("ORDER_ACCEPTED", "DISPATCH_PREPARED", "ORDER_SENT"):
