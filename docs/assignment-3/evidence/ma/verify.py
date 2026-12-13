@@ -1,0 +1,143 @@
+"""Cross-check public evidence and explore seeded control sequences without the simulator."""
+import csv
+import json
+import random
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+from urllib.parse import unquote
+from xml.etree import ElementTree
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT))
+
+
+def check(value, reason):
+    if not value:
+        raise ValueError(reason)
+
+
+def read(name):
+    return json.loads((HERE / name).read_text(encoding="utf-8"))
+
+
+def explore():
+    from a3.core.demo import Lab
+    from a3.core.fixtures import intent
+
+    states, operations = Counter(), Counter()
+    frequency = dict(START=.45, ADJUST=.12, TERMINATE=.034, PAUSE=.065, TAKE_CONTROL=.26,
+                     ASK_HELP=.2, RESUME=.15, CANCEL_START=.10, RETURN=.13)
+    for seed in range(60):
+        rng = random.Random(seed)
+        with Lab("ABDE"[seed % 4]) as x:
+            engine = x.e
+            known = set()
+            previous_task, attempts = None, 0
+            for _ in range(180):
+                rt, v = engine._rt, engine._rt.view()
+                states[v["state"]] += 1
+                if previous_task and v["task_id"] == previous_task:
+                    check(v["attempts"] >= attempts, "attempts refunded")
+                previous_task, attempts = v["task_id"], v["attempts"]
+                check(0 <= attempts <= 3, "attempt cap")
+                if v["state"] in ("PAUSED", "TERMINATED", "COMPLETED", "FAILED", "WAITING_ASSISTANCE"):
+                    check(v["authority"] == "NONE", "unexpected authority")
+                if v["stop"] not in ("CONFIRMED", "NOT_REQUESTED"):
+                    blocked = {"START", "ADJUST", "TAKE_CONTROL", "RESUME"}
+                    check(v["authority"] == "NONE" and not set(v["allowed"]) & blocked, "stop lock")
+                if v["state"] == "COMPLETED":
+                    check(v["stop"] == "CONFIRMED" and len(rt.t.stages) == 3, "premature success")
+                if rt.accepted:
+                    known.add(rt.accepted["command_id"])
+                before = len(x.a.executed)
+                controls = []
+                for action in v["allowed"]:
+                    if rng.random() >= frequency[action]:
+                        continue
+                    kwargs = {"START": dict(prepared=rng.random() > .1, profile_version="shirt-1"),
+                              "CANCEL_START": dict(request_id=v["request_id"]),
+                              "ADJUST": dict(adjustment_id="realign")}.get(action, {})
+                    req = intent(v, action, **kwargs)
+                    if engine.submit(req, x.user)["disposition"] == "QUEUED":
+                        controls.append(action)
+                    if rng.random() < .35:
+                        check(engine.submit(req, x.user)["disposition"] == "DUPLICATE", "idempotency")
+                x.clock.advance(rng.choice([.02, .05, .05, .1, .21]))
+                engine.heartbeat(x.user)
+                engine.tick()
+                if before != len(x.a.executed):
+                    o = x.a.executed[-1]
+                    check(len(x.a.executed) == before+1 and o["command_id"] in known, "missing acceptance")
+                    known.remove(o["command_id"])
+                    check(not set(controls) & {"TERMINATE", "PAUSE", "RETURN"}, "priority failure")
+                    check(o["task_id"] == rt.t.task_id and o["control_generation"] == rt.generation,
+                          "cross-task or old generation")
+                    check(x.clock() <= o["valid_until_wall_s"], "expired operation")
+                    operations[o["operation"]] += 1
+    return dict(seeds=60, ticks=sum(states.values()), states=dict(states), operations=dict(operations))
+
+
+def evidence():
+    from a3.core.replay import stats
+    from a3.core.study import summarize, pilot_draft
+
+    p1 = read("p1.json")
+    check(len(p1["cases"]) == 10 and all(c["guarded"] == c["expected"] for c in p1["cases"]),
+          "authorization case mismatch")
+    check(sum(c["acceptance_only"]-c["expected"] for c in p1["cases"]) == 3, "comparator mismatch")
+    for name, count in (("before", 1), ("after", 0)):
+        record = read("p1-"+name+".json")
+        check(sum(o["operation"] == "RECOVERY" for o in record["observed_orders"]) == count
+              and record["dispatches"] == count and record["attempts"] == 1, "storage fault mismatch")
+    alerts = read("p1-stale.json")
+    check([r["dispatched"] for r in alerts["challenges"]] == [1, 0, 0, 0], "clock experiment")
+    handoff = read("handoff-B.json")
+    check(len(handoff["messages"]) == 17 and all(r["message"]["task_id"] == handoff["task_id"]
+                                               for r in handoff["messages"]), "handoff identities")
+    p2, conflict = read("p2-replay.json"), read("p2-conflict.json")
+    for method in p2["methods"]:
+        totals = [r["by_method"][method["method"]] for r in p2["results"].values()]
+        check(sum(r["observations"] for r in totals) == 958, "replay inputs")
+        check(sum(r["supported"] for r in totals) == 148, "eligible phases")
+        check(sum(r["counts"]["WINDOW_WARMUP"] for r in totals) == 20, "warmup")
+    gaps = [gap for r in p2["results"].values() for gap in r["disagreements"]]
+    check(len(gaps) == 1 and gaps[0]["observation_id"] == conflict["observation_id"], "replay gap")
+    for row in conflict["results"]:
+        expected = gaps[0]["methods"][row["method"]]
+        check(row["status"] == expected["status"] and abs(row["score"]-expected["score"]) < 1e-5,
+              "conflict bridge mismatch")
+    for stem, suffix in (("t18", "-decisions"), ("t18-polling-paired", "")):
+        summary = read(stem+".json")
+        with (HERE / (stem+suffix+".csv")).open(encoding="utf-8") as file:
+            rows = list(csv.DictReader(file))
+        check(len(rows) == summary["decisions"] == 128, "timing denominator")
+        check(len({(v["run"], v["sequence_no"]) for v in rows}) == len(rows), "duplicate timing")
+        check(Counter(v["status"] for v in rows) == summary["statuses"], "different timeouts")
+        check(stats([float(v["elapsed_ms"]) for v in rows]) == summary["decision_timing"], "quantiles")
+        check(all(float(v["age_dispatch_ms"] or 0) <= 1000 for v in rows), "late authorization")
+    check(pilot_draft() == read("p4-pilot-draft.json"), "draft changed")
+    check(summarize("pilot") == read("p4-pilot-gap.json"), "pilot gap")
+    check(summarize("formal") == read("t17-formal-gap.json"), "formal gap")
+
+
+def documents():
+    count = 0
+    for page in HERE.glob("*.md"):
+        for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+            if ref.startswith(("https://", "#")):
+                continue
+            check((HERE / unquote(ref.split("#")[0])).exists(), "missing local link "+ref)
+            count += 1
+    for name in ("sequence", "logical", "deployment"):
+        root = ElementTree.parse(HERE / (name+".svg")).getroot()
+        check(root.get("viewBox"), "missing figure viewBox")
+    summary = (HERE/"report.md").read_text(encoding="utf-8").split("## 1 Summary")[1].split("## 2")[0]
+    return dict(local_links=count, summary_words=len(summary.split()))
+
+
+if __name__ == "__main__":
+    evidence()
+    print(json.dumps(dict(exploration=explore(), documents=documents()), indent=2))

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="865" viewBox="0 0 1440 865" role="img" aria-labelledby="title desc">
+<title id="title">03    Technology and deployment boundaries</title><desc id="desc">The reference run uses one Windows workstation, a local database and a software device. Simulator timings remain open.</desc>
+<defs><marker id="end" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L12 5 L0 10Z" fill="#000"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Times New Roman, SimSun, serif" fill="#000">
+<text x="44" y="55" font-size="38" font-weight="700" text-anchor="start">03    Technology and deployment boundaries</text>
+<text x="45" y="94" font-size="22" font-weight="400" text-anchor="start">The reference run uses one Windows workstation, a local database and a software device. Simulator timings remain open.</text>
+<polyline points="44,117 1396,117" stroke="#000" stroke-width="2.5" fill="none"/>
+<rect x="44" y="152" width="1352" height="600" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="68" y="190" font-size="25" font-weight="700" text-anchor="start">Local workstation    /    Python 3.9+ application</text>
+<rect x="83" y="231" width="328" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="247.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">Fixture driver</text>
+<text x="247.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Controllable time or real clock</text>
+<text x="247.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">No SDK dependency</text>
+<rect x="553" y="231" width="330" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="718.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">Control loop</text>
+<text x="718.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Serialized state changes</text>
+<text x="718.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">Stop requests have priority</text>
+<rect x="1025" y="231" width="328" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1189.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">One scoring worker</text>
+<text x="1189.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Features in, score out</text>
+<text x="1189.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">Late results are discarded</text>
+<polyline points="411,282 550,282" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="480.5" y="272" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">submit</text>
+<polyline points="883,282 1022,282" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="952.5" y="272" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">future</text>
+<rect x="83" y="414" width="328" height="114" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
+<text x="247.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Browser and gateway</text>
+<text x="247.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">127.0.0.1 only</text>
+<text x="247.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Awaiting serve()</text>
+<rect x="553" y="414" width="330" height="114" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="718.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Embedded SQLite</text>
+<text x="718.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">Single writer, full sync</text>
+<text x="718.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Private file or memory</text>
+<rect x="1025" y="414" width="328" height="114" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1189.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Synthetic device</text>
+<text x="1189.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">No hardware connection</text>
+<text x="1189.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Fault injection enabled</text>
+<polyline points="247,414 247,380 486,380 486,311 551,311" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
+<polyline points="718,337 718,412" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<polyline points="883,313 951,313 951,470 1022,470" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<polyline points="951,470 951,662 1022,662" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
+<rect x="1025" y="600" width="328" height="119" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
+<text x="1189.0" y="638.5" font-size="24" font-weight="700" text-anchor="middle">Isolated Isaac process</text>
+<text x="1189.0" y="668.5" font-size="20" font-weight="400" text-anchor="middle">Transport and clock mapping</text>
+<text x="1189.0" y="695.5" font-size="20" font-weight="400" text-anchor="middle">Awaiting create_adapter()</text>
+<rect x="83" y="600" width="800" height="119" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="483.0" y="638.5" font-size="24" font-weight="700" text-anchor="middle">Separate offline processes</text>
+<text x="483.0" y="668.5" font-size="20" font-weight="400" text-anchor="middle">RGB replay with a frozen encoder and two detectors</text>
+<text x="483.0" y="695.5" font-size="20" font-weight="400" text-anchor="middle">Review of completed tasks and paired trial accounting</text>
+<polyline points="718,528 718,598" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="720" y="797" font-size="21" font-weight="400" text-anchor="middle">Solid paths were exercised locally. Dashed paths require the gateway or the simulator workstation.</text>
+<text x="720" y="832" font-size="21" font-weight="400" text-anchor="middle">The simulation connection replaces the synthetic port. Neither the browser nor the model can issue device commands.</text>
+</g></svg>

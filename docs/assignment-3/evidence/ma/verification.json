@@ -1,0 +1,59 @@
+{
+  "schema": "a3-ma-verification/1",
+  "date_shanghai": "2026-12-14",
+  "source_revision": "d3f9b173afeb9c5e79499e678e786bcbb98ef236",
+  "os": "Windows",
+  "check_scope": "Software only, local CPU, no browser-to-simulator or human acceptance",
+  "tests": [
+    {
+      "python": "Python 3.9.13",
+      "suite": "tests/a3_core",
+      "tests": 65,
+      "result": "OK"
+    },
+    {
+      "python": "Python 3.12.14",
+      "suite": "tests/a3_core",
+      "tests": 65,
+      "result": "OK"
+    },
+    {
+      "python": "Python 3.9.13",
+      "suite": "tests",
+      "tests": 272,
+      "result": "OK"
+    }
+  ],
+  "exploration": {
+    "seeds": 60,
+    "ticks": 10800,
+    "states": {
+      "READY": 304,
+      "VALIDATING": 895,
+      "RUNNING": 3266,
+      "TERMINATED": 1234,
+      "WAITING_ASSISTANCE": 1191,
+      "ASSISTING": 1478,
+      "PAUSED": 1271,
+      "RECOVERING": 1136,
+      "COMPLETED": 25
+    },
+    "operations": {
+      "NORMAL": 250,
+      "ADJUST": 102,
+      "RECOVERY": 114
+    }
+  },
+  "replay_prediction_files_sha256": [
+    "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e",
+    "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e",
+    "6c0da57bbd3b3a15a927d973df40d7dccd556195a83d67ed4910acf9118cc23e"
+  ],
+  "bridge_json_sha256": "8e30de1f915351e2e55857e459021e9109d4a9c780f22e072226196be2180d68",
+  "evidence_generators": {
+    "P2": "cdec789",
+    "P1,T18,study": "71adfa5",
+    "handoff,stale_alert": "d3f9b17"
+  },
+  "reviewer": "automated self-check, independent review pending"
+}
