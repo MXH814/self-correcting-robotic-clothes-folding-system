@@ -54,7 +54,7 @@ class Figure:
 
     def save(self, stem):
         out = Path(__file__).resolve().parent / (stem+".svg")
-        out.write_text("\n".join(self.content + ["</g></svg>", ""]), encoding="utf-8")
+        out.write_bytes("\n".join(self.content + ["</g></svg>", ""]).encode("utf-8"))
 
 
 def logical():

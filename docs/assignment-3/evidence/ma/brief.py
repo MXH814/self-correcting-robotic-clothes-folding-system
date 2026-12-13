@@ -17,7 +17,7 @@ def build():
         "verification", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
         "t18-overlap-3", "t18-rms", "p4-pilot-gap", "t17-formal-gap")}
     figures = {k: "data:image/svg+xml;base64," + base64.b64encode(
-        (ROOT / (k + ".svg")).read_bytes()).decode("ascii")
+        (ROOT / (k + ".svg")).read_text(encoding="utf-8").encode("utf-8")).decode("ascii")
                for k in ("logical", "sequence", "deployment")}
     data = json.dumps(dict(e=evidence, figures=figures), ensure_ascii=False, separators=(",", ":"))
     return PAGE.replace("<!--EMBED-->", data.replace("<", "\\u003c"))
@@ -90,7 +90,7 @@ li{margin-bottom:6px}
 @media(max-width:800px){.content{grid-template-columns:1fr}body{font-size:17px}nav{gap:6px 18px}nav button{font-size:16px}
 header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding:16px}th,td{padding:6px 5px;font-size:15px}.modes button,.tabs button{font-size:16px;padding:7px 10px}
 .metric b{font-size:29px}.tabs{gap:6px}h3{font-size:21px}.wide{overflow:auto}.wide table{min-width:580px}}
-@media(max-width:540px){.modes,nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav button{text-align:left}h3{text-wrap:balance}}
+@media(max-width:540px){#handoff pre{font-size:15px;padding:9px;overflow-x:auto;white-space:pre;overflow-wrap:normal}.modes,nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav button{text-align:left}h3{text-wrap:balance}}
 @media print{body{background:white;color:black}nav,.tabs,.modes,footer{display:none}section[hidden]{display:block!important}section{break-inside:avoid;break-before:page}section:first-of-type{break-before:auto}}
 </style>
 </head>
@@ -175,15 +175,14 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <li>张提供 <code>create_adapter(config)</code>、现场能力、采样、时钟、队列和设备侧派发记录。</li>
 <li>马沿同一任务号核对四个接口，再汇总独立试次和质量。保留失败和未评估项。</li></ol>
 <p class="sub">分母为零的格子保留空值。先导和正式盲测使用不同的计划与结果文件。</p>
-</aside></div>
-<article style="margin-top:18px"><h3>从仓库根目录检查</h3>
+<h3 class="note" style="font-size:22px;margin-bottom:0">从仓库根目录检查</h3>
 <pre>python -m a3.run
 python -m unittest discover -s tests/a3_core -v
 python docs/assignment-3/evidence/ma/verify.py</pre>
-<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p></article>
+<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p><p class="sub">从干净的仓库导出副本运行。禁用第三方包后，六个场景和 70 项核心测试全部通过，B 的 98 条事件可重新读取。</p></aside></div>
 </section>
 </main>
-<footer>组内核验材料　 ·　冻结代码 d3f9b17　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/feat/ma-a3-core/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
+<footer>组内核验材料　 ·　冻结代码 <span id="version"></span>　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/feat/ma-a3-core/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
 <script id="facts" type="application/json"><!--EMBED--></script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('facts').textContent), e=data.e;
@@ -242,6 +241,7 @@ e['p2-conflict'].results.forEach((r,i)=>{
 Object.values(e['p2-replay'].results).forEach((s,i)=>Object.values(s.by_method).forEach((d,j)=>
  row('p2',[i?'B':'A',names[j],d.supported,d.counts.ANOMALY||0,d.counts.refresh_ANOMALY||0,d.scoring_only.p95_ms])));
 const ver=e.verification;
+$('version').textContent=ver.source_revision.slice(0,7);
 metric('tests','全仓库自动测试',ver.tests[2].tests+' 项通过');
 metric('tests','60 组操作序列',ver.exploration.ticks.toLocaleString('en-US')+' 步');
 const namesTime=['固定轮询','事件唤醒','进程冷启动','预载 1','预载 2','预载 3','预载距离法'];
@@ -259,5 +259,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    with args.out.open("x", encoding="utf-8") as f:
+    with args.out.open("x", encoding="utf-8", newline="\n") as f:
         f.write(build())

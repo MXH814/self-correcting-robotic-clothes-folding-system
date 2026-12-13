@@ -144,6 +144,9 @@ def evidence():
 
 
 def documents():
+    import runpy
+    import zipfile
+
     count = 0
     for page in HERE.glob("*.md"):
         for ref in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
@@ -155,7 +158,17 @@ def documents():
         root = ElementTree.parse(HERE / (name+".svg")).getroot()
         check(root.get("viewBox"), "missing figure viewBox")
     summary = (HERE/"report.md").read_text(encoding="utf-8").split("## 1 Summary")[1].split("## 2")[0]
-    return dict(local_links=count, summary_words=len(summary.split()))
+    renderer = runpy.run_path(str(HERE/"brief.py"))
+    check(renderer["build"]().encode("utf-8") == (HERE/"Group3_A3_Ma_Review.html").read_bytes(),
+          "regenerate the offline brief after evidence changes")
+    with zipfile.ZipFile(HERE/"Group3_A3_Ma_Integration_Draft.docx") as word:
+        check(word.testzip() is None, "unreadable Word package")
+        document = ElementTree.fromstring(word.read("word/document.xml"))
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        tables, figures = len(document.findall(".//w:tbl", ns)), len(document.findall(".//w:drawing", ns))
+        check(tables == 10 and figures == 3, "incomplete integration draft")
+    return dict(local_links=count, summary_words=len(summary.split()), offline_brief="matches",
+                draft_tables=tables, draft_figures=figures)
 
 
 if __name__ == "__main__":

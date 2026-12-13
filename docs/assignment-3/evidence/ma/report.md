@@ -75,7 +75,7 @@ python -m a3.run --case B --out runs/course-B
 python -m unittest discover -s tests/a3_core -v
 ```
 
-The six cases exercise normal operation, recovery, missing evidence, failed return of control, incomplete evaluation and late feedback. A stored record can be inspected without creating a device. There is no deployed service or trial account. Replaying raw images also requires the privately held source archives and weights. The system has no live hardware path, approved learned recovery model, provider billing integration or verified browser-to-simulator run.
+The six cases exercise normal operation, recovery, missing evidence, failed return of control, incomplete evaluation and late feedback. In a clean export with third-party packages disabled, all six ran and the 70 core tests passed. We reopened the case B database and recovered 98 events for the same task. The 17-message interface sample selects the key exchanges and omits repeated samples. A stored record can be inspected without creating a device. There is no deployed service or trial account. Replaying raw images also requires the privately held source archives and weights. The system has no live hardware path, approved learned recovery model, provider billing integration or verified browser-to-simulator run.
 
 ## 4 PoC evaluation
 
@@ -96,7 +96,7 @@ A [separate run](t18-rms.json) used the registered distance method with repeated
 
 Codex inspected the prior contracts and proposed a Python control loop with isolated scoring and a recording adapter. The first harness made common behavior easy to exercise. It also exposed a blind spot. Successful command logging after a send did not tell us what happened if write access disappeared just before that send.
 
-The next test waited for a durable recovery acceptance and enabled SQLite's actual query-only mode. The original [failure trace](p1-before.json) contains a recovery followed by a halt. The expected dispatch count was zero. We added a durable preparation step and moved the final freshness and authority checks after that write. The [retest](p1-after.json) shows a halt without a recovery, while the accepted attempt remains charged. A separate process test kills a child immediately after acceptance and opens the journal twice. Both openings show the same interruption record and no repeated movement.
+The next test waited for a durable recovery acceptance and enabled SQLite's actual query-only mode. The original [failure trace](p1-before.json) contains a recovery followed by a halt. The expected dispatch count was zero. We added a durable preparation step and moved the final freshness and authority checks after that write. The [retest](p1-after.json) shows a halt without a recovery, while the accepted attempt remains charged. A separate test terminates the controller process immediately after acceptance and reopens the journal twice. Both openings show the same interruption record and no repeated movement.
 
 The harness itself needed review. A budget test initially expected 0.35 seconds of residual motion. The simulation had also advanced by 0.10 seconds before termination, with that update still awaiting delivery. The test now accounts for both intervals. A coarse monotonic timer also hid scheduler jitter. Repeating the experiment with both participants on the same high-resolution clock exposed the delay. We then tested a separate scoring process under delay, child failure and pause. The exit times and startup penalty informed our final choice.
 
