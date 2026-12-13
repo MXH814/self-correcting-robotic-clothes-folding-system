@@ -201,6 +201,8 @@ class Engine:
                     self._revoked.add((r.t.owner, session))
                 if r.accepted is None or previously_accepted is r.accepted:
                     r.drive()
+                if session and r.t.session != session:
+                    self._revoked.add((r.t.owner, session))
             except sqlite3.Error:
                 r.storage_failed()
             except (ConnectionError, OSError, TimeoutError):

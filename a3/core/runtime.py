@@ -717,6 +717,14 @@ class Runtime:
 
     def _dispatch(self):
         order = self.accepted
+        # Commit an intent to send while cancellation still wins. If storage
+        # became read-only after ORDER_ACCEPTED, failure here must precede IO.
+        # This event alone is never evidence of delivery or grounds for retry.
+        self.log("DISPATCH_PREPARED", command_id=order["command_id"],
+                 decision_id=order["decision_id"])
+        self.watchdog()
+        if self.accepted is not order:
+            return
         op, now = order["operation"], self.clock()
         state, authority = {"NORMAL": ("RUNNING", "AUTO"), "ADJUST": ("ASSISTING", "MANUAL"),
                             "RECOVERY": ("RECOVERING", "AUTO")}[op]
