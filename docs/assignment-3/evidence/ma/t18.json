@@ -1,0 +1,54 @@
+{
+  "schema": "a3-t18/1",
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "scope": "asynchronous hold policy, event start to finding or cancellation, no UI or SDK",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13980HX",
+  "os": "Windows",
+  "python": "3.9.13",
+  "sqlite": "3.37.2",
+  "sqlite_sync": "FULL",
+  "clock": "time.perf_counter",
+  "resolution_s": 1e-07,
+  "model": "fixture-distance/1 + controlled delays",
+  "camera": "none, scalar fixture",
+  "history": 1,
+  "gpu": null,
+  "network": null,
+  "concurrency": "one control loop and one scorer",
+  "scheduler": "event_or_deadline",
+  "poll_interval_s": 0.002,
+  "regular_tasks": 20,
+  "injected_tasks": 4,
+  "decisions": 128,
+  "statuses": {
+    "FINDING": 122,
+    "STALE_AT_INFERENCE": 1,
+    "STALE_RESULT": 1,
+    "STALE_AT_DISPATCH": 1,
+    "DECISION_TIMEOUT": 3
+  },
+  "unusable": 6,
+  "deadline_target_ms": 2000,
+  "timeout_observed_ms": [
+    2011.9341,
+    2005.3965,
+    2004.2281
+  ],
+  "timeout_origin": "worker submission after durable decision-start event",
+  "worst_timeout_overshoot_ms": 11.9341,
+  "quantiles": "nearest rank, all decisions including failures",
+  "decision_timing": {
+    "p50_ms": 5.1343,
+    "p95_ms": 29.0362
+  },
+  "scored_dispatch_count": 40,
+  "max_scored_dispatch_age_ms": 111.577,
+  "fixture_halt_only": {
+    "n": 25,
+    "max_ms": 115.7904,
+    "p50_ms": 103.9096,
+    "p95_ms": 115.17
+  },
+  "injected_case_motion_count": 0
+}

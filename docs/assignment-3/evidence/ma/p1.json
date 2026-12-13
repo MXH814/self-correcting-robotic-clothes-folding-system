@@ -1,0 +1,165 @@
+{
+  "schema": "a3-p1/1",
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "cases": [
+    {
+      "case": "duplicate_start",
+      "expected": 1,
+      "acceptance_only": 1,
+      "guarded": 1,
+      "early_takeover": false,
+      "state": "RECOVERING",
+      "stop": "NOT_REQUESTED",
+      "attempts": 1,
+      "check": "DUPLICATE",
+      "passed": true
+    },
+    {
+      "case": "key_payload_conflict",
+      "expected": 1,
+      "acceptance_only": 1,
+      "guarded": 1,
+      "early_takeover": false,
+      "state": "RECOVERING",
+      "stop": "NOT_REQUESTED",
+      "attempts": 1,
+      "check": "IDEMPOTENCY_CONFLICT",
+      "passed": true
+    },
+    {
+      "case": "paused_after_commit",
+      "expected": 0,
+      "acceptance_only": 1,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "PAUSED",
+      "stop": "CONFIRMED",
+      "attempts": 1,
+      "check": "USER_PAUSE",
+      "passed": true
+    },
+    {
+      "case": "terminated_then_late",
+      "expected": 1,
+      "acceptance_only": 1,
+      "guarded": 1,
+      "early_takeover": false,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "attempts": 1,
+      "check": "OLD_GENERATION",
+      "passed": true
+    },
+    {
+      "case": "old_rest",
+      "expected": 0,
+      "acceptance_only": 0,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 0,
+      "check": "OLD_GENERATION",
+      "passed": true
+    },
+    {
+      "case": "still_moving",
+      "expected": 0,
+      "acceptance_only": 0,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 0,
+      "check": "REST_MOTION",
+      "passed": true
+    },
+    {
+      "case": "queue_not_empty",
+      "expected": 0,
+      "acceptance_only": 0,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 0,
+      "check": "REST_QUEUE_OR_BARRIER",
+      "passed": true
+    },
+    {
+      "case": "ack_only",
+      "expected": 0,
+      "acceptance_only": 0,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 0,
+      "check": "HALT_ACK",
+      "passed": true
+    },
+    {
+      "case": "reconnected_after_commit",
+      "expected": 0,
+      "acceptance_only": 1,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 1,
+      "check": "ADAPTER_DISCONNECTED",
+      "passed": true
+    },
+    {
+      "case": "journal_failed_after_commit",
+      "expected": 0,
+      "acceptance_only": 1,
+      "guarded": 0,
+      "early_takeover": false,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 1,
+      "check": "WRITE_FAILED",
+      "passed": true
+    }
+  ],
+  "scope": "deterministic branch coverage, no failure probabilities or SDK dispatches",
+  "comparator": "read the identical accepted command IDs once, without any send capability",
+  "acceptance_only_excess": 3,
+  "guarded_excess": 0,
+  "early_takeovers": 0,
+  "timing_scope": "perf_counter_ns around SQLite append including commit, paired synthetic A",
+  "journal_timings": {
+    "disk_dispatch_prepared": {
+      "n": 102,
+      "p50_ms": 2.1984,
+      "p95_ms": 3.2101
+    },
+    "disk_order_accepted": {
+      "n": 102,
+      "p50_ms": 2.1801,
+      "p95_ms": 2.9978
+    },
+    "disk_order_sent": {
+      "n": 102,
+      "p50_ms": 2.079,
+      "p95_ms": 3.1443
+    },
+    "memory_dispatch_prepared": {
+      "n": 102,
+      "p50_ms": 0.0612,
+      "p95_ms": 0.0898
+    },
+    "memory_order_accepted": {
+      "n": 102,
+      "p50_ms": 0.0597,
+      "p95_ms": 0.0812
+    },
+    "memory_order_sent": {
+      "n": 102,
+      "p50_ms": 0.0655,
+      "p95_ms": 0.1115
+    }
+  }
+}

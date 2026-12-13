@@ -1,0 +1,46 @@
+{
+  "schema": "a3-p2-bridge/1",
+  "source": "synthetic",
+  "evidence_mode": "geometry_diagnostic",
+  "scope": "five archived RGB frames inside a software fixture, no execution or ground truth",
+  "trial_id": "b5e90454-5cda-4cc0-8ec2-5606971bdf38",
+  "event_sequence": 166,
+  "observation_id": "89194610-e9df-4a17-955e-98986e266d1c",
+  "frame_ids": [
+    "977",
+    "980",
+    "983",
+    "986",
+    "989"
+  ],
+  "sim_time_s": 11.483333932235837,
+  "physics": {
+    "frame_id": "physics-step-690",
+    "observation_id": "f9c99bc5-c5c1-484c-82f5-552a3b047f8c",
+    "observed_sim_s": 11.500000599771738,
+    "status": "HELD",
+    "provenance": "privileged_sim_material_patch"
+  },
+  "results": [
+    {
+      "method": "fiper-rnd-oe-resnet18-adaptation/1",
+      "score": 1.0516022324562073,
+      "threshold": 1.2066080808639525,
+      "status": "NORMAL",
+      "state": "RUNNING",
+      "reason": null,
+      "attempted": 0,
+      "dispatched": 0
+    },
+    {
+      "method": "phase-centroid-rms/1",
+      "score": 0.2242378848819649,
+      "threshold": 0.2227930002328775,
+      "status": "ANOMALY",
+      "state": "WAITING_ASSISTANCE",
+      "reason": "CONFLICT_OR_HOLD_UNCONFIRMED",
+      "attempted": 0,
+      "dispatched": 0
+    }
+  ]
+}

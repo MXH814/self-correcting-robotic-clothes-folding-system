@@ -6,6 +6,8 @@
 
 ## 直接试用
 
+**2026-12-14 马侧实现**　用 `python -m a3.run` 运行完整软件场景。接线前先核对[共享任务样例](evidence/ma/handoff-B.json)与[实现提案](evidence/ma/handoff.md)。新增只读 OBSERVE 请求、阶段与持有映射 phase_rules、设备会话和 UI 重绑，仍待胡、张确认。此处原有片段保留最小语义，不能作为直接派发凭据。
+
 在仓库根目录运行，Python 3.9+，不安装新包。带参数时每行一个 JSON。可在自己的测试中导入 `examples()`，或通过子进程读取标准输出。
 
 ```powershell

@@ -6,6 +6,8 @@
 
 ## 独立开工
 
+**2026-12-14 首次交接**　[运行与成果索引](evidence/ma/README.md)已包含可执行核心、[同一任务的 17 条消息](evidence/ma/handoff-B.json)、[联调字段](evidence/ma/handoff.md)和[英文材料](evidence/ma/report.md)。从仓库根目录运行 `python -m a3.run` 即可验证 A–F。下方的 starter 保留作最小格式样例。
+
 在仓库根目录运行 `python docs/assignment-3/starter.py --part core`。优先看 [工作流](../../research_tools/detection_recovery.py)、[方法替换测试](../../tests/test_detector_substitution.py)、[授权顺序测试](../../tests/test_official_pre_adapter.py)、[已存 B 日志](../research/zhangmingbo/pre-abc-evidence-20261109/B/pre-demo-events.jsonl)。保留旧诊断路径作为对照。准备 FakeClock、FakeAdapter、固定输入与最小命令行驱动。实验数据缺失时先验证规则和失败处置，不用等待 GPU。
 
 ## 按产物拆任务

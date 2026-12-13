@@ -1,0 +1,216 @@
+{
+  "schema": "a3-p2-replay/1",
+  "scope": "fixed recorded histories, not independent trials or T18",
+  "device": "cpu",
+  "threads": 1,
+  "python": "3.9.13",
+  "torch": "2.8.0+cpu",
+  "numpy": "2.0.2",
+  "pillow": "11.3.0",
+  "sources": [
+    {
+      "trial_id": "eff5d921-804f-4aeb-b1cb-2fe6d462ee23",
+      "use": "fit",
+      "sha256": "739bb464b88a2c7d3406517bb13b60b71fea09d7e8d42ef569c41718db782263",
+      "frames": 468
+    },
+    {
+      "trial_id": "a4d9c33f-d5e9-40d2-985d-0b06f5f3a61e",
+      "use": "calibration",
+      "sha256": "90033b613dda257bca4264c49d0b2d5617219693dad9333cc86b1486e4d440ba",
+      "frames": 466
+    },
+    {
+      "trial_id": "c9eb5255-24f9-451e-88c1-837a1842b73a",
+      "use": "calibration",
+      "sha256": "ecb66eac8d213d65784526e492756fe5c0749e4c98d726c49a85452a1fc2a6d6",
+      "frames": 467
+    },
+    {
+      "trial_id": "94f7069b-ac87-4db6-8c6b-858e3dc3c795",
+      "use": "calibration",
+      "sha256": "0b728836ccba2537f207a9c0aa6f37825c83571e14680d388e9cbbd7ca65b43b",
+      "frames": 466
+    },
+    {
+      "trial_id": "045e146f-ce0e-4a74-8dae-9af37eeab272",
+      "use": "calibration",
+      "sha256": "f36a82e749584811ee03e1bdbbe79bc8ff6626cba08b47c10fac1bf3d0e42407",
+      "frames": 467
+    },
+    {
+      "trial_id": "db18b274-f2e2-4cf2-9962-856a8364aad7",
+      "use": "development_replay",
+      "sha256": "56f0c5f195eb422711740b85dcd404d18b9e856fc5cc133a00f74c92ec64d418",
+      "frames": 465
+    },
+    {
+      "trial_id": "b5e90454-5cda-4cc0-8ec2-5606971bdf38",
+      "use": "development_replay",
+      "sha256": "a68d0789e9420f3248867f944ce2dd5197bfaadbaaee904144f9c9dd2e258fa0",
+      "frames": 493
+    }
+  ],
+  "methods": [
+    {
+      "method": "fiper-rnd-oe-resnet18-adaptation/1",
+      "calibration": "b9df07d40a29968947949a7a202e89b31d1fb37771fb4c2ff5094fc73ff3eb1b",
+      "context": "pre-observation-context/1#sha256=1d1647b37737a31c865659e5fab23eaa2ecde0739f950d07bd4b33c737f26a75",
+      "encoder": "resnet18-imagenet1k-v1-pil-resize256-centercrop224/1#sha256=f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "dimensions": 512,
+      "window": 5,
+      "phase_thresholds": {
+        "LEFT_SLEEVE_HOLD": 1.2066080808639525,
+        "RIGHT_SLEEVE_HOLD": 1.311397171020508
+      },
+      "max_gap_s": 0.25,
+      "direction": "above",
+      "synthetic_only": false
+    },
+    {
+      "method": "phase-centroid-rms/1",
+      "calibration": "ef50eb37feb3111bcc5cbddfb33752f55a3a9e75131793274154e2c93edc6d9b",
+      "context": "pre-observation-context/1#sha256=1d1647b37737a31c865659e5fab23eaa2ecde0739f950d07bd4b33c737f26a75",
+      "encoder": "resnet18-imagenet1k-v1-pil-resize256-centercrop224/1#sha256=f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "dimensions": 512,
+      "window": 5,
+      "phase_thresholds": {
+        "LEFT_SLEEVE_HOLD": 0.2227930002328775,
+        "RIGHT_SLEEVE_HOLD": 0.24891136199958344
+      },
+      "max_gap_s": 0.25,
+      "direction": "above",
+      "synthetic_only": false
+    }
+  ],
+  "calibration_maxima": [
+    {
+      "LEFT_SLEEVE_HOLD": 0.21882474196669413,
+      "RIGHT_SLEEVE_HOLD": 0.23209725545525367
+    },
+    {
+      "LEFT_SLEEVE_HOLD": 0.22040654425754974,
+      "RIGHT_SLEEVE_HOLD": 0.24891136199958344
+    },
+    {
+      "LEFT_SLEEVE_HOLD": 0.2227930002328775,
+      "RIGHT_SLEEVE_HOLD": 0.23172494377860997
+    },
+    {
+      "LEFT_SLEEVE_HOLD": 0.2179751485471268,
+      "RIGHT_SLEEVE_HOLD": 0.24031173677641754
+    }
+  ],
+  "results": {
+    "db18b274-f2e2-4cf2-9962-856a8364aad7": {
+      "by_method": {
+        "fiper-rnd-oe-resnet18-adaptation/1": {
+          "counts": {
+            "UNSUPPORTED_PHASE": 405,
+            "WINDOW_WARMUP": 8,
+            "NORMAL": 52
+          },
+          "main_alarm_sim_s": [],
+          "observations": 465,
+          "supported": 60,
+          "scoring_only": {
+            "p50_ms": 5.8728,
+            "p95_ms": 8.8284
+          },
+          "predictions_sha256": "43a4a1f95ffd50b69bd192e403b94c4aae989b8cec475f0b375c980df6275ec1",
+          "max_absolute_reference_delta": 2.6226043701171875e-06
+        },
+        "phase-centroid-rms/1": {
+          "counts": {
+            "UNSUPPORTED_PHASE": 405,
+            "WINDOW_WARMUP": 8,
+            "NORMAL": 52
+          },
+          "main_alarm_sim_s": [],
+          "observations": 465,
+          "supported": 60,
+          "scoring_only": {
+            "p50_ms": 0.0048,
+            "p95_ms": 0.0067
+          },
+          "predictions_sha256": "81933c22f9768c4cc3bf202c9e1302e5e055c17b6ba3e15aaa8d3dd1da3d6035",
+          "max_absolute_reference_delta": null
+        }
+      },
+      "disagreements": []
+    },
+    "b5e90454-5cda-4cc0-8ec2-5606971bdf38": {
+      "by_method": {
+        "fiper-rnd-oe-resnet18-adaptation/1": {
+          "counts": {
+            "UNSUPPORTED_PHASE": 405,
+            "WINDOW_WARMUP": 12,
+            "NORMAL": 70,
+            "ANOMALY": 5,
+            "refresh_ANOMALY": 1
+          },
+          "main_alarm_sim_s": [
+            7.033334,
+            7.083334,
+            7.133334,
+            7.183334,
+            7.233334
+          ],
+          "observations": 493,
+          "supported": 88,
+          "scoring_only": {
+            "p50_ms": 5.5278,
+            "p95_ms": 7.7651
+          },
+          "predictions_sha256": "1ffaac0e7bd266bd1e1a32f4f8465607b1f9a73205c123dc6a12866798431bf9",
+          "max_absolute_reference_delta": 2.1457672119140625e-06
+        },
+        "phase-centroid-rms/1": {
+          "counts": {
+            "UNSUPPORTED_PHASE": 405,
+            "WINDOW_WARMUP": 12,
+            "NORMAL": 69,
+            "ANOMALY": 6,
+            "refresh_ANOMALY": 1
+          },
+          "main_alarm_sim_s": [
+            7.033334,
+            7.083334,
+            7.133334,
+            7.183334,
+            7.233334,
+            11.483334
+          ],
+          "observations": 493,
+          "supported": 88,
+          "scoring_only": {
+            "p50_ms": 0.0045,
+            "p95_ms": 0.0073
+          },
+          "predictions_sha256": "9385930f4cb2755b90bff984f5a8864e6969160f8446a42b94c2b4adde75acc2",
+          "max_absolute_reference_delta": null
+        }
+      },
+      "disagreements": [
+        {
+          "observation_id": "89194610-e9df-4a17-955e-98986e266d1c",
+          "frame": "989",
+          "sim_time_s": 11.483333932235837,
+          "phase": "LEFT_SLEEVE_HOLD",
+          "methods": {
+            "fiper-rnd-oe-resnet18-adaptation/1": {
+              "status": "NORMAL",
+              "score": 1.0516022324562073,
+              "threshold": 1.2066080808639525
+            },
+            "phase-centroid-rms/1": {
+              "status": "ANOMALY",
+              "score": 0.2242378848819649,
+              "threshold": 0.2227930002328775
+            }
+          }
+        }
+      ]
+    }
+  }
+}
