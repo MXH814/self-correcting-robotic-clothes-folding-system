@@ -19,6 +19,15 @@ class Bench(Lab):
         self.a.mutate_observation = self.inject
         self.gate = create_adapter(dict(mode="synthetic", clock=self.clock, sink=self.a))
 
+        self.feedback = []
+        poll = self.gate.poll
+
+        def record_poll(timeout_ms=0):
+            batch = poll(timeout_ms)
+            self.feedback.extend(deepcopy([m for m in batch if m["event"] != "HEARTBEAT"]))
+            return batch
+
+        self.gate.poll = record_poll
         self.user = HOUSEHOLD.copy()
         self.inputs, self.views, self._previous = [], [], None
         self.e = Engine(self.gate, clock=self.clock, inline=True)
@@ -73,6 +82,7 @@ def scenario(case):
         require(len(x.gate.trials) == 1, x.gate.trials)
         return dict(source="synthetic", evaluation_eligible=False, case=case,
                     trials=x.gate.trials, transitions=x.views, orders=x.a.sent, audit=x.gate.audit,
+                    feedback=x.feedback,
                     operations=[o["operation"] for o in x.a.executed], final=x.view())
 
 
@@ -144,4 +154,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

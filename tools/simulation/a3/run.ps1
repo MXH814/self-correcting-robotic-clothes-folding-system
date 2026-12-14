@@ -22,5 +22,3 @@ try {
     @{gpu=$gpu;commit=$sha;batch=$Batch;elapsed_s=$watch.Elapsed.TotalSeconds;utc=[DateTime]::UtcNow.ToString("o")} |
         ConvertTo-Json | Set-Content -Encoding utf8 "$Out\launch.json"
 }
-
-

@@ -41,7 +41,7 @@ class Evidence(unittest.TestCase):
         self.assertFalse(x.a.executed)
 
     def test_target_and_identity(self):
-        for k,v in (("proposal_ref","unregistered"), ("decision_id",""), ("authorization_id",""),
+        for k,v in (("target_xyz",[1,2,3]), ("proposal_ref","unregistered"), ("decision_id",""), ("authorization_id",""),
                     ("valid_until_wall_s",0.), ("clock_domain","elsewhere"), ("stage","END"),
                     ("duration_sim_s",12), ("observation_id","old"), ("proof_id","old"),
                     ("task_id","other"), ("profile_version","other"), ("control_generation",999)):
@@ -94,6 +94,25 @@ class Evidence(unittest.TestCase):
             x.wait("RUNNING")
             self.assertLessEqual(x.view()["remaining"]["active_sim_s"], before["active_sim_s"])
             x.wait("COMPLETED", "CONFIRMED")
+
+    def test_input_invalidated_after_observation(self):
+        x = self.pending()
+        x.gate.observed["inside_workspace"] = False
+        x.gate.poll()
+        self.assertFalse(x.a.executed)
+
+    def test_dispatch_order_and_read_only_status(self):
+        r = scenario("A")
+        events = r["feedback"]
+        for order in r["orders"]:
+            if order["operation"] == "NORMAL":
+                obs = next(e["observation"] for e in events if e["event"] == "OBSERVATION"
+                           and e["observation"]["observation_id"] == order["observation_id"])
+                log = [a for a in r["audit"] if a["command_id"] == order["command_id"]]
+                self.assertEqual([a["kind"] for a in log], ["RECEIVE","DISPATCH_SYNTHETIC","FINISH"])
+                self.assertLessEqual(obs["capture_wall_monotonic_s"], log[0]["wall_s"])
+                self.assertLessEqual(log[1]["wall_s"], order["valid_until_wall_s"])
+        self.assertEqual(r["final"]["result"]["quality"],"NOT_ASSESSED")
 
     def test_terminate_recovery(self):
         with Bench("B") as x:

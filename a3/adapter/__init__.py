@@ -6,7 +6,7 @@ from time import monotonic
 from uuid import uuid4
 
 from a3.core.fixtures import FakeAdapter
-from a3.core.guards import SCHEMA, Profile, fresh, observation_error, proposal_error, rest_error, text_id
+from a3.core.guards import SCHEMA, Profile, fresh, observation_error, proposal_error, rest_error, scene_error, text_id
 
 
 def create_adapter(config):
@@ -64,6 +64,7 @@ class Gate:
         self.seen, self.grants, self.recoveries = set(), set(), set()
         self.seq = self.generation = -1
         self.pending = self.active = self.halt = self.observed = self.proof = None
+        self.read = None
         self.task = self.last = None
         self.require_proof = True
         self.closed = False
@@ -88,6 +89,7 @@ class Gate:
             if item:
                 self.log("REVOKE", item)
         self.pending = self.active = self.observed = self.proof = None
+        self.read = None
         self.require_proof = True
 
     def send(self, order):
@@ -119,7 +121,7 @@ class Gate:
                 return
             if gen != self.generation or o.get("profile_version") != self.caps["profile_version"]:
                 return self.reject(o, "VERSION_OR_GENERATION")
-            if self.halt or self.pending or self.active or (self.require_proof and not self.proof):
+            if self.halt or self.pending or self.active or self.read or (self.require_proof and not self.proof):
                 return self.reject(o, "BARRIER_OR_BUSY")
             if op == "OBSERVE":
                 purpose, tid = o.get("purpose"), o["task_id"]
@@ -132,6 +134,7 @@ class Gate:
                     self.task = tid
                     self.trials.setdefault(tid, uuid4().hex)
                 self.observed = None
+                self.read = cmd
                 self.sink.send(o)
                 return
             issue = self.check(o)
@@ -145,6 +148,19 @@ class Gate:
         if not self.task or o["task_id"] != self.task or o["control_generation"] != self.generation:
             return "TASK_OR_GENERATION"
         t, auth, op = self.clock(), o.get("authorization_id"), o.get("operation")
+        allowed = {"command_id", "control_generation", "task_id", "sequence_no", "source",
+                   "schema_version", "device_session", "operation", "profile_version", "stage",
+                   "observation_id", "decision_id", "clock_domain", "phase", "proposal_ref",
+                   "capture_wall_monotonic_s", "valid_until_wall_s", "authorization_id",
+                   "proof_id", "duration_sim_s", "max_wall_s"}
+        if op == "RECOVERY":
+            allowed.update(("attempt", "recovery_request_id", "policy", "conditional_full_task_success"))
+            if o.get("policy") != "fixed_diagnostic" or o.get("attempt") != 1:
+                return "UNSUPPORTED_RECOVERY"
+        if op == "ADJUST":
+            allowed.add("adjustment_id")
+        if not o.keys() <= allowed:
+            return "UNKNOWN_FIELD"
         if not text_id(auth) or auth in self.grants or not text_id(o.get("decision_id")):
             return "INVALID_AUTHORIZATION"
         if op == "RECOVERY" and (not text_id(o.get("recovery_request_id"))
@@ -157,7 +173,8 @@ class Gate:
         if o.get("proof_id") != (self.proof[0] if self.proof else None):
             return "PROOF_MISMATCH"
         obs = self.observed
-        if not obs or observation_error(obs, self.caps, t) or obs.get("input_error"):
+        if (not obs or observation_error(obs, self.caps, t) or obs.get("input_error")
+                or scene_error(obs, Profile())):
             return "NO_FRESH_OBSERVATION"
         if any(o.get(k) != obs[k] for k in ("observation_id", "phase", "stage", "profile_version",
                                             "clock_domain", "capture_wall_monotonic_s")):
@@ -185,7 +202,11 @@ class Gate:
                 if issue:
                     self.reject(o, issue)
                 else:
+                    count = len(self.sink.executed)
                     self.sink.send(o)
+                    if len(self.sink.executed) != count + 1:
+                        self.revoke()
+                        raise ConnectionError("SINK_DID_NOT_ACCEPT")
                     self.grants.add(o["authorization_id"])
                     if o["operation"] == "RECOVERY":
                         self.recoveries.add(o["recovery_request_id"])
@@ -200,7 +221,9 @@ class Gate:
                         if not rest_error(m, self.halt, self.caps, now):
                             self.proof = m["stop_request_id"], m["samples"][-1]["wall_s"]
                             self.halt = None
-                    elif event == "OBSERVATION" and not self.halt and m["task_id"] == self.task:
+                    elif (event == "OBSERVATION" and not self.halt and m["task_id"] == self.task
+                          and cmd == self.read):
+                        self.read = None
                         self.observed = deepcopy(m["observation"])
                     elif event == "SEGMENT_FINISHED" and self.active and cmd == self.last:
                         self.log("FINISH", self.active)

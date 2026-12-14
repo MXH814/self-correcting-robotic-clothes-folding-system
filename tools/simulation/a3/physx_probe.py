@@ -113,5 +113,3 @@ except Exception:
     raise
 finally:
     app.shutdown()
-
-
