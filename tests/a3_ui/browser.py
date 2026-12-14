@@ -1,0 +1,234 @@
+"""Optional browser acceptance and T13 local-clock measurements. Run from repo root."""
+import argparse
+import json
+import math
+import platform
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from a3.core import Engine
+from a3.core.fixtures import FakeAdapter, REVIEWER
+from a3.gateway.server import Gateway
+import time
+
+
+@contextmanager
+def station(browser, case):
+    adapter = FakeAdapter(time.monotonic, case)
+    with Engine(adapter, clock=time.monotonic, inline=True) as engine, Gateway(engine) as server:
+        engine.start(.05)
+        worker = threading.Thread(target=server.serve_forever, args=(.05,), daemon=True)
+        worker.start()
+        page = browser.new_page(viewport={"width": 1280, "height": 860})
+        errors, traffic = [], []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.on("request", lambda r: traffic.append((r.method, r.url.split("#")[0])))
+        page.set_default_timeout(6500)
+        # Observe click, receipt body and the first painted view with the matching request.
+        page.add_init_script("""
+          window.samples = [];
+          let start;
+          document.addEventListener('click', e=>{
+            if (e.target.closest('#actions button')) start = performance.now();
+          },true);
+          const original = Response.prototype.json;
+          Response.prototype.json = async function() {
+            const packet = await original.call(this);
+            if (this.url.endsWith('/intents') && packet.disposition === 'QUEUED') {
+              samples.push({id:packet.request_id,start,ack_ms:performance.now()-start});
+            }
+            return packet;
+          };
+          new MutationObserver(()=>{
+            const row = samples.at(-1);
+            if (!row || row.seen || !document.querySelector('#ids')?.textContent.includes(row.id)) return;
+            row.seen = true;
+            row.state = document.querySelector('#state').textContent;
+            requestAnimationFrame(()=>requestAnimationFrame(()=>row.visible_ms = performance.now()-row.start));
+          }).observe(document,{subtree:true,childList:true});
+        """)
+        keys = list(server.keys)
+        try:
+            page.goto(server.origin+"/#"+keys[0])
+            button(page, "START")
+            yield page, adapter, engine, traffic, server, keys
+            assert not errors, errors
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        except Exception:
+            print(page.locator("body").inner_text(), errors)
+            raise
+        finally:
+            page.close()
+            server.shutdown()
+            worker.join()
+
+
+def button(p, name):
+    p.wait_for_selector("#"+name+":enabled")
+
+
+def click(p, name):
+    button(p, name)
+    p.click("#"+name)
+
+
+def start(p):
+    p.check("#prepared")
+    click(p, "START")
+
+
+def state(p, text):
+    p.wait_for_function("s=>document.querySelector('#state').textContent===s", arg=text)
+
+
+def test_browser(browser, folder):
+    for case in "ABCD":
+        with station(browser, case) as (p, a, engine, traffic, server, keys):
+            if case == "A":
+                p.set_viewport_size({"width":390,"height":844})
+                click(p, "START")
+                p.wait_for_selector("#hint:text('准备检查未通过')")
+                assert "未创建" in p.text_content("#ids")
+                assert not a.executed
+            start(p)
+            if case == "A":
+                click(p, "PAUSE")
+                button(p, "RESUME")
+                p.reload()
+                button(p, "RESUME")
+                click(p, "RESUME")
+                click(p, "TERMINATE")
+                state(p, "任务已终止")
+                assert sum(r[1].endswith("/intents") for r in traffic) == 5
+                p.goto(server.origin+"/#"+keys[1])
+                p.wait_for_selector("#maint:visible")
+                assert not p.is_visible("#console")
+                print("browser A OK")
+                continue
+            if case == "B":
+                state(p, "正在尝试恢复")
+                if folder:
+                    p.screenshot(path=str(folder/"recover.png"))
+                state(p, "折叠流程已完成")
+                assert "重新夹稳" in p.inner_text("#summary") and "未评估" in p.inner_text("#summary")
+                quality = "FAIL"
+            if case == "C":
+                state(p, "等待协助")
+                assert p.is_disabled("#TAKE_CONTROL")
+                if folder:
+                    p.screenshot(path=str(folder/"lock.png"))
+                state(p, "任务失败")
+                assert "超时" in p.inner_text("#hint") and not a.executed
+                quality = "PASS"
+            if case == "D":
+                click(p, "PAUSE")
+                click(p, "ASK_HELP")
+                for i in range(2):
+                    click(p, "TAKE_CONTROL")
+                    click(p, "ADJUST")
+                    click(p, "RETURN")
+                    assert not p.is_visible("#ADJUST") or p.is_disabled("#ADJUST")
+                    if i == 0:
+                        button(p, "TAKE_CONTROL")
+                        assert "重新接管" in p.inner_text("#hint")
+                        if folder:
+                            p.screenshot(path=str(folder/"return.png"),full_page=True)
+                state(p, "折叠流程已完成")
+                assert a.adjustments == 2
+                quality = "PASS"
+            task = p.evaluate("view.task_id")
+            # Offline annotator, deliberately inaccessible to the browser.
+            engine.append_evaluation(REVIEWER, task, quality=quality, reason="FIXTURE", evidence_ref="test")
+            click(p, "inspect")
+            p.wait_for_selector("#record:visible")
+            scores = p.inner_text("#scores")
+            assert ("不合格" if case == "B" else "合格") in scores
+            assert "否" == p.locator("#scores dd").last.inner_text()
+            assert ("任务失败" if case == "C" else "折叠流程已完成") in scores
+            before = len(traffic), len(a.sent)
+            p.locator("#seek").press("End")
+            p.select_option("#jump", "1")
+            p.wait_for_timeout(1100)
+            assert len(traffic) == before[0], traffic[before[0]:]
+            # C can independently re-issue HALT after heartbeat expiry, even without HTTP.
+            extra = [o["operation"] for o in a.sent[before[1]:]]
+            assert not extra or (case == "C" and set(extra) == {"HALT"}), extra
+            if extra:
+                print("autonomous controller after C", extra)
+            if case == "B":
+                p.click("#archive summary")
+                p.wait_for_selector("video[src^='blob:']")
+                p.evaluate("async ()=>{const v=document.querySelector('video'); v.muted=true; await v.play(); v.currentTime=15.25;}")
+                p.wait_for_function("()=>document.querySelector('video').currentTime>15.5")
+                assert abs(p.evaluate("document.querySelector('video').duration")-50.7)<0.1
+                assert not any(m=="POST" for m,_ in traffic[before[0]:])
+            with p.expect_download() as handle:
+                click(p,"download")
+            raw = handle.value.path().read_text()
+            assert task not in raw and "request_id" not in raw and "device_session" not in raw
+            if case == "D":
+                click(p,"live")
+                start(p)
+                click(p,"PAUSE")
+                button(p,"RESUME")
+                p.context.set_offline(True)
+                p.wait_for_selector("#banner:text('冻结')")
+                assert p.is_disabled("#RESUME")
+                p.context.set_offline(False)
+                p.wait_for_timeout(5300)
+                p.goto(server.origin+"/#"+keys[0])
+                click(p,"bind")
+                button(p,"RESUME")
+                state(p,"任务已暂停")
+                click(p,"TERMINATE")
+                state(p,"任务已终止")
+        print("browser",case,"OK")
+
+
+def timings(browser, n):
+    with station(browser,"A") as (p, a, engine, traffic, server, keys):
+        labels = []
+        for _ in range(n):
+            start(p)
+            labels.append("START")
+            for action in ("PAUSE","ASK_HELP","TAKE_CONTROL","TERMINATE"):
+                click(p,action)
+                labels.append(action)
+            button(p,"START")
+            state(p,"任务已终止")
+        p.wait_for_function("()=>samples.every(x=>x.visible_ms>0)")
+        rows = p.evaluate("samples")
+        assert len(rows) == 5*n == len({x["id"] for x in rows})
+        expected = {"START":{"正在检查","正在折叠"}, "PAUSE":{"任务已暂停"},
+                    "ASK_HELP":{"等待协助"}, "TAKE_CONTROL":{"人工接管中"}, "TERMINATE":{"任务已终止"}}
+        data = []
+        for action, row in zip(labels,rows):
+            assert row["state"] in expected[action], row
+            data.append([action,row["state"],round(row["ack_ms"],2),round(row["visible_ms"],2)])
+        stats = {name:{str(q):sorted(x[i] for x in data)[math.ceil(len(data)*q/100)-1]
+                       for q in (50,95,100)} for i,name in [(2,"ack_ms"),(3,"visible_ms")]}
+        return dict(browser=browser.version, python=platform.python_version(),os=platform.system(),
+                    source="synthetic",evaluation_eligible=False, n=len(data), stats=stats,
+                    columns=["action","display","ack_ms","visible_ms"],rows=data)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--channel",default="msedge")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--trials", type=int, default=20)
+    args = parser.parse_args()
+    if args.out:
+        args.out.mkdir(parents=True,exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel=args.channel)
+        test_browser(browser,args.out)
+        if args.trials:
+            results = timings(browser,args.trials)
+            print(results["stats"],results["n"])
+            if args.out:
+                (args.out/"timing.json").write_text(json.dumps(results,ensure_ascii=False),encoding="utf8")
+        browser.close()
