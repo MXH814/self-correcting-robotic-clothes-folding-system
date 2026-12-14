@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叠衣工作台 · 第三组</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="bar"><b><span class="logo">折</span> 叠衣工作台</b>
+<nav id="tabs" hidden><button id="live">当前任务</button><button id="past">结果与回放</button></nav>
+<span id="identity">本机连接</span></div></header>
+<main>
+<section id="login" hidden><p class="eyebrow">本地工作站</p><h1>连接工作台</h1>
+<p>请打开启动终端中对应身份的完整链接。重新连接后，先核对原任务，再决定是否绑定。</p></section>
+<section id="maint" hidden><p class="eyebrow">维护视图</p><h1>维护权限</h1>
+<p id="schema"></p><p>本版仅开放接口版本查看。场景与预算配置、模型发布、数据删除均不可用。此身份不能控制家庭任务。</p></section>
+<div id="console" hidden>
+<div class="strip"><strong id="source"></strong><span id="sync"></span></div>
+<div id="banner" role="alert"></div>
+<div id="control" class="layout">
+<section class="focus">
+<p id="step" class="eyebrow"></p>
+<h1 id="state" aria-live="polite">正在连接…</h1>
+<p id="hint"></p>
+<div id="prep" hidden>
+<p>固定桌面 · 双臂 · 单件上衣</p>
+<label><input id="prepared" type="checkbox">我已阅读说明，确认上衣已展开、无打结，台面无杂物。</label>
+</div>
+<div id="actions">
+<button id="START" class="primary">开始折叠</button>
+<button id="CANCEL_START">取消检查</button>
+<button id="PAUSE" class="primary">暂停</button>
+<button id="RESUME">继续折叠</button>
+<button id="ASK_HELP" class="primary">请求协助</button>
+<button id="TAKE_CONTROL" class="primary">接管控制</button>
+<button id="ADJUST" class="primary">调整衣物位置</button>
+<button id="RETURN">归还控制</button>
+<button id="TERMINATE" class="danger">终止任务</button>
+<button id="bind">重新绑定原任务</button>
+</div>
+<p id="receipt" role="status"></p>
+</section>
+<section class="status"><h2>设备与权限</h2><dl id="facts"></dl></section>
+<section class="wide" id="results" hidden><h2>本次结果</h2><dl id="summary" class="grid"></dl></section>
+<section class="wide"><div class="row"><h2>最近事件</h2><button id="inspect">查看本次回放 →</button></div>
+<ol id="events"></ol><details><summary>核对任务和请求</summary><p id="ids"></p></details></section>
+</div>
+<section id="history" hidden>
+<p class="eyebrow">只读回放</p><h1>按任务号查看记录</h1>
+<p>回放不发送操作，也不会维持控制会话。请在任务结束后查看。</p>
+<form id="query"><input id="task" required maxlength="160" aria-label="任务号" placeholder="粘贴任务号"><button class="primary">查询</button></form>
+<p id="notice" role="status"></p>
+<div id="record" hidden>
+<h2 id="original"></h2><dl id="scores" class="grid"></dl>
+<div class="row"><h2>事件时间轴</h2><button id="download">下载脱敏摘要</button></div>
+<input id="seek" type="range" min="0" value="0" aria-label="回放位置">
+<p id="frame"></p>
+<label>跳转至事件 <select id="jump"></select></label>
+<p id="detail"></p>
+</div>
+<details id="archive"><summary>A2 历史仿真录像 · 只读</summary>
+<p>2026 年 11 月 Z3 剪辑。A 正常（2 倍速），B 重抓（15.25 秒起，原速），C 求助（44.20 秒起，原速）。B 的接续依赖仿真几何，C 未证明停稳。本片与上方任务号无关。</p>
+<video controls preload="none" id="video"></video><p id="videoError"></p>
+</details></section>
+</div>
+<footer>第三组　/　Assignment 3　　研究原型 · 请勿用于实体设备 <button id="leave" hidden>退出连接</button></footer>
+</main></body></html>

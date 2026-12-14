@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="620" viewBox="0 0 1250 620" role="img" aria-labelledby="title">
+<title id="title">家庭用户操作与接管状态</title>
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#286559"/></marker>
+ <style>text{font:20px 'Microsoft YaHei',sans-serif;fill:#142d43;text-anchor:middle}.head{font-weight:bold;font-size:26px}.box rect{width:228px;height:66px;fill:#edf6f4;stroke:#286559;rx:5}.edges path{fill:none;stroke:#286559;stroke-width:2;marker-end:url(#arrow)}.note{font-size:17px;fill:#415870}</style>
+</defs>
+<rect width="1250" height="620" fill="white"/>
+<text x="625" y="45" class="head">家庭任务与人工权限</text>
+<g class="box">
+ <rect x="26" y="110"/><rect x="341" y="110"/><rect x="656" y="110"/><rect x="971" y="110"/>
+ <rect x="26" y="283"/><rect x="341" y="283"/><rect x="656" y="283"/><rect x="971" y="283"/>
+ <rect x="26" y="449"/><rect x="341" y="449"/><rect x="656" y="449"/><rect x="971" y="449"/>
+</g>
+<g class="edges">
+ <path d="M254 143H340"/><path d="M569 143H655"/><path d="M884 143H970"/>
+ <path d="M140 176V282"/><path d="M455 176V282"/><path stroke-dasharray="9 7" d="M569 316H655"/><path d="M884 316H970"/>
+ <path d="M1085 349V448"/><path d="M971 482H885"/><path d="M770 449V350"/>
+ <path d="M656 482H570"/><path d="M341 316H255"/>
+ <path stroke-dasharray="2 6" d="M140 449V400H455V350"/>
+</g>
+<text x="140" y="150">准备与检查</text><text x="455" y="150">运行或恢复</text><text x="770" y="150">完成并确认停稳</text><text x="1085" y="150">只读结果与回放</text>
+<text class="note" x="297" y="128">通过</text><text class="note" x="612" y="128">达标</text><text class="note" x="927" y="128">查询</text>
+<text x="140" y="323">操作锁定，核查原因</text><text x="455" y="323">等待停稳，禁止调整</text><text x="770" y="323">待协助，无控制权</text><text x="1085" y="323">人工接管，可调整</text>
+<text x="236" y="231">未就绪，无任务号</text><text x="551" y="231">暂停后求助或异常</text><text x="1152" y="405">归还即撤权</text>
+<text class="note" x="297" y="301">超时失败</text><text class="note" x="612" y="301">已停稳</text><text class="note" x="927" y="301">接管</text>
+<text x="140" y="489">工作站仿真测量</text><text x="455" y="489">通过后继续折叠</text><text x="770" y="489">重新检查工作区</text><text x="1085" y="489">等待新的停稳证明</text>
+<text class="note" x="927" y="468">已停稳</text><text class="note" x="612" y="468">通过</text><text class="note" x="850" y="402">失败，重新接管</text>
+<text class="note" x="625" y="580">实线为已实现的控制流程。虚线为软件替身反馈。点线为待接入测量。回放没有控制出口。</text>
+</svg>
