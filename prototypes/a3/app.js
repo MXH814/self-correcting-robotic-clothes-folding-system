@@ -70,14 +70,24 @@ function results(id,r) {
     ["曾求助",r.help_requested],["人工参与",r.manual],["整件质量",quality[r.quality] || "待验证"],["自主成功",r.autonomous_success]]);
 }
 
+const adjustmentId = "realign";
+function canAdjust(v) {
+  return v.allowed.includes("ADJUST") && Array.isArray(v.adjustments) &&
+    v.adjustments.includes(adjustmentId);
+}
+
 function guidance(v) {
   const reason = reasons[v.reason_code] || "";
   if (v.stop === "UNCONFIRMED") return reason || "停稳未证实。请联系维护人员，勿调整衣物。";
   if (v.stop === "REQUEST_ACCEPTED" || v.stop === "STOPPING")
     return reason+" 仍在确认静止，暂不能接管或调整。";
   if (terminal(v)) return reason || "请分别查看流程、人工参与和整件质量。";
-  if (v.state === "ASSISTING" && !v.allowed.includes("RETURN")) return "正在处理调整，请等待新状态。";
   if (!v.allowed.length && live(v)) return "当前只读。请核对任务号，原会话失联后需重新绑定。";
+  if (v.state === "ASSISTING" && !canAdjust(v)) {
+    if (v.allowed.includes("RETURN")) return "当前设备未授权此操作，无法调整衣物位置。你可以归还控制权。";
+    if (v.allowed.includes("ADJUST")) return "当前设备未授权此操作，无法调整衣物位置。";
+    return "正在处理调整，请等待新状态。";
+  }
   return reason || ({READY:"请先检查台面与衣物。折叠中如需介入，请先暂停。",
     VALIDATING:"检查通过后才会继续，请等待。",RUNNING:"系统正在执行任务。如需人工处理，请先暂停。",
     RECOVERING:"请等待系统复检。",PAUSED:"可继续折叠，或先请求协助再接管。",
@@ -109,8 +119,9 @@ function paint() {
   $("past").disabled = live(v) || awaitingUpdate;
   for (const b of $("actions").children) {
     const bind = b.id === "bind" && !v.allowed.length && ["PAUSED","WAITING_ASSISTANCE"].includes(v.state);
-    const allowed = v.allowed.includes(b.id);
-    b.hidden = !(bind || allowed || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE"));
+    const offered = v.allowed.includes(b.id);
+    const allowed = b.id === "ADJUST" ? canAdjust(v) : offered;
+    b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE"));
     b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
@@ -182,10 +193,11 @@ async function poll() {
 
 async function act(action) {
   if (mode !== "live" || $(action).disabled || $(action).hidden) return;
+  if (action === "ADJUST" && !canAdjust(view)) return;
   if (performance.now()-lastOK > 1500) return freeze("状态已过期。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
   const payload = {START:{profile_version:view.profile_version,prepared:$("prepared").checked},
-    ADJUST:{adjustment_id:"realign"},CANCEL_START:{request_id:view.request_id}}[action] || {};
+    ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
   const data = {request_id:id,idempotency_key:id,action,payload,task_id:initial?null:view.task_id,
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;

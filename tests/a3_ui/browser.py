@@ -101,6 +101,46 @@ def restart_from_completed(p, previous_task):
     assert p.evaluate("view.task_id") != previous_task
 
 
+def test_adjustment_permissions(browser):
+    """Vary only the advertised capabilities. The real controller still accepts realign."""
+    for label, adjustments in (("missing", None), ("empty", []), ("other", ["rotate"]),
+                               ("malformed", "realign"), ("no_permission", ["realign"])):
+        with station(browser, "A") as (p, adapter, engine, traffic, server, keys):
+            def restrict_snapshot(route):
+                response = route.fetch()
+                packet = response.json()
+                view = packet["view"]
+                if view["state"] == "ASSISTING":
+                    if adjustments is None:
+                        view.pop("adjustments", None)
+                    else:
+                        view["adjustments"] = adjustments
+                    if label == "no_permission":
+                        view["allowed"] = [a for a in view["allowed"] if a != "ADJUST"]
+                route.fulfill(response=response, json=packet)
+
+            p.route("**/api/v1/snapshot?*", restrict_snapshot)
+            start(p)
+            click(p, "PAUSE")
+            click(p, "ASK_HELP")
+            click(p, "TAKE_CONTROL")
+            button(p, "RETURN")
+            assert p.is_disabled("#ADJUST"), label
+            assert "无法调整" in p.inner_text("#hint"), label
+            # Even a stale enabled button must not cause an unauthorized POST.
+            before = len(traffic)
+            p.evaluate("""async () => {
+                const adjust = document.querySelector('#ADJUST');
+                adjust.disabled = adjust.hidden = false;
+                await act('ADJUST');
+            }""")
+            click(p, "RETURN")
+            state(p, "折叠流程已完成")
+            assert sum(url.endswith("/intents") for _, url in traffic[before:]) == 1, label
+            assert adapter.adjustments == 0, label
+        print("adjustment", label, "OK")
+
+
 def test_browser(browser, folder):
     for case in "ABCD":
         with station(browser, case) as (p, a, engine, traffic, server, keys):
@@ -154,7 +194,9 @@ def test_browser(browser, folder):
                 click(p, "ASK_HELP")
                 for i in range(2):
                     click(p, "TAKE_CONTROL")
-                    click(p, "ADJUST")
+                    with p.expect_request("**/api/v1/intents") as request:
+                        click(p, "ADJUST")
+                    assert request.value.post_data_json["payload"] == {"adjustment_id": "realign"}
                     click(p, "RETURN")
                     assert not p.is_visible("#ADJUST") or p.is_disabled("#ADJUST")
                     if i == 0:
@@ -250,6 +292,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel)
         test_browser(browser,args.out)
+        test_adjustment_permissions(browser)
         if args.trials:
             results = timings(browser,args.trials)
             print(results["stats"],results["n"])

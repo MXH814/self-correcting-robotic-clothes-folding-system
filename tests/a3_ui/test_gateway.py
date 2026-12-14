@@ -62,8 +62,6 @@ class Boundary(unittest.TestCase):
         self.api("session",{"key":self.home,"role":"MAINTAINER"},422)
         self.api("snapshot",token="invalid",code=401)
         self.api("heartbeat",{},403,origin="https://example.org")
-        self.api("snapshot?after=-1",code=422)
-        self.api("snapshot?after=1&after=2",code=422)
         for field in ("principal","role","source","schema_version","quality"):
             self.api("intents",dict(self.request("PAUSE"),**{field:"override"}),422)
         self.api("intents",self.request("START",profile_version="shirt-1",prepared=1),422)
@@ -77,6 +75,16 @@ class Boundary(unittest.TestCase):
         self.api("intents",{},403,admin)
         self.api("disconnect",{})
         self.api("heartbeat",{},401)
+
+    def test_snapshot_default_cursor_and_strict_query(self):
+        self.lab.start()
+        packet = self.api("snapshot")
+        self.assertTrue(packet["events"])
+        self.assertEqual(packet, self.api("snapshot?after=0"))
+        for query in ("after", "after=", "after=-1", "after=bad", "after=1&after=2",
+                      "task_id=a&task_id=b", "other=1"):
+            with self.subTest(query=query):
+                self.api("snapshot?" + query, code=422)
 
     def test_a_start_duplicate_conflict_and_cursor(self):
         self.send("START",profile_version="shirt-1",prepared=False)

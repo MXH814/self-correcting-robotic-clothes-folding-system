@@ -196,7 +196,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(404, "ARCHIVE_UNAVAILABLE")
             return self.reply(200, ARCHIVE.read_bytes(), "video/mp4")
         if path == "snapshot":
-            args = parse_qs(url.query, keep_blank_values=True, strict_parsing=True, max_num_fields=2)
+            # Python 3.9 treats an empty string as a malformed field in strict mode.
+            args = parse_qs(url.query, keep_blank_values=True, strict_parsing=True,
+                            max_num_fields=2) if url.query else {}
             if set(args) - {"task_id", "after"} or any(len(v) != 1 for v in args.values()):
                 raise ValueError
             after = int(args.get("after", ["0"])[0])

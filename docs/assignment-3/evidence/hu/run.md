@@ -33,6 +33,8 @@ python -m a3.run --serve --case B --port 8031 --db runs/hu-local/demo.sqlite3
 
 ```powershell
 python docs/assignment-3/starter.py --part ui --case D
+# 分别在 Python 3.9 和 3.12 环境中运行下一条命令
+python -S -m unittest tests.a3_ui.test_gateway -v
 python -m unittest discover -s tests/a3_ui -v
 python -m unittest discover -s tests/a3_core
 node --check prototypes/a3/app.js
@@ -52,4 +54,6 @@ python -m a3_ui.combined runs/hu-recheck/combined.json
 - `POST /api/v1/session` 用服务端密钥换短期 Bearer 令牌。只允许同源页面。心跳、提交、重绑和退出分别对应 heartbeat、intents、bind、disconnect。浏览器失联即冻结，不补发旧请求。恢复必须重新登录，原任务失联后由核心裁决绑定，绑定本身不启动动作。
 - 快照约每 250 ms 读取一次。按游标去重，reset 时清空，任务号相同时核对序号和代次。启动拒绝可使无任务快照的序号重新起算。记录与摘要均先走核心所有权检查。回放停止控制轮询与保活。
 - 相同键不同请求、旧代次为 409，字段无效为 422，无效会话为 401，权限拒绝为 403。入队 202 以后的业务失败看快照。C 只有 HALT_ACK 时直接接管为 403。D 首次归还失败码实际为 INSIDE_WORKSPACE_REQUIRED，页面兼容早期样例 RETURN_CHECK_FAILED。
-- 调整只传已约定的 realign。若仿真配置支持其他调整，需马在 view 增加可用调整清单。仿真入口应由马按审核后的配置装配，不能把合成记录改 source 充当仿真。
+- 登录后，`GET /api/v1/snapshot` 与 `?after=0` 等价。缺少等号、重复键、未知字段、空游标或非法游标均返回 422。
+- 页面只支持 `realign`。显示按钮和提交前都要检查 `view.allowed` 包含 `ADJUST`，且 `view.adjustments` 是包含 `realign` 的数组。清单缺失、为空、格式错误或仅含其他调整项时，页面提示无法调整，不发送调整请求。归还控制权单独按 `RETURN` 授权。
+- 仿真入口应由马按审核后的配置装配，不能把合成记录改 source 充当仿真。
