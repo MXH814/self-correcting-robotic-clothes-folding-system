@@ -1,4 +1,4 @@
-"""CPU PhysX, actual UR10e + Shadow assets. No viewport, cloth, policy or GPU requirement."""
+"""CPU PhysX, actual UR10e + Shadow assets. No viewport, cloth or policy."""
 import hashlib
 import json
 import os
@@ -82,12 +82,14 @@ def probe():
         row["dispatch"] = now()
         arms[0].set_dof_position_targets(target, np.array([0], dtype=np.uint32))
         row["halt"] = now()
+        row["stop_request_id"] = "halt-"+str(i)
+        row["stop_scope"] = "no further targets, not an actuator brake"
         # Lock out new targets only. Keep integrating residual motion.
         for _ in range(20 if long_call else 1):
             tick()
             sleep(dt)
         row["returned"] = now()
-        for _ in range(36):
+        while now() - row["halt"] < 1.05:
             tick()
             v = np.concatenate([a.get_dof_velocities().ravel() for a in arms])
             row["samples"].append(dict(wall_s=now(), sim_s=step*dt, max_abs_rad_s=float(abs(v).max()),
@@ -111,4 +113,5 @@ except Exception:
     raise
 finally:
     app.shutdown()
+
 
