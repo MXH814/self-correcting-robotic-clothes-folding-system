@@ -8,7 +8,8 @@ from uuid import uuid4
 
 from .detectors import Finding, Monitor, number
 from .guards import (ACTIVE, SCHEMA, TERMINAL, capabilities_error, fresh, goal_matches,
-                     observation_error, proposal_error, rest_error, scene_error, text_id)
+                     observation_error, proposal_error, rest_error, scene_error,
+                     supports_cancellation_proof, text_id)
 from .state import Budget, Task
 from .worker import score
 
@@ -30,6 +31,7 @@ class Runtime:
         self.budget = Budget(profile)
         self.stop, self.proof_at, self.halt = "UNCONFIRMED", None, None
         self.last_command = self.inflight = self.accepted = None
+        self._unsettled = self._undispatched_ack = None
         self.validation = self.preflight = self.verifying = None
         self.acquisition = self.pending = self.adjustment = None
         self.finishing = self.lost = self.broken = False
@@ -145,12 +147,22 @@ class Runtime:
             self.last_feedback = -1
         self._device_scope = scope
 
-    def _halt(self, reason, *, uncertain=False):
+    def preempt_motion(self, intent):
+        """Fence the last send without committing a terminal user outcome."""
+        reason = {"TERMINATE": "TERMINATED", "PAUSE": "USER_PAUSE"}[intent["action"]]
+        self._halt(reason, trigger_request_id=intent["request_id"])
+
+    def _halt(self, reason, *, uncertain=False, trigger_request_id=None):
         previous = self.pending and self.pending["id"]
         revoked = self.accepted and self.accepted["command_id"]
         self._invalidate()
         self.stop = "UNCONFIRMED" if uncertain else "REQUEST_ACCEPTED"
         order = self._order("HALT", stop_request_id=uid(), last_command_id=self.last_command)
+        self._undispatched_ack = None
+        # A one-slot transport can revoke the most recent send before it
+        # reaches the sink. Keep the preceding ID across timeouts and rechecks.
+        if self._unsettled and supports_cancellation_proof(self.caps):
+            order["previous_command_id"] = self._unsettled["previous_command_id"]
         order["accepted_at"] = self.clock()
         self.halt = order if not uncertain else None
         try:
@@ -163,6 +175,7 @@ class Runtime:
                 self._transition("READY", "ADAPTER_DISCONNECTED")
             self.validation, self.finishing = None, False
         self.log("HALT_REQUESTED", reason=reason, order=order,
+                 trigger_request_id=trigger_request_id or self.t.request_id,
                  cancelled_decision=previous, revoked_command=revoked)
         if self.lost:
             self._reject_pending("ADAPTER_DISCONNECTED")
@@ -242,7 +255,7 @@ class Runtime:
         elif not fresh(self.proof_at, self.clock()):
             self._halt("RENEW_START_PROOF")
 
-    def accept_intent(self, intent, user, session):
+    def accept_intent(self, intent, user, session, *, halted=False):
         t, action = self.t, intent["action"]
         if self.validation and self.request:
             self._finish_request("VALIDATION_CANCELLED", "REJECTED", "CANCELLED")
@@ -259,9 +272,10 @@ class Runtime:
             self.finishing = False
             self.validation = self.preflight = self.verifying = None
             self._transition("TERMINATED", "USER_TERMINATED")
-            self._halt("TERMINATED")
+            if not halted:
+                self._halt("TERMINATED")
         elif action == "PAUSE":
-            self._pause("USER_PAUSE")
+            self._pause("USER_PAUSE", halted=halted)
         elif action == "ASK_HELP":
             self._help("USER_HELP")
         elif action in ("RESUME", "RETURN"):
@@ -291,12 +305,13 @@ class Runtime:
         self.t.assisted = True
         self._transition("ASSISTING", authority="MANUAL")
 
-    def _pause(self, reason):
+    def _pause(self, reason, *, halted=False):
         self.t.saved_state = self.t.state
         self.finishing = False
         self.preflight = self.verifying = None
         self._transition("PAUSED", reason)
-        self._halt(reason)
+        if not halted:
+            self._halt(reason)
 
     def ui_lost(self):
         self.t.session = ""
@@ -341,9 +356,16 @@ class Runtime:
 
     def _rest(self, msg):
         error = rest_error(msg, self.halt, self.caps, self.clock())
+        if msg.get("undispatched_command_id") != self._undispatched_ack:
+            error = "REST_IDENTITY"
         if error:
             self.log("REST_REJECTED", reason=error)
             return
+        if self._undispatched_ack:
+            self.last_command = msg["last_command_id"]
+            if self._unsettled["operation"] == "RECOVERY":
+                self.t.recovery = "UNCONFIRMED"
+        self._unsettled = self._undispatched_ack = None
         self.proof_at = msg["samples"][-1]["wall_s"]
         self.proof = msg["stop_request_id"]
         self.stop, self.halt = "CONFIRMED", None
@@ -447,8 +469,15 @@ class Runtime:
             return
         if (event == "HALT_ACK" and self.halt and self.halt["command_id"] == cmd
                 and msg.get("stop_request_id") == self.halt["stop_request_id"]):
+            if self.stop == "STOPPING":
+                self.log("DUPLICATE_FEEDBACK")
+                return
+            if "undispatched_command_id" in msg and not text_id(msg["undispatched_command_id"]):
+                self.log("INVALID_FEEDBACK")
+                return
             self.stop = "STOPPING"
-            self.log("HALT_ACK", command_id=cmd)
+            self._undispatched_ack = msg.get("undispatched_command_id")
+            self.log("HALT_ACK", command_id=cmd, undispatched_command_id=self._undispatched_ack)
         elif event == "REST_SAMPLES" and self.halt:
             self._rest(msg)
         elif event == "OBSERVATION" and self.acquisition and self.acquisition["command_id"] == cmd:
@@ -473,6 +502,7 @@ class Runtime:
             self.fatal("EXECUTION_UNCERTAIN")
             return
         order, self.inflight = self.inflight, None
+        self._unsettled = None
         self.budget.release(order["command_id"])
         op = order["operation"]
         if op == "RECOVERY":
@@ -800,6 +830,7 @@ class Runtime:
             self._help("REST_EXPIRED")
             return
         self.inflight, self.accepted = order, None
+        self._unsettled = dict(previous_command_id=self.last_command, operation=op)
         self.last_command, self.stop = order["command_id"], "NOT_REQUESTED"
         self.proof = None
         self.command_deadline = now + order["max_wall_s"]
