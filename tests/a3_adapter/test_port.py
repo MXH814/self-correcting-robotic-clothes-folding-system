@@ -5,7 +5,7 @@ from pathlib import Path
 
 from a3.adapter import create_adapter
 from a3.core.engine import Engine
-from tools.simulation.a3.exercise import Bench, billing, scenario, stops
+from tools.simulation.a3.exercise import CASES, Bench, billing, scenario, stops
 
 
 class Evidence(unittest.TestCase):
@@ -18,7 +18,7 @@ class Evidence(unittest.TestCase):
 
     def test_boot_and_all_scenarios(self):
         for case, state, count in (("A","COMPLETED",3), ("B","COMPLETED",4), ("C","FAILED",0),
-                                   ("D","COMPLETED",5), ("F","TERMINATED",1)):
+                                   ("D","COMPLETED",5), ("E","COMPLETED",5), ("F","TERMINATED",1)):
             r = scenario(case)
             self.assertEqual((r["final"]["state"], len(r["operations"])), (state,count))
             self.assertEqual(len(r["trials"]), 1)
@@ -27,7 +27,34 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(r["operations"].count("RECOVERY"), 1)
                 self.assertEqual(r["final"]["result"]["local_recovery"], "HELD")
             if case == "F":
-                self.assertIn("OLD_GENERATION", [a.get("reason") for a in r["audit"]])
+                self.assertEqual([a["reason"] for a in r["audit"] if a["kind"] == "REJECT"],
+                                 ["DUPLICATE", "OLD_GENERATION"])
+                revoked = [a["command_id"] for a in r["audit"] if a["kind"] == "REVOKE"]
+                check = r["resume_check"]
+                self.assertIsNone(check["pending_at_pause"])
+                self.assertEqual(check["executed_at_pause"], 0)
+                self.assertIsNone(check["pending_after_retries"])
+                self.assertEqual(check["executed_after_retries"], 0)
+                old, new = check["cancelled"], check["dispatched"]
+                self.assertEqual(revoked[0], old["command_id"])
+                self.assertEqual([o for o in r["orders"] if o["operation"] == "NORMAL"], [new])
+                self.assertGreater(new["control_generation"], old["control_generation"])
+                for key in ("command_id", "authorization_id", "decision_id", "observation_id"):
+                    self.assertNotEqual(old[key], new[key])
+                for event in ("HALT_ACK", "REST_SAMPLES"):
+                    self.assertEqual([m["undispatched_command_id"] for m in r["feedback"]
+                                      if m["event"] == event and "undispatched_command_id" in m], [old["command_id"]])
+
+    def test_resume_with_a_different_observed_stage_stays_paused(self):
+        r = scenario("F-mismatch")
+        check, final = r["resume_check"], r["final"]
+        self.assertEqual(check["cancelled"]["stage"], "LEFT")
+        obs = check["resume_observation"]["observation"]
+        self.assertEqual((obs["stage"], obs["phase"], obs["expected_hold"]), ("RIGHT", "RIGHT_SLEEVE_HOLD", True))
+        self.assertEqual((final["state"], final["reason_code"], final["authority"], final["stop"]),
+                         ("PAUSED", "STAGE_MISMATCH", "NONE", "CONFIRMED"))
+        self.assertFalse(r["operations"])
+        self.assertFalse(any(a["kind"] == "DISPATCH_SYNTHETIC" for a in r["audit"]))
 
     def test_replay_is_not_permission(self):
         x = self.pending("B")
@@ -81,6 +108,119 @@ class Evidence(unittest.TestCase):
         self.assertEqual(x.view()["stop"], "UNCONFIRMED")
         with self.assertRaises(ConnectionError):
             x.gate.poll()
+        x.step(40)
+        self.assertFalse(x.view()["allowed"])
+        x.e.recover_device()
+        self.assertFalse(x.view()["allowed"])
+        x.wait("FAILED", "CONFIRMED")
+        self.assertEqual(x.view()["allowed"], ["START"])
+        self.assertFalse(x.a.executed)
+
+    def test_fault_waiting_at_sink_preempts_mailbox(self):
+        x = self.pending()
+        x.a._feedback.append(x.a.make_feedback(x.gate.pending, "FAULT"))
+        x.step()
+        self.assertFalse(x.a.executed)
+        self.assertEqual(x.view()["state"], "FAILED")
+        self.assertFalse(x.view()["allowed"])
+        self.assertIsNone(x.gate.pending)
+
+    def test_recheck_refuses_changed_device_and_closed_port(self):
+        for change in ("device", "closed"):
+            with self.subTest(change=change):
+                x = self.pending()
+                x.a.connected = False
+                x.step()
+                x.a.connected = True
+                if change == "device":
+                    x.a.caps["device_session"] = "replacement"
+                else:
+                    x.gate.close()
+                x.e.recover_device()
+                x.step(5)
+                self.assertEqual(x.view()["stop"], "UNCONFIRMED")
+                self.assertFalse(x.view()["allowed"] or x.a.executed)
+
+    def test_cancel_recovery_does_not_refund_the_single_attempt(self):
+        x = self.pending("B")
+        x.command("PAUSE")
+        x.wait("PAUSED", "CONFIRMED")
+        self.assertEqual(x.view()["attempts"], 1)
+        self.assertFalse(x.a.executed)
+        x.command("RESUME")
+        x.wait("WAITING_ASSISTANCE", "CONFIRMED")
+        self.assertEqual(x.view()["reason_code"], "NO_RECOVERY_AVAILABLE")
+        self.assertEqual(x.view()["remaining"]["attempts"], 0)
+        self.assertFalse(x.a.executed or x.gate.pending)
+
+    def test_cancel_second_motion_preserves_last_dispatch(self):
+        x = self.pending()
+        x.step()
+        actual = x.a.executed[-1]["command_id"]
+        x.until(lambda _: x.gate.pending is not None)
+        pending = x.gate.pending["command_id"]
+        x.command("PAUSE")
+        x.wait("PAUSED", "CONFIRMED")
+        self.assertEqual(len(x.a.executed), 1)
+        self.assertEqual(x.feedback[-1]["last_command_id"], actual)
+        self.assertEqual(x.feedback[-1]["undispatched_command_id"], pending)
+
+    def test_recovery_attempt_is_bounded_and_bound_to_command(self):
+        for attempt in (0, True, 2, 3, 4):
+            with self.subTest(attempt=attempt):
+                x = self.pending("B")
+                x.gate.pending["attempt"] = attempt
+                x.gate.poll()
+                self.assertFalse(x.a.executed)
+                self.assertEqual(x.gate.audit[-1]["reason"], "UNSUPPORTED_RECOVERY")
+
+    def test_active_motion_cannot_be_attested_as_undispatched(self):
+        x = self.pending()
+        x.step()
+        x.command("PAUSE")
+        x.wait("PAUSED", "CONFIRMED")
+        self.assertEqual(x.feedback[-1]["last_command_id"], x.a.executed[0]["command_id"])
+        self.assertNotIn("undispatched_command_id", x.feedback[-1])
+        self.assertEqual(len(x.a.executed), 1)
+
+    def test_missing_or_conflicting_cancellation_keeps_barrier(self):
+        for fault in ("missing_ack", "wrong_ack", "wrong_last", "missing_proof"):
+            with self.subTest(fault=fault):
+                x = self.pending()
+                poll = x.a.poll
+
+                def corrupt(timeout):
+                    batch = poll(timeout)
+                    for m in batch:
+                        if m["event"] == "HALT_ACK" and fault == "wrong_ack":
+                            m["undispatched_command_id"] = "wrong"
+                        if m["event"] == "REST_SAMPLES":
+                            if fault == "wrong_last":
+                                m["last_command_id"] = "wrong"
+                            if fault == "missing_proof":
+                                del m["undispatched_command_id"]
+                    return [m for m in batch if not (fault == "missing_ack" and m["event"] == "HALT_ACK")]
+
+                x.a.poll = corrupt
+                x.command("PAUSE")
+                x.wait("FAILED", "UNCONFIRMED")
+                self.assertFalse(x.view()["allowed"] or x.a.executed or x.gate.proof)
+                self.assertIsNotNone(x.gate.halt)
+
+    def test_timeout_heartbeats_do_not_reissue_stop_or_unlock(self):
+        with Bench("C") as x:
+            x.start()
+            x.wait("FAILED", "UNCONFIRMED")
+            before = len(x.a.sent)
+            x.step(50)
+            self.assertEqual(len(x.a.sent), before)
+            self.assertFalse(x.view()["allowed"] or x.e._rt.lost or x.a.executed)
+            x.a.auto_rest = True
+            x.step(3)
+            self.assertFalse(x.view()["allowed"])
+            x.e.recover_device()
+            x.wait("FAILED", "CONFIRMED")
+            self.assertEqual(x.view()["allowed"], ["START"])
 
     def test_pause_before_dispatch_and_resume(self):
         with Bench() as x:
@@ -151,7 +291,7 @@ class Evidence(unittest.TestCase):
         self.assertIsNone(b["actual_invoice"])
 
     def test_frozen_repeat(self):
-        for c in "ABCDF":
+        for c in CASES:
             a,b = scenario(c),scenario(c)
             self.assertEqual(a["operations"],b["operations"])
             self.assertEqual(a["final"]["result"],b["final"]["result"])

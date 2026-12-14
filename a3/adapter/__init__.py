@@ -58,7 +58,8 @@ class Gate:
         self.caps = sink.capabilities()
         if self.caps["source"] != "synthetic":
             raise ValueError("SYNTHETIC_SINK_REQUIRED")
-        self.caps.update(adapter_version="zhang-gate/1")
+        self.sink_caps = deepcopy(self.caps)
+        self.caps.update(adapter_version="zhang-gate/2")
         self.lock = RLock()
         self.audit, self.trials = [], {}
         self.seen, self.grants, self.recoveries = set(), set(), set()
@@ -67,7 +68,8 @@ class Gate:
         self.read = None
         self.task = self.last = None
         self.require_proof = True
-        self.closed = False
+        self.closed = self.offline = False
+        self.ack = None
         self.buffer = deque()
         self.last_poll = clock()
 
@@ -92,6 +94,12 @@ class Gate:
         self.read = None
         self.require_proof = True
 
+    def disconnect(self):
+        self.revoke()
+        self.offline = True
+        self.halt = self.ack = None
+        self.buffer.clear()
+
     def send(self, order):
         with self.lock:
             o = deepcopy(order)
@@ -104,8 +112,11 @@ class Gate:
             op, cmd, gen = o.get("operation"), o["command_id"], o["control_generation"]
             self.log("RECEIVE", o)
             if self.closed or not self.sink.connected:
-                self.revoke()
+                self.disconnect()
                 raise ConnectionError("OFFLINE")
+            if self.offline and (op != "HALT" or gen <= self.generation
+                                 or self.sink.capabilities() != self.sink_caps):
+                raise ConnectionError("RECHECK_REQUIRED")
             if cmd in self.seen:
                 return self.reject(o, "DUPLICATE", False)
             self.seen.add(cmd)
@@ -116,8 +127,13 @@ class Gate:
             self.seq = max(o["sequence_no"], self.seq)
             if op == "HALT":
                 self.revoke()
+                self.ack = None
                 self.generation, self.halt = gen, o
                 self.sink.send(o)
+                # The only writer is Engine. A new barrier permits sampling
+                # after recheck, never resumption of the previous command.
+                self.last_poll = self.clock()
+                self.offline = False
                 return
             if gen != self.generation or o.get("profile_version") != self.caps["profile_version"]:
                 return self.reject(o, "VERSION_OR_GENERATION")
@@ -155,7 +171,8 @@ class Gate:
                    "proof_id", "duration_sim_s", "max_wall_s"}
         if op == "RECOVERY":
             allowed.update(("attempt", "recovery_request_id", "policy", "conditional_full_task_success"))
-            if o.get("policy") != "fixed_diagnostic" or o.get("attempt") != 1:
+            attempt = o.get("attempt")
+            if o.get("policy") != "fixed_diagnostic" or type(attempt) is not int or attempt != 1:
                 return "UNSUPPORTED_RECOVERY"
         if op == "ADJUST":
             allowed.add("adjustment_id")
@@ -191,11 +208,19 @@ class Gate:
     def poll(self, timeout_ms=0):
         with self.lock:
             now = self.clock()
-            if self.closed or not self.sink.connected or now-self.last_poll > 1:
-                self.revoke()
-                self.closed = True
+            if self.closed or self.offline or not self.sink.connected or now-self.last_poll > 1:
+                self.disconnect()
                 raise ConnectionError("RECHECK_REQUIRED")
             self.last_poll = now
+            # Read faults before committing the mailbox to the software sink.
+            try:
+                batch = self.sink.poll(0)
+                if not isinstance(batch, list) or len(batch) > 256 or any(
+                        not isinstance(m, dict) or m.get("event") == "FAULT" for m in batch):
+                    raise ConnectionError("SINK_FAULT")
+            except Exception:
+                self.disconnect()
+                raise
             if self.pending:
                 o, self.pending = self.pending, None
                 issue = self.check(o)
@@ -214,13 +239,19 @@ class Gate:
                     self.proof = self.observed = None
                     self.require_proof = False
                     self.log("DISPATCH_SYNTHETIC", o)
-            for m in self.sink.poll(0):
-                if m["control_generation"] == self.generation:
+            for m in batch:
+                if (type(m.get("control_generation")) is int and m["control_generation"] == self.generation
+                        and all(m.get(k) == self.caps[k] for k in ("device_session", "source", "schema_version"))):
                     cmd, event = m["command_id"], m["event"]
-                    if event == "REST_SAMPLES" and self.halt and self.last == m.get("last_command_id"):
-                        if not rest_error(m, self.halt, self.caps, now):
+                    if (event in ("HALT_ACK", "REST_SAMPLES") and self.halt
+                            and all(m.get(k) == self.halt[k] for k in ("task_id", "command_id", "stop_request_id"))):
+                        if event == "HALT_ACK" and self.ack is None:
+                            self.ack = deepcopy(m)
+                        elif (event == "REST_SAMPLES" and self.ack and self.last == m.get("last_command_id")
+                              and m.get("undispatched_command_id") == self.ack.get("undispatched_command_id")
+                              and not rest_error(m, self.halt, self.caps, self.clock())):
                             self.proof = m["stop_request_id"], m["samples"][-1]["wall_s"]
-                            self.halt = None
+                            self.halt = self.ack = None
                     elif (event == "OBSERVATION" and not self.halt and m["task_id"] == self.task
                           and cmd == self.read):
                         self.read = None
