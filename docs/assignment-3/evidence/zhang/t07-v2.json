@@ -1,0 +1,147 @@
+{
+  "scope": "isolated Isaac stop path",
+  "launch": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6480 MiB",
+    "elapsed_s": 63.3256897,
+    "batch": "rest",
+    "utc": "2026-12-14T08:09:49.9040970Z",
+    "commit": "f43b5d4fdc43290e5693ea5bc6986f8218e43dde"
+  },
+  "trials": [
+    {
+      "pre_window_peak_m_s": 0.0,
+      "label": "00-boot",
+      "elapsed_ms": 130.33,
+      "initial_rad_s": null,
+      "n": 10,
+      "span_ms": 104.374,
+      "max_gap_ms": 12.614,
+      "peak_rad_s": 0.0005024474812671542,
+      "peak_m_s": 0.0,
+      "proof_id": "be3948e057974d7e9dbe8cb0981a6e5a"
+    },
+    {
+      "pre_window_peak_m_s": 0.05112000646669291,
+      "label": "01-left-close",
+      "elapsed_ms": 873.569,
+      "initial_rad_s": 3.81433367729187,
+      "n": 11,
+      "span_ms": 108.866,
+      "max_gap_ms": 11.762,
+      "peak_rad_s": 0.0010878982720896602,
+      "peak_m_s": 0.0,
+      "proof_id": "d2c6c6c326b04506b035d1e116d937ae"
+    },
+    {
+      "pre_window_peak_m_s": 0.0216734376147339,
+      "label": "02-left-open",
+      "elapsed_ms": 831.136,
+      "initial_rad_s": 1.9252389669418335,
+      "n": 10,
+      "span_ms": 103.33,
+      "max_gap_ms": 12.019,
+      "peak_rad_s": 0.0005197519203647971,
+      "peak_m_s": 0.0,
+      "proof_id": "c1ca208d09dd4b979bc298893494cbf8"
+    },
+    {
+      "pre_window_peak_m_s": 0.05073692275093569,
+      "label": "03-right-close",
+      "elapsed_ms": 835.333,
+      "initial_rad_s": 3.81386661529541,
+      "n": 10,
+      "span_ms": 100.999,
+      "max_gap_ms": 11.814,
+      "peak_rad_s": 0.0012963383924216032,
+      "peak_m_s": 0.0,
+      "proof_id": "5d634a6126e142ae82adf2b4757c98fd"
+    },
+    {
+      "pre_window_peak_m_s": 0.02160624584015344,
+      "label": "04-right-open",
+      "elapsed_ms": 819.542,
+      "initial_rad_s": 1.9239121675491333,
+      "n": 10,
+      "span_ms": 101.736,
+      "max_gap_ms": 12.188,
+      "peak_rad_s": 0.0006040527950972319,
+      "peak_m_s": 0.0,
+      "proof_id": "c85e74d07e534cf597cdb7c599b3dcc0"
+    },
+    {
+      "pre_window_peak_m_s": 0.05313839269254992,
+      "label": "05-left-close",
+      "elapsed_ms": 861.295,
+      "initial_rad_s": 3.805244207382202,
+      "n": 10,
+      "span_ms": 102.605,
+      "max_gap_ms": 12.372,
+      "peak_rad_s": 0.0011448429431766272,
+      "peak_m_s": 0.0,
+      "proof_id": "9dfa304414c34c5ab2aaafbc58adc351"
+    },
+    {
+      "pre_window_peak_m_s": 0.03161535035916965,
+      "label": "06-left-open",
+      "elapsed_ms": 848.541,
+      "initial_rad_s": 2.4518885612487793,
+      "n": 10,
+      "span_ms": 100.916,
+      "max_gap_ms": 12.222,
+      "peak_rad_s": 0.0007197593222372234,
+      "peak_m_s": 0.0,
+      "proof_id": "097a934c23664cb688282eb2f7981819"
+    },
+    {
+      "pre_window_peak_m_s": 0.052848540087541314,
+      "label": "07-right-close",
+      "elapsed_ms": 845.349,
+      "initial_rad_s": 3.8048148155212402,
+      "n": 11,
+      "span_ms": 111.51,
+      "max_gap_ms": 12.061,
+      "peak_rad_s": 0.0013514102902263403,
+      "peak_m_s": 0.0,
+      "proof_id": "3a8e04e5579c4bd687d20cfff7b0878f"
+    },
+    {
+      "pre_window_peak_m_s": 0.03149850999244646,
+      "label": "08-right-open",
+      "elapsed_ms": 816.2,
+      "initial_rad_s": 2.4666876792907715,
+      "n": 10,
+      "span_ms": 100.725,
+      "max_gap_ms": 11.975,
+      "peak_rad_s": 0.0008258107118308544,
+      "peak_m_s": 0.0,
+      "proof_id": "8d42eaa84d7641cabcdd28e9dc196850"
+    }
+  ],
+  "connection": {
+    "state": "TERMINATED",
+    "stop": "UNCONFIRMED",
+    "lost": true,
+    "allowed": [],
+    "locked": true,
+    "dispatches": 8,
+    "old_permit_rejected": true
+  },
+  "sha256": {
+    "00-boot.json": "5b426260a55501ac371020528c03583bbdcb85e130913728c3d5d587825c045f",
+    "01-left-close.json": "a51862f41fef80ea6a2d1396855e0e453c08f187388a68d7e5aa842bf740ad51",
+    "02-left-open.json": "37b301e137057d768acbed17db3f5c9a8b0f456567cf6289f29491344546d14b",
+    "03-right-close.json": "1ca2c4dcc0b25458705d0b4518aa08d4f0dacbc37416bc23402dd92051f45702",
+    "04-right-open.json": "ef9863a3c677689380156deb56929aeceb163395023482248afe65b820458518",
+    "05-left-close.json": "c0a7f6d9a69bcc62f2550b9116bc424ffc40196b39ef34eceae981907c3c1324",
+    "06-left-open.json": "ded307b4c8e2dfc1b64bc514f2786e1ebdebbf0614dd7068af037b7148d5faa9",
+    "07-right-close.json": "a1996b328e40375b0a657a75966a6443d4a306da6b291def981568d55fef062d",
+    "08-right-open.json": "95590cf15dc73889aa465396fe2d2d9c786bb7d9c1a9fd80f97a031d1421081d",
+    "complete.json": "6d9a56b0931ecb6993357f323c50a98224383ad72af61ee7a2ac6e66ddb51376",
+    "connection.json": "51cf52929dd32c6bdb122fc0237ffc8989a8b0869cc549a345c97b359ae271cf",
+    "events.json": "dd4f718d5640372e849e8eaaa029807826766456d644cf72b6abc6e2dcfe89ee",
+    "frozen.json": "b9464ec701f1e9056a5f0d0dcb45c61ebf33ce552e54be3928b1cae7424cc7e6",
+    "launch.json": "94846bfb965a6d30ef6e720f14ddf147d67a8910e951173fde88ad710f456c83",
+    "profile.json": "63c9bebb8f1b00a29cb4db9df60306ea1018fc2139e9c28748fb562cd4707318",
+    "summary.json": "a2019cc06e9a1f0d110637610bf5d4711914f8bf1f48dd56425e459b9584dafc"
+  }
+}

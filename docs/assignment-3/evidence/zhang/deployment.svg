@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title">
+<title id="title">A3 单工作站部署与执行边界</title>
+<defs>
+ <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#21465a"/></marker>
+ <style>
+ text {font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#142d41}
+ .title{font-weight:700;font-size:32px}.section{font-size:21px;font-weight:700}.label{font-size:18px}.fine{font-size:16px;fill:#435565}
+ .box{fill:#fff;stroke:#21465a;stroke-width:2}.wire{fill:none;stroke:#21465a;stroke-width:2.4;marker-end:url(#end)}
+ .mock{stroke-dasharray:3 6}.plan{stroke-dasharray:10 6}
+ </style>
+</defs>
+<rect width="1280" height="720" fill="#fff"/>
+<text x="44" y="56" class="title">执行边界与证据来源</text>
+<text x="44" y="91" class="label">第三组  /  Assignment 3　　单工作站部署　　2026-12-14</text>
+<path d="M750 60h48" class="wire"/><text x="811" y="66" class="fine">已实测</text>
+<path d="M902 60h48" class="wire mock"/><text x="963" y="66" class="fine">合成端</text>
+<path d="M1054 60h48" class="wire plan"/><text x="1115" y="66" class="fine">待联调</text>
+<rect x="40" y="125" rx="16" width="1200" height="222" fill="#eef4f6"/>
+<text x="66" y="162" class="section">01　普通 Python 进程　/　无需 Isaac</text>
+<g class="box">
+<rect x="68" y="192" width="214" height="120" rx="8"/>
+<rect x="357" y="192" width="214" height="120" rx="8"/>
+<rect x="646" y="192" width="214" height="120" rx="8"/>
+<rect x="970" y="192" width="242" height="120" rx="8" class="mock"/>
+</g>
+<g text-anchor="middle" class="section"><text x="175" y="230">命令行驱动</text><text x="464" y="230">Engine</text><text x="753" y="230">适配器</text><text x="1091" y="230">软件执行替身</text></g>
+<g text-anchor="middle" class="fine"><text x="175" y="263">脚本模拟用户请求</text><text x="175" y="288">网页由胡另接</text>
+<text x="464" y="263">任务、授权与预算</text><text x="464" y="288">校验停稳证据</text>
+<text x="753" y="263">代次、去重、时效</text><text x="753" y="288">HALT 优先清队列</text>
+<text x="1091" y="263">合成帧、模拟动作与回执</text><text x="1091" y="288">自控时钟，禁止实控</text></g>
+<path d="M282 251h75" class="wire" marker-start="url(#end)"/><path d="M571 251h75" class="wire" marker-start="url(#end)"/>
+<path d="M860 251h110" class="wire mock" marker-start="url(#end)"/>
+<rect x="40" y="429" rx="16" width="1200" height="222" fill="#edf6f1"/>
+<text x="66" y="466" class="section">02　独立 Isaac 进程　/　RTX 4060 Laptop · Windows 11</text>
+<path d="M753 312V491" class="wire plan"/>
+<text x="778" y="378" class="label">在线通道锁定</text><text x="778" y="405" class="fine">同进程停稳通过，跨进程传输与时钟待验证</text>
+<g class="box"><rect x="68" y="493" width="300" height="122" rx="8"/><rect x="490" y="493" width="345" height="122" rx="8"/><rect x="950" y="493" width="262" height="122" rx="8"/></g>
+<path d="M368 555h122" class="wire"/><path d="M835 555h115" class="wire"/>
+<g text-anchor="middle" class="section"><text x="218" y="531">独立试验脚本</text><text x="662" y="531">双臂与衣物场景</text><text x="1081" y="531">只读评价与回放</text></g>
+<g text-anchor="middle" class="fine"><text x="218" y="565">固定抓点、注入条件、分块顺序</text><text x="218" y="591">单独保存条件与动作记录</text>
+<text x="662" y="565">CPU 双臂计时或 GPU 左袖诊断</text><text x="662" y="591">原始 RGB、关节与几何分开存储</text>
+<text x="1081" y="565">盲判图、样本清单与视频</text><text x="1081" y="591">无动作回路</text></g>
+<text x="44" y="691" class="label">合成任务与仿真试次使用独立编号。线下试验不接收网页控制，也不生成产品停稳许可。</text>
+</svg>

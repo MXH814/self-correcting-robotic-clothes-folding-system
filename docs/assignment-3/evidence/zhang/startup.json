@@ -1,0 +1,65 @@
+[
+  {
+    "attempt": "abc01",
+    "batch": "abc",
+    "commit": "2403c20751d7c3a48a71b1603773fc63e00d7ce4",
+    "utc": "2026-12-14T07:25:37.3508412Z",
+    "elapsed_s": 146.6273155,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 2717 MiB",
+    "diagnosis": "Vulkan access violation"
+  },
+  {
+    "attempt": "abc02",
+    "commit": "d91a0d96a07bd2ce449025882f385be7e70874d0",
+    "utc": "2026-12-14T07:27:22.9396277Z",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 2716 MiB",
+    "batch": "abc",
+    "elapsed_s": 70.8155073,
+    "diagnosis": "-d3d12 still Vulkan, access violation"
+  },
+  {
+    "attempt": "abc03",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 2715 MiB",
+    "elapsed_s": 105.4053572,
+    "utc": "2026-12-14T07:29:27.7244183Z",
+    "commit": "b3df95adfc6be3092e133d59b2e75db861d6be93",
+    "batch": "abc",
+    "diagnosis": "low memory, diagnostic stopped by operator"
+  },
+  {
+    "attempt": "abc04",
+    "commit": "6314f5de2735dd454c8ccd9c1b06537fbd016ddc",
+    "utc": "2026-12-14T07:38:40.6644404Z",
+    "batch": "abc",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6539 MiB",
+    "elapsed_s": 385.6762213,
+    "diagnosis": "D3D12 scene loaded, no stop record"
+  },
+  {
+    "attempt": "cpu01",
+    "elapsed_s": 4.9782096,
+    "commit": "6314f5de2735dd454c8ccd9c1b06537fbd016ddc",
+    "batch": "cpu",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 2836 MiB",
+    "utc": "2026-12-14T07:31:50.9979938Z",
+    "diagnosis": "wrong articulation root"
+  },
+  {
+    "attempt": "cpu02",
+    "elapsed_s": 10.586659,
+    "batch": "cpu",
+    "utc": "2026-12-14T07:33:54.5682586Z",
+    "commit": "0d6367de486c2e45ee3317782a8661d0b2a73f47",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6111 MiB",
+    "diagnosis": "two arms, unequal observation horizons"
+  },
+  {
+    "attempt": "cpu03",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6061 MiB",
+    "batch": "cpu",
+    "elapsed_s": 11.7565392,
+    "utc": "2026-12-14T07:34:58.7541534Z",
+    "commit": "4d25efbd4b18781d4c6cdc27a4be6e7bcad78a47",
+    "diagnosis": "equal time horizon"
+  }
+]
