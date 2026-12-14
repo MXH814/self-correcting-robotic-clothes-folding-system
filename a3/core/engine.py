@@ -163,7 +163,23 @@ class Engine:
                 r.storage_failed()
                 return dict(receipt, disposition="REJECTED", reason_code="LOG_WRITE_FAILED")
 
-    def _process_intents(self):
+    def _stop_before_poll(self):
+        """Revoke a staged motion before poll can deliver it to the sink.
+
+        Only the stop barrier is sent here. A device fault returned by this
+        same poll must still win over the requested task outcome.
+        """
+        r = self._rt
+        if r.inflight is None:
+            return None
+        for action in ("TERMINATE", "PAUSE"):
+            for intent, user, session in self._intents:
+                if intent["action"] == action and not self._check(intent, user, session):
+                    r.preempt_motion(intent)
+                    return intent
+        return None
+
+    def _process_intents(self, preempted=None):
         def priority(item):
             action = item[0]["action"]
             if action == "CANCEL_START" and self._rt.validation != "START":
@@ -172,7 +188,10 @@ class Engine:
 
         queue, self._intents = self._intents, []
         for intent, user, session in sorted(queue, key=priority):
-            error = self._check(intent, user, session)
+            # The barrier advanced the generation for exactly this validated
+            # request under the writer lock. All other requests are rechecked.
+            halted = intent is preempted and not self._rt.lost
+            error = None if halted else self._check(intent, user, session)
             if error:
                 with self._ledger.db:
                     self._ledger._finish(user, intent["idempotency_key"], dict(
@@ -182,7 +201,21 @@ class Engine:
                     self._rt.detector = self._catalog.selected()
                     self._rt.monitor = Monitor(self._rt.detector)
                     self._rt.release = self._catalog.active
-                self._rt.accept_intent(intent, user, session)
+                self._rt.accept_intent(intent, user, session, halted=halted)
+
+    def _poll(self):
+        r = self._rt
+        if r.lost:
+            return []  # Only an explicit supervisor recheck can reopen this link.
+        try:
+            batch = r.adapter.poll(0)
+        except Exception:
+            r.fatal("ADAPTER_DISCONNECTED", disconnected=True)
+            return []
+        if not isinstance(batch, list) or len(batch) > 256:
+            r.fatal("INVALID_ADAPTER_BATCH", disconnected=True)
+            return []
+        return batch
 
     def tick(self):
         """Advance one nonblocking control iteration. Commit and send span two ticks."""
@@ -199,20 +232,15 @@ class Engine:
                 r.watchdog()
                 if session and r.t.session != session:
                     self._revoked.add((owner, session))
-                try:
-                    batch = r.adapter.poll(0)
-                except Exception:
-                    r.fatal("ADAPTER_DISCONNECTED", disconnected=True)
-                    return
-                if not isinstance(batch, list) or len(batch) > 256:
-                    r.fatal("INVALID_ADAPTER_BATCH", disconnected=True)
-                    return
+                preempted = self._stop_before_poll()
+                # Drain and reject queued intents even if polling failed.
+                batch = self._poll()
                 # A link loss outranks UI controls. A pause/terminate outranks
                 # completed inference and ordinary feedback in this iteration.
                 for msg in batch:
                     if isinstance(msg, dict) and msg.get("event") == "FAULT":
                         r.feedback(msg)
-                self._process_intents()
+                self._process_intents(preempted)
                 for msg in batch:
                     if not isinstance(msg, dict) or msg.get("event") != "FAULT":
                         r.feedback(msg)
@@ -305,6 +333,8 @@ class Engine:
             if self._closed:
                 raise RuntimeError("ENGINE_CLOSED")
             try:
+                if self._rt.lost and not self._rt.broken:
+                    self._process_intents()
                 self._rt.recover_device()
             except sqlite3.Error:
                 self._rt.storage_failed()

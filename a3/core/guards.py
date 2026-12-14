@@ -67,6 +67,8 @@ def capabilities_error(caps, profile, source):
     if not all(caps.get(k) is True for k in
                ("clock_comparable", "can_measure_rest", "queue_visible", "generation_barrier")):
         return "UNSUPPORTED_EVIDENCE"
+    if type(caps.get("can_attest_undispatched", False)) is not bool:
+        return "INVALID_CAPABILITIES"
     channels = caps.get("channels")
     if (not isinstance(channels, dict) or not channels
             or not all(text_id(k) and unit in ("rad/s", "m/s") for k, unit in channels.items())):
@@ -87,15 +89,31 @@ def capabilities_error(caps, profile, source):
     return None
 
 
+def supports_cancellation_proof(caps):
+    return caps.get("source") == "synthetic" and caps.get("can_attest_undispatched") is True
+
+
 def rest_error(msg, halt, caps, now):
     """Check actual sample times, identity, queue, barrier and last dispatch.
 
     Order identity and the control generation have already been checked by Engine.
     Units are part of the frozen channel profile. No aggregate 'stopped' flag.
     """
+    expected = halt["last_command_id"]
+    if "undispatched_command_id" in msg:
+        # Only the negotiated software sink can attest that the barrier
+        # cancelled the single outstanding command before its first dispatch.
+        # An older last_command_id by itself is never evidence of cancellation.
+        if (not supports_cancellation_proof(caps)
+                or not text_id(expected) or msg["undispatched_command_id"] != expected
+                or "previous_command_id" not in halt or halt["previous_command_id"] == expected):
+            return "REST_IDENTITY"
+        expected = halt["previous_command_id"]
+        if expected is not None and not text_id(expected):
+            return "REST_IDENTITY"
     if (msg.get("stop_request_id") != halt["stop_request_id"]
             or msg.get("command_id") != halt["command_id"]
-            or "last_command_id" not in msg or msg["last_command_id"] != halt["last_command_id"]
+            or "last_command_id" not in msg or msg["last_command_id"] != expected
             or msg.get("clock_domain") != caps["clock_domain"]):
         return "REST_IDENTITY"
     if not fresh(halt["accepted_at"], now):
