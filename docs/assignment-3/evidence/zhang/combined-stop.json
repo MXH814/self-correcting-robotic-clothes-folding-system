@@ -1,0 +1,167 @@
+{
+  "source": "simulation",
+  "launch": {
+    "batch": "combined",
+    "elapsed_s": 493.6797905,
+    "commit": "11c611511acc06af40f36da5643db41dc0cb90ea",
+    "utc": "2026-12-14T07:47:19.1247548Z",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6511 MiB"
+  },
+  "profile": {
+    "source": "simulation",
+    "clock": "process perf_counter seconds",
+    "init_s": 49.1782389,
+    "physics_dt_s": 0.016666666666666666,
+    "asset": "Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd",
+    "vertices": 9844,
+    "joints": [
+      [
+        "shoulder_pan_joint",
+        "shoulder_lift_joint",
+        "elbow_joint",
+        "wrist_1_joint",
+        "wrist_2_joint",
+        "wrist_3_joint",
+        "WRJ2",
+        "WRJ1",
+        "FFJ4",
+        "LFJ5",
+        "MFJ4",
+        "RFJ4",
+        "THJ5",
+        "FFJ3",
+        "LFJ4",
+        "MFJ3",
+        "RFJ3",
+        "THJ4",
+        "FFJ2",
+        "LFJ3",
+        "MFJ2",
+        "RFJ2",
+        "THJ3",
+        "FFJ1",
+        "LFJ2",
+        "MFJ1",
+        "RFJ1",
+        "THJ2",
+        "LFJ1",
+        "THJ1"
+      ],
+      [
+        "shoulder_pan_joint",
+        "shoulder_lift_joint",
+        "elbow_joint",
+        "wrist_1_joint",
+        "wrist_2_joint",
+        "wrist_3_joint",
+        "WRJ2",
+        "WRJ1",
+        "FFJ4",
+        "LFJ5",
+        "MFJ4",
+        "RFJ4",
+        "THJ5",
+        "FFJ3",
+        "LFJ4",
+        "MFJ3",
+        "RFJ3",
+        "THJ4",
+        "FFJ2",
+        "LFJ3",
+        "MFJ2",
+        "RFJ2",
+        "THJ3",
+        "FFJ1",
+        "LFJ2",
+        "MFJ1",
+        "RFJ1",
+        "THJ2",
+        "LFJ1",
+        "THJ1"
+      ]
+    ],
+    "target_source": "garment_fault_probe.py scripted world m",
+    "pick_m": [
+      -0.4600427,
+      0.6103945,
+      0.02
+    ],
+    "script_sha256": "2135b1eb1a16ccb6f08adc125d07293895d71a775ef7e744a36ba677e98bce72",
+    "hashes": {
+      "Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd": "c2bd61a9f06f8766125caaf04cabac081b6c795fffed1b37073d2d172db931df",
+      "Env_Config/Robot/BimanualDex_Ur10e.py": "dbfc20cb34fa2a9113aae239a93c99a082a0b4131e55e7e27ef2ee5adb407524",
+      "Env_StandAlone/BaseEnv.py": "04fc374d5a179d85f8c5e5559927f514d8fd503d484218e3ac460e2a9112e9d2"
+    }
+  },
+  "raw_sha256": "3655e799bd42624b7e3265115bcd1207695e1ad369d1de67beaf6820b40cb1b5",
+  "runs": [
+    {
+      "command": "local-0",
+      "mode": "sync20",
+      "dispatch": 8097.0832579,
+      "halt": 8097.0835538,
+      "return_delay_ms": 893.015,
+      "n": 14,
+      "first_rad_s": 2.2642197608947754,
+      "first_joint_only_s": null,
+      "max_gap_ms": 48.328,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "local-1",
+      "mode": "single",
+      "dispatch": 8098.6195521,
+      "halt": 8098.6199257,
+      "return_delay_ms": 0.005,
+      "n": 14,
+      "first_rad_s": 3.9425394535064697,
+      "first_joint_only_s": null,
+      "max_gap_ms": 49.203,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "local-2",
+      "mode": "sync20",
+      "dispatch": 8099.2963561,
+      "halt": 8099.2966671,
+      "return_delay_ms": 908.863,
+      "n": 14,
+      "first_rad_s": 1.999999761581421,
+      "first_joint_only_s": null,
+      "max_gap_ms": 45.386,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "local-3",
+      "mode": "single",
+      "dispatch": 8100.8327037,
+      "halt": 8100.8330371,
+      "return_delay_ms": 0.004,
+      "n": 14,
+      "first_rad_s": 3.9722659587860107,
+      "first_joint_only_s": null,
+      "max_gap_ms": 49.08,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    }
+  ],
+  "median_ms": {
+    "single": 0.0045000000000000005,
+    "sync20": 900.9390000000001
+  }
+}

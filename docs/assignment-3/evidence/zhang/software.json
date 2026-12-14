@@ -1,0 +1,2525 @@
+{
+  "source": "synthetic",
+  "commit": "de55b29",
+  "cases": {
+    "A": {
+      "trials": {
+        "4782b9173bc2462d9546d03732e497cd": "22aaf2c74fca426f862cff3d5c8759c5"
+      },
+      "audit": [
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.0,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "703303375548411e8254c4ad43dfea1a",
+          "sequence_no": 1,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.25,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "bbed34403db845f5a149453a52a0751c",
+          "sequence_no": 2,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.3,
+          "trial_id": null,
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "5f75ae7628af475f9b54af2dc2714ebc",
+          "sequence_no": 3,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.4,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "147c2cca2e9b48feb857507091c33437",
+          "sequence_no": 4,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.5,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "1465e2c5f0364e7da46326c8d00bc06d",
+          "sequence_no": 5,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.6,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9fc8d5daf2b54e5b9c6236257355e734",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 100.65,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9fc8d5daf2b54e5b9c6236257355e734",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 100.65,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9fc8d5daf2b54e5b9c6236257355e734",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.65,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "f8a9e282a7dd44ac84b32cfa2e17f888",
+          "sequence_no": 7,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.75,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "6c7c79ba149d4da88d00977702e0181c",
+          "sequence_no": 8,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.85,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "bfba1a6f6abb45478dece152866de263",
+          "sequence_no": 9,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.95,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "80b4287707424115ac5552ac5c8e07a4",
+          "sequence_no": 10,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.0,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "80b4287707424115ac5552ac5c8e07a4",
+          "sequence_no": 10,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.0,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "80b4287707424115ac5552ac5c8e07a4",
+          "sequence_no": 10,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.0,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9ef5a35c6f844a03ae9cdb0c5e1e1ccf",
+          "sequence_no": 11,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.05,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "3cad712860124ffdba02bd6b7b76ae84",
+          "sequence_no": 12,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.1,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "56c16782044b4a469d05cc2829f34d05",
+          "sequence_no": 13,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.2,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "3a4b4d0cf6f14eee94a67538055cf119",
+          "sequence_no": 14,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.25,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "3a4b4d0cf6f14eee94a67538055cf119",
+          "sequence_no": 14,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.25,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "3a4b4d0cf6f14eee94a67538055cf119",
+          "sequence_no": 14,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.25,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "204ccc827b0840aea488f3fd3d5d544b",
+          "sequence_no": 15,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.3,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9a7d5592fe864c6ea9389287d0932a50",
+          "sequence_no": 16,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.35,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "7ed79bddfaf14852a66641ea3c10919c",
+          "sequence_no": 17,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.4,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "f9478b6dfcb348e9bfd52450d98cbde5",
+          "sequence_no": 18,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.45,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "cd03c7adffde45ecbdd33e54c80dfbdf",
+          "sequence_no": 19,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.5,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "94a3347b75574cefadbe3572c92f1243",
+          "sequence_no": 20,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.55,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "1b468e936a9c48529fecd6ae66a6bf86",
+          "sequence_no": 21,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.6,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "5720642eb03348d5a1a96d2c748b24a7",
+          "sequence_no": 22,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.65,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "48d884eb0bf0419bb86638ab5a3f8552",
+          "sequence_no": 23,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.7,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "978a9782ca364bd993734001593b71aa",
+          "sequence_no": 24,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.75,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 1,
+          "command_id": "9f63ed2a9a9d46f2bfa25978c599f7e8",
+          "sequence_no": 25,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.8,
+          "trial_id": "22aaf2c74fca426f862cff3d5c8759c5",
+          "task_id": "4782b9173bc2462d9546d03732e497cd",
+          "control_generation": 2,
+          "command_id": "dffbe863b30e40b8889affc7555a0cfc",
+          "sequence_no": 26,
+          "operation": "HALT"
+        }
+      ],
+      "operations": [
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "final": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "4782b9173bc2462d9546d03732e497cd",
+        "control_generation": 2,
+        "sequence_no": 70,
+        "state": "COMPLETED",
+        "request_id": "3c2e6323b85b4a22bd7a9c654ab9610e",
+        "reason_code": "DR03_AND_REST",
+        "stop": "CONFIRMED",
+        "authority": "NONE",
+        "allowed": [
+          "START"
+        ],
+        "stage": "FINISH",
+        "attempts": 0,
+        "remaining": {
+          "attempts": 3,
+          "active_sim_s": 297.4,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 101.89999999999999,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "COMPLETED",
+          "terminal_reason": "DR03_AND_REST",
+          "local_recovery": null,
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": null
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 2.6,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    "B": {
+      "trials": {
+        "4beee75b04b44a0fa1d889f9eeb57372": "4cda13aa403d44fcb003315fcdd96c1b"
+      },
+      "audit": [
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.0,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "60d1163c3c12402aa40cf40b76619cf5",
+          "sequence_no": 1,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.25,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "15a2de9ea29449d08e99d04693a11365",
+          "sequence_no": 2,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.3,
+          "trial_id": null,
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 1,
+          "command_id": "89d61aca49904afd831cb6824937b4cc",
+          "sequence_no": 3,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.35,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "374be6aed6224d51ac0896bda48d6cc6",
+          "sequence_no": 4,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.45,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "3b11c44f6ebf458a8fb6adf0efdf5dc6",
+          "sequence_no": 5,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.55,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "cb17bcdd89444652b11ddec92f048534",
+          "sequence_no": 6,
+          "operation": "RECOVERY"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 100.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "cb17bcdd89444652b11ddec92f048534",
+          "sequence_no": 6,
+          "operation": "RECOVERY"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 100.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "cb17bcdd89444652b11ddec92f048534",
+          "sequence_no": 6,
+          "operation": "RECOVERY"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "43cd689821474176bc85c3d4ff579fbc",
+          "sequence_no": 7,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "cb17bcdd89444652b11ddec92f048534",
+          "sequence_no": 6,
+          "operation": "RECOVERY"
+        },
+        {
+          "kind": "REJECT",
+          "wall_s": 100.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "cb17bcdd89444652b11ddec92f048534",
+          "sequence_no": 6,
+          "operation": "RECOVERY",
+          "reason": "DUPLICATE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.7,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "6882243867a94bc9872bec2cb9f3fac0",
+          "sequence_no": 8,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.8,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "156a387fbe13414eb2814709e896919a",
+          "sequence_no": 9,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.9,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "0cca8a26afe54935907950dbf54b085c",
+          "sequence_no": 10,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.0,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "d8c2ce28502645aebe0a9526062d2f7b",
+          "sequence_no": 11,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.1,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "11e5b139c6834ffe96588975da555e9b",
+          "sequence_no": 12,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.2,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "1f8d228e00e145b8964cd7aaa7b83705",
+          "sequence_no": 13,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.25,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "1f8d228e00e145b8964cd7aaa7b83705",
+          "sequence_no": 13,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.25,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "1f8d228e00e145b8964cd7aaa7b83705",
+          "sequence_no": 13,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.25,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "73e09e3a48a74733bc94c4aaa158e1b1",
+          "sequence_no": 14,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.35,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "552a8457c45b4448b7b6667961b3dd0c",
+          "sequence_no": 15,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.45,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "2d018f0267d64941bf9d79bb07e42905",
+          "sequence_no": 16,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.55,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "f428baaefb174369a2b93afdca9a4279",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "f428baaefb174369a2b93afdca9a4279",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "f428baaefb174369a2b93afdca9a4279",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.6,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "ed8888fa2d8440b79cf5f195162ff4e1",
+          "sequence_no": 18,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.65,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "1502f06d141b44e58f790d4e60deffc4",
+          "sequence_no": 19,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.7,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "5fb523b8980c481490afea7d16dfde6b",
+          "sequence_no": 20,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.8,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "08654ad7bb9643878fb5b0649a2820ed",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.85,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "08654ad7bb9643878fb5b0649a2820ed",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.85,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "08654ad7bb9643878fb5b0649a2820ed",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.85,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "167edbc202c24fa1819b5f782c671f94",
+          "sequence_no": 22,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.9,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "40fb6adc28204f5f9cea90eec8874b2c",
+          "sequence_no": 23,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.95,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "e53b34b1018c4201b234bfaaee32b163",
+          "sequence_no": 24,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.0,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "bc088468818e4f1182f31c0ddb2a6376",
+          "sequence_no": 25,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.05,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "ddc2abbf2b644658bd0153175dd5a6cd",
+          "sequence_no": 26,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.1,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "2d728e5c9de64bad8b8fb28b8e6c6ef2",
+          "sequence_no": 27,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.15,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "f0bade3e44384b07989357cc85d03b0d",
+          "sequence_no": 28,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.2,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "42e6ca1091af425baf6462d578fc53e9",
+          "sequence_no": 29,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.25,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "a6013737cd524319a19c668822a0fd51",
+          "sequence_no": 30,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.3,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "7ce9cad0e5b4403698ec68a0ac378199",
+          "sequence_no": 31,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.35,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 2,
+          "command_id": "c37ffa7b3d4d4dfbae03b14f521c3587",
+          "sequence_no": 32,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.4,
+          "trial_id": "4cda13aa403d44fcb003315fcdd96c1b",
+          "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+          "control_generation": 3,
+          "command_id": "9f948c971d9f49a88fc4edf67d97bdfd",
+          "sequence_no": 33,
+          "operation": "HALT"
+        }
+      ],
+      "operations": [
+        "RECOVERY",
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "final": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+        "control_generation": 3,
+        "sequence_no": 98,
+        "state": "COMPLETED",
+        "request_id": "cffb8a377bc44957923d6a14d3ac2a6e",
+        "reason_code": "DR03_AND_REST",
+        "stop": "CONFIRMED",
+        "authority": "NONE",
+        "allowed": [
+          "START"
+        ],
+        "stage": "FINISH",
+        "attempts": 1,
+        "remaining": {
+          "attempts": 2,
+          "active_sim_s": 296.7,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 102.5,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "COMPLETED",
+          "terminal_reason": "DR03_AND_REST",
+          "local_recovery": "HELD",
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": null
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 3.3,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    "C": {
+      "trials": {
+        "730971f1372649ccb077c30a0d41a4e1": "6bd418d80471455b977d18110a81ecc3"
+      },
+      "audit": [
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.0,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "42806b2c23ed4ee4b0b5048d37c3d130",
+          "sequence_no": 1,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.25,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "23075d0834cf45d09a561c4bd9d79ead",
+          "sequence_no": 2,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.3,
+          "trial_id": null,
+          "task_id": "730971f1372649ccb077c30a0d41a4e1",
+          "control_generation": 1,
+          "command_id": "a047ea39331a4a7d8c569d76e23cd276",
+          "sequence_no": 3,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.35,
+          "trial_id": "6bd418d80471455b977d18110a81ecc3",
+          "task_id": "730971f1372649ccb077c30a0d41a4e1",
+          "control_generation": 2,
+          "command_id": "878d159e407c4548b9536074ac0e3c86",
+          "sequence_no": 4,
+          "operation": "HALT"
+        }
+      ],
+      "operations": [],
+      "final": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "730971f1372649ccb077c30a0d41a4e1",
+        "control_generation": 3,
+        "sequence_no": 8,
+        "state": "FAILED",
+        "request_id": "07cb5f56195b42dcae4c078f37adbab6",
+        "reason_code": "REST_TIMEOUT",
+        "stop": "UNCONFIRMED",
+        "authority": "NONE",
+        "allowed": [],
+        "stage": "LEFT",
+        "attempts": 0,
+        "remaining": {
+          "attempts": 3,
+          "active_sim_s": 299.9,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 100.1,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "FAILED",
+          "terminal_reason": "REST_TIMEOUT",
+          "local_recovery": null,
+          "help_requested": true,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 0.1,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    "D": {
+      "trials": {
+        "6a007e84f1344a48ba8e473b041b1243": "78e8cb6a03374c4e8716810223a6db70"
+      },
+      "audit": [
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.0,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "8c732f74f8524a66985cb7a81b06b597",
+          "sequence_no": 1,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.25,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "c0e75b1528ec4f50b0b93b563a0bd957",
+          "sequence_no": 2,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.3,
+          "trial_id": null,
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 1,
+          "command_id": "b9768b695af14811955108daf9c4ac5e",
+          "sequence_no": 3,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.35,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 2,
+          "command_id": "1b7c60f1303e4f7783e5fec39ecc8258",
+          "sequence_no": 4,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.5,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 3,
+          "command_id": "85823f093c47447c96d55ed3dece76aa",
+          "sequence_no": 5,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.7,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 3,
+          "command_id": "52955cc9833f4c5584c08cfae3150e68",
+          "sequence_no": 6,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.8,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 3,
+          "command_id": "a28bdad667d344a4b930ebdd218760e9",
+          "sequence_no": 7,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 100.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 3,
+          "command_id": "a28bdad667d344a4b930ebdd218760e9",
+          "sequence_no": 7,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 100.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 3,
+          "command_id": "a28bdad667d344a4b930ebdd218760e9",
+          "sequence_no": 7,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.9,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "515366a0ac274342aa3a09c291b0ab19",
+          "sequence_no": 8,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.0,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "25c6d0cc871141c29396c37454ce2da5",
+          "sequence_no": 9,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.15,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "64ced3a4477346d8b7c729c3cadcd5c2",
+          "sequence_no": 10,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.25,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "f491a3dfc9954e4dacfb6bc328bf7f74",
+          "sequence_no": 11,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.3,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "f491a3dfc9954e4dacfb6bc328bf7f74",
+          "sequence_no": 11,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.3,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 4,
+          "command_id": "f491a3dfc9954e4dacfb6bc328bf7f74",
+          "sequence_no": 11,
+          "operation": "ADJUST"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.35,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "951d87999bc4433092195994e62fef66",
+          "sequence_no": 12,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.45,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "49634e3f76e6418c90551f8395e3594b",
+          "sequence_no": 13,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.5,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "34459c40c1ca48029f66a4f36459fc8c",
+          "sequence_no": 14,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.6,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "9021af5b57aa4122ae92eac38dd201f7",
+          "sequence_no": 15,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.7,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "1e073628a658441ba14af2765c51c0ef",
+          "sequence_no": 16,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.8,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "a8f362a5048f42b0bc496d8530052912",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 101.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "a8f362a5048f42b0bc496d8530052912",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 101.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "a8f362a5048f42b0bc496d8530052912",
+          "sequence_no": 17,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "1830dc0c12864680a67620ada7e47f99",
+          "sequence_no": 18,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 101.95,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "6d38df1c02674c4e9a8b4eeb0fb8f4d5",
+          "sequence_no": 19,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.05,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "1f396e5973d647b7b90c7284fcb8fe13",
+          "sequence_no": 20,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.15,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "d906eebc3bc74e5c96e4c65d72e76575",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 102.2,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "d906eebc3bc74e5c96e4c65d72e76575",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 102.2,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "d906eebc3bc74e5c96e4c65d72e76575",
+          "sequence_no": 21,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.2,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "0a201bb577c0472c8fca2f0d1fb1714a",
+          "sequence_no": 22,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.25,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "b87a5cd3da40442e9b18786db98f7812",
+          "sequence_no": 23,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.3,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "6fb1abd3f45a48e487c8fd5373c88f4c",
+          "sequence_no": 24,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.4,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "c80e5c1b990c49ea8b9a27223c06686c",
+          "sequence_no": 25,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 102.45,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "c80e5c1b990c49ea8b9a27223c06686c",
+          "sequence_no": 25,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 102.45,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "c80e5c1b990c49ea8b9a27223c06686c",
+          "sequence_no": 25,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.45,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "ea65389f505043229e95daa1e34728e1",
+          "sequence_no": 26,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.5,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "afaf796bbd97414c9b9a4063e5ba2dc9",
+          "sequence_no": 27,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.55,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "d66fce11917c49f58c65047a8532bafc",
+          "sequence_no": 28,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.6,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "61b8cd9116cf4ebdbd4ff52acfedc416",
+          "sequence_no": 29,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.65,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "90b6646909204aef85043723f66f33e3",
+          "sequence_no": 30,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.7,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "d6eb85da13b044798ac76c6f31f49ea6",
+          "sequence_no": 31,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.75,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "183c7ff497ab422c9011484ea62a2d99",
+          "sequence_no": 32,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.8,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "4c59f392e5074444a9c9e753a283aeb9",
+          "sequence_no": 33,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.85,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "158e1b364ae342689292b9db2f5bee13",
+          "sequence_no": 34,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.9,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "43a3fda3bfda4a1c95f00f11dd5290d0",
+          "sequence_no": 35,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 102.95,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 5,
+          "command_id": "6731a8588eda4e4e9c9c6711b0bda8e9",
+          "sequence_no": 36,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 103.0,
+          "trial_id": "78e8cb6a03374c4e8716810223a6db70",
+          "task_id": "6a007e84f1344a48ba8e473b041b1243",
+          "control_generation": 6,
+          "command_id": "2cdebe85f2df4ba0b72cada469605f09",
+          "sequence_no": 37,
+          "operation": "HALT"
+        }
+      ],
+      "operations": [
+        "ADJUST",
+        "ADJUST",
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "final": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "6a007e84f1344a48ba8e473b041b1243",
+        "control_generation": 6,
+        "sequence_no": 107,
+        "state": "COMPLETED",
+        "request_id": "8a74ce8360764c23a4910678d8f966a5",
+        "reason_code": "DR03_AND_REST",
+        "stop": "CONFIRMED",
+        "authority": "NONE",
+        "allowed": [
+          "START"
+        ],
+        "stage": "FINISH",
+        "attempts": 0,
+        "remaining": {
+          "attempts": 3,
+          "active_sim_s": 297.3,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 103.1,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "COMPLETED",
+          "terminal_reason": "DR03_AND_REST",
+          "local_recovery": null,
+          "help_requested": true,
+          "manual": true,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 2.7,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    },
+    "F": {
+      "trials": {
+        "e0bd8b55cdae4972a33dde74c0673ded": "a9e9b804f4604eeaa4a3445b83607c9b"
+      },
+      "audit": [
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.0,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "c81b663db9054c238dda135799060316",
+          "sequence_no": 1,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.25,
+          "trial_id": null,
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "d69d546a1b3a4b6a93528132369f8eda",
+          "sequence_no": 2,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.3,
+          "trial_id": null,
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "d40f985952264ab2bf925587c5d1c086",
+          "sequence_no": 3,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.4,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "ccc8785dd63d4d3899a80b1699a1a8df",
+          "sequence_no": 4,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.5,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "9ad4a701d0e14ff98a2c10b02e09bf32",
+          "sequence_no": 5,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.6,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "42423ceab9094404ac50bd09e3a4f354",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.6,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "42423ceab9094404ac50bd09e3a4f354",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "REJECT",
+          "wall_s": 100.6,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "42423ceab9094404ac50bd09e3a4f354",
+          "sequence_no": 6,
+          "operation": "NORMAL",
+          "reason": "DUPLICATE"
+        },
+        {
+          "kind": "DISPATCH_SYNTHETIC",
+          "wall_s": 100.65,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "42423ceab9094404ac50bd09e3a4f354",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "FINISH",
+          "wall_s": 100.65,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "42423ceab9094404ac50bd09e3a4f354",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.65,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 2,
+          "command_id": "7dee5e68290347d589110cdf52086196",
+          "sequence_no": 7,
+          "operation": "HALT"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.75,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "old",
+          "sequence_no": 6,
+          "operation": "NORMAL"
+        },
+        {
+          "kind": "REJECT",
+          "wall_s": 100.75,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 1,
+          "command_id": "old",
+          "sequence_no": 6,
+          "operation": "NORMAL",
+          "reason": "OLD_GENERATION"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.8,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 2,
+          "command_id": "704f6a006044430ba27c0fd9b7c2c651",
+          "sequence_no": 8,
+          "operation": "OBSERVE"
+        },
+        {
+          "kind": "RECEIVE",
+          "wall_s": 100.9,
+          "trial_id": "a9e9b804f4604eeaa4a3445b83607c9b",
+          "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+          "control_generation": 3,
+          "command_id": "b759983349f045dc8f1d208962d3002e",
+          "sequence_no": 9,
+          "operation": "HALT"
+        }
+      ],
+      "operations": [
+        "NORMAL"
+      ],
+      "final": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "task_id": "e0bd8b55cdae4972a33dde74c0673ded",
+        "control_generation": 3,
+        "sequence_no": 30,
+        "state": "TERMINATED",
+        "request_id": "069545874129427b94f4e1b642d12a78",
+        "reason_code": "USER_TERMINATED",
+        "stop": "CONFIRMED",
+        "authority": "NONE",
+        "allowed": [
+          "START"
+        ],
+        "stage": "LEFT",
+        "attempts": 0,
+        "remaining": {
+          "attempts": 3,
+          "active_sim_s": 299.5,
+          "cost_usd": 0.25,
+          "reserved_usd": 0
+        },
+        "last_confirmed_at": 101.0,
+        "profile_version": "shirt-1",
+        "result": {
+          "outcome": "TERMINATED",
+          "terminal_reason": "USER_TERMINATED",
+          "local_recovery": null,
+          "help_requested": false,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        },
+        "integrity": "OK",
+        "evaluation_eligible": false,
+        "evidence_mode": "observable_only",
+        "validation_origin": null,
+        "pending_stop": false,
+        "method": "fixture-distance/1",
+        "unusable": 0,
+        "billable": false,
+        "elapsed_active_sim_s": 0.5,
+        "estimated_usd": 0.0,
+        "recovery_mode": "fixed_diagnostic"
+      }
+    }
+  },
+  "successful_feedback": {
+    "event": "SEGMENT_FINISHED",
+    "source": "synthetic",
+    "schema_version": "folding-a3/1",
+    "device_session": "5a4f79a73a084935b89d663a4b9f6ca7",
+    "task_id": "4beee75b04b44a0fa1d889f9eeb57372",
+    "control_generation": 2,
+    "command_id": "cb17bcdd89444652b11ddec92f048534",
+    "device_sim_s": 0.5,
+    "sequence_no": 19,
+    "queue_empty": true,
+    "segment_active": false,
+    "stage_complete": true,
+    "stage": "LEFT",
+    "evidence_ref": "fixture:done"
+  },
+  "missing_feedback": {
+    "event": "OBSERVATION",
+    "source": "synthetic",
+    "schema_version": "folding-a3/1",
+    "device_session": "4f74cb2d12334209ac0ed5fbb650f9ae",
+    "task_id": "730971f1372649ccb077c30a0d41a4e1",
+    "control_generation": 1,
+    "command_id": "a047ea39331a4a7d8c569d76e23cd276",
+    "device_sim_s": 0.2,
+    "sequence_no": 10,
+    "observation": {
+      "observation_id": "obs-2",
+      "frame_id": "2",
+      "sim_time_s": 0.2,
+      "read_sim_time_s": 0.2,
+      "stage": "LEFT",
+      "phase": "LEFT_SLEEVE_HOLD",
+      "expected_hold": true,
+      "clock_domain": "fixture",
+      "capture_wall_monotonic_s": 100.35,
+      "camera_ref": "fixture:camera:2",
+      "joint_ref": "fixture:joints:2",
+      "encoder_reference": "scalar/1",
+      "context_reference": "fixture",
+      "profile_version": "shirt-1",
+      "garment": "TCLC_018",
+      "goal": "fold-tops/1",
+      "confidence": 0.99,
+      "calibrated": true,
+      "ready": true,
+      "inside_workspace": true,
+      "pose_valid": true,
+      "joints_finite": true,
+      "queue_empty": true,
+      "segment_active": false,
+      "deviation_clear": true,
+      "goal_visible": false,
+      "grippers_released": false,
+      "iou": 0.91,
+      "centroid_error_w0": 0.02,
+      "proposal": {
+        "proposal_ref": "fixture:2",
+        "profile_version": "shirt-1",
+        "observation_id": "obs-2",
+        "operation": "NORMAL",
+        "adjustment_id": null,
+        "duration_sim_s": 0.2,
+        "max_wall_s": 0.8,
+        "path_checked": true,
+        "bounds_checked": true,
+        "speed_checked": true,
+        "preconditions_met": true
+      },
+      "input_error": "MODEL_OR_CALIBRATION_UNAVAILABLE"
+    }
+  },
+  "stops": {
+    "complete": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "012b134e0cdd43c2b242e7d5a99cfc74",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "012b134e0cdd43c2b242e7d5a99cfc74",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "012b134e0cdd43c2b242e7d5a99cfc74",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 100.0,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": true,
+          "segment_active": false
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "012b134e0cdd43c2b242e7d5a99cfc74",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": null
+    },
+    "motion": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "8637caff286c45afaea710bef87a5ba6",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "8637caff286c45afaea710bef87a5ba6",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "8637caff286c45afaea710bef87a5ba6",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 100.0,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.011,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": true,
+          "segment_active": false
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "8637caff286c45afaea710bef87a5ba6",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "REST_MOTION"
+    },
+    "queued": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "4cd80a91e0ca43ddab106b85133307cc",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "4cd80a91e0ca43ddab106b85133307cc",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "4cd80a91e0ca43ddab106b85133307cc",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 100.0,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": false,
+          "segment_active": false
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "4cd80a91e0ca43ddab106b85133307cc",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "REST_QUEUE_OR_BARRIER"
+    },
+    "stale": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "f47cf73150ca4e4d920038349fdeee2b",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "f47cf73150ca4e4d920038349fdeee2b",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "f47cf73150ca4e4d920038349fdeee2b",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 99.75,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": true,
+          "segment_active": false
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "f47cf73150ca4e4d920038349fdeee2b",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "REST_TIME"
+    },
+    "ack_only": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "24fe52a9214348038734f05b392a3eec",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "24fe52a9214348038734f05b392a3eec",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "24fe52a9214348038734f05b392a3eec",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "ACK_ONLY"
+    },
+    "active": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "de68f4e1557849afb3c04f8ac162f1cd",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "de68f4e1557849afb3c04f8ac162f1cd",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "de68f4e1557849afb3c04f8ac162f1cd",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 100.0,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": true,
+          "segment_active": true
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "de68f4e1557849afb3c04f8ac162f1cd",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "REST_QUEUE_OR_BARRIER"
+    },
+    "missing": {
+      "order": {
+        "schema_version": "folding-a3/1",
+        "source": "synthetic",
+        "device_session": "93871964d78f429583a53425f463b4ce",
+        "task_id": null,
+        "sequence_no": 1,
+        "control_generation": 1,
+        "operation": "HALT",
+        "command_id": "stop",
+        "stop_request_id": "s1",
+        "accepted_at": 100.0,
+        "last_command_id": null,
+        "profile_version": "shirt-1"
+      },
+      "feedback": [
+        {
+          "event": "HALT_ACK",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "93871964d78f429583a53425f463b4ce",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 1,
+          "stop_request_id": "s1"
+        },
+        {
+          "event": "REST_SAMPLES",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "93871964d78f429583a53425f463b4ce",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 2,
+          "samples": [
+            {
+              "wall_s": 100.0,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.02,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.04,
+              "velocities": {
+                "joint": 0.002
+              }
+            },
+            {
+              "wall_s": 100.06,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.08,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            },
+            {
+              "wall_s": 100.1,
+              "velocities": {
+                "joint": 0.002,
+                "gripper": 0.001
+              }
+            }
+          ],
+          "stop_request_id": "s1",
+          "last_command_id": null,
+          "clock_domain": "fixture",
+          "barrier_installed": true,
+          "queue_empty": true,
+          "segment_active": false
+        },
+        {
+          "event": "HEARTBEAT",
+          "source": "synthetic",
+          "schema_version": "folding-a3/1",
+          "device_session": "93871964d78f429583a53425f463b4ce",
+          "task_id": null,
+          "control_generation": 1,
+          "command_id": "stop",
+          "device_sim_s": 0.0,
+          "sequence_no": 3
+        }
+      ],
+      "received_s": 100.11,
+      "issue": "REST_CHANNELS"
+    }
+  },
+  "budget": {
+    "first": true,
+    "duplicate": false,
+    "over_cap_reservation": false,
+    "missing_price": "REJECTED",
+    "samples": [
+      {
+        "t": 0.0,
+        "estimated_usd": 0.0
+      },
+      {
+        "t": 0.25,
+        "estimated_usd": 0.025
+      },
+      {
+        "t": 0.5,
+        "estimated_usd": 0.05
+      },
+      {
+        "t": 0.75,
+        "estimated_usd": 0.075
+      },
+      {
+        "t": 1.0,
+        "estimated_usd": 0.1
+      },
+      {
+        "t": 1.25,
+        "estimated_usd": 0.125
+      },
+      {
+        "t": 1.5,
+        "estimated_usd": 0.15
+      },
+      {
+        "t": 1.75,
+        "estimated_usd": 0.175
+      },
+      {
+        "t": 2.0,
+        "estimated_usd": 0.2
+      },
+      {
+        "t": 2.25,
+        "estimated_usd": 0.225
+      },
+      {
+        "t": 2.5,
+        "estimated_usd": 0.25
+      },
+      {
+        "t": 2.75,
+        "estimated_usd": 0.275
+      }
+    ],
+    "terminal_usd": 0.275,
+    "cap": 0.25,
+    "actual_invoice": null
+  },
+  "locked": {
+    "schema_version": "folding-a3/1",
+    "source": "simulation",
+    "mode": "isolated_simulation",
+    "profile_version": "shirt-1",
+    "device_session": "954dc742f4554921a9b42e76fb707c8f",
+    "adapter_version": "isaac-probe/1",
+    "clock_domain": "isaac-process-only",
+    "clock_comparable": false,
+    "can_measure_rest": false,
+    "queue_visible": false,
+    "generation_barrier": false,
+    "operations": [
+      "HALT"
+    ],
+    "channels": {
+      "joint_max": "rad/s"
+    },
+    "stages": [],
+    "adjustments": [],
+    "phase_rules": {}
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "source": "simulation",
+  "launch": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6061 MiB",
+    "batch": "cpu",
+    "elapsed_s": 11.7565392,
+    "utc": "2026-12-14T07:34:58.7541534Z",
+    "commit": "4d25efbd4b18781d4c6cdc27a4be6e7bcad78a47"
+  },
+  "profile": {
+    "source": "simulation",
+    "mode": "CPU zero gravity, no cloth",
+    "init_s": 4.440289600000142,
+    "dt_s": 0.008333333333333333,
+    "hashes": {
+      "ur10e_shadow_left_hand_glb.usd": "73a9a266ffb5e10169c78b7be81b455a3589de6603e1f6cbb28f9778df8a8ad8",
+      "ur10e_shadow_right_hand_glb.usd": "711a04224c3dfd1affd05259a43ac6ebeeb98ac0b76267ea4d567bcb4784b208"
+    },
+    "joints": [
+      [
+        "shoulder_pan_joint",
+        "shoulder_lift_joint",
+        "elbow_joint",
+        "wrist_1_joint",
+        "wrist_2_joint",
+        "wrist_3_joint",
+        "WRJ2",
+        "WRJ1",
+        "FFJ4",
+        "LFJ5",
+        "MFJ4",
+        "RFJ4",
+        "THJ5",
+        "FFJ3",
+        "LFJ4",
+        "MFJ3",
+        "RFJ3",
+        "THJ4",
+        "FFJ2",
+        "LFJ3",
+        "MFJ2",
+        "RFJ2",
+        "THJ3",
+        "FFJ1",
+        "LFJ2",
+        "MFJ1",
+        "RFJ1",
+        "THJ2",
+        "LFJ1",
+        "THJ1"
+      ],
+      [
+        "shoulder_pan_joint",
+        "shoulder_lift_joint",
+        "elbow_joint",
+        "wrist_1_joint",
+        "wrist_2_joint",
+        "wrist_3_joint",
+        "WRJ2",
+        "WRJ1",
+        "FFJ4",
+        "LFJ5",
+        "MFJ4",
+        "RFJ4",
+        "THJ5",
+        "FFJ3",
+        "LFJ4",
+        "MFJ3",
+        "RFJ3",
+        "THJ4",
+        "FFJ2",
+        "LFJ3",
+        "MFJ2",
+        "RFJ2",
+        "THJ3",
+        "FFJ1",
+        "LFJ2",
+        "MFJ1",
+        "RFJ1",
+        "THJ2",
+        "LFJ1",
+        "THJ1"
+      ]
+    ],
+    "initial": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "script_sha256": "1ae56008219e5aa8d8c2b11d10d5682436c3cd2ae83a2cb43c3bd05aa3153efd"
+  },
+  "raw_sha256": "667c4029157b22c23d72e52525dccf61b784749eb57e5efb0c343639ef56302e",
+  "runs": [
+    {
+      "command": "cpu-0",
+      "mode": "sync20",
+      "dispatch": 7791.5513212,
+      "halt": 7791.5514066,
+      "return_delay_ms": 340.654,
+      "n": 42,
+      "first_rad_s": 0.05438494682312012,
+      "first_joint_only_s": 0.7720312000001286,
+      "max_gap_ms": 18.309,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "cpu-1",
+      "mode": "single",
+      "dispatch": 7792.6024599,
+      "halt": 7792.6025832,
+      "return_delay_ms": 16.383,
+      "n": 62,
+      "first_rad_s": 0.2276279181241989,
+      "first_joint_only_s": 0.7782416000000012,
+      "max_gap_ms": 18.029,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "cpu-2",
+      "mode": "single",
+      "dispatch": 7793.6628942,
+      "halt": 7793.6630102,
+      "return_delay_ms": 16.994,
+      "n": 59,
+      "first_rad_s": 0.22764995694160461,
+      "first_joint_only_s": 0.7887086999999156,
+      "max_gap_ms": 19.194,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "cpu-3",
+      "mode": "sync20",
+      "dispatch": 7794.7154554,
+      "halt": 7794.7155864,
+      "return_delay_ms": 360.212,
+      "n": 39,
+      "first_rad_s": 0.05443328246474266,
+      "first_joint_only_s": 0.8252351999999519,
+      "max_gap_ms": 19.051,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "cpu-4",
+      "mode": "sync20",
+      "dispatch": 7795.784142,
+      "halt": 7795.7842665,
+      "return_delay_ms": 348.91,
+      "n": 40,
+      "first_rad_s": 0.05443725362420082,
+      "first_joint_only_s": 0.8008061999998972,
+      "max_gap_ms": 19.352,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    },
+    {
+      "command": "cpu-5",
+      "mode": "single",
+      "dispatch": 7796.8389074,
+      "halt": 7796.8390363,
+      "return_delay_ms": 18.843,
+      "n": 59,
+      "first_rad_s": 0.2275414913892746,
+      "first_joint_only_s": 0.794485600000371,
+      "max_gap_ms": 19.394,
+      "confirmed": false,
+      "missing": [
+        "SDK_queue",
+        "gripper_opening_m_s"
+      ]
+    }
+  ],
+  "median_ms": {
+    "single": 16.994,
+    "sync20": 348.91
+  }
+}

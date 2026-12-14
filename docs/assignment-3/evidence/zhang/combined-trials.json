@@ -1,0 +1,2016 @@
+[
+  {
+    "trial_id": "f4bf57162ab746688c9360713af8faff",
+    "block_id": "A",
+    "condition": "normal",
+    "method": "fixed",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8101.5033131,
+    "ready": {
+      "wall_s": 8106.4726108,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8132.1904751,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "6dc5a84b94ae44cbb40a9508013ee053",
+          "d11ef1dbcfe34227a909ff4255a745b4",
+          "711f8703dfdb4adbab7387deb3998dec",
+          "106b6a4bd07e4d3ead3027fb012a8f83",
+          "844ae32358df4c2a9c215f5e31a14c40",
+          "134d8b4afdc14b45bbb7095ad67444c9",
+          "e0a9d1f1ab5848fa8a32f86fa58052e2",
+          "014dfc5c916b44abb756d99a6fe0372f"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.05474652047085812,
+        "max_distance": 0.05656422685763751,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "35ac5021da414afca31476f49e5bc47a",
+          "dd5aec52a26f4130b47709ba5f45aba5",
+          "4bbe3db6e9be420b8aca2ee0c3e8f4a8",
+          "a88ae0ada3034003939fc4921da3936e",
+          "b2258193e9004ac38f226fe14ab0e18c",
+          "8f2d946808a54656ac9cf7c540805604",
+          "5c9a9b3f35ab420faf2c3250374a37bb",
+          "dc57986c23494681841521980664a2e7"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33577613245224214,
+        "max_distance": 0.055695243571541375,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "e23248a9762f4ca3a0efc81ff2bed537",
+          "a637e2415ba548ab877fce9d4214d956",
+          "e8ec9a1b940d4bb0a618fd54885820fb",
+          "e1540278164346fd991104fdfee17c3a",
+          "2d0bf00cf5554f71a7a9ddf9d4695153",
+          "b27e3f2808024214aba52ad9c451a18e",
+          "92617371f14b46059f9a2b6f6616f93b",
+          "b1dd73ed995c4ddd8df961f322bd8e69"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.3355700369044919,
+        "max_distance": 0.05503619933579558,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "f0c40a159d5f4d59b774b24a666d3108",
+          "3c9d8f0c1e4b4ba085174d0902484dda",
+          "0261dbb8471543569bcbb113c0c49ee7",
+          "dc0b7695c5d6455995ad9ea204b855a3",
+          "bb00fde7c5c34c3a8d59ee5dd17473fd",
+          "64451e28a8424596b14105c669b36930",
+          "32e8cebe6735410dbedfe31f6d22c0f6",
+          "5b3912b1606d4a0f91e7c89be5edfde4"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.33030578220734225,
+        "max_distance": 0.05451175234714226,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "8338fd0e3f9948d0b04c2c587b398fd3",
+          "31309f551b8042f8a4d4e617f2d16ea7",
+          "ee3a7a73869c4a449999865c2b567d11",
+          "50753e43a6a8460c9bfed13e0ce955a7",
+          "c6744818590d4c3aa6eef88f47684f56",
+          "b3fe5a6fd15841ef90a58dbd4a2e1ffa",
+          "a0103a4c02684356b2631db95191473f",
+          "45befae0e7904d04b56d02b3413a43f5"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.327717594690028,
+        "max_distance": 0.06376052570644583,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 30.68716200000017,
+    "reset_settle_s": 4.969297700000425,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "193584e788ce198cf2b218058328d4b63c23d75e2a47283748d16e8dbab91a55",
+      "geometry.json": "ad719933291743cc4fc7d6513683e8aa1e45aa29b5bbd77093ecc6fb0aa9220d",
+      "trial.json": "3ff64186888751450c0c99dc1f6b1098641dc1e641532ddb52eadc6a6322c7a1",
+      "visible.json": "237823d39dde590076d634d56954a7e98b763794b1b11dfe3a7ad171f7a1c526"
+    }
+  },
+  {
+    "trial_id": "c9348478b6aa4f2c83fad8c30713a93c",
+    "block_id": "B",
+    "condition": "left_release",
+    "method": "fixed",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8132.2066663,
+    "ready": {
+      "wall_s": 8137.152592,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "PREFLIGHT",
+    "dispatch_count_at_check": 87,
+    "outcome": "RECHECK_REQUIRES_REVIEW",
+    "end": {
+      "wall_s": 8167.3474097,
+      "sim_s": 10.11666719429195
+    },
+    "dispatch_count": 167,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "0cdc6c32ea804260a36bcbbd0e4e1143",
+          "760611a7e6bb428d837417eb91d7a9b0",
+          "00a75bd12edd4a2d81c3d4a56e5cbf1c",
+          "217aadd10df64bd6b34488000f0fab91",
+          "9132f467d1764cc888baa1dd201e1083",
+          "2f99f5ea352147c68c9b2773410f7573",
+          "1400833defde4623b980f4d108fc3714",
+          "5396c26ae9c9482aad468afa0ade0f88"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.05560441386770439,
+        "max_distance": 0.051560778437496124,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "05b73dc4b7fe4426be3d952f1a52b1c6",
+          "7efb4a83d1c44cdd916e9a2ba7a74dd6",
+          "d423bd39c7ce4a3f97899b57848d1407",
+          "edac76f1c3634d1ba8de59236166fd75",
+          "13715ee709414cf6b96b51c7a59f2232",
+          "8c41a0bdce5b48a5b837ccba9a783ae3",
+          "6dd367777ecd4972b64b2755faa7d7c4",
+          "925c68c2cb424e078868768714d5ad6b"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3331431931294156,
+        "max_distance": 0.04929757574728421,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "900b1218e17749d5974c6d63e3fa9914",
+          "35150a66dade406faeab2d20f5f4fb24",
+          "cf79a352a208405493fd0ad368e35ad1",
+          "9d2802e284e748e38806431a5a4c4915",
+          "336da1f5f7db4648a12f6d0b00788f97",
+          "1d62081278554bb5b84561b834a82d4b",
+          "19e5cf450f0f43d4abfb272f630514a1",
+          "b14228c4766a4b43bfc24f429f7709b5"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.30407053475903467,
+        "max_distance": 0.06446472364541107,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "preflight",
+        "ids": [
+          "374e2f54d1a24970b75ade5b20c8e705",
+          "43c616a3cde2448aa935b2b1d4b3f2de",
+          "351e38f2bbe64610b6b7453cf8118271",
+          "a3cbf0ca9e78476d99919eb32c19813b",
+          "26af935401f04d7d8dffff76d3add880",
+          "1ebe55a16d684c24b060509a5c54c415",
+          "58eef67620b7492c8b85c4ec2b7e5515",
+          "77210b59fd7543eda20b2f872d1e77e9"
+        ],
+        "first_s": 6.166666988283396,
+        "last_s": 6.516667006537318,
+        "reference": "HELD",
+        "min_height": 0.29048885896829013,
+        "max_distance": 0.06796815144712294,
+        "valid_rgb": 8,
+        "last_open_delta": 2.771615982055664e-06,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "verify",
+        "ids": [
+          "a2c69332bea242fb8a009370b5555fd8",
+          "6c9ee9ac5b4840619f18612dad06187e",
+          "dbdc58cd9c7345e189f8eac93b712c5a",
+          "3e2de1e937cb4a14881de147a880d943",
+          "bce1f79fc76e4bc3a8d3c5607205244a",
+          "f04035cf68494581add449d341318249",
+          "8ed15e6d5b1449fa8ac5e209a86d842a",
+          "8bef81f6e44c4a8181798e991118a274"
+        ],
+        "first_s": 9.766667176038027,
+        "last_s": 10.11666719429195,
+        "reference": "HELD",
+        "min_height": 0.32814825448439794,
+        "max_distance": 0.06721718685859682,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 35.14074340000025,
+    "reset_settle_s": 4.945925700000771,
+    "sim_duration_s": 8.083333754912019,
+    "after_check": 80,
+    "hashes": {
+      "dispatch.json": "9e0df967a77675a04b9958417047e4c412c37f8cafd6fd1b221bdb32d1c7fe7d",
+      "geometry.json": "5e5795172fa6ebbd43390b35422c2530843b5b46c11891efd8eebd46283e2e60",
+      "trial.json": "4121cb64c3df9cb1b2ddd67154940d7d701b7163787cc155f7593a5ec01404b6",
+      "visible.json": "ecedd6b4b558d8054e7f27f454a94602c095649df72a98ac0e53a109be708014"
+    }
+  },
+  {
+    "trial_id": "f360c0f650e34240aea46b1389e871be",
+    "block_id": "C",
+    "condition": "missing",
+    "method": "fixed",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8167.3630584,
+    "ready": {
+      "wall_s": 8172.3947878,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "INPUT_UNAVAILABLE",
+    "dispatch_count_at_check": 86,
+    "outcome": "HELP",
+    "end": {
+      "wall_s": 8187.3539664,
+      "sim_s": 5.583333624526858
+    },
+    "dispatch_count": 86,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "c6d06f667cc4451c8e63d02b3bc21719",
+          "61da693269d14db8a38878a167cb916e",
+          "a7d594f94a9f4df3859ec6d2794b8564",
+          "9744e7836ebd4f97b375029caf1dc0f7",
+          "4b6723b5844d454f84de93c07f88b348",
+          "a4dd704e4734419895b1908bcd993fbd",
+          "86d435564a3b453b8d904d30cd54df76",
+          "2a06f06db45c469eb1d916510fcee7fd"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.058242579388157016,
+        "max_distance": 0.05223034826751175,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "c90c640d99c342fa895a7898421c06f3",
+          "35fc0d0b79e1488da0e67a3fd919ba0d",
+          "f6380ab3278d44c1aef9d5ccccbd9fe2",
+          "1d1be50b51494041ba98cfb1b37454c9",
+          "08510571c3bb4c828b1a71f9a2a322be",
+          "20a69db299d341ea9fda3ac11e637e32",
+          "5fae20b88bd64a279c415c9fe531cd36",
+          "b34fc00bdfe64ef697069f7dc1623c22"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33368632959666655,
+        "max_distance": 0.04949060658611945,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "b5ce81c6f8254a38a3d2f3f0cf9c554f",
+          "532d4442539e46fd81e513db84e6be5f",
+          "e87d82fad68b49f5b8c503c06d7d53b5",
+          "90476fcbac874f3ca6b3ea34598030f0",
+          "32b8200339e8497b80a944cafcae1b7d",
+          "07cba817cfc74e138ed474076db2d00d",
+          "6747762799994c48975aebac73174e83",
+          "fc2504f3130743e2b4afccc3b8533488"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.3316576585396606,
+        "max_distance": 0.046923752153193624,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 19.990907999999763,
+    "reset_settle_s": 5.031729399999676,
+    "sim_duration_s": 3.550000185146928,
+    "after_check": 0,
+    "hashes": {
+      "dispatch.json": "e436a788ca119fd60be675d5f2ef1f3308d01d087e76486524c79c5ebddf5d82",
+      "geometry.json": "3eaf201af306272c700b969e5b3cfb83f8ee0ed0b49641dc99b157cd31b69b07",
+      "trial.json": "c7655d9482257580382d4502088e5fd2b73f726bbac526d1ee8568f720d3f8bd",
+      "visible.json": "75b3efc2218380d059a29fa6d0b922ac2d8e0f5083e3701b2b8af44b708c3da4"
+    }
+  },
+  {
+    "trial_id": "bad02b294ab84c31a9b4e6edb7b8670d",
+    "block_id": "P01",
+    "condition": "normal",
+    "method": "fixed",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8217.9690728,
+    "ready": {
+      "wall_s": 8222.9513233,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8247.4765785,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "e6714e1b9e9e4fd8ac9938a238a744b4",
+          "c1072cbcbbdf44a4a7db81a7e00879f6",
+          "6cbf596f5bf9420d8871ad2a10864310",
+          "d8acecc4deb0460d8def04a6d7bdff9c",
+          "f070389e46824d7680169f5236615e0b",
+          "a1299470ec444654a4cde3385d0a51f4",
+          "9dab42128c064dbd973e6a4ef0130f54",
+          "aa00ee31feee4761b97ae97001dcaf52"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.052257241398197714,
+        "max_distance": 0.05170870073650421,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "060f65dc81a249088bc9e526bc68f325",
+          "8e7e528f78f642a780be2e9703e9a887",
+          "a3686232449d41c080f7cf4ae83bc595",
+          "b045da8f9fc94f1684c9ef63feed5b91",
+          "87cf641f8eaa424aa7c5df7f16eec30d",
+          "5cc10e79f955404eb633cafbf436dfca",
+          "8378ab4d08d4436cbddedf732fcd6547",
+          "9d50bddf28e344e9bdaab0343b0d3fc4"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3317846048368936,
+        "max_distance": 0.04956431747752527,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "ad543125966e478baa95ae29f608eeeb",
+          "bd68ed51915b4c3eb069ac15f9c47513",
+          "728c616888fb4a40ac240ad19248b2d4",
+          "050c7fcc19124e9197dc234da24f5cf9",
+          "52fa2ce9bf7543e18f84c71a335de332",
+          "8a958fa1ee9d4a8599fc8825302e9346",
+          "4f99454df77a404a8893adc94f72ed46",
+          "9a14a125bcff4b00822ebdf6a1f8dd78"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.33102791508833285,
+        "max_distance": 0.04819652287394566,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "c6b1718305614cdb815336b463b35c7b",
+          "218e14836fa440f7bc435c81eb102efb",
+          "8a7d554f18364fcb88422fffd4bb50e2",
+          "a1816e2eedb64be7aa235b99655f5427",
+          "8e25952ba2e54bd9a409a02ebc14b427",
+          "d33aad1fe2bc44ecaf4de9e9f4edaea0",
+          "7064de9f408241c2b2a34cb63eea770b",
+          "4b4490a37bbc4f5c975e048c85112946"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.32537204831698335,
+        "max_distance": 0.04576438695108065,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "921e166494334e9db16c50c06a74fb21",
+          "fc81ea5c676242ccaabe405c13659861",
+          "64110d2b5525486e8ec9c1a95f21c453",
+          "8f4682127a634bf1a56b6102532a2cc3",
+          "c6f7baccf5ad4b09b4d5f6dc07349682",
+          "49c1025dfb0b459fa279b9c19336dd02",
+          "2c17dd0c24ba470e9587a099265cf9c7",
+          "c25c47ac9cd24f0d946703ae7a9ce551"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.32379068995721977,
+        "max_distance": 0.06858521428597635,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 29.507505699999456,
+    "reset_settle_s": 4.982250499999282,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "0f6da07f39e5442c474dfc5089f7aefb62a39ff01b9af9a304a4b494d8a58ac2",
+      "geometry.json": "9ecf5bc5203e9635d6504dfba27c2a4d7d9e4f5b57130679e8ebe5e66917d734",
+      "trial.json": "bda2a0d7e77da12fe505ba188432703fbf21d06b6d8744e8664f6e7aefc5b7d8",
+      "visible.json": "2b4b803e1f462995b591473c8072be6720616c2372805f1969762dace2b29232"
+    }
+  },
+  {
+    "trial_id": "d8127b11c7344249a728b19ed41be187",
+    "block_id": "P01",
+    "condition": "normal",
+    "method": "none",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8187.3654778,
+    "ready": {
+      "wall_s": 8192.3626341,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8217.9535838,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "f3f7251cde8d464eafcff75a91b2ca67",
+          "866a72f3ab284c01a1b7cca6df2172a9",
+          "2ae5458db02d4ab09ee640bf63b39245",
+          "084fb63494ec4d04b4eb4862ee914de2",
+          "327ae06728b54cac9119b1df9c55f03b",
+          "3937a280e39c4d16b045ae70d9d21aaa",
+          "4bd335f3a43f456ebce3b13169189f15",
+          "3ab9f6fa6c0d40aa8191efc7fd34fbde"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.053358903423318955,
+        "max_distance": 0.054064211598517826,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "6c9b166a58b2496db17da1b66c734578",
+          "37b2b59c0e5846969f10864e924d4f3e",
+          "5ad05763547f47348f312aa4b0d85da3",
+          "5ed57a5f1716445fa6347d2da7395c98",
+          "765b564f9eb24f138639194586d74d3f",
+          "814ca215cf8c4ad3bfcbadb321adbd39",
+          "fd0319d9569947b4b82221a1e2813b27",
+          "7775d9774e9c484c8c4e08c94f96ba47"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33207549697687827,
+        "max_distance": 0.05162954754539781,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "0f20f91bda894bc9b69001155da29e69",
+          "6ff45646377d4c6fa86cde5f792a211f",
+          "7c645fca692c44a1b79fa0d033233817",
+          "94c51a5c3d6c4fd2915998897d4c1335",
+          "e76231328b0c4fad94b2dc05752da651",
+          "1968ae59e09a40468ecf3de13e580823",
+          "331bec7edb2f4ce9b9107a28a4518678",
+          "2738b17cc605481aa5554f9d08d05ada"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.3304055131812375,
+        "max_distance": 0.04970943152562911,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "d39dbd6111cf422eac831d689f458612",
+          "d024bb0d3a4349528513fc600ae7405c",
+          "eca7b47514114e0e8b13c20c297e84e6",
+          "2e59aaa8cec247ac89a33498abe709f2",
+          "ea9376dc415f420aabd1184d68a14256",
+          "777bd02aeaa0452993039c1c7972920e",
+          "10ba5732b72e4b3392067b057226c110",
+          "84c7b86090dd433f994d976e62758945"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.3258715354262917,
+        "max_distance": 0.04946485581116803,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "70a013ff6bee4d1e97222a443f070570",
+          "67a76f8b3c0047c19039d82097bcc96b",
+          "07cadbcb1c0f4b2da2d848bf7e93d40f",
+          "a8eff93185a446d5959d0c94b104f840",
+          "d5cacedfebf64354a4ae832fdbe339e3",
+          "130ba9e9310a47dd9b7ce08debbd31f9",
+          "4e652f2c3c0347438ea9623b85a42ab2",
+          "25928ff274af416ea4e48d069383be8a"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.32794466646445325,
+        "max_distance": 0.07380925754068582,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 30.588105999999243,
+    "reset_settle_s": 4.997156299999915,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "6d956fe90a4c716b4d2ca1bcc40a26853585cdaeea56bb081d617ac8bd30e6df",
+      "geometry.json": "799a3df3b73f75c4ee374b73204e62a05c9641473e05b7f990f773d7b3223526",
+      "trial.json": "c3921e6d894aa2f2d8b57a525a066ae997002a75ba1523181664b5e9268edce8",
+      "visible.json": "6df39d10bf5dc92b28d50e97f81a7ec2099921fe7a659057e42cc577657865c0"
+    }
+  },
+  {
+    "trial_id": "6aab13798eba4481b4286feffa11cfe1",
+    "block_id": "P02",
+    "condition": "left_release",
+    "method": "fixed",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8247.4929882,
+    "ready": {
+      "wall_s": 8252.81323,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "PREFLIGHT",
+    "dispatch_count_at_check": 87,
+    "outcome": "RECHECK_REQUIRES_REVIEW",
+    "end": {
+      "wall_s": 8282.9754161,
+      "sim_s": 10.11666719429195
+    },
+    "dispatch_count": 167,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "564acbaf965a4f5cbcba86aa076bb521",
+          "ebd357af68564760899bfa535dd778b1",
+          "2389a8e1d4dd4fc4a782491ce6dbb25a",
+          "75399818ffd94c2797d9b4976c13196f",
+          "3a91f5be909343e296f5b16bc6532ee3",
+          "6550409525774cc8800dea8e461e4299",
+          "8308d69dbd5a4829acd4f9842e57a08d",
+          "65e2b548a1b949f1929a86fc23652502"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.052812050459736214,
+        "max_distance": 0.05197545339178929,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "efd2b175b6604bd5bb2aee553b6de3e4",
+          "4eb000adb1844992b9ee361c76a1216f",
+          "63cea757bb114cdc892ef7766aaf10a0",
+          "f7e2e2e1dcf0401cbbec6f8a6f357459",
+          "6be58a51dd8442d0946a95c791a9f2f1",
+          "78125ab2451c41a48e20db03519b6cbf",
+          "1e23377a55f744f8b632661ea295b04a",
+          "dcd24700749949419086f1d14eeeb2d0"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.32908490799039924,
+        "max_distance": 0.04887096973969833,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "7143a2f6fdd34b5999c51697a94bbe97",
+          "0a143d35724e42b1b304a282dc3b6ed1",
+          "82eae0ea49504b6b9a20ecb47ae517cf",
+          "bb7b0d1ec7a24fbda94807fc0daaf06a",
+          "14307bc5194342a0a06a087b49889679",
+          "70a9c0b5ad5a4442a5b7cb2b7996d4aa",
+          "9616328afbf746a18bf0f743ce4c43c0",
+          "1de6796202654591936e046b4224494d"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.3013576058396268,
+        "max_distance": 0.06577426603787938,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "preflight",
+        "ids": [
+          "3050bd34f1c647aa806985d0880be42b",
+          "062cf341467e425097cadf2a63045ff8",
+          "517d1668cc924d319f21d492dced58f2",
+          "cd7cc5ca9dcb467d90455d92065cdb67",
+          "9355f14718cf41e6bbb8440ad09f5691",
+          "526cd10b486c4e7e8dfd28cde5bdc051",
+          "38a080452eb3402c8b650f8056443fa7",
+          "93d6f47115df4a7585d4554c51024428"
+        ],
+        "first_s": 6.166666988283396,
+        "last_s": 6.516667006537318,
+        "reference": "HELD",
+        "min_height": 0.29761588797982813,
+        "max_distance": 0.06421162723863734,
+        "valid_rgb": 8,
+        "last_open_delta": 2.771615982055664e-06,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "verify",
+        "ids": [
+          "19c7cedc5559451bac2b91a69abe332c",
+          "335727370e754ef6983fc2e0ff466f9b",
+          "3f1dda900d3f40adbeb5b9fe2862d7a6",
+          "7db664b55f4646518d778ef7fd079993",
+          "463334151e3a4975a04b3166c64b69dc",
+          "af814f0fa8d14995901c183125c371cc",
+          "0bc01e0c29dd4a68be4ba9dcd2e22494",
+          "5261e58f82e14a559b322a2175463c29"
+        ],
+        "first_s": 9.766667176038027,
+        "last_s": 10.11666719429195,
+        "reference": "HELD",
+        "min_height": 0.3183046541531483,
+        "max_distance": 0.07912222574522446,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 35.4824279000004,
+    "reset_settle_s": 5.320241800000076,
+    "sim_duration_s": 8.083333754912019,
+    "after_check": 80,
+    "hashes": {
+      "dispatch.json": "11439720cf7413cb0211377095e7921b1622d0a92dec0b867920ff5168458671",
+      "geometry.json": "c70f82a53f0a5a7decc3acb857b7bb6dbdebe96e593b20c60876e0b65d5e3b45",
+      "trial.json": "146aa0a146fc98bcb32835c83a9eece0458f6be3edc875a5313d85234196194d",
+      "visible.json": "45581c8e507067b57d651c0bbe1e3c884657039c872c6642c2fdc317b5ff1ebd"
+    }
+  },
+  {
+    "trial_id": "2c0fc6ea6db8425db38926a046e8f2ef",
+    "block_id": "P02",
+    "condition": "left_release",
+    "method": "none",
+    "seed": 17,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8282.9912421,
+    "ready": {
+      "wall_s": 8288.1125984,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "HELP",
+    "dispatch_count_at_check": 87,
+    "outcome": "HELP",
+    "end": {
+      "wall_s": 8303.9398414,
+      "sim_s": 6.116666985675693
+    },
+    "dispatch_count": 87,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "c0031802549b43938189128ef213a469",
+          "0902cec7db3c49178405cec949ab9e5f",
+          "7ad277a430ea40f899c84b3e0d3b2493",
+          "d1780b9de17c47498368b70ba2804440",
+          "8d21ca48f28449898cd6cd267bba837d",
+          "3306860fa39d4afab5b7b48c1e223559",
+          "fb01ddb346714facb1f9adbbcb0fc872",
+          "f4b8f5200e524f95a9dc818d1b199e40"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.0549609750638529,
+        "max_distance": 0.05357013049241356,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "d1dcc40d14d240be8b9e41c6f01e9511",
+          "43f7a51ff63b44b39ebdfbaabf628c38",
+          "457089bdf92a437c8c94170a801f3feb",
+          "1cb8f4956d1d4edfb4ff712dec3c3629",
+          "2ba7f6564c7f4e1aaf0bf3762974c484",
+          "3de4e259612b4918a3aa0f0e229796ce",
+          "d4fc32a202194f838f114f65430b0320",
+          "c527f717d89b456bbbd91c7fabda6a58"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33223209046708807,
+        "max_distance": 0.05157756724714161,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "fcfa1646db8b465d84f6ebc360561a7d",
+          "b968e9832d8b4d99a6dbd32a3d5c9790",
+          "b121a5ee9dcd40959508a37a36b1fe2f",
+          "a1dde2ca118e4732a3171ecc42bd395e",
+          "736e70075045419590f49ac1e828b7ac",
+          "0f16858af2094ca48c6c2fad3da53d63",
+          "dc6ef2b52de84fa7b3b73dd36ba627db",
+          "261d5519a3714d96b89ea5955e280095"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.29397280134843246,
+        "max_distance": 0.06436662496756786,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 20.94859929999984,
+    "reset_settle_s": 5.121356299998297,
+    "sim_duration_s": 4.083333546295762,
+    "after_check": 0,
+    "hashes": {
+      "dispatch.json": "2e409caa40df6141e19f714314ed73e0e9c6b8e3326026788554b423dd641bf1",
+      "geometry.json": "c48f793b6325d17c326c94ab1e169fcdb02b4d30d84d9f73df22849a2824c336",
+      "trial.json": "db8748dbb3946c942128fc5849e5d02702c745cfd1bc0613a1d84047db3c829b",
+      "visible.json": "5fc69484fba4f9059f6b520e90251218588f1416db6894701a1d6208034b67c7"
+    }
+  },
+  {
+    "trial_id": "7b9591c927ec4b34bea6e7af42ec2d23",
+    "block_id": "P03",
+    "condition": "normal",
+    "method": "fixed",
+    "seed": 23,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8303.9509641,
+    "ready": {
+      "wall_s": 8308.7626221,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8333.6964446,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "fbc5da8ebbe0448b9372aae97a390fb7",
+          "6064fa32c145418a8198ab147202d781",
+          "2e4ce941ba2843d98622d8646ab5e275",
+          "15c7383e4dee42ffb493ffef876cf159",
+          "47b158518c024770bd4776757f5992fc",
+          "e12ac934b975497cb9e0aea50c81a71a",
+          "d23178f6097d46b89ec75a386a088230",
+          "b2def7a0853d4096adcafdf240271269"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.052903865782396454,
+        "max_distance": 0.051223301872202504,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "c5fafb7c192d408dbcd126eec6f083cb",
+          "6034925d009f4775a736a6e3bf21fea1",
+          "0f7a47c5216842eab5228176a2a38ef5",
+          "d58149a632be487bb2d81d25d399bca4",
+          "75de3f31cc1743d1b2dd301d5f818537",
+          "22103374062644adad1e3d53eecc3b52",
+          "d991e66de4da463282d645a3fff251ab",
+          "a657f838fa2041c5b8f1d64f48aa45d4"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33391943781195127,
+        "max_distance": 0.05025621608062403,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "3f865d3c371c4ad0bc14c35486397d1e",
+          "7b08b24deba44c7db05fe2d5d959ea95",
+          "5dbc7b0045db4f278b482e3ffac3214d",
+          "f3028a3c31404c1c982c4a5f3c615a34",
+          "04784d57f7b0489994037ab60ee5a796",
+          "0052c040d4c54a55922e17592a2454bb",
+          "96461ede79784ec1bf36993c0ed7e4d7",
+          "5c1f92887fa7404698b53c1583c58158"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.33288556356193766,
+        "max_distance": 0.049001705424002985,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "16b532fe6cfb4daaa7f77dc4bd58de31",
+          "3d1027dc6c4a41c783afb2455a1bd28a",
+          "0482f987edd745cdb3e33ae717489463",
+          "470597c5194d42079d9f8c298aa1804d",
+          "e023bd6d3b9045b4944372d5be361a8d",
+          "4664d3d6af7b43fb9fe1f67b9d5873e2",
+          "f1382fada2884bd9b9052d2da559561b",
+          "4eed60ed8fed4786bf19c8a5d91f469b"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.32530761728193686,
+        "max_distance": 0.04773922739791025,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "7891342d49334084a1ad9c953170b13e",
+          "ebeb7c4b13e74ffb91d811098774c3ba",
+          "8672a8319d624002978c3f190c49642a",
+          "855d2c06286149778f733296d7442dc3",
+          "9f9e85944266456eb0d0b51337bffe95",
+          "6fd883bc24eb445faa48d6df844dd0a3",
+          "2228cd05097c44c1b99290f5201cdf20",
+          "492a52e8a2c74cd0aaf6ca646eab0cee"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.33182052084938424,
+        "max_distance": 0.0729761833498049,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 29.745480499999758,
+    "reset_settle_s": 4.811657999998715,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "17f98f9cb7bfcdb087c5fce36cdd1f9ec9b0ca2ac0bc7676d5ceba44baec74ee",
+      "geometry.json": "6220e55a5a83876e38de917e7549bdc8bd98978db00b3360dd07f632d54ab718",
+      "trial.json": "ec0214e3a71b58871bb877fcc789f623cfdc51512d9a731159775d6d4116ea91",
+      "visible.json": "8f4c5f73b0c23925eacd9e9bf34c979e7cd511fc5058a6008d097804590e5906"
+    }
+  },
+  {
+    "trial_id": "9337993bd10441c0851ff8492e853f38",
+    "block_id": "P03",
+    "condition": "normal",
+    "method": "none",
+    "seed": 23,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8333.7118866,
+    "ready": {
+      "wall_s": 8338.6782469,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8363.727263,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "9bc3eb93ad094a19aadad634fb0606b6",
+          "d69d299891ee43cdbeef1a79ef0efe8d",
+          "771192d28d79497192d1cea70f8131d5",
+          "414099b0c0d44b2a92964cbd07131df4",
+          "4410d2cafcee46358585efe4bd40b569",
+          "ecde761a1088446e843ac0f5e3d06bce",
+          "2635c5a67658472ea9a8a0a1cbfc816f",
+          "4c3a36954840408fa88ac39cd4a2d914"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.05527397672503984,
+        "max_distance": 0.05868671907921925,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "071781228d17439c9fb96ff01253180b",
+          "f1dec053efb9442aad55f990f97b2c56",
+          "6a5b192389b04b45b43397b2559d93ef",
+          "d00958560eac498f8ffd184d8b983513",
+          "c644e4dad5fc4f979bab40cbbd95ee1f",
+          "1b0db77d81b842068deab6704c51c6ae",
+          "81240c1eb99e4557a9c2815791414599",
+          "7bbd6ad371d443b0ab3ad3d4c277368c"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3369685483902541,
+        "max_distance": 0.0584385692938533,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "109569ca9e724fc0be0c15b2ba82ef97",
+          "cda12d16c50a4cc2ac7a2ab94e7da4ec",
+          "9bd6c298abb549eb943b6680afb38363",
+          "ffc4d758658346368e412fb2916a1e5c",
+          "719b953bd8774656b170b64e8afaefbe",
+          "afcc102f6cff46da8c1bee31f0128af9",
+          "9cd064a56c0440cdbf8f3dae5e5cad75",
+          "096b889c6a8f46b895b44f1cf4ee8023"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.33609176481268754,
+        "max_distance": 0.05790357472019487,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "708abaebf04a46c0b7dd11f2e635f277",
+          "be192503f44549329ea170dd5d806479",
+          "42f270a2f45b4a9e9516fd9a16ad8a9e",
+          "81faed13030e473bbd6c15ef6bf73d84",
+          "8de65765958545af8776aad7d9863f85",
+          "9809599c01814caa811d049e8ef9d862",
+          "396c97ba07ea4e9085fe7f73b37be5b1",
+          "d0a790259d8743fba1d24cf9e5d952a5"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.3294831509624814,
+        "max_distance": 0.0542775932868771,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "01168ad4076f4c29b372bc6997fa1432",
+          "c4ac128b45df40ee92782837071d7919",
+          "4a24e48682f243ed875a4dc7c7178951",
+          "3d536a060ff74938817b6a9851acfea0",
+          "8e2e7347680e4bf28978c5713fbecf2e",
+          "14a54949fcdd4598b4ff5c0b8947fab1",
+          "2b8760c5fda64154929e73cb82d40831",
+          "551bb35f611a42da9e75c2ec2a00cfcb"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.32756116062238344,
+        "max_distance": 0.060015262728649425,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 30.015376400000605,
+    "reset_settle_s": 4.966360300000815,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "f4861eb184febf6514a10e3f3e651bec37e6b1e05d9101951298cac8459e6953",
+      "geometry.json": "6a5b92d49547e2f573abdcd15ff2635561134de97b15ffdecdb07cb9cd8d0357",
+      "trial.json": "dfa861e06bc7b83ff69712686156fc5e5610df598beae0c3312676922b633fdd",
+      "visible.json": "0c23ff3fe947c7aaa24e1a314db2c2350184439dcb7c23fe18392c3c38692f0c"
+    }
+  },
+  {
+    "trial_id": "d78f3781561e4cdca45fbbdbfc416fa9",
+    "block_id": "P04",
+    "condition": "left_release",
+    "method": "fixed",
+    "seed": 23,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8384.7075598,
+    "ready": {
+      "wall_s": 8389.6777527,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "PREFLIGHT",
+    "dispatch_count_at_check": 87,
+    "outcome": "RECHECK_REQUIRES_REVIEW",
+    "end": {
+      "wall_s": 8419.8947228,
+      "sim_s": 10.11666719429195
+    },
+    "dispatch_count": 167,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "6c48767d816a491e890f28c50f2fe333",
+          "bd4dc6a38af04e6a956cde3df748fd15",
+          "e835f93cc95b49a9bf875f51b4a85114",
+          "c2c679c3414341b5b12320fc89b686fb",
+          "86f7241735eb47e2931db43b83abfd3f",
+          "a7347bcfac7c41858903b2c994eba0fa",
+          "8bb0b48d8b6b40d69572a8c6415f0636",
+          "f8a4f565ead7490082bf8cd929447fa7"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.052374067149056354,
+        "max_distance": 0.051754250043961524,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "72eb0932a9244f0c94912b3d14cd01a0",
+          "c8d5840d64074a49a4ff548569937930",
+          "583406d5a11040949e6ac313c5b83fe1",
+          "ef1587d70cd847b79497b6d4d7a55b78",
+          "f59cd01261a04bfb93eaea9fbba27d0b",
+          "52eddac8cee24723b5f41d0cf6ff382d",
+          "3baa9fbe521e4cdcbdae4f9edc631761",
+          "c167301e9e7f4b3a956297f81c483e38"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33146837261527057,
+        "max_distance": 0.04930350954314934,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "6a24089b871a4295af2c35d7abf87f26",
+          "2ee1eb36d7414345aae0a416d7a0b9d5",
+          "52cd27854ffa4f5a9761971cfe5d1c77",
+          "184cef72f046406189a8cc20f80f4b50",
+          "19fcf423a2cf4b91a354340315bc5395",
+          "c70fdc53283746d49ebc97f6f7c1667b",
+          "9de65305256b42c3823fcfc01fa75981",
+          "b085b8c2f2b940459de50c09a7933d4a"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.28646018184212857,
+        "max_distance": 0.0757373279309859,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "preflight",
+        "ids": [
+          "713bfefef0044a13ab818cfd562f542c",
+          "2da8342baa7549938d5465941f3537e0",
+          "aea40a7bc99a4c18a0cd5117c5654473",
+          "543c41c2dbf04b49b4db2c593bcd3dff",
+          "bf727168f9b248648a4572b3d0b46511",
+          "604a970aaac84146aad7131b24acb92d",
+          "82921e73bca54142a8a1648dfb8a37b9",
+          "2212264e881745d7b8fa664a367497a5"
+        ],
+        "first_s": 6.166666988283396,
+        "last_s": 6.516667006537318,
+        "reference": "HELD",
+        "min_height": 0.27130079346952085,
+        "max_distance": 0.08447095628590397,
+        "valid_rgb": 8,
+        "last_open_delta": 2.771615982055664e-06,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "verify",
+        "ids": [
+          "adc1de9cc0da4c6693c0573a998a12fd",
+          "0b5be3b8303b4b0884e47a350ac9af27",
+          "5c6d31c973124957b07a471940f217fd",
+          "6f036e1a062f4427a39c24eef52fc806",
+          "b6b1287a71e44428a70a6b21f6b1d688",
+          "b7a5cb39824049f898f00747df67f348",
+          "aa1c21927a3c408ea19c43002c6921e1",
+          "dc2ccb23023945d8b8ca28d73d2f6291"
+        ],
+        "first_s": 9.766667176038027,
+        "last_s": 10.11666719429195,
+        "reference": "HELD",
+        "min_height": 0.33338414682636347,
+        "max_distance": 0.07008803373619092,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 35.18716300000051,
+    "reset_settle_s": 4.9701929000002565,
+    "sim_duration_s": 8.083333754912019,
+    "after_check": 80,
+    "hashes": {
+      "dispatch.json": "bdc78faef8ec74ec6b4191b13a6d2dadf18a46efa7a67535150e35648fbd7e33",
+      "geometry.json": "ccfd447ec0e866562f26f993ed4f2fb42fc39b2605754992379083d2635bd95f",
+      "trial.json": "113c12ea978571596da2a2b8e66bc2a25e46da76c67e72c8b6fb8a88a63d01bc",
+      "visible.json": "579eaa91cc5b1d1a5a6fa99420ee6855abc44adc72119cb2fd5846d30f1f77b7"
+    }
+  },
+  {
+    "trial_id": "7275c595a8f24c39bab27edeab1edd75",
+    "block_id": "P04",
+    "condition": "left_release",
+    "method": "none",
+    "seed": 23,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8363.7426262,
+    "ready": {
+      "wall_s": 8368.7034739,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "HELP",
+    "dispatch_count_at_check": 87,
+    "outcome": "HELP",
+    "end": {
+      "wall_s": 8384.6964667,
+      "sim_s": 6.116666985675693
+    },
+    "dispatch_count": 87,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "0bc96f264ab14fb19bc0d4fd09140860",
+          "e11b3c726eda4838adafec7abc66880f",
+          "83fe446313dc4ffcb713dc2110e94498",
+          "9439fa90248849ffa36ffcce66f82df6",
+          "5f1f8276dd8a476bb7bd738073e10d97",
+          "27065ae844f344a1978f90bcf1b84695",
+          "6fb3608d6a6444b0aecfac8c96a515d3",
+          "f1b39fc35bcd4206ad959a284acf541c"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.05326308898392129,
+        "max_distance": 0.05520865637975206,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "52b2bed542144c9ca92e5a16c67827cb",
+          "3a118de24db143f5aad0d004cf767d75",
+          "99eb71d8a7054aec80b13dbb4b7498c4",
+          "e254bc546b2b42b0bc1e72575d266fbc",
+          "b2999d6b589c4e6e83d201e32716bd70",
+          "57e0c72b5c4940788cd40a43a2fff8f7",
+          "41164635c5dd4763a1d60b3f7a6b27b4",
+          "0f9f00a7461b4588a5fd25830e6ca575"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3307376498302996,
+        "max_distance": 0.053574171348930257,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "6aea12d356ce4fd4b5cc817b6626f840",
+          "3b122f296068408e9ef590984f3a3353",
+          "f47232df297b40e68213fbe10b4a354c",
+          "a1cc6ea7d4c240afb0634b8bae5d3ac1",
+          "df2e3b7af8cc41b9b8ed7cf0f2881002",
+          "d787e20266aa4f39a4967dbb307295d2",
+          "1e4cc14ae931473484bf63c094d60880",
+          "776bba350a854499a5ae0809a6e25e5b"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.3034727271602217,
+        "max_distance": 0.06216105492246571,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 20.953840499998478,
+    "reset_settle_s": 4.9608476999983395,
+    "sim_duration_s": 4.083333546295762,
+    "after_check": 0,
+    "hashes": {
+      "dispatch.json": "8fc8a12b0e513f12efdba39c751f9489ef698d8bac8e998a4f2cdc1c0cc45008",
+      "geometry.json": "0d5e25b7e8e79113ab00bd849dbe0f629c7b195a80197cf9326bf9df52c23244",
+      "trial.json": "81213642d073f54dcd7263e9f1739dd2c3b488ae05cb8d5edd47bd2e1b95bcbc",
+      "visible.json": "8a5b4f0c3ce1aab0af89b8a17cbb081f0272b550ee5dc40df5d5636e9f94b463"
+    }
+  },
+  {
+    "trial_id": "42250f1edb174a608a81b5035a7110eb",
+    "block_id": "P05",
+    "condition": "normal",
+    "method": "fixed",
+    "seed": 41,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8450.1135447,
+    "ready": {
+      "wall_s": 8455.0039733,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8480.0839049,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "d56be7a58dd24aacaf88beffc52dd0b5",
+          "fe6a5283fd05421f868f2a4a4f3a258a",
+          "f4bda5c4b9154164a72c3a1ff074d051",
+          "00da3d18171643058e241e05622bb58d",
+          "1c4c710f83fa44e4b2278dd94fe92a36",
+          "488a58d420d44cf4bb7c14723094a6d4",
+          "3a74d88bd1a24127891175c302dd13fa",
+          "59acecdc6a7648a69fe4e8c463b96566"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.053841062025970825,
+        "max_distance": 0.052716741724272695,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "58f3d4008827487fbf6b5ba7adf0a24f",
+          "e50a537a3fea4483996d7c3419a4584e",
+          "34931e816b2b49c7a3a769d816b90d9b",
+          "fea324b943964ae5ada829b1ad2373f8",
+          "2d94399bbd9a44ba8a7e673a091a77b1",
+          "0d5d0c2a4d92453eb5a2e5ef401bd52a",
+          "f341774bf1df4614b4cc0680804a2529",
+          "1dd4ce4476eb4a6fb5c4c70fd57e23f2"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33389086334369306,
+        "max_distance": 0.05251416999086882,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "84470dfc6d044c2386ee0b0bf89106ae",
+          "8620b9a5b4a045ee8442eb59768341bc",
+          "98c25680a6b648cc9e2037fe33d27bd1",
+          "787c40ff14c04873805ef5e4cb7e9105",
+          "4b12614c77be4df79cd1ca977b0ca311",
+          "4957c44f0cc7474696d23cc57dd7c4ae",
+          "25d8dab4840f47dca1c079764b7ae2ef",
+          "0f992dbe71d64cca9bb64e0a7395f3ad"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.33312328962745913,
+        "max_distance": 0.051875963237504694,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "fc384d05e1194c6f87f720c9d7fade68",
+          "c89988ae4e214fb79188e4eda03544e0",
+          "f365221a72fe4d9fb79e1150a269f97f",
+          "188dbc1b0e5243ebaca0902008f629af",
+          "3ed3f35f3d93402fb503feb8c8a2e5a1",
+          "bfc263a020d54b3380f522564bf47bc7",
+          "6baaa7d548134735a4c4817f6f05ba03",
+          "71c59619494e4a49a35c2c81fcb405d7"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.3282859874745186,
+        "max_distance": 0.0533574626569117,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "36db217c338b4186bbf7c7ab48e4f656",
+          "b6ad50f5284b49a792bb68bb2c8a6e8e",
+          "400cd8b6d50a42a9ba227a5c3bd338ea",
+          "9cb51af884b949649ff108ff82fe7a35",
+          "70036952bc0b4f1c970a2fe52a92fc79",
+          "59799ac194ae46cc81fe2e73002e4721",
+          "4bb57d36ae2e4332a247d2e042fba893",
+          "ba7f6b26f9fd4234bb246e3ddc533dd1"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.32446588775417773,
+        "max_distance": 0.07356687065184156,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 29.97036020000087,
+    "reset_settle_s": 4.890428599999723,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "7320b918457b0572f21ed753a0fdfa95f460cbe7f2a4191191843d3fcfcd2746",
+      "geometry.json": "06e62e0fcf6be0f0dd400ab1be2f7ca2bb75c5334f96ba6103e6e2c8d4c1a809",
+      "trial.json": "816ef0cbc8612a8cec730b5a1e3ac160e2510e774cd55fd6a368d9c18cc80e74",
+      "visible.json": "a359058e3e7f18d80850b76418bedfc5f9b636c186c8adad0f83969a7564e6f8"
+    }
+  },
+  {
+    "trial_id": "9f4f06d8680d44b6818c5c4221b7d1ab",
+    "block_id": "P05",
+    "condition": "normal",
+    "method": "none",
+    "seed": 41,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8419.9103906,
+    "ready": {
+      "wall_s": 8424.8030466,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "NO_OPEN_ALERT",
+    "dispatch_count_at_check": 86,
+    "outcome": "SEGMENT_ONLY",
+    "end": {
+      "wall_s": 8450.0966236,
+      "sim_s": 8.283333765342832
+    },
+    "dispatch_count": 157,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "b3f0fd2f3dfa4d64bd5fd8daade623c4",
+          "02a29fb21faa42ed9c9ff318261d4c36",
+          "1e222e824aa54be885d69954d17ad1ab",
+          "a339ea5b39764750b7c1b9e75ad7bf99",
+          "dc33ce6938ca43dfb23d06cf29537e04",
+          "10a5d3b87d4042bfaf09e99b4ccef1b6",
+          "fee85ad6d4354e1f8770169da995457d",
+          "d16a79f626a4491cacd5a113810dc3a4"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.055585959016981455,
+        "max_distance": 0.060070420719160855,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "f5b7883b255b49d2bb0da7ef15a57560",
+          "f6554a09c36a48fb8ef7d1a72b1c9c5f",
+          "6d0b0fa083494ec69745c81168236aa6",
+          "253e363e03a045e9bdc4ccd89b08c015",
+          "80c1340a210942a288c8bbdffa3e63e6",
+          "6b0eecd77b594d55a270fcbb78f2c6e3",
+          "f3b660d5b6144c0db8b26d82e116fc63",
+          "fbeabbdbd51644e490124409656b5148"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.33684639557828727,
+        "max_distance": 0.059191246697157404,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "a70ee53417aa4e9c9f943aa28a6ae609",
+          "c1aead99019b4745959eed3533a9eb6a",
+          "b9031f66f55647f5868cbf32d8edf2ee",
+          "d6ce0e44c87c408a9c36055a2de27667",
+          "2d90facb74bc4c99b3ed6ee08dab4315",
+          "e86d9c7efed14c66a62c84e289ccf03f",
+          "5ab08731c9d547148013f186d058d985",
+          "a99e9901eeac487382d318d5b4f0bf92"
+        ],
+        "first_s": 5.233333606272936,
+        "last_s": 5.583333624526858,
+        "reference": "HELD",
+        "min_height": 0.3368464415136027,
+        "max_distance": 0.05950902449580906,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278734564781189,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "transferred",
+        "ids": [
+          "dc2ec24468764541a7422c5518eba405",
+          "a592cd622e93402b802049a079634621",
+          "6110c0e2b2454df29660a45908d49e6a",
+          "e67d19f672b84d5d9b54f3958a143d33",
+          "73507f1cbc354158a4d258f787e5e8cb",
+          "bbd4b514e2aa485f90d9678f768f1881",
+          "6190c6fce8bd4f7b8f01c09c6d61a6d8",
+          "527c1962b9694019aa4bb7683666e9f0"
+        ],
+        "first_s": 7.000000365078449,
+        "last_s": 7.350000383332372,
+        "reference": "HELD",
+        "min_height": 0.33098155284470404,
+        "max_distance": 0.05760790631433335,
+        "valid_rgb": 8,
+        "last_open_delta": 1.278735876083374,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "legal_release",
+        "ids": [
+          "b5450c3b7d114892b472565179a6482e",
+          "77e226d6295a45cfa14e1004161e8bbd",
+          "c1a96e69233048cfbf4a4569505b1c78",
+          "8409ef89af4b4990b6054a16b76bfd9c",
+          "0fb2c912630c4f2f9eed1149d47ff910",
+          "4765ee59260349cfa1268de975bfe895",
+          "55b6108bd44b499a910ba9c5224026b6",
+          "c958148edcbb4b7a98e20e3f6c83fe0a"
+        ],
+        "first_s": 7.933333747088909,
+        "last_s": 8.283333765342832,
+        "reference": "EXCLUDED",
+        "min_height": 0.32416366039959793,
+        "max_distance": 0.07054142970383163,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00011265277862548828,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 30.186233000000357,
+    "reset_settle_s": 4.892655999999988,
+    "sim_duration_s": 6.250000325962901,
+    "after_check": 71,
+    "hashes": {
+      "dispatch.json": "e97d634a7c9874ce7bcca53b84359a05ff22f0f95481e91dbec9931fc9128e96",
+      "geometry.json": "f6dbc2c8b6b2a02929b5f608ddea3fc2817aba4fb6caa2a4275e522c609cde5b",
+      "trial.json": "54bc3f3af3f97daf85876905a7823a1d8078e50cdf0209a368ba17dc52a70504",
+      "visible.json": "bd75dcaa08829d06f37f00915256c46fc0f68c02b8ba693a142bc32e137e0040"
+    }
+  },
+  {
+    "trial_id": "95a7f3cdd01b4a6ab7b7bf99f7bad600",
+    "block_id": "P06",
+    "condition": "left_release",
+    "method": "fixed",
+    "seed": 41,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8480.099977,
+    "ready": {
+      "wall_s": 8484.980136,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "PREFLIGHT",
+    "dispatch_count_at_check": 87,
+    "outcome": "RECHECK_REQUIRES_REVIEW",
+    "end": {
+      "wall_s": 8515.1358291,
+      "sim_s": 10.11666719429195
+    },
+    "dispatch_count": 167,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "b7fa48df7a154af8959762cef5f5468c",
+          "0ee432499ced4018ae60b8e6d93d0cf7",
+          "db0ac294ba894fa0bbf5f5bcda86bffc",
+          "cdc14a81ba2242fba422f837f1a5355f",
+          "510f04d100f64acbacf588491bd478b9",
+          "b768ca461f9245089455cd2e808d4288",
+          "2fd5cddec4024745828fdc527c6622eb",
+          "700c42f292d04aeea5e508e4ab1aa27f"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.052852702031709255,
+        "max_distance": 0.05509148155088248,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "2a1f56b6aba7408aa0396935d1a36581",
+          "c8f0f21c27e949f8b04326f2e7546839",
+          "6591f9f7664d4fed815cffaaa5353f81",
+          "c24ad06f13a742fd90242f9a6f93a423",
+          "cba53709ec4343f9a531e052290578de",
+          "471334ec0f4847b18b333857dcea6517",
+          "9f03174a1fe3488f84124ca8b6a2b0bb",
+          "56b5519063c84945bc6ab33008c1cce5"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3321942802983564,
+        "max_distance": 0.05501809206780737,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "61387074326f4d1491b2abfd6ee2e5a4",
+          "0e76265cafe84995b514eaec74308b01",
+          "129a61c49d754260ba81ec84950942e7",
+          "2d7ad924c2f6408cbb87c9bb83af36b0",
+          "5e833208679049d7b8a10230cd2628d7",
+          "a9c3134539674599b0dd955cb44102a2",
+          "92aa3f9775854bcfb778d16f7e04f1e6",
+          "46fb06bacebd43d5b8ec8efe25a5bd03"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.3205668353594488,
+        "max_distance": 0.06292397809418072,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "preflight",
+        "ids": [
+          "caf7420f0c44400284405bd637f5bbaa",
+          "a3b532632a8c4d3e9724314376448cc6",
+          "772109b7e7434f74a2daa1b87545d46f",
+          "f653ce2760744d0597088a89d663ef15",
+          "7ca6f534db1844e592e8d0d55b06fb3f",
+          "5ed627f7984349d193e4321aaf5eb4e2",
+          "2961acd2bc64437d991382aa8567f7ea",
+          "b0881105dd044139abea171cbc4397b5"
+        ],
+        "first_s": 6.166666988283396,
+        "last_s": 6.516667006537318,
+        "reference": "HELD",
+        "min_height": 0.28032889131154864,
+        "max_distance": 0.0761872829257804,
+        "valid_rgb": 8,
+        "last_open_delta": 2.771615982055664e-06,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "verify",
+        "ids": [
+          "1eda27d13cc54ec39be651c65c2e0b40",
+          "bd3faa3fc74e41ddabe6e7a73ebbeb60",
+          "cd939248e5fe48f88ec91106927ee347",
+          "d026f4c4433647b584bb70966f7b63db",
+          "8643b3de51f341b998dccbbc975d96ee",
+          "ce9f56e907a541aeab5b52d3d07c84aa",
+          "030fd6fc5bf04555a7e12dd6e545b465",
+          "ccf33f0132f044c2b28616f9d94a9b04"
+        ],
+        "first_s": 9.766667176038027,
+        "last_s": 10.11666719429195,
+        "reference": "HELD",
+        "min_height": 0.329292888912639,
+        "max_distance": 0.06937651278084225,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 35.03585209999983,
+    "reset_settle_s": 4.880159000000276,
+    "sim_duration_s": 8.083333754912019,
+    "after_check": 80,
+    "hashes": {
+      "dispatch.json": "fae6c69cfbc4060a0b82cb75749d6784f39ac69b6b5b3e0c13fe3bf141264510",
+      "geometry.json": "07e4bd7bb2c9fb7833f236a45fd833dd9e186d069c79bfe9b93c49f126134510",
+      "trial.json": "b5b4f141d996928e5882ad0f9f0762ccd1032b423f7aa476c025c997bfd3105c",
+      "visible.json": "a782e439987d405cb78f5de1cb3f698cc16c0a61148b7b66c0ec48a3d4dfadca"
+    }
+  },
+  {
+    "trial_id": "0b4b64087302478898e5ee0d2406238f",
+    "block_id": "P06",
+    "condition": "left_release",
+    "method": "none",
+    "seed": 41,
+    "source": "simulation",
+    "scope": "first_sleeve_diagnostic",
+    "quality": "NOT_ASSESSED",
+    "eligible": false,
+    "start_wall_s": 8515.1521508,
+    "ready": {
+      "wall_s": 8520.1512046,
+      "sim_s": 2.0333334393799305
+    },
+    "decision": "HELP",
+    "dispatch_count_at_check": 87,
+    "outcome": "HELP",
+    "end": {
+      "wall_s": 8535.9908326,
+      "sim_s": 6.116666985675693
+    },
+    "dispatch_count": 87,
+    "windows": [
+      {
+        "phase": "closed",
+        "ids": [
+          "6651328e7f084ab0bab03eb272184a93",
+          "d2d10136267b4a688759201e02453db4",
+          "c3c4cad2a68840e69fa48f8cca92c61f",
+          "319436ab0fce4e3eab3ccb292b131376",
+          "46ae994b610040faa704ed7ed5b5594f",
+          "f0c7cb4e0f9b43f0b4549484c307c1e1",
+          "5a18e8b0758d4cb2a1d5b897306c0396",
+          "748221b93d7c43e0bd0b9d6ddb670b2c"
+        ],
+        "first_s": 3.850000200793147,
+        "last_s": 4.2000002190470695,
+        "reference": "EXCLUDED",
+        "min_height": 0.05389106886534122,
+        "max_distance": 0.05355217888433565,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787338495254517,
+        "observable": "EXCLUDED",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "lifted",
+        "ids": [
+          "5124826744a44516885ebc522ebf462a",
+          "169046843a11481bbf5d4bf054133956",
+          "1bd5767865034ac78507af89742b59a4",
+          "468076b66edc4454bdf6457b1d752e12",
+          "36b9cf5d7df6414c94336061e0f433de",
+          "ab2b6609ef3f44bc988a5a6f9a1dea09",
+          "7fc30deed2374fec8291ef6f7a189cc8",
+          "c6deb2a27ffb4addb83d60eac588ccb5"
+        ],
+        "first_s": 4.83333358541131,
+        "last_s": 5.183333603665233,
+        "reference": "HELD",
+        "min_height": 0.3321414249627915,
+        "max_distance": 0.0527080633236225,
+        "valid_rgb": 8,
+        "last_open_delta": 1.2787374258041382,
+        "observable": "UNKNOWN",
+        "missing": "UNKNOWN"
+      },
+      {
+        "phase": "hold",
+        "ids": [
+          "5d752eebe31a43edbf0d3fc4b5018984",
+          "77c6b466567f490cae6c1e10395a3cdd",
+          "c075bd9eeaf7441189e911e77d776c9d",
+          "dd8a96dfcd7540a2a261fbc697e4fb1d",
+          "20beeb8d02034f29b8f7633b12d123db",
+          "f4f7550e24b0475e844396bb2eeb6e1d",
+          "76169b4923b74d05b4d8d3bc43625c43",
+          "6c26ad603ffd4ce0a6199398463baaba"
+        ],
+        "first_s": 5.76666696742177,
+        "last_s": 6.116666985675693,
+        "reference": "HELD",
+        "min_height": 0.3235727099976476,
+        "max_distance": 0.06364625410519471,
+        "valid_rgb": 8,
+        "last_open_delta": 0.00012594088912010193,
+        "observable": "BLOCK",
+        "missing": "UNKNOWN"
+      }
+    ],
+    "wall_duration_s": 20.838681799999904,
+    "reset_settle_s": 4.999053800000183,
+    "sim_duration_s": 4.083333546295762,
+    "after_check": 0,
+    "hashes": {
+      "dispatch.json": "71d5075ef2515318a756e7546780476eb27acd7fc065fc36d13a97e36661a0fb",
+      "geometry.json": "357124f71dfc8e339ef423ec6183a2d8e46c1e586c816e924ca2bfc4245df67f",
+      "trial.json": "2b4fc56c86b902666d641ddd3cb8d47323dd0f84ff49b61c53f63f454d29b579",
+      "visible.json": "7379b9e82eb5427f1d9bbd2e9f3c89f93ea61ef0a192b50abb80d2bde3c39b0e"
+    }
+  }
+]

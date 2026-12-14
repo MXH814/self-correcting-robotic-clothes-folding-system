@@ -140,7 +140,7 @@ def inspect_trial(folder):
                        last_s=group[-1]["sim_s"], reference=status, min_height=min(heights),
                        max_distance=max(distances), valid_rgb=sum(o["rgb_valid"] for o in group),
                        last_open_delta=group[-1]["open_delta_rad"],
-                       observable="BLOCK" if all(o["rgb_valid"] and o["model_ready"] and
+                       observable="EXCLUDED" if status=="EXCLUDED" else "BLOCK" if all(o["rgb_valid"] and o["model_ready"] and
                        o["open_delta_rad"]<.2 for o in group) else "UNKNOWN", missing="UNKNOWN"))
     return dict(**{k:v for k,v in trial.items() if k not in ("events","patch_ids")}, windows=windows,
                 wall_duration_s=trial["end"]["wall_s"]-trial["start_wall_s"],
