@@ -24,13 +24,14 @@ def digest(path):
 
 
 def jobs():
-    if batch == "pilot":
+    if batch in ("abc","combined"):
+        for name, condition in zip("ABC", ("normal", "left_release", "missing")):
+            yield name, 17, condition, "fixed"
+    if batch in ("pilot","combined"):
         for b in json.loads(plan.read_text(encoding="utf8"))["blocks"]:
             for method in b["order"]:
                 yield b["block_id"], b["seed"], b["condition"], method
-    elif batch == "abc":
-        for name, condition in zip("ABC", ("normal", "left_release", "missing")):
-            yield name, 17, condition, "fixed"
+
 
 
 def decision(sensor, method):
@@ -111,11 +112,11 @@ def run():
         log = dict(mode="sync20" if i % 2 == 0 else "single", received=stamp(), samples=[])
         probes.append(log)
 
-        def counted(action, *args, **kwargs):
+        def counted(*args, **kwargs):
             if "halt" in log:
                 raise RuntimeError("dispatch after stop")
             log["dispatch"] = stamp()
-            value = original(action, *args, **kwargs)
+            value = original(*args, **kwargs)
             log["halt"] = stamp()
             return value
 
@@ -243,7 +244,12 @@ if __name__ == "__main__":
     try:
         run()
         save(out / "complete.json", dict(elapsed_before_close_s=now()-start))
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise
     finally:
         app.close()
+
 
 

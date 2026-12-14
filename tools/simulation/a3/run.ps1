@@ -1,5 +1,5 @@
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Out,
-      [ValidateSet('probe','abc','pilot','cpu')][string]$Batch='probe')
+      [ValidateSet('probe','abc','pilot','cpu','combined')][string]$Batch='probe')
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path -LiteralPath $Root).Path
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
@@ -22,4 +22,5 @@ try {
     @{gpu=$gpu;commit=$sha;batch=$Batch;elapsed_s=$watch.Elapsed.TotalSeconds;utc=[DateTime]::UtcNow.ToString("o")} |
         ConvertTo-Json | Set-Content -Encoding utf8 "$Out\launch.json"
 }
+
 
