@@ -89,6 +89,11 @@ def test_browser(browser, folder):
         with station(browser, case) as (p, a, engine, traffic, server, keys):
             if case == "A":
                 p.set_viewport_size({"width":390,"height":844})
+                assert p.evaluate("""()=>{
+                  const packet={view,events:[],cursor,reset:false};
+                  return !accept({...packet,cursor:cursor-1}) &&
+                    accept({...packet,reset:true}) && events.length===0;
+                }""")
                 click(p, "START")
                 p.wait_for_selector("#hint:text('准备检查未通过')")
                 assert "未创建" in p.text_content("#ids")
@@ -97,6 +102,10 @@ def test_browser(browser, folder):
             if case == "A":
                 click(p, "PAUSE")
                 button(p, "RESUME")
+                assert p.evaluate("""()=>{
+                  const old={...view,sequence_no:view.sequence_no-1};
+                  return !accept({view:old,events:[],cursor,reset:false});
+                }""")
                 p.reload()
                 button(p, "RESUME")
                 click(p, "RESUME")

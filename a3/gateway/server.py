@@ -135,12 +135,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_api(self):
         server = self.server
+        post = self.command == "POST"
+        # Consume bounded input before an early denial. Unread bytes can reset
+        # the socket on Windows before the client receives its 401/403.
+        data = self.body() if post else None
         if ("http://" + self.headers.get("Host", "") != server.origin
                 or self.headers.get("Origin", server.origin) != server.origin
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"):
             return self.error(403, "LOCAL_ORIGIN_REQUIRED")
         url = urlsplit(self.path)
-        post = self.command == "POST"
         if not post and url.path in STATIC:
             name, mime = STATIC[url.path]
             return self.reply(200, (ROOT / "prototypes/a3" / name).read_bytes(), mime)
@@ -150,7 +153,6 @@ class Handler(BaseHTTPRequestHandler):
         if url.query and (post or path != "snapshot"):
             raise ValueError
         if post and path == "session":
-            data = self.body()
             if set(data) != {"key"}:
                 raise ValueError
             return self.reply(200, server.login(data["key"]))
@@ -160,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(401, "SESSION_REQUIRED")
         engine = server.engine
         if post and path == "disconnect":
-            if self.body():
+            if data:
                 raise ValueError
             with server.lock:
                 server.sessions.pop(token[7:], None)
@@ -176,7 +178,6 @@ class Handler(BaseHTTPRequestHandler):
         if principal["role"] != "HOUSEHOLD":
             return self.error(403, "HOUSEHOLD_ROLE_REQUIRED")
         if post:
-            data = self.body()
             if path == "heartbeat" and not data:
                 return self.reply(200, engine.heartbeat(principal))
             if path == "bind" and set(data) == {"task_id"} and text_id(data["task_id"]):
