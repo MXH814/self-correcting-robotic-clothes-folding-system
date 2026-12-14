@@ -104,13 +104,14 @@ function paint() {
   $("ids").textContent = "任务 "+(v.task_id || "未创建")+" ｜ 请求 "+(v.request_id || "无")+" ｜ 代次 "+v.control_generation+
     " ｜ 序号 "+v.sequence_no+" ｜ "+v.schema_version+" ｜ "+(v.profile_version || "配置未知")+" ｜ "+(v.reason_code || "无异常码")+
     " ｜ "+(v.result?.quality_reason || "无质量说明");
-  $("inspect").disabled = !terminal(v);
-  $("past").disabled = live(v) || !!pending || busy;
+  const awaitingUpdate = busy || !!pending;
+  $("inspect").disabled = !terminal(v) || awaitingUpdate;
+  $("past").disabled = live(v) || awaitingUpdate;
   for (const b of $("actions").children) {
     const bind = b.id === "bind" && !v.allowed.length && ["PAUSED","WAITING_ASSISTANCE"].includes(v.state);
     const allowed = v.allowed.includes(b.id);
     b.hidden = !(bind || allowed || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE"));
-    b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && (busy || !!pending));
+    b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
@@ -151,7 +152,7 @@ function freeze(message) {
   epoch++;
   clearTimeout(timer);
   $("banner").textContent = message+" 操作已冻结。请用终端中的完整链接重新登录，核对任务后再绑定。";
-  $("past").disabled = $("live").disabled = $("leave").disabled = true;
+  $("past").disabled = $("inspect").disabled = $("live").disabled = $("leave").disabled = true;
   for (const button of $("actions").children) button.disabled = true;
   sessionStorage.removeItem("token");
   if (token) api("disconnect",{}).catch(()=>{});

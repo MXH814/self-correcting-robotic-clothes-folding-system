@@ -84,6 +84,23 @@ def state(p, text):
     p.wait_for_function("s=>document.querySelector('#state').textContent===s", arg=text)
 
 
+def restart_from_completed(p, previous_task):
+    """Hold the second START so the previous terminal view is still on screen."""
+    button(p, "inspect")
+    button(p, "past")
+    held = []
+    p.route("**/api/v1/intents", lambda route: held.append(route), times=1)
+    with p.expect_request("**/api/v1/intents"):
+        start(p)
+    assert p.is_disabled("#past") and p.is_disabled("#inspect"), "replay enabled during START"
+    p.evaluate("document.querySelector('#inspect').click()")
+    assert p.is_visible("#control") and not p.is_visible("#history")
+    held[0].continue_()
+    click(p, "PAUSE")
+    button(p, "RESUME")
+    assert p.evaluate("view.task_id") != previous_task
+
+
 def test_browser(browser, folder):
     for case in "ABCD":
         with station(browser, case) as (p, a, engine, traffic, server, keys):
@@ -180,9 +197,7 @@ def test_browser(browser, folder):
             assert task not in raw and "request_id" not in raw and "device_session" not in raw
             if case == "D":
                 click(p,"live")
-                start(p)
-                click(p,"PAUSE")
-                button(p,"RESUME")
+                restart_from_completed(p, task)
                 p.context.set_offline(True)
                 p.wait_for_selector("#banner:text('冻结')")
                 assert p.is_disabled("#RESUME")
