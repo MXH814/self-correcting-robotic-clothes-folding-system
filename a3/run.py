@@ -10,8 +10,14 @@ from .core import Engine
 from .core.assembly import simulation_options
 from .core.demo import run_case, summary
 from .core.fixtures import FakeAdapter, HOUSEHOLD
+from .core.guards import Profile
 from .core.ledger import read_record
 from .core.replay import read
+
+
+# The current joined software gate admits only the first fixed recovery.
+# Do not offer or spend a second attempt when a pause cancels the first.
+SYNTHETIC_ADAPTER_PROFILE = Profile(attempts=1)
 
 
 def entry(package, name):
@@ -39,6 +45,7 @@ def serve(args):
         options = dict(source="synthetic", clock=time.perf_counter, isolate=True)
         if args.with_adapter:
             factory = entry("adapter", "create_adapter")
+            options["profile"] = SYNTHETIC_ADAPTER_PROFILE
     gateway = entry("gateway", "serve")
     with ExitStack() as stack:
         if args.source == "simulation":

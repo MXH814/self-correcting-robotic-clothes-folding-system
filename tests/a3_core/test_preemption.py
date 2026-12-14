@@ -4,6 +4,7 @@ import unittest
 from a3.core.demo import Lab
 from a3.core.fixtures import intent
 from a3.core.guards import rest_error
+from a3.run import SYNTHETIC_ADAPTER_PROFILE
 
 
 class Mailbox:
@@ -48,6 +49,20 @@ def stage(lab, *, after=0, manual=False):
 
 
 class PreemptionTests(unittest.TestCase):
+    def test_one_attempt_web_profile_never_queues_an_unsupported_second_recovery(self):
+        with Lab("B", profile=SYNTHETIC_ADAPTER_PROFILE) as x:
+            box = stage(x)
+            x.command("PAUSE")
+            x.wait("PAUSED", "CONFIRMED")
+            self.assertEqual(x.view()["remaining"]["attempts"], 0)
+            x.command("RESUME")
+            x.wait("WAITING_ASSISTANCE", "CONFIRMED")
+            self.assertEqual(x.view()["reason_code"], "NO_RECOVERY_AVAILABLE")
+            self.assertEqual(x.view()["attempts"], 1)
+            self.assertEqual(len(box.cancelled), 1)
+            self.assertIsNone(box.pending)
+            self.assertFalse(x.a.executed)
+
     def test_pause_and_terminate_beat_poll_dispatch_without_refunding_recovery(self):
         for case in ("A", "B"):
             for action in ("PAUSE", "TERMINATE"):
