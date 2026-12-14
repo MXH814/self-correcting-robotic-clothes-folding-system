@@ -33,6 +33,23 @@ python -m tools.simulation.a3.review --batch runs/batch-01 --out runs/review
 
 最后一条需 Pillow。只做带衣物计时用 probe，只跑三个场景用 abc，按六个分块跑对照用 pilot。combined 在同一进程顺序运行探针、A/B/C 与 12 次局部诊断，逐次 reset。先看 profile、stop、各试次 trial、dispatch、visible 和 geometry，再查 complete 与 launch。若只生成启动日志，保留失败，不拼接另一轮结果。CPU 模式使用 Kit 的 PhysX 张量和真实双臂 USD，零重力，无布料或 RGB。GPU 模式用 Isaac Sim 4.5、D3D12、接触与补丁预算各 262144，单件 TCLC_018。
 
+## T07 同进程停稳复测
+
+以下命令从仓库根目录运行。工作站新跑需要原有授权环境，复核已留存的数据只需标准 Python。新跑结果与原封存批次的时间和随机 ID 理应不同，不要对新跑结果强制比对旧哈希。
+
+```powershell
+./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out runs/rest-01 -Batch rest
+python -m tools.simulation.a3.verify_rest runs/rest-01
+```
+
+将原始证据包解压，在仓库根目录执行下列命令，将示例目录换为解压位置。复核程序独立从三维坐标复算速度，并比较原始文件指纹。
+
+```powershell
+python -m tools.simulation.a3.verify_rest ../实测/rest-frozen01 --manifest docs/assignment-3/evidence/zhang/t07-v2.json
+```
+
+固定配置见 frozen.json，原始步级数据见 00–08 各 JSON，任务管理器事件见 events.json，终态失联见 connection.json。若任一试次未确认，采集程序保留记录并退出，后续试次不得继续。该进程使用专用 StopPort，未替换在线 LockedIsaac。
+
 ## 演示和资料交接
 
 ```powershell
