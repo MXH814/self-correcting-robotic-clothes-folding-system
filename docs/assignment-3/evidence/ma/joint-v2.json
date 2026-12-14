@@ -1,0 +1,293 @@
+{
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "python": "3.12.16",
+  "transport": [
+    {
+      "case": "A",
+      "control": "PAUSE",
+      "pending": "NORMAL",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "PAUSED",
+      "stop": "CONFIRMED",
+      "attempts": 0
+    },
+    {
+      "case": "A",
+      "control": "TERMINATE",
+      "pending": "NORMAL",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "attempts": 0
+    },
+    {
+      "case": "A",
+      "control": "UI_LOST",
+      "pending": "NORMAL",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "PAUSED",
+      "stop": "CONFIRMED",
+      "attempts": 0
+    },
+    {
+      "case": "A",
+      "control": "DEVICE_LOST",
+      "pending": "NORMAL",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 0
+    },
+    {
+      "case": "B",
+      "control": "PAUSE",
+      "pending": "RECOVERY",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "PAUSED",
+      "stop": "CONFIRMED",
+      "attempts": 1
+    },
+    {
+      "case": "B",
+      "control": "TERMINATE",
+      "pending": "RECOVERY",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "attempts": 1
+    },
+    {
+      "case": "B",
+      "control": "UI_LOST",
+      "pending": "RECOVERY",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "PAUSED",
+      "stop": "CONFIRMED",
+      "attempts": 1
+    },
+    {
+      "case": "B",
+      "control": "DEVICE_LOST",
+      "pending": "RECOVERY",
+      "ticks": 100,
+      "new_dispatches": 0,
+      "halts": 1,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "attempts": 1
+    }
+  ],
+  "cases": [
+    {
+      "case": "A",
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "reason": "USER_TERMINATED",
+      "adapter": "zhang-gate/2",
+      "events": 16,
+      "halt_reasons": [
+        "USER_PAUSE",
+        "TERMINATED"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [],
+      "finished": 0,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": false,
+        "local_recovery": null,
+        "manual": false,
+        "outcome": "TERMINATED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "USER_TERMINATED"
+      }
+    },
+    {
+      "case": "B",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "reason": "DR03_AND_REST",
+      "adapter": "zhang-gate/2",
+      "events": 98,
+      "halt_reasons": [
+        "RECOVERY_PREFLIGHT",
+        "VERIFY_COMPLETION"
+      ],
+      "attempts": 1,
+      "attempts_left": 0,
+      "sent": [
+        "RECOVERY",
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "finished": 4,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": null,
+        "help_requested": false,
+        "local_recovery": "HELD",
+        "manual": false,
+        "outcome": "COMPLETED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "DR03_AND_REST"
+      }
+    },
+    {
+      "case": "C",
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "reason": "REST_TIMEOUT",
+      "adapter": "zhang-gate/2",
+      "events": 7,
+      "halt_reasons": [
+        "MODEL_OR_CALIBRATION_UNAVAILABLE"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [],
+      "finished": 0,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": false,
+        "outcome": "FAILED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "REST_TIMEOUT"
+      }
+    },
+    {
+      "case": "D",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "reason": "DR03_AND_REST",
+      "adapter": "zhang-gate/2",
+      "events": 118,
+      "halt_reasons": [
+        "USER_PAUSE",
+        "USER_HELP",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "VERIFY_COMPLETION"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [
+        "ADJUST",
+        "ADJUST",
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "finished": 5,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": true,
+        "outcome": "COMPLETED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "DR03_AND_REST"
+      }
+    }
+  ],
+  "timing": [
+    {
+      "fixture": "Lab",
+      "action": "START",
+      "step_ms": 50,
+      "offsets": 32,
+      "completed": 32,
+      "renewed_normal_at_ticks": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cancelled_at_ticks": []
+    },
+    {
+      "fixture": "Lab",
+      "action": "RESUME",
+      "step_ms": 50,
+      "offsets": 32,
+      "completed": 32,
+      "renewed_normal_at_ticks": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cancelled_at_ticks": []
+    },
+    {
+      "fixture": "Bench",
+      "action": "START",
+      "step_ms": 50,
+      "offsets": 32,
+      "completed": 32,
+      "renewed_normal_at_ticks": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cancelled_at_ticks": [
+        11
+      ]
+    },
+    {
+      "fixture": "Bench",
+      "action": "RESUME",
+      "step_ms": 50,
+      "offsets": 32,
+      "completed": 32,
+      "renewed_normal_at_ticks": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cancelled_at_ticks": [
+        11
+      ]
+    }
+  ],
+  "browser": "149.0.4022.98"
+}

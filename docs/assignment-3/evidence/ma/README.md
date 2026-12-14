@@ -2,7 +2,9 @@
 
 **家庭用户什么时候可以接管？** 当左袖疑似滑脱时，先撤销旧动作，核实设备是否静止，再用新观测判断能否继续。收到停止回执时，用户仍需等待。抓住左袖、完成折叠、质量通过和全程无协助分别记录。
 
-截至 2026-12-14，马的核心已在普通电脑上独立运行。场景限定为固定桌面、双臂、单类上衣的研究原型。**本页记录软件替身与历史 RGB 复算，尚无 A3 的网页到 Isaac 联调结论、首次用户结果或正式盲测成绩。**
+截至 2026-12-14，马的核心已在普通电脑上独立运行。场景限定为固定桌面、双臂、单类上衣的研究原型。**已在隔离副本走通浏览器、网关、核心和软件执行端，并复算独立的左袖诊断。尚无网页到 Isaac 的在线控制、首次用户结果或正式盲测成绩。**
+
+[12 月 14 日联调记录](integration.md) · [三方软件复测](joint-results.json) · [左袖 12 次局部对照](p4-diagnostic.json) · [待组员核对事项](integration.md#两份-pr-还要改什么)
 
 [三人分工](../../README.md) · [从零运行](run.md) · [两条接口](handoff.md) · [四项实验与 18 项验收](evaluation.md) · [英文报告初稿](report.md) · [展示与交付清单](defense.md)
 
@@ -33,15 +35,17 @@ python -m a3.core.stale_alert --out runs/check-alert.json
 |---|---|---|
 | M1 | [Engine](../../../../a3/core/engine.py)、[Runtime](../../../../a3/core/runtime.py)、[守卫条件](../../../../a3/core/guards.py) | 三条校验来源、任务／设备／控制权三种状态，可独立运行 |
 | M2 | 优先级、撤销、计次、预算、异步评分、[候选检查](../../../../a3/core/candidates.py) | 固定重抓为诊断策略。概率筛选只有离线合同，缺经验证的候选预测模型 |
-| M3 | [SQLite](../../../../a3/core/ledger.py)、中断对账、权限、只读回放、独立补评 | 真子进程强制结束、重复重启和数据库只读故障已测。浏览器认证、授权资源播放待接入 |
+| M3 | [SQLite](../../../../a3/core/ledger.py)、中断对账、权限、只读回放、独立补评 | 真子进程强制结束、重复重启和数据库只读故障已测。已测本地网页会话和只读回放。真实设备资源授权仍待接入 |
 | M4 | [检测端口](../../../../a3/core/detectors.py)、[冻结模型和距离法回放](../../../../a3/core/replay.py) | 真实算法和历史输入已验证。未用 A/B 调阈值，未做独立准确率验收 |
-| M5 | [统一入口](../../../../a3/run.py)、A–F、[一条 17 消息追踪](handoff-B.json) | 已验证软件替身及函数签名，需胡的 `serve`、张的 `create_adapter` 联调 |
-| M6 | [P1](p1.json)、[P2](p2-replay.json)、[T18](t18.json)、[P4 汇总器](../../../../a3/core/study.py)、架构图和变更记录 | P3、P4、真实 GPU 成本和延迟待测。无数据分格保持空值 |
+| M5 | [统一入口](../../../../a3/run.py)、A–F、[一条 17 消息追踪](handoff-B.json) | 已在 #38、#39 的隔离组合上通过网页 A–D。Isaac 在线执行仍锁定 |
+| M6 | [P1](p1.json)、[P2](p2-replay.json)、[T18](t18.json)、[P4 汇总器](../../../../a3/core/study.py)、架构图和变更记录 | 复算左袖局部结果，P3 独立盲判、严格配对 P4 与 GPU 账单待补 |
 | M7 | [英文总结、设计、实现、评价与开发反思](report.md)、[九项索引](defense.md) | 待整合其他两人的实测、课堂反馈、视频、封版检查和 Canvas 回执 |
 
 ## 代码与复跑基线
 
+本次追加验证使用[核心 1b67391](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/1b6739127fe4c533e063e6cf31fb0a11b10a34b9)。[三个 Python 版本的独立复跑](regression.json)各通过 100 项核心测试。主线在 Python 3.9 下通过 307 项完整回归，另通过 1 项课堂离线包校验。以下记录保留首次交接时的版本和测试数量。
+
 - [f23533e](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/f23533e09b119ec3ee52304ecaebb2643dda3327) 固定本次交接的运行代码，含[进程退出测量](t18-rms.json)。[A2 与计划基线](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/264d5330b4ba20d67e2bfdafb6bf96e222e360d5)中的研究、仿真和界面代码保持原样。
 - [自动验证记录](verification.json)给出环境与复算摘要。Python 3.9、3.12 各 70 项核心测试，完整回归在 Python 3.9 上共 277 项。实测按本次软件环境解释。
-- [逻辑结构](logical.svg) · [恢复授权时序](sequence.svg) · [部署与技术边界](deployment.svg) · [可编辑图源](figures.py)。图中待联调模块使用虚线。三份黑白 SVG 可独立插入报告。
+- [逻辑结构](logical.svg) · [恢复授权时序](sequence.svg) · [部署与技术边界](deployment.svg) · [可编辑图源](figures.py)。图中网关与软件执行端已按隔离副本实测更新，在线 Isaac 路径仍为虚线。三份黑白 SVG 可独立插入报告。
 - 课内正式提交前，按[整组计划](../../presentation.md)吸收两位组员的结果和课堂反馈。这里的通过数只覆盖实际运行过的测试，无人代签验收。

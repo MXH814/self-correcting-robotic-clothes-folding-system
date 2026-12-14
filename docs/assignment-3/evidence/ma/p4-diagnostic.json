@@ -1,0 +1,148 @@
+{
+  "cells": {
+    "left_release": {
+      "fixed": {
+        "after_check": [
+          80,
+          80,
+          80
+        ],
+        "hold_observable": {
+          "BLOCK": 3
+        },
+        "hold_reference": {
+          "HELD": 3
+        },
+        "medians_s": {
+          "reset_settle_s": 4.9701929,
+          "sim_duration_s": 8.0833338,
+          "wall_duration_s": 35.187163
+        },
+        "n": 3,
+        "outcomes": {
+          "RECHECK_REQUIRES_REVIEW": 3
+        },
+        "trials": [
+          "6aab13798eba4481b4286feffa11cfe1",
+          "d78f3781561e4cdca45fbbdbfc416fa9",
+          "95a7f3cdd01b4a6ab7b7bf99f7bad600"
+        ],
+        "verify_observable": {
+          "UNKNOWN": 3
+        },
+        "verify_reference": {
+          "HELD": 3
+        }
+      },
+      "none": {
+        "after_check": [
+          0,
+          0,
+          0
+        ],
+        "hold_observable": {
+          "BLOCK": 3
+        },
+        "hold_reference": {
+          "HELD": 3
+        },
+        "medians_s": {
+          "reset_settle_s": 4.9990538,
+          "sim_duration_s": 4.0833335,
+          "wall_duration_s": 20.9485993
+        },
+        "n": 3,
+        "outcomes": {
+          "HELP": 3
+        },
+        "trials": [
+          "2c0fc6ea6db8425db38926a046e8f2ef",
+          "7275c595a8f24c39bab27edeab1edd75",
+          "0b4b64087302478898e5ee0d2406238f"
+        ],
+        "verify_observable": {},
+        "verify_reference": {}
+      }
+    },
+    "normal": {
+      "fixed": {
+        "after_check": [
+          71,
+          71,
+          71
+        ],
+        "hold_observable": {
+          "UNKNOWN": 3
+        },
+        "hold_reference": {
+          "HELD": 3
+        },
+        "medians_s": {
+          "reset_settle_s": 4.8904286,
+          "sim_duration_s": 6.2500003,
+          "wall_duration_s": 29.7454805
+        },
+        "n": 3,
+        "outcomes": {
+          "SEGMENT_ONLY": 3
+        },
+        "trials": [
+          "bad02b294ab84c31a9b4e6edb7b8670d",
+          "7b9591c927ec4b34bea6e7af42ec2d23",
+          "42250f1edb174a608a81b5035a7110eb"
+        ],
+        "verify_observable": {},
+        "verify_reference": {}
+      },
+      "none": {
+        "after_check": [
+          71,
+          71,
+          71
+        ],
+        "hold_observable": {
+          "UNKNOWN": 3
+        },
+        "hold_reference": {
+          "HELD": 3
+        },
+        "medians_s": {
+          "reset_settle_s": 4.9663603,
+          "sim_duration_s": 6.2500003,
+          "wall_duration_s": 30.186233
+        },
+        "n": 3,
+        "outcomes": {
+          "SEGMENT_ONLY": 3
+        },
+        "trials": [
+          "d8127b11c7344249a728b19ed41be187",
+          "9337993bd10441c0851ff8492e853f38",
+          "9f4f06d8680d44b6818c5c4221b7d1ab"
+        ],
+        "verify_observable": {},
+        "verify_reference": {}
+      }
+    }
+  },
+  "draft_json_sha256": "3adc52172883efc65260422434c18850dd814211e4058b68c17d1aa5701a4a4a",
+  "endpoints": "Local stopping points may differ. Wall duration includes reset and settling.",
+  "evaluation_eligible": false,
+  "excluded_diagnostics": [
+    "f4bf57162ab746688c9360713af8faff",
+    "c9348478b6aa4f2c83fad8c30713a93c",
+    "f360c0f650e34240aea46b1389e871be"
+  ],
+  "final_help_rate": null,
+  "frozen": false,
+  "input_json_sha256": "02f296bfa660af89f1484134b94b6b1798d335fe4b24bb314157579a01e0e7e5",
+  "order_matches_draft": true,
+  "quality": "NOT_ASSESSED",
+  "release_wall_median_gap_s": 14.2385637,
+  "schema": "first-sleeve-audit/1",
+  "scope": "first_sleeve_diagnostic",
+  "source": "simulation",
+  "user_wait_s": null,
+  "verified_pairs": 0,
+  "whole_task_success": null
+}

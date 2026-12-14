@@ -143,6 +143,69 @@ def evidence():
     check(summarize("formal") == read("t17-formal-gap.json"), "formal gap")
 
 
+def joined_evidence():
+    from a3.core.detectors import identity
+
+    joint = read("joint-results.json")
+    updated = read("joint-v2.json")
+    check(updated["transport"] == joint["transport"] and updated["timing"] == joint["timing"],
+          "changed transport or timing guarantees")
+    check(updated["source"] == "synthetic" and updated["evaluation_eligible"] is False
+          and len(updated["cases"]) == 4, "updated browser scope")
+    for initial, current in zip(joint["cases"], updated["cases"]):
+        check(current["adapter"] == "zhang-gate/2" and all(
+            current[k] == initial[k] for k in ("case", "state", "stop", "reason", "result", "attempts", "attempts_left")
+        ), "changed browser outcome")
+        if current["case"] != "A":
+            check(current["finished"] == initial["finished"], "changed number of finished actions")
+    check(joint["source"] == "synthetic" and joint["evaluation_eligible"] is False, "web source")
+    cases = joint["cases"]
+    check([(c["case"], c["state"], c["stop"]) for c in cases] == [
+        ("A", "TERMINATED", "CONFIRMED"), ("B", "COMPLETED", "CONFIRMED"),
+        ("C", "FAILED", "UNCONFIRMED"), ("D", "COMPLETED", "CONFIRMED")], "web outcomes")
+    check(all(c["adapter"] == "zhang-gate/1" and c["result"]["quality"] == "NOT_ASSESSED"
+              and c["attempts"] + c["attempts_left"] == 1 for c in cases), "adapter or eligibility")
+    _, recovery, timeout, manual = cases
+    check(recovery["finished"] == 4 and recovery["attempts"] == 1
+          and recovery["result"]["local_recovery"] == "HELD", "recovery")
+    check(timeout["reason"] == "REST_TIMEOUT" and len(timeout["halt_reasons"]) == 1
+          and not timeout["sent"], "timeout")
+    check(manual["finished"] == 5 and manual["result"]["manual"]
+          and manual["result"]["autonomous_success"] is False, "manual intervention")
+    stops = joint["transport"]
+    check(len(stops) == 8 and {(r["case"], r["control"]) for r in stops}
+          == {(c, k) for c in "AB" for k in ("PAUSE", "TERMINATE", "UI_LOST", "DEVICE_LOST")}, "stop cases")
+    check(all(r["new_dispatches"] == 0 and r["halts"] == 1 and r["ticks"] == 100 for r in stops), "stop order")
+    timing = joint["timing"]
+    check(len(timing) == 4 and {(r["fixture"], r["action"]) for r in timing}
+          == {(f, k) for f in ("Lab", "Bench") for k in ("START", "RESUME")}, "timing cases")
+    check(all(r["offsets"] == r["completed"] == 32 and r["step_ms"] == 50 for r in timing), "timing sweep")
+    diagnostic = read("p4-diagnostic.json")
+    check(diagnostic["draft_json_sha256"] == identity(read("p4-pilot-draft.json"))
+          and diagnostic["input_json_sha256"] == "02f296bfa660af89f1484134b94b6b1798d335fe4b24bb314157579a01e0e7e5",
+          "diagnostic data changed")
+    check(diagnostic["verified_pairs"] == 0 and not diagnostic["evaluation_eligible"]
+          and not diagnostic["frozen"] and all(diagnostic[k] is None for k in
+                                                ("whole_task_success", "final_help_rate", "user_wait_s")),
+          "unsupported diagnostic claims")
+    ids = list(diagnostic["excluded_diagnostics"])
+    for condition in ("normal", "left_release"):
+        for method in ("none", "fixed"):
+            cell = diagnostic["cells"][condition][method]
+            check(cell["n"] == len(cell["trials"]) == sum(cell["outcomes"].values()) == 3, "pilot cell")
+            ids.extend(cell["trials"])
+    check(len(ids) == len(set(ids)) == 15, "trial overlap")
+    left = diagnostic["cells"]["left_release"]
+    check(left["none"]["outcomes"] == {"HELP": 3} and left["none"]["after_check"] == [0] * 3
+          and left["fixed"]["outcomes"] == {"RECHECK_REQUIRES_REVIEW": 3}
+          and left["fixed"]["verify_observable"] == {"UNKNOWN": 3}
+          and left["fixed"]["verify_reference"] == {"HELD": 3}, "diagnostic endpoints")
+    gap = left["fixed"]["medians_s"]["wall_duration_s"] - left["none"]["medians_s"]["wall_duration_s"]
+    check(round(gap, 7) == diagnostic["release_wall_median_gap_s"], "diagnostic median gap")
+    return {"browser_cases": len(cases), "stop_cases": len(stops),
+            "timing_cases": sum(r["completed"] for r in timing), "unscored_local_trials": 12}
+
+
 def documents():
     import runpy
     import zipfile
@@ -167,10 +230,18 @@ def documents():
         ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
         tables, figures = len(document.findall(".//w:tbl", ns)), len(document.findall(".//w:drawing", ns))
         check(tables == 10 and figures == 3, "incomplete integration draft")
+        body = " ".join(document.itertext())
+        check(" ".join(summary.split()) in " ".join(body.split()), "Word and Markdown summaries diverged")
+        regression = read("regression.json")
+        counts = set(regression["core_tests_passed"].values())
+        check(len(counts) == 1 and len(regression["core_tests_passed"]) == 3, "core regression")
+        for value in (f"{counts.pop()} tests", f"{regression['full_suite_windows_python39']} tests",
+                      f"{read('p4-diagnostic.json')['release_wall_median_gap_s']:.2f} s"):
+            check(value in body, "outdated Word evidence " + value)
     return dict(local_links=count, summary_words=len(summary.split()), offline_brief="matches",
                 draft_tables=tables, draft_figures=figures)
 
 
 if __name__ == "__main__":
     evidence()
-    print(json.dumps(dict(exploration=explore(), documents=documents()), indent=2))
+    print(json.dumps({"exploration": explore(), "joined": joined_evidence(), "documents": documents()}, indent=2))

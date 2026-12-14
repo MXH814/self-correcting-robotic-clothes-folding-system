@@ -4,6 +4,8 @@
 
 本次为 **folding-a3/1 的马侧实现提案**。三人尚未共同冻结。新样例中的 `intent` 和 `receipt` 发生在分配任务之前，`accepted` 开始带任务号。`messages` 只截取 17 条关键消息，省略心跳和重复采样。先核一条成功接续和一条拒绝，再联调完整 A–F。旧 `starter.py` 继续用来理解字段，缺少证据的示例不能直接当作动作许可。
 
+[12 月 14 日联调](integration.md)使用隔离源码。旧 B 样例保留初版字段和预算。新版网页读当前能力和任务剩余次数。
+
 ## 胡知鱼 · 网关只需要知道这些
 
 在 `a3/gateway/__init__.py` 暴露 `serve(engine, host, port)`。由组合入口创建并运行 Engine。网关不调用 `tick()`，不启动第二个计时线程，不向浏览器开放模型、调价或设备复位接口。先按 [软件替身视图](handoff-B.json)编写页面，再用下面的真核心接口复查。
@@ -21,6 +23,7 @@
 - CANCEL_START 的 payload 为 `{"request_id":"原始启动请求号"}`，其余动作使用当前 task_id 和 control_generation。ADJUST 只接受登记 ID，替身为 `{"adjustment_id":"realign"}`。PAUSE、RESUME、ASK_HELP、TAKE_CONTROL、RETURN、TERMINATE 使用空对象。
 - `idempotency_key` 与 `request_id` 在同一用户下唯一。重送必须保持请求体一致。相同键不同内容报 IDEMPOTENCY_CONFLICT。旧代次报 OLD_GENERATION。越权可能抛 PermissionError，游标或字段错误返回拒绝或 ValueError。网关按[提案](../../interfaces.md)映射 HTTP 状态。
 - 三个状态分别读 `state / stop / authority`，可点按钮只读 `allowed`。停止回执阶段只保留允许的终止操作。`last_confirmed_at` 是上一次有效测量的单调时间，不能单靠它解锁。`result` 分列 outcome、local_recovery、help_requested、manual、quality、autonomous_success。null 表示证据不足或不适用。
+- 读取当前 `view.adjustments` 作为可选调整 ID 列表。仅有 ADJUST 权限的当前会话可见非空列表，回放及其他会话均为空。旧样例缺这个字段时不要猜测动作。新任务回执未确定时，两个历史入口均须锁定，保持轮询并同步最新权限。
 - 处理展示文案时优先给出具体下一步。`PREPARATION_REQUIRED` 返回准备检查。`REST_TIMEOUT` 锁定并提示设备复核。`CONFLICT_OR_HOLD_UNCONFIRMED` 提示持有状态未证实。`INSIDE_WORKSPACE_REQUIRED` 提示重新接管并检查台面。`LOG_WRITE_FAILED` 禁止继续。
 
 | 校验来源 | 通过条件 | 失败去向 |
@@ -47,6 +50,12 @@
 | 完成和复检 | SEGMENT_FINISHED 绑定命令，记录空队列、无活动段、完成时间、阶段和证据。恢复动作结束后另取同阶段的新窗口。camera_gripper 证据须对应当帧。geometry_diagnostic 只允许显式诊断。冲突、未知和缺证据保持锁定并求助 |
 | 停止 | HALT 必须打断普通路径。HALT_ACK 表示收到。REST_SAMPLES 绑定本次 HALT、代次、末次命令和时钟域。测量、间距、单位、队列和屏障按[验收表 T07](../../validation.md)逐项检查。超时后只允许主管显式重新检查，不自动恢复 |
 | 主管复核 | `engine.recover_device()` 只在无活动任务、无待验证请求、存储可用且原设备能力一致时重新请求停稳。设备进程更换 session 时需重新装配并完成启动核对 |
+
+### 取消排队中动作的证明
+
+合成传输端只有在能查清最后一个命令是否到达执行点时才可声明 `can_attest_undispatched=true`。核心有未决动作时，HALT 除最近发送的 `last_command_id` 外，另带前一条命令的 `previous_command_id`，可以为空。若末次动作确实未派发，HALT_ACK 和 REST_SAMPLES 需给出相同的 `undispatched_command_id`。测量中 `last_command_id` 必须等于实际执行的前一条命令。原有的任务、时钟、速度、队列、屏障和代次条件继续生效。真实仿真和缺能力的端口不启用这个例外。
+
+实时服务在启动、继续、归还时先取新停稳证据。普通动作出现证据过期时先撤销旧授权，最多重测一次。已经交给执行端的动作需要上述双重证明。调整和重抓均不自动重发。重抓从授权时计次，撤销也不退还。控制代次改变后页面只按新快照开放操作。
 
 ### 仿真配置准备
 

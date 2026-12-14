@@ -14,7 +14,7 @@ def read(name):
 def build():
     evidence = {k: read(k) for k in (
         "p1", "p1-before", "p1-after", "p1-stale", "p2-conflict", "p2-replay",
-        "verification", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
+        "verification", "regression", "joint-results", "p4-diagnostic", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
         "t18-overlap-3", "t18-rms", "p4-pilot-gap", "t17-formal-gap")}
     figures = {k: "data:image/svg+xml;base64," + base64.b64encode(
         (ROOT / (k + ".svg")).read_text(encoding="utf-8").encode("utf-8")).decode("ascii")
@@ -151,38 +151,44 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 </section>
 <section id="design" hidden>
 <h2>哪些决定必须留在控制器里？</h2>
-<p>实线是已运行的软件路径。虚线标注需要组员接入的边界。图源可重新生成，课堂讲解时优先指明谁决定、谁执行、谁提供证据。</p>
+<p>实线是已运行的软件路径。虚线标注尚未接通的实时仿真路径。图源可重新生成，课堂讲解时优先指明谁决定、谁执行、谁提供证据。</p>
 <div class="tabs" aria-label="切换架构图"><button data-img="logical" aria-pressed="true">逻辑结构</button><button data-img="sequence" aria-pressed="false">授权时序</button><button data-img="deployment" aria-pressed="false">部署与技术</button></div>
 <figure><img id="diagram" alt="当前架构图"></figure>
 </section>
 <section id="handoff" hidden>
-<div class="topline"><h2>核心可以独立运行，联调还缺两条连接</h2>
-<p>普通电脑可运行 A–F、控制测试和反例。网页服务需要胡知鱼的网关，真实仿真需要张茗博的执行适配器。</p></div>
+<div class="topline"><h2>网页已接通软件执行端，在线仿真仍待验证</h2>
+<p>独立副本组合了胡知鱼的网关、马祥珲的核心和张茗博的执行适配器。下表记录 Edge 的一轮软件操作，按任务核对数据库结果。</p></div>
 <div class="content">
 <article class="feature">
 <h3>本机通过了什么</h3>
 <div id="tests"></div>
-<p class="sub">原有测试 207 项，核心测试 70 项。两个 Python 版本的同一套核心测试不重复相加。</p>
+<p class="sub">主线完整回归含 100 项核心测试。Python 3.9、3.12、3.13 的同一套核心测试只计一次。</p>
+<h3 style="margin-top:20px">浏览器与软件执行端</h3>
+<table><thead><tr><th>操作</th><th>任务结果</th><th>停稳</th><th>完成动作</th></tr></thead><tbody id="joint"></tbody></table>
+<p class="sub" id="interruption"></p>
 <h3 style="margin-top:20px">策略计时</h3>
 <table><thead><tr><th>调度</th><th>决策</th><th>不可用</th><th>P95 毫秒</th></tr></thead><tbody id="latency"></tbody></table>
 <p class="sub">每轮 6 次不可用均含连续 3 次超时。原线程最晚超过 2 秒约 11.93 毫秒才发现。评分改用独立进程，1.90 秒起中止已过期计算，给退出确认留出 100 毫秒。</p>
 <p class="note" id="exits"></p>
 <p class="sub">最后一行单列实际距离法。14 张历史图像的特征重复用于计时，292 次中滑窗预热 164 次，剩余 128 次含失败。未计入相机和在线编码。不能用这组数据判断算法更快或设备已停稳。</p>
 </article>
-<aside><h3>距离验收还缺什么</h3>
+<aside><h3>左袖提前开手后，重抓值得等吗？</h3>
+<p id="compare"></p>
+<p class="note">两组停在不同步骤，计时包含重置。三次复检中，几何参考均判持有，可观测通道均给出未知。整件质量和用户等待时间仍缺独立证据。</p>
+<h3 style="margin-top:20px">严格验收进度</h3>
 <div id="remaining"></div>
-<ol><li>胡接入 <code>serve(engine, host, port)</code>，复核状态、接管、回放和首次用户理解。</li>
-<li>张提供 <code>create_adapter(config)</code>、现场能力、采样、时钟、队列和设备侧派发记录。</li>
-<li>马沿同一任务号核对四个接口，再汇总独立试次和质量。保留失败和未评估项。</li></ol>
+<ol><li>胡复核调整权限与首次使用者能否读懂停稳和接管状态。</li>
+<li>张验证实时仿真端的时钟、队列、停止屏障和实际派发。</li>
+<li>马固定共用版本，核对完整任务的介入、时间、成本和质量。</li></ol>
 <p class="sub">分母为零的格子保留空值。先导和正式盲测使用不同的计划与结果文件。</p>
 <h3 class="note" style="font-size:22px;margin-bottom:0">从仓库根目录检查</h3>
 <pre>python -m a3.run
 python -m unittest discover -s tests/a3_core -v
 python docs/assignment-3/evidence/ma/verify.py</pre>
-<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p><p class="sub">从干净的仓库导出副本运行。禁用第三方包后，六个场景和 70 项核心测试全部通过，B 的 98 条事件可重新读取。</p></aside></div>
+<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p><p class="sub">从干净的仓库导出副本运行。禁用第三方包后，六个场景和 100 项核心测试全部通过，B 的 98 条事件可重新读取。</p></aside></div>
 </section>
 </main>
-<footer>组内核验材料　 ·　冻结代码 <span id="version"></span>　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/feat/ma-a3-core/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
+<footer>组内核验材料　 ·　复测主线 <span id="version"></span>　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/main/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
 <script id="facts" type="application/json"><!--EMBED--></script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('facts').textContent), e=data.e;
@@ -241,15 +247,21 @@ e['p2-conflict'].results.forEach((r,i)=>{
 Object.values(e['p2-replay'].results).forEach((s,i)=>Object.values(s.by_method).forEach((d,j)=>
  row('p2',[i?'B':'A',names[j],d.supported,d.counts.ANOMALY||0,d.counts.refresh_ANOMALY||0,d.scoring_only.p95_ms])));
 const ver=e.verification;
-$('version').textContent=ver.source_revision.slice(0,7);
-metric('tests','全仓库自动测试',ver.tests[2].tests+' 项通过');
+$('version').textContent=e.regression.revision.slice(0,7);
+metric('tests','全仓库自动测试',e.regression.full_suite_windows_python39+' 项通过');
 metric('tests','60 组操作序列',ver.exploration.ticks.toLocaleString('en-US')+' 步');
+const joint=e['joint-results'], sleeve=e['p4-diagnostic'];
+const captions=['A 暂停后终止','B 自动重抓','C 仅有回执','D 再次接管'];
+joint.cases.forEach((c,i)=>row('joint',[captions[i],{COMPLETED:'完成',FAILED:'失败',TERMINATED:'终止'}[c.state],c.stop==='CONFIRMED'?'已确认':'未证实',c.finished]));
+$('interruption').textContent=joint.transport.length+' 种排队中断情形，新增派发 '+joint.transport.reduce((a,t)=>a+t.new_dispatches,0)+' 次。启动与继续共 '+joint.timing.reduce((a,t)=>a+t.completed,0)+' 个时点通过。C 保持锁定，D 计入人工介入。';
+const left=sleeve.cells.left_release;
+$('compare').textContent='12 次局部试验中有 6 次提前开手。关闭恢复的 3 次立即求助，中位耗时 '+left.none.medians_s.wall_duration_s.toFixed(2)+' 秒。固定重抓的 3 次进入复检，中位耗时 '+left.fixed.medians_s.wall_duration_s.toFixed(2)+' 秒，相差 '+sleeve.release_wall_median_gap_s.toFixed(2)+' 秒。';
 const namesTime=['固定轮询','事件唤醒','进程冷启动','预载 1','预载 2','预载 3','预载距离法'];
 const timed=['t18-polling-paired','t18','t18-cold','t18-overlap-1','t18-overlap-2','t18-overlap-3','t18-rms'];
 timed.forEach((k,i)=>{const t=e[k];row('latency',[namesTime[i],t.non_warmup||t.decisions,t.unusable,(t.non_warmup_timing||t.decision_timing).p95_ms.toFixed(2)])});
 const exits=timed.slice(2).flatMap(k=>e[k].worker_exit_ms);
 $('exits').textContent='五组进程试验中，'+exits.filter(x=>x!==null&&x<=2000).length+' / '+exits.length+' 次超时在两秒内确认退出。最晚 '+(Math.max(...exits)/1000).toFixed(3)+' 秒。故障任务零动作。';
-for(const k of ['p4-pilot-gap','t17-formal-gap']){const g=e[k];metric('remaining',g.study==='pilot'?'P4 先导实测':'T17 正式盲测',g.submitted_runs+' / '+g.planned)}
+for(const k of ['p4-pilot-gap','t17-formal-gap']){const g=e[k];metric('remaining',g.study==='pilot'?'P4 严格配对':'T17 正式盲测',g.submitted_runs+' / '+g.planned)}
 </script>
 </body>
 </html>'''

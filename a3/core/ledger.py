@@ -21,6 +21,7 @@ def _record(db, user, task_id):
     events = [json.loads(r[0]) for r in db.execute(
         "SELECT body FROM events WHERE task=? AND owner=? ORDER BY cursor", (task_id, user))]
     view["allowed"] = []
+    view["adjustments"] = []
     return dict(view=view, events=events, result=view["result"], assets=[],
                 source="replay", read_only=True)
 

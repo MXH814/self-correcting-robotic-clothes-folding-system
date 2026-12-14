@@ -2,7 +2,7 @@
 from copy import deepcopy
 from uuid import uuid4
 
-from .guards import SCHEMA, fresh
+from .guards import SCHEMA, fresh, supports_cancellation_proof
 
 
 class FakeClock:
@@ -30,7 +30,7 @@ class FakeAdapter:
         self.caps = dict(schema_version=SCHEMA, source="synthetic", device_session=uid,
                          profile_version="shirt-1", adapter_version="software-double/1",
                          clock_domain="fixture", clock_comparable=True, can_measure_rest=True,
-                         queue_visible=True, generation_barrier=True,
+                         queue_visible=True, generation_barrier=True, can_attest_undispatched=True,
                          channels={"joint": "rad/s", "gripper": "m/s"},
                          operations=["HALT", "OBSERVE", "NORMAL", "RECOVERY", "ADJUST"],
                          phase_rules={"LEFT": {"LEFT_SLEEVE_HOLD": True},
@@ -79,7 +79,8 @@ class FakeAdapter:
         if op == "HALT":
             self._read = self._completion = None
             self._feedback.append(self.make_feedback(order, "HALT_ACK",
-                                                     stop_request_id=order["stop_request_id"]))
+                                                     stop_request_id=order["stop_request_id"],
+                                                     **self._barrier_evidence(order)))
             self._proof = (order, self.clock())
         elif op == "OBSERVE":
             if order["purpose"] == "START":
@@ -99,13 +100,24 @@ class FakeAdapter:
         else:
             raise ValueError(op)
 
+    def _barrier_evidence(self, order):
+        # The sink knows every command it has received, independently of
+        # the coordinator's send log. Recheck this at ACK and measurement.
+        command = order.get("last_command_id")
+        if (supports_cancellation_proof(self.caps)
+                and command and command not in self._seen
+                and "previous_command_id" in order and order["previous_command_id"] == self._last_motion):
+            return {"undispatched_command_id": command}
+        return {}
+
     def proof(self, order, sent):
         samples = [dict(wall_s=sent + i * .02, velocities={"joint": .002, "gripper": .001})
                    for i in range(6)]
         msg = self.make_feedback(order, "REST_SAMPLES", samples=samples,
                                  stop_request_id=order["stop_request_id"],
                                  last_command_id=self._last_motion, clock_domain="fixture",
-                                 barrier_installed=True, queue_empty=True, segment_active=False)
+                                 barrier_installed=True, queue_empty=True, segment_active=False,
+                                 **self._barrier_evidence(order))
         if self.mutate_proof:
             self.mutate_proof(msg)
         return msg
