@@ -24,10 +24,10 @@
 <polyline points="1044,229 1094,229" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
 <polyline points="44,309 1396,309" stroke="#000" stroke-width="2" fill="none"/>
 <text x="44" y="350" font-size="24" font-weight="700" text-anchor="start">Part III    •    One writer, two replaceable boundaries</text>
-<rect x="44" y="382" width="345" height="109" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
+<rect x="44" y="382" width="345" height="109" stroke="#000" stroke-width="2" fill="#fff"/>
 <text x="216.5" y="415.5" font-size="24" font-weight="700" text-anchor="middle">Household gateway</text>
 <text x="216.5" y="445.5" font-size="20" font-weight="400" text-anchor="middle">Hu • session and HTTP</text>
-<text x="216.5" y="472.5" font-size="20" font-weight="400" text-anchor="middle">Pending integration</text>
+<text x="216.5" y="472.5" font-size="20" font-weight="400" text-anchor="middle">Edge cases A–D tested</text>
 <rect x="44" y="558" width="345" height="109" stroke="#000" stroke-width="2" fill="#fff"/>
 <text x="216.5" y="591.5" font-size="24" font-weight="700" text-anchor="middle">Software driver</text>
 <text x="216.5" y="621.5" font-size="20" font-weight="400" text-anchor="middle">A–F commands and snapshots</text>
@@ -41,15 +41,15 @@
 <text x="720.0" y="599.5" font-size="20" font-weight="400" text-anchor="middle">Commit one terminal outcome</text>
 <rect x="1051" y="382" width="345" height="109" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
 <text x="1223.5" y="415.5" font-size="24" font-weight="700" text-anchor="middle">Simulator adapter</text>
-<text x="1223.5" y="445.5" font-size="20" font-weight="400" text-anchor="middle">Zhang • SDK and measurements</text>
-<text x="1223.5" y="472.5" font-size="20" font-weight="400" text-anchor="middle">Pending integration</text>
+<text x="1223.5" y="445.5" font-size="20" font-weight="400" text-anchor="middle">Zhang • offline diagnostics</text>
+<text x="1223.5" y="472.5" font-size="20" font-weight="400" text-anchor="middle">Live control pending</text>
 <rect x="1051" y="558" width="345" height="109" stroke="#000" stroke-width="2" fill="#fff"/>
 <text x="1223.5" y="591.5" font-size="24" font-weight="700" text-anchor="middle">Software adapter</text>
-<text x="1223.5" y="621.5" font-size="20" font-weight="400" text-anchor="middle">Receipts, samples and faults</text>
-<text x="1223.5" y="648.5" font-size="20" font-weight="400" text-anchor="middle">Counts recorded operations</text>
-<polyline points="389,415 538,415" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
+<text x="1223.5" y="621.5" font-size="20" font-weight="400" text-anchor="middle">One queued motion</text>
+<text x="1223.5" y="648.5" font-size="20" font-weight="400" text-anchor="middle">Checked at the software sink</text>
+<polyline points="389,415 538,415" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
 <text x="463.5" y="405" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">intent</text>
-<polyline points="541,463 392,463" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
+<polyline points="541,463 392,463" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
 <text x="466.5" y="453" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">view</text>
 <polyline points="899,415 1048,415" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
 <text x="973.5" y="405" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">order</text>

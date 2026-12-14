@@ -72,17 +72,17 @@ def logical():
             f.arrow((x-53, 229), (x-3, 229))
     f.line([(44, 309), (1396, 309)])
     f.section(350, "Part III    •    One writer, two replaceable boundaries")
-    f.box(44, 382, 345, 109, "Household gateway", "Hu • session and HTTP", "Pending integration", dash=True)
+    f.box(44, 382, 345, 109, "Household gateway", "Hu • session and HTTP", "Edge cases A–D tested")
     f.box(44, 558, 345, 109, "Software driver", "A–F commands and snapshots", "Synthetic inputs only")
     f.box(541, 382, 358, 285, "Engine and Runtime", "Own task, stop and authority",
           "Check the current generation", "Reserve budget and log intent",
           "Recheck before every send", "Commit one terminal outcome")
-    f.box(1051, 382, 345, 109, "Simulator adapter", "Zhang • SDK and measurements",
-          "Pending integration", dash=True)
-    f.box(1051, 558, 345, 109, "Software adapter", "Receipts, samples and faults", "Counts recorded operations")
+    f.box(1051, 382, 345, 109, "Simulator adapter", "Zhang • offline diagnostics",
+          "Live control pending", dash=True)
+    f.box(1051, 558, 345, 109, "Software adapter", "One queued motion", "Checked at the software sink")
     for y, label, back, dash in [(415, "intent", "view", True), (591, "intent", "view", False)]:
-        f.arrow((389, y), (538, y), label, dash=dash)
-        f.arrow((541, y+48), (392, y+48), back, dash=dash)
+        f.arrow((389, y), (538, y), label)
+        f.arrow((541, y+48), (392, y+48), back)
         f.arrow((899, y), (1048, y), "order", dash=dash)
         f.arrow((1051, y+48), (902, y+48), "feedback", dash=dash)
     f.box(150, 741, 510, 100, "Detection port", "Frozen RND-OE or phase distance on RGB replay")
@@ -130,7 +130,7 @@ def sequence():
 
 def deployment():
     f = Figure("03    Technology and deployment boundaries",
-               "The reference run uses one Windows workstation, a local database and a software device. Simulator timings remain open.", 865)
+               "The reference run uses one Windows workstation, a local database and a software device. Live simulator control remains open.", 865)
     f.rect(44, 152, 1352, 600)
     f.text(68, 190, "Local workstation    /    Python 3.9+ application", 25, start=True, bold=True)
     f.box(83, 231, 328, 106, "Fixture driver", "Controllable time or real clock", "No SDK dependency")
@@ -138,19 +138,19 @@ def deployment():
     f.box(1025, 231, 328, 106, "One scoring worker", "Features in, score out", "Late results are discarded")
     f.arrow((411, 282), (550, 282), "submit")
     f.arrow((883, 282), (1022, 282), "future")
-    f.box(83, 414, 328, 114, "Browser and gateway", "127.0.0.1 only", "Awaiting serve()", dash=True)
+    f.box(83, 414, 328, 114, "Browser and gateway", "127.0.0.1 only", "Edge cases A–D tested")
     f.box(553, 414, 330, 114, "Embedded SQLite", "Single writer, full sync", "Private file or memory")
     f.box(1025, 414, 328, 114, "Synthetic device", "No hardware connection", "Fault injection enabled")
-    f.line([(247, 414), (247, 380), (486, 380), (486, 311), (551, 311)], dash=True, arrow=True)
+    f.line([(247, 414), (247, 380), (486, 380), (486, 311), (551, 311)], arrow=True)
     f.arrow((718, 337), (718, 412))
     f.line([(883, 313), (951, 313), (951, 470), (1022, 470)], arrow=True)
     f.line([(951, 470), (951, 662), (1022, 662)], dash=True, arrow=True)
-    f.box(1025, 600, 328, 119, "Isolated Isaac process", "Transport and clock mapping", "Awaiting create_adapter()", dash=True)
+    f.box(1025, 600, 328, 119, "Isolated Isaac process", "Transport and clock mapping", "Live dispatch locked", dash=True)
     f.box(83, 600, 800, 119, "Separate offline processes",
           "RGB replay with a frozen encoder and two detectors",
           "Review of completed tasks and paired trial accounting")
     f.line([(718, 528), (718, 598)], arrow=True)
-    f.text(720, 797, "Solid paths were exercised locally. Dashed paths require the gateway or the simulator workstation.")
+    f.text(720, 797, "Solid paths ran on the local workstation. The dashed path requires a verified simulator connection.")
     f.text(720, 832, "The simulation connection replaces the synthetic port. Neither the browser nor the model can issue device commands.")
     f.save("deployment")
 

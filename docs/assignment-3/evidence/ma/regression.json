@@ -1,0 +1,11 @@
+{
+  "revision": "6a2c790788ba7b6944c9bdacfb1a7b313a45a760",
+  "core_tests_passed": {
+    "3.9.13": 100,
+    "3.12.16": 100,
+    "3.13.2": 100
+  },
+  "full_suite_windows_python39": 307,
+  "offline_package_tests": 1,
+  "scope": "Main branch software regression. Core counts overlap across Python versions and are included in the full suite."
+}

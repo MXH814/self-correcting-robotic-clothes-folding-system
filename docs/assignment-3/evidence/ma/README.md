@@ -43,9 +43,9 @@ python -m a3.core.stale_alert --out runs/check-alert.json
 
 ## 代码与复跑基线
 
-本次追加验证使用[核心 1b67391](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/1b6739127fe4c533e063e6cf31fb0a11b10a34b9)。Python 3.9、3.12、3.13 各通过 100 项核心测试。主线在 Python 3.9 下通过 307 项完整回归，另通过 1 项课堂离线包校验。以下记录保留首次交接时的版本和测试数量。
+本次追加验证使用[核心 1b67391](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/1b6739127fe4c533e063e6cf31fb0a11b10a34b9)。[三个 Python 版本的独立复跑](regression.json)各通过 100 项核心测试。主线在 Python 3.9 下通过 307 项完整回归，另通过 1 项课堂离线包校验。以下记录保留首次交接时的版本和测试数量。
 
 - [f23533e](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/f23533e09b119ec3ee52304ecaebb2643dda3327) 固定本次交接的运行代码，含[进程退出测量](t18-rms.json)。[A2 与计划基线](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/264d5330b4ba20d67e2bfdafb6bf96e222e360d5)中的研究、仿真和界面代码保持原样。
 - [自动验证记录](verification.json)给出环境与复算摘要。Python 3.9、3.12 各 70 项核心测试，完整回归在 Python 3.9 上共 277 项。实测按本次软件环境解释。
-- [逻辑结构](logical.svg) · [恢复授权时序](sequence.svg) · [部署与技术边界](deployment.svg) · [可编辑图源](figures.py)。图中待联调模块使用虚线。三份黑白 SVG 可独立插入报告。
+- [逻辑结构](logical.svg) · [恢复授权时序](sequence.svg) · [部署与技术边界](deployment.svg) · [可编辑图源](figures.py)。图中网关与软件执行端已按隔离副本实测更新，在线 Isaac 路径仍为虚线。三份黑白 SVG 可独立插入报告。
 - 课内正式提交前，按[整组计划](../../presentation.md)吸收两位组员的结果和课堂反馈。这里的通过数只覆盖实际运行过的测试，无人代签验收。
