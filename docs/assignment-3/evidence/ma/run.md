@@ -84,10 +84,11 @@ python -m a3.core.policy_latency --assets $assets --weights $weights --centroids
 
 ```powershell
 python -m a3.run --serve --source synthetic --case B --db runs/run-01/web.sqlite3
+python -m a3.run --serve --with-adapter --case B --db runs/run-01/joint.sqlite3
 python -m a3.run --serve --source simulation --config runs/run-01/isolated.json --db runs/run-01/sim.sqlite3
 ```
 
-第一条装配胡的 `a3.gateway.serve` 和本地替身。第二条需要张的 `a3.adapter.create_adapter`、胡的网关、冻结配置和与审查记录一致的距离法质心。默认仅绑定 `127.0.0.1:8030`。未接入时预期分别报 `MISSING_GATEWAY`、`MISSING_ADAPTER`。未公布部署地址或试用账号。这里的 `--case` 在服务模式只设置设备侧条件，交互由用户发起。A–F 完整脚本只在离线命令运行。仿真不接受脚本场景参数，不自动降级。
+第一条装配胡的 `a3.gateway.serve` 和本地替身。第二条经张的合成执行端再到本地替身，按现有端口只允许一次固定重抓。见[三方复测与前置条件](integration.md)。第三条需要张的 `a3.adapter.create_adapter`、胡的网关、冻结配置和与审查记录一致的距离法质心。默认仅绑定 `127.0.0.1:8030`。未接入时预期分别报 `MISSING_GATEWAY`、`MISSING_ADAPTER`。未公布部署地址或试用账号。这里的 `--case` 在服务模式只设置设备侧条件，交互由用户发起。A–F 完整脚本只在离线命令运行。仿真不接受脚本场景参数，不自动降级。
 
 ## 6　完整回归和资料生成
 
