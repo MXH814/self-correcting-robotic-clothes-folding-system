@@ -235,8 +235,9 @@ def run():
 
 
 if __name__ == "__main__":
+    sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
-    app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, extra_args=["-d3d12",
+    app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, extra_args=["--/app/vulkan=false",
         "--/plugins/carb.tasking.plugin/threadCount=4", "--/plugins/omni.tbb.globalcontrol/maxThreadCount=4",
         "--/persistent/physics/numThreads=4"]))
     try:
@@ -244,4 +245,5 @@ if __name__ == "__main__":
         save(out / "complete.json", dict(elapsed_before_close_s=now()-start))
     finally:
         app.close()
+
 
