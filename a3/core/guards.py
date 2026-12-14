@@ -78,6 +78,7 @@ def capabilities_error(caps, profile, source):
         return "INVALID_CAPABILITIES"
     if (not caps["stages"] or not {"OBSERVE", "NORMAL", "HALT"}.issubset(caps["operations"])
             or len(set(caps["stages"])) != len(caps["stages"])
+              or len(set(caps["adjustments"])) != len(caps["adjustments"])
             or ("ADJUST" in caps["operations"]) != bool(caps["adjustments"])):
         return "INVALID_CAPABILITIES"
     rules = caps.get("phase_rules")

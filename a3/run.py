@@ -10,8 +10,14 @@ from .core import Engine
 from .core.assembly import simulation_options
 from .core.demo import run_case, summary
 from .core.fixtures import FakeAdapter, HOUSEHOLD
+from .core.guards import Profile
 from .core.ledger import read_record
 from .core.replay import read
+
+
+# The current joined software gate admits only the first fixed recovery.
+# Do not offer or spend a second attempt when a pause cancels the first.
+SYNTHETIC_ADAPTER_PROFILE = Profile(attempts=1)
 
 
 def entry(package, name):
@@ -37,15 +43,21 @@ def serve(args):
         options = simulation_options(config)
     else:
         options = dict(source="synthetic", clock=time.perf_counter, isolate=True)
+        if args.with_adapter:
+            factory = entry("adapter", "create_adapter")
+            options["profile"] = SYNTHETIC_ADAPTER_PROFILE
     gateway = entry("gateway", "serve")
     with ExitStack() as stack:
         if args.source == "simulation":
             adapter = factory(config["adapter"])
         else:
             adapter = FakeAdapter(options["clock"], args.case or "A")
+            if args.with_adapter:
+                adapter = factory({"mode": "synthetic", "clock": options["clock"], "sink": adapter})
         close = getattr(adapter, "close", None)
         if callable(close):
             stack.callback(close)
+        args.db.parent.mkdir(parents=True, exist_ok=True)
         engine = stack.enter_context(Engine(adapter, db=args.db, **options))
         engine.start(.05 if args.source == "synthetic" else .01)
         return gateway(engine, "127.0.0.1", args.port)
@@ -56,12 +68,16 @@ def main(argv=None):
     p.add_argument("--source", choices=("synthetic", "simulation"), default="synthetic")
     p.add_argument("--case", choices=tuple("ABCDEF"), help="Script one software case, default A-F")
     p.add_argument("--serve", action="store_true", help="Requires a3.gateway.serve")
+    p.add_argument("--with-adapter", action="store_true",
+                   help="Also route the synthetic web demo through a3.adapter.create_adapter")
     p.add_argument("--port", type=int, default=8030)
     p.add_argument("--config", type=Path, help="Local isolated simulator configuration")
     p.add_argument("--db", type=Path, help="SQLite file in a private directory")
     p.add_argument("--out", type=Path, help="New directory for the scripted JSON traces")
     p.add_argument("--record", help="Read a fixture task from --db, offline and read-only")
     args = p.parse_args(argv)
+    if args.with_adapter and (not args.serve or args.source != "synthetic"):
+        p.error("--with-adapter requires --serve in synthetic mode")
     if args.source == "simulation" and (not args.serve or args.case or args.record):
         p.error("simulation requires --serve and never accepts scripted fixture cases")
     if args.config and args.source != "simulation":

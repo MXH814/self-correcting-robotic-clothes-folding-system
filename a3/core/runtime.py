@@ -32,6 +32,8 @@ class Runtime:
         self.stop, self.proof_at, self.halt = "UNCONFIRMED", None, None
         self.last_command = self.inflight = self.accepted = None
         self._unsettled = self._undispatched_ack = None
+        self._initial_proof = self._normal_renewal = None
+        self.measure_at_entry = False
         self.validation = self.preflight = self.verifying = None
         self.acquisition = self.pending = self.adjustment = None
         self.finishing = self.lost = self.broken = False
@@ -153,6 +155,7 @@ class Runtime:
         self._halt(reason, trigger_request_id=intent["request_id"])
 
     def _halt(self, reason, *, uncertain=False, trigger_request_id=None):
+        self._normal_renewal = None
         previous = self.pending and self.pending["id"]
         revoked = self.accepted and self.accepted["command_id"]
         self._invalidate()
@@ -179,6 +182,18 @@ class Runtime:
                  cancelled_decision=previous, revoked_command=revoked)
         if self.lost:
             self._reject_pending("ADAPTER_DISCONNECTED")
+
+    def _renew_normal_proof(self):
+        # A valid proof can expire during the first clear window, after a
+        # journal write or in a transport mailbox. Revoke the order and take
+        # a new window, at most once. A newer stop cancels this renewal.
+        if self._normal_renewal:
+            self._help("REST_EXPIRED")
+            return
+        self.t.reason = "REST_PENDING"
+        self._halt("RENEW_NORMAL_PROOF")
+        if self.halt:
+            self._normal_renewal = self.halt["stop_request_id"]
 
     def _reject_pending(self, reason):
         if self.request and self.request["action"] in ("START", "RESUME", "RETURN", "TAKE_CONTROL", "ADJUST"):
@@ -252,7 +267,7 @@ class Runtime:
         if (intent["payload"]["prepared"] is not True
                 or intent["payload"]["profile_version"] != self.profile.version):
             self._validation_failure("PREPARATION_REQUIRED")
-        elif not fresh(self.proof_at, self.clock()):
+        elif self.measure_at_entry or not fresh(self.proof_at, self.clock()):
             self._halt("RENEW_START_PROOF")
 
     def accept_intent(self, intent, user, session, *, halted=False):
@@ -260,6 +275,8 @@ class Runtime:
         if self.validation and self.request:
             self._finish_request("VALIDATION_CANCELLED", "REJECTED", "CANCELLED")
         self.request = intent
+        if action in ("START", "RESUME", "RETURN"):
+            self._initial_proof = self.proof
         if action == "START":
             self._begin(intent, user, session)
             return
@@ -281,7 +298,7 @@ class Runtime:
         elif action in ("RESUME", "RETURN"):
             self.validation = action
             self._transition("VALIDATING", "REST_PENDING")
-            if action == "RETURN" or not fresh(self.proof_at, self.clock()):
+            if action == "RETURN" or self.measure_at_entry or not fresh(self.proof_at, self.clock()):
                 self._halt(action)
             self.log("VALIDATION_STARTED", origin=action)
             return
@@ -292,7 +309,7 @@ class Runtime:
                 return
             self._grant_manual()
         elif action == "ADJUST":
-            if self.stop == "CONFIRMED" and not fresh(self.proof_at, self.clock()):
+            if self.stop == "CONFIRMED" and (self.measure_at_entry or not fresh(self.proof_at, self.clock())):
                 self.validation = "ADJUST"
                 self._halt("RENEW_MANUAL_PROOF")
                 return
@@ -356,7 +373,11 @@ class Runtime:
 
     def _rest(self, msg):
         error = rest_error(msg, self.halt, self.caps, self.clock())
+        renewing = self._normal_renewal == self.halt["stop_request_id"]
         if msg.get("undispatched_command_id") != self._undispatched_ack:
+            error = "REST_IDENTITY"
+        if renewing and self._unsettled and not self._undispatched_ack:
+            # REJECTED alone cannot prove that the motion never reached the sink.
             error = "REST_IDENTITY"
         if error:
             self.log("REST_REJECTED", reason=error)
@@ -370,6 +391,8 @@ class Runtime:
         self.proof = msg["stop_request_id"]
         self.stop, self.halt = "CONFIRMED", None
         self.budget.outstanding.clear()
+        if renewing and self.t.state == "RUNNING":
+            self.t.authority, self.t.reason = "AUTO", None
         if self.finishing:
             self.finishing = False
             self._transition("COMPLETED", "DR03_AND_REST")
@@ -491,6 +514,9 @@ class Runtime:
                 self.fatal("HALT_REJECTED", disconnected=True)
             elif self.validation:
                 self._validation_failure("ADAPTER_REJECTED")
+            elif (self.inflight and self.inflight["operation"] == "NORMAL" and self.inflight["proof_id"]
+                  and msg.get("reason_code") == "REST_EXPIRED" and supports_cancellation_proof(self.caps)):
+                self._renew_normal_proof()
             else:
                 self._help("ADAPTER_REJECTED")
         else:
@@ -502,7 +528,7 @@ class Runtime:
             self.fatal("EXECUTION_UNCERTAIN")
             return
         order, self.inflight = self.inflight, None
-        self._unsettled = None
+        self._unsettled = self._normal_renewal = None
         self.budget.release(order["command_id"])
         op = order["operation"]
         if op == "RECOVERY":
@@ -553,7 +579,10 @@ class Runtime:
             if issue:
                 self._validation_failure(issue)
             elif not fresh(self.proof_at, self.clock()):
-                self._validation_failure("STALE_REST")
+                if self.proof and self.proof == self._initial_proof:
+                    self._halt("RENEW_VALIDATION_PROOF")
+                else:
+                    self._validation_failure("STALE_REST")
             else:
                 self._validated(obs)
             return
@@ -825,12 +854,18 @@ class Runtime:
             else:
                 self._help("STALE_AT_DISPATCH")
             return
-        if self.stop == "CONFIRMED" and (not self.proof or order["proof_id"] != self.proof
-                                         or not fresh(self.proof_at, now)):
-            self._help("REST_EXPIRED")
-            return
+        if self.stop == "CONFIRMED":
+            if not self.proof or order["proof_id"] != self.proof:
+                self._help("REST_EXPIRED")
+                return
+            if not fresh(self.proof_at, now):
+                if op == "NORMAL":
+                    self._renew_normal_proof()
+                else:
+                    self._help("REST_EXPIRED")
+                return
         self.inflight, self.accepted = order, None
-        self._unsettled = dict(previous_command_id=self.last_command, operation=op)
+        self._unsettled = {"previous_command_id": self.last_command, "operation": op}
         self.last_command, self.stop = order["command_id"], "NOT_REQUESTED"
         self.proof = None
         self.command_deadline = now + order["max_wall_s"]

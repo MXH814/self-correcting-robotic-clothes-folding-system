@@ -285,6 +285,9 @@ class Engine:
                 view = r.view()
                 if (r.t.live or r.validation) and session != r.t.session:
                     view["allowed"] = []
+            # Project only after all owner/session restrictions. A device
+            # capability is not itself permission to make an adjustment.
+            view["adjustments"] = list(r.caps["adjustments"]) if "ADJUST" in view["allowed"] else []
             events, cursor, reset = self._ledger.incremental(user, after, task_id)
             return dict(view=view, events=events, cursor=cursor, reset=reset)
 
@@ -404,6 +407,11 @@ class Engine:
                 raise RuntimeError("ALREADY_STARTED_OR_CLOSED")
             if isinstance(self._executor, IsolatedScorer):
                 self._executor.prewarm(self._rt.detector)
+
+            # A real-time user can start near the end of the previous proof's
+            # lifetime. Measure before publishing RUNNING so a generation change
+            # during the first action does not invalidate the first UI pause.
+            self._rt.measure_at_entry = True
 
             def loop():
                 try:
