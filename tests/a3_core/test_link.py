@@ -42,14 +42,14 @@ class LinkTests(unittest.TestCase):
                 old = halts(x)[-1]
                 seq = x.a._seq
 
-                def corrupt(timeout_ms):
+                def corrupt(timeout_ms, old=old, seq=seq, fault=fault):
                     m = x.a.make_feedback(old, "HEARTBEAT")
-                    m.update({"replayed": dict(sequence_no=seq),
-                              "session": dict(device_session="other"),
-                              "generation": dict(control_generation=old["control_generation"] - 1),
-                              "unsent": dict(control_generation=x.e._rt.generation),
-                              "task": dict(task_id="foreign"),
-                              "invalid_seq": dict(sequence_no=True)}[fault])
+                    m.update({"replayed": {"sequence_no": seq},
+                              "session": {"device_session": "other"},
+                              "generation": {"control_generation": old["control_generation"] - 1},
+                              "unsent": {"control_generation": x.e._rt.generation},
+                              "task": {"task_id": "foreign"},
+                              "invalid_seq": {"sequence_no": True}}[fault])
                     return [m]
 
                 x.a.poll = corrupt
@@ -93,7 +93,7 @@ class LinkTests(unittest.TestCase):
                 poll = x.a.poll
                 polls = []
 
-                def fail(timeout_ms):
+                def fail(timeout_ms, polls=polls, fault=fault):
                     polls.append(timeout_ms)
                     if fault == "exception":
                         raise ConnectionError("fixture")

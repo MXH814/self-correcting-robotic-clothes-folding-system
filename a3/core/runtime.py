@@ -830,7 +830,7 @@ class Runtime:
             self._help("REST_EXPIRED")
             return
         self.inflight, self.accepted = order, None
-        self._unsettled = dict(previous_command_id=self.last_command, operation=op)
+        self._unsettled = {"previous_command_id": self.last_command, "operation": op}
         self.last_command, self.stop = order["command_id"], "NOT_REQUESTED"
         self.proof = None
         self.command_deadline = now + order["max_wall_s"]

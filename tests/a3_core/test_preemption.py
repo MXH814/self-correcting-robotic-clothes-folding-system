@@ -101,7 +101,7 @@ class PreemptionTests(unittest.TestCase):
                 box = stage(x, after=1)
                 poll = box.poll
 
-                def tamper(timeout_ms):
+                def tamper(timeout_ms, poll=poll, fault=fault):
                     messages = poll(timeout_ms)
                     for m in messages:
                         if m["event"] == "HALT_ACK" and fault == "wrong_ack":
