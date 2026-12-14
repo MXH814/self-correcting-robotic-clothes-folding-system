@@ -9,17 +9,17 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from a3.core import Engine
-from a3.core.fixtures import FakeAdapter, REVIEWER
+from a3.core.fixtures import REVIEWER
+from a3.gateway.__main__ import FakeEngine
 from a3.gateway.server import Gateway
-import time
+
 
 
 @contextmanager
 def station(browser, case):
-    adapter = FakeAdapter(time.monotonic, case)
-    with Engine(adapter, clock=time.monotonic, inline=True) as engine, Gateway(engine) as server:
-        engine.start(.05)
+    with FakeEngine(case) as engine, Gateway(engine) as server:
+        adapter = engine.fixture
+        engine.start()
         worker = threading.Thread(target=server.serve_forever, args=(.05,), daemon=True)
         worker.start()
         page = browser.new_page(viewport={"width": 1280, "height": 860})

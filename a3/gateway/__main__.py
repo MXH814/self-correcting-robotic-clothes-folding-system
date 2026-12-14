@@ -11,7 +11,11 @@ class FakeEngine(Engine):
     """Keep all permission logic in the real controller, replace only its ports."""
 
     def __init__(self, case="D"):
-        super().__init__(FakeAdapter(time.monotonic, case), clock=time.monotonic, inline=True)
+        self.fixture = FakeAdapter(time.monotonic, case)
+        super().__init__(self.fixture, clock=time.monotonic, inline=True)
+
+    def start(self, interval=.05):
+        return super().start(interval)
 
 
 if __name__ == "__main__":
@@ -20,5 +24,5 @@ if __name__ == "__main__":
     parser.add_argument("--case", choices=list("ABCD"), default="D")
     args = parser.parse_args()
     with FakeEngine(args.case) as engine:
-        engine.start(.18)
+        engine.start()
         serve(engine, "127.0.0.1", args.port)
