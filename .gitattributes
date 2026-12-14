@@ -29,3 +29,8 @@ docs/research/zhangmingbo/garment-midstate-snapshots-20261108/*.json* -text whit
 docs/research/zhangmingbo/garment-midstate-snapshots-20261108/*.npz binary
 docs/research/zhangmingbo/full-recovery-chain-20261108/*.json -text whitespace=cr-at-eol
 docs/research/zhangmingbo/full-recovery-chain-20261108/producer-sources.zip binary
+
+# The classroom UI is a byte-for-byte snapshot pinned in prototype-version.json.
+prototypes/ui/index.html -text whitespace=cr-at-eol
+prototypes/ui/app.js -text whitespace=cr-at-eol
+prototypes/ui/style.css -text whitespace=cr-at-eol
