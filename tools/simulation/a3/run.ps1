@@ -1,0 +1,23 @@
+param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Out,
+      [ValidateSet('probe','abc','pilot')][string]$Batch='probe')
+$ErrorActionPreference = 'Stop'
+$Root = (Resolve-Path -LiteralPath $Root).Path
+$Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
+New-Item -ItemType Directory -Path $Out -ErrorAction Stop | Out-Null
+$project = Join-Path $Root 'DexGarmentLab'
+$old = $env:PYTHONPATH
+$watch = [Diagnostics.Stopwatch]::StartNew()
+$sha = git -C $PSScriptRoot rev-parse HEAD
+$gpu = nvidia-smi --query-gpu=name,driver_version,memory.free --format=csv,noheader
+try {
+    $env:PYTHONPATH = "$Root\python-deps;$project;$old"
+    Push-Location -LiteralPath $project
+    try {
+        & "$Root\isaacsim-4.5.0\python.bat" -u "$PSScriptRoot\workstation.py" $Out $Batch *> "$Out\isaac.log"
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path "$Out\complete.json")) { throw 'Incomplete run. See isaac.log and per-trial files.' }
+    } finally { Pop-Location }
+} finally {
+    $env:PYTHONPATH = $old
+    @{gpu=$gpu;commit=$sha;batch=$Batch;elapsed_s=$watch.Elapsed.TotalSeconds;utc=[DateTime]::UtcNow.ToString("o")} |
+        ConvertTo-Json | Set-Content -Encoding utf8 "$Out\launch.json"
+}
