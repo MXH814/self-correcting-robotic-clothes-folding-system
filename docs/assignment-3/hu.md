@@ -1,6 +1,6 @@
 # 胡知鱼｜让第一次使用的人知道何时等待、介入和归还
 
-[总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
+**[我的本阶段清单](../../README.md#胡知鱼)** · [总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
 
 **独立交付浏览器、轻量请求网关、只读结果与用户验证。** 你决定怎样表达系统事实，核心决定当前允许做什么。页面不可自行宣布设备停稳、授权或成功。
 

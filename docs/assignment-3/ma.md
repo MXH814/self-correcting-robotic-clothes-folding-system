@@ -1,6 +1,6 @@
 # 马祥珲｜让每一次动作都有唯一、可追溯的决定
 
-[总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
+**[我的本阶段清单](../../README.md#马祥珲)** · [总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
 
 **你独立交付一套不依赖浏览器和 Isaac 的任务核心。** 负责系统决策、方法替换、运行记录、整体集成与最终提交。无需重写 UI、采集主机环境或维护另一份仿真脚本。
 

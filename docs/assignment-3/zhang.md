@@ -1,6 +1,6 @@
 # 张茗博｜让每个仿真动作和停止结论都能复核
 
-[总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
+**[我的本阶段清单](../../README.md#张茗博)** · [总计划](README.md) · [接口](interfaces.md) · [验收](validation.md) · [答辩](presentation.md)
 
 **独立交付仿真执行适配器、观测证据和可复跑的对照脚本。** 使用[已确认的工作站](../research/shared-simulation-workflow.md)。你负责设备执行事实，不重复编写产品任务状态机，不等新模型或网页完成。
 
