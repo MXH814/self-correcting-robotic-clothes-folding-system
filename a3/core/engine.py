@@ -285,6 +285,9 @@ class Engine:
                 view = r.view()
                 if (r.t.live or r.validation) and session != r.t.session:
                     view["allowed"] = []
+            # Project only after all owner/session restrictions. A device
+            # capability is not itself permission to make an adjustment.
+            view["adjustments"] = list(r.caps["adjustments"]) if "ADJUST" in view["allowed"] else []
             events, cursor, reset = self._ledger.incremental(user, after, task_id)
             return dict(view=view, events=events, cursor=cursor, reset=reset)
 
