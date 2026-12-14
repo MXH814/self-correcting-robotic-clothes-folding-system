@@ -6,6 +6,13 @@
 
 复测使用[核心 1b67391](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/1b6739127fe4c533e063e6cf31fb0a11b10a34b9)、[胡知鱼 #38 的 69e5d3e](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/69e5d3ea6fe75cb8daefd490e08e97e63d300e24)和[张茗博 #39 的 8af9c7f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/8af9c7fae1273c504869c70bcd1b7e66c320274a)。后两份提交仅在隔离目录组合。网页与下方的时间测试使用两份原始提交。另列的参考补丁结果只说明本地修法可行。[#36](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/36) 已合入，作为原课堂离线版本保留，单独核对压缩包和文件校验值。
 
+## 组员更新后的复测
+
+以下初测数据保留原版本。另用 [#38 的 1c17499](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/1c17499d4055a450ee90d65a002798bbb604dd50) 和 [#39 的 f61bd90](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/f61bd908aa4ae9e29d747d1f26a7d4e74650c31d) 组合复跑。执行端升级为 `zhang-gate/2`。[本轮原始摘要](joint-v2.json)记录了 8 种中断、128 个时点和 Edge A–D，均符合预期。浏览器按键时机不同，A 在首个动作完成前就成功暂停，因此该轮完成动作数为 0。
+
+- **胡知鱼**　第二次启动期间两个回放入口均锁定，Edge 复测通过。Python 3.9.13 下无参数快照仍有 3 项返回 422。当前分支还需按动作清单检查 `realign`，详见[最新正式评审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/38#pullrequestreview-6329105755)。
+- **张茗博**　F 与 F-mismatch 已拆开，适配器测试 30 项通过。队列取消与阶段错位分别验证。该结果针对软件执行端，在线 Isaac 路径仍锁定。
+
 ## 浏览器真正走过的四条路径
 
 Edge 149、Python 3.12.16，服务由 `python -m a3.run --serve --with-adapter` 启动。每例新建私有数据库和会话，逐项核对页面、同一任务的只读记录及 SQLite 中的命令与完成事件。最终配置连续跑了三轮，表中给出其中一轮。点击与轮询时间不同会改变事件数。验收看结果、顺序和次数，不能要求事件总数相同。
@@ -30,7 +37,7 @@ Edge 149、Python 3.12.16，服务由 `python -m a3.run --serve --with-adapter` 
 
 ## 两份 PR 还要改什么
 
-在 Python 3.9.13 下，原始两份提交与上述核心组合，339 项中 5 项失败。两份本地参考补丁一起验证时，340 项全部通过。增加的一项显式构造真实的阶段不一致。参考补丁也通过了 Edge 的延迟回执、权限和 A–D 检查。两份 PR 仍需各自更新并按新提交复核。
+本节保留初审时的要求，后续状态见[组员更新后的复测](#组员更新后的复测)。在 Python 3.9.13 下，原始两份提交与上述核心组合，339 项中 5 项失败。两份本地参考补丁一起验证时，340 项全部通过。增加的一项显式构造真实的阶段不一致。参考补丁也通过了 Edge 的延迟回执、权限和 A–D 检查。两份 PR 仍需各自更新并按新提交复核。
 
 | 负责人 | 复现方法和原因 | 验收条件 |
 |---|---|---|

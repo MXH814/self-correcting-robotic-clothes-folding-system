@@ -147,6 +147,17 @@ def joined_evidence():
     from a3.core.detectors import identity
 
     joint = read("joint-results.json")
+    updated = read("joint-v2.json")
+    check(updated["transport"] == joint["transport"] and updated["timing"] == joint["timing"],
+          "changed transport or timing guarantees")
+    check(updated["source"] == "synthetic" and updated["evaluation_eligible"] is False
+          and len(updated["cases"]) == 4, "updated browser scope")
+    for initial, current in zip(joint["cases"], updated["cases"]):
+        check(current["adapter"] == "zhang-gate/2" and all(
+            current[k] == initial[k] for k in ("case", "state", "stop", "reason", "result", "attempts", "attempts_left")
+        ), "changed browser outcome")
+        if current["case"] != "A":
+            check(current["finished"] == initial["finished"], "changed number of finished actions")
     check(joint["source"] == "synthetic" and joint["evaluation_eligible"] is False, "web source")
     cases = joint["cases"]
     check([(c["case"], c["state"], c["stop"]) for c in cases] == [
@@ -219,6 +230,14 @@ def documents():
         ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
         tables, figures = len(document.findall(".//w:tbl", ns)), len(document.findall(".//w:drawing", ns))
         check(tables == 10 and figures == 3, "incomplete integration draft")
+        body = " ".join(document.itertext())
+        check(" ".join(summary.split()) in " ".join(body.split()), "Word and Markdown summaries diverged")
+        regression = read("regression.json")
+        counts = set(regression["core_tests_passed"].values())
+        check(len(counts) == 1 and len(regression["core_tests_passed"]) == 3, "core regression")
+        for value in (f"{counts.pop()} tests", f"{regression['full_suite_windows_python39']} tests",
+                      f"{read('p4-diagnostic.json')['release_wall_median_gap_s']:.2f} s"):
+            check(value in body, "outdated Word evidence " + value)
     return dict(local_links=count, summary_words=len(summary.split()), offline_brief="matches",
                 draft_tables=tables, draft_figures=figures)
 
