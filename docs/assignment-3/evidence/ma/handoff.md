@@ -1,8 +1,8 @@
 # 一次合流需要对齐什么
 
-[运行](run.md) · [v1 提案](../../interfaces.md) · [可执行样例](handoff-B.json) · [边界测试](../../../../tests/a3_core/test_boundaries.py)
+[运行](run.md) · [正式约定 v1](../../interfaces.md) · [可执行样例](handoff-B.json) · [边界测试](../../../../tests/a3_core/test_boundaries.py)
 
-本次为 **folding-a3/1 的马侧实现提案**。三人尚未共同冻结。新样例中的 `intent` 和 `receipt` 发生在分配任务之前，`accepted` 开始带任务号。`messages` 只截取 17 条关键消息，省略心跳和重复采样。先核一条成功接续和一条拒绝，再联调完整 A–F。旧 `starter.py` 继续用来理解字段，缺少证据的示例不能直接当作动作许可。
+**历史交接稿**　以下记录合并前的实现提案。合并后按[正式约定](../../interfaces.md)与[联调检查表](../../integration-checklist.md)复核，现有早期样例保留原貌。新样例中的 `intent` 和 `receipt` 发生在分配任务之前，`accepted` 开始带任务号。`messages` 只截取 17 条关键消息，省略心跳和重复采样。先核一条成功接续和一条拒绝，再联调完整 A–F。旧 `starter.py` 继续用来理解字段，缺少证据的示例不能直接当作动作许可。
 
 [12 月 14 日联调](integration.md)使用隔离源码。旧 B 样例保留初版字段和预算。新版网页读当前能力和任务剩余次数。
 

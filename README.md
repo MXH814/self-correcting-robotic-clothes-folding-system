@@ -4,17 +4,19 @@
 
 ## Assignment 3 任务清单
 
+> **12/21（周一）13:30 开课 · 第 2 组 → 第 3 组（我们第二个汇报）**。全员课前就位。组内计划 12/19 排练封版，12/20 上传幻灯和视频。
+
 **2026 年 12 月 14 日更新 · 软件联调通过，下一步接入 Isaac 并补齐用户和质量验证。**
 
 [当前联调版本 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6) 已跑通网页 → 网关 → 任务核心 → 软件执行端。Isaac 已单独跑过左袖场景，网页在线控制和整件折叠效果仍待验证。
 
-| 负责人（点击看清单） | 现在可以独立做 | 详细分工与记录 |
+| 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
-| [马祥珲](#马祥珲) · 核心与集成 | 确认 Canvas 场次，整理联调版本和跨端核对表 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
+| [马祥珲](#马祥珲) · 核心与集成 | 拿到工作站能力与时钟记录后，按[联调表](docs/assignment-3/integration-checklist.md)核验 Isaac 接入条件 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
 | [张茗博](#张茗博) · 仿真与工作站 | 交接 52 张盲判图，准备离线实录和工作站 | [任务书](docs/assignment-3/zhang.md) · [证据](docs/assignment-3/evidence/zhang/README.md) |
 | [胡知鱼](#胡知鱼) · 交互与答辩 | 用软件版组织至少 2 名新用户走查，记录误操作 | [任务书](docs/assignment-3/hu.md) · [证据](docs/assignment-3/evidence/hu/README.md) |
 
-[共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口及样例](docs/assignment-3/interfaces.md) · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
+[共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · **[12/17 联调检查表](docs/assignment-3/integration-checklist.md)** · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
 > **更新方式**　每人完成一项，随代码或材料一起把本页对应的 `- [ ]` 改成 `- [x]`，补上测试记录、交付物或 PR 链接，更新页首日期。只在这里维护勾选状态。
 
@@ -25,7 +27,7 @@
 - [x] M4、M6 用同一段记录对照 RND-OE 与 RMS，复核第 989 帧的分歧，完成 P1、P2 和 T18 测量。[实验记录](docs/assignment-3/evidence/ma/evaluation.md)
 - [x] M5 提供[统一入口](a3/run.py)，用网页发起 A–D 场景，验证核心和软件执行端联动。[联调复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/38#pullrequestreview-6329646472)
 - [x] M6–M7 整理逻辑图、授权时序图、九项交付索引和[技术报告初稿](docs/assignment-3/evidence/ma/report.md)。
-- [ ] **先做**　登记 Canvas 场次，确认三端接口版本，列出任务号、试次号、时间戳和停稳证据的核对项。
+- [x] M5 登记组长确认的场次，核实[三端接口版本](docs/assignment-3/interfaces.md)，完成[任务号、试次号、时间和停稳检查表](docs/assignment-3/integration-checklist.md)及[软件复测](docs/assignment-3/evidence/ma/contract-v1.json)。
 - [ ] M5 等张接入 Isaac 后，和胡从网页跑 A/B/C，逐条核对网页、核心日志和仿真记录。
 - [ ] M6 收齐张的有效试次和胡的盲评后，汇总 P4，分别报告局部恢复、人工介入、整件质量和全程自主结果。
 
@@ -53,13 +55,14 @@
 
 ### 共同交接与截止时间
 
-以下均为上海时间。D 为 Canvas 公布的展示时间，固定日期与相对日期取较早者。
+以下均为上海时间。组内倒排按 12/21 13:30 开课计算，上台时间随前一组进度。
 
 - [x] **12/16 18:00 前 · 已提前交付**　三份独立版本已合入主线，含启动命令、测试记录和异常样例。[核心](docs/assignment-3/evidence/ma/run.md) · [执行端](docs/assignment-3/evidence/zhang/run.md) · [控制台](docs/assignment-3/evidence/hu/run.md)
-- [ ] **12/17 或 D−4**　马核对同一任务的全程记录，张操作仿真，胡从网页触发。未跑通的环节登记问题和修复人。
-- [ ] **12/18 或 D−3**　每人交一页实验记录、一张可编辑图和一次有证据的 AI 辅助开发迭代。
-- [ ] **12/19 或 D−2**　马锁定演示版本并回归，张复跑并验证离线备份，胡组织主流程和备用流程各一次计时，12 分钟含问答。
-- [ ] **D−1**　马上传幻灯和视频到 Canvas，胡复核文件及回执。
+- [ ] **12/17 13:30 前**　马核对同一任务的全程记录，张操作仿真，胡从网页触发。未跑通的环节登记问题和修复人。
+- [ ] **12/18 13:30 前**　每人交一页实验记录、一张可编辑图和一次有证据的 AI 辅助开发迭代。
+- [ ] **12/19 13:30 前**　马锁定演示版本并回归，张复跑并验证离线备份，胡组织主流程和备用流程各一次计时，12 分钟含问答。
+- [ ] **12/20 13:30 前（组内目标）**　马上传幻灯和视频到 Canvas，胡复核文件及回执。
+- [ ] **12/21 13:30 开课**　第二个汇报。马确认版本，张预热工作站并备好实录，胡检查投屏与计时。
 - [ ] **展示后 24 小时内**　胡记录老师原话与问答，三人认领调整项，12/30 前补齐修改理由和复测证据。
 - [ ] **12/31 17:00 内部封版**　张从空目录复跑，马合稿打包并提交，胡复核隐私、文件和回执。**官方截止 2027/01/01 19:00。**
 

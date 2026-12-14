@@ -2,7 +2,9 @@
 
 [总计划](README.md) · [实验与验收](validation.md) · [协作约定](../../CONTRIBUTING.md)
 
-题面为 System Analysis and Design · Group Project — Assignment 3，Part III: Design Refinement and Implementation。按第 2–4 节执行。全员到场，具体场次以 Canvas 为准。**本组场次开始前上传幻灯与演示视频**，展示后纳入反馈和问答。最终全部成果于 **2027/01/01 19:00 前**交 Canvas。以下页数、时长分配、目录和人员为组内建议。
+题面为 System Analysis and Design · Group Project — Assignment 3，Part III: Design Refinement and Implementation。按第 2–4 节执行。全员到场。组长 12/14 确认，**12/21（周一）13:30 开课，第 2 组之后由第 3 组第二个汇报**，上台时间随课堂进度。**本组场次开始前上传幻灯与演示视频**，展示后纳入反馈和问答。最终全部成果于 **2027/01/01 19:00 前**交 Canvas。以下页数、时长分配、目录和人员为组内建议。
+
+**组内倒排（上海时间）**　12/19 13:30 前完成两轮计时，12/20 13:30 前马上传双文件、胡独立复核。12/21 开课前张预热并试播离线视频，胡检查投屏与计时，马确认[已验证的演示范围](integration-checklist.md)。
 
 ## 九项交付，每项只有一位主编
 

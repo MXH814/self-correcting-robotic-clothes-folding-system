@@ -1,71 +1,100 @@
-# 两条接口，三套独立开发环境
+# Assignment 3 三端接口约定 v1
 
-[总计划](README.md) · [马](ma.md) · [张](zhang.md) · [胡](hu.md)
+[联调检查表与实测记录](integration-checklist.md) · [总计划](README.md) · [实验与验收](validation.md) · [任务清单](../../README.md#assignment-3-任务清单)
 
-这是供第一阶段确认的 **v1 提案**，没有假定三人已经签字或代码已经存在。沿用 [A2 逻辑合同](../design/interfaces.md) 和 [验收澄清](../design/contract-clarifications.md)。本页固定联调时需要对齐的最小字段。旧记录保留原始 schema 和 trial_id，由读取端做显式映射。
+**生效范围**　2026-12-14 由马祥珲按合入 #37、#39、#38 后的[主线代码 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6)整理。下表固定已验证的软件接口和下一轮验收条件。合成 A/B/C 有[新记录](evidence/ma/contract-v1.json)。Isaac 在线派发、跨进程停稳和组员现场验收仍待完成。
 
-## 直接试用
+| 从哪里看 | 本轮约定 | 复核位置 |
+|---|---|---|
+| 胡知鱼 · 浏览器与网关 | 本机 HTTP `/api/v1/`，会话由网关管理，页面只呈现核心公布的状态与许可 | [页面](../../prototypes/a3/) · [路由](../../a3/gateway/server.py) |
+| 马祥珲 · 任务核心 | 消息 `schema_version=folding-a3/1`，配置 `profile_version=shirt-1`，衣物 `TCLC_018`，目标 `fold-tops/1`。仅 Engine 修改任务状态和权限 | [组合入口](../../a3/run.py) · [Engine](../../a3/core/engine.py) · [状态与命令](../../a3/core/runtime.py) |
+| 张茗博 · 软件执行端 | `--with-adapter` 选 `zhang-gate/2`，下接 `software-double/1`，`source=synthetic`。本组合最多一次固定诊断恢复，授权时计次，撤销不退 | [执行端](../../a3/adapter/__init__.py) · [软件替身](../../a3/core/fixtures.py) |
+| 张茗博 · Isaac 端 | 当前 `isaac-probe/1` 仅支持本地 HALT 回执，`scope=local_lock_only`。四项证明能力均缺，预期拒绝 `UNSUPPORTED_EVIDENCE` | [能力检查](../../a3/core/guards.py) · [隔离配置](../../a3/core/assembly.py) |
 
-**2026-12-14 马侧实现**　用 `python -m a3.run` 运行完整软件场景。接线前先核对[共享任务样例](evidence/ma/handoff-B.json)与[实现提案](evidence/ma/handoff.md)。新增只读 OBSERVE 请求、阶段与持有映射 phase_rules、设备会话和 UI 重绑，仍待胡、张确认。此处原有片段保留最小语义，不能作为直接派发凭据。
+版本号各有用途。HTTP 路径、消息格式、场景配置、适配器实现可独立升级。PR 应写明受影响的字段和测试。新增可选字段先验证两端能读，严格白名单须同步更新。改变必填字段、单位或含义时升主版本并给出迁移与拒绝旧输入的测试。历史样例不回填新值。
 
-在仓库根目录运行，Python 3.9+，不安装新包。带参数时每行一个 JSON。可在自己的测试中导入 `examples()`，或通过子进程读取标准输出。
+## 先跑同一个版本
+
+仓库根目录，Python 3.9 及以上。第一条命令自动检查本机 HTTP → Engine → 张的软件执行端 → 回放。第二条用于手工操作，换轮时换新的数据库文件名。
 
 ```powershell
-python docs/assignment-3/starter.py
-python docs/assignment-3/starter.py --part core
-python docs/assignment-3/starter.py --part adapter --case B
-python docs/assignment-3/starter.py --part ui --case D
+python -S docs/assignment-3/evidence/ma/check_contract.py
+python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 ```
 
-A 含拒绝及接受两次启动，B 含相同指令重送，C 含回执和超时，D 含归还失败，E 含未评估结果，F 含撤权后的旧反馈。每个片段从独立前置状态开始，省略中间测量。最外层 case、step 只给测试驱动程序，kind 决定方向，**只有 message 交给被测接口**。片段检查验证字段和示例预期，不执行产品逻辑、校准、设备控制或性能测试。切勿把样例改成 simulation 送进仿真。D 样例只含归还失败片段，完整验证还要实际调整及再次归还。
+打开终端给出的 HOUSEHOLD 本机链接，不录制密钥。用完按 Ctrl+C。省去 `--with-adapter` 会直连软件替身。`python -m a3.run` 仅跑核心自检。[starter.py](starter.py) 和[早期 B 片段](evidence/ma/handoff-B.json)供理解字段，不能用于签发动作、推断本轮预算或证明仿真接入。
 
-## 模块和文件边界
+## 胡知鱼与马祥珲 · 网页请求和任务状态
 
-| 区域 | 唯一修改人 | 独立运行方法与交接方向 |
+马在同一应用进程启动 Engine 循环，胡提供 `serve(engine, host, port)`。网关限 `127.0.0.1` 与同源请求，用会话生成 `principal={user_id,session_id,role}`。页面不调用设备，不自行推进任务。以下路径都省略前缀 `/api/v1/`，POST 使用 JSON。
+
+| 方法与路径 | 必要输入 | 成功响应与限制 |
 |---|---|---|
-| `a3/core/`、`a3/run.py`、`tests/a3_core/` | 马 | 注入虚拟时钟、内存设备和预录检测报告。实现 Engine，组合根装配真实或替身端口 |
-| `a3/adapter/`、`tools/simulation/a3/`、`tests/a3_adapter/` | 张 | 命令行驱动假核心，向适配器发 order，收 feedback，接线到原有仿真工作站 |
-| `a3/gateway/`、`prototypes/a3/`、`tests/a3_ui/` | 胡 | 网关接本地 FakeEngine，浏览器只调用同源接口。提供可由马装配的 serve 函数 |
-| `docs/assignment-3/evidence/{ma,zhang,hu}/` | 各人只写本人目录 | 各交 run.md、证据索引、图源和报告片段。结果文件以人名或试次号区分。合稿从索引读，不复制改写原日志 |
+| POST `session` | `{"key":"…"}` | 换取本机会话 token，后续使用 Bearer。HOUSEHOLD 负责操作，MAINTAINER 仅可查询维护能力 |
+| POST `intents` | 下表六个字段 | `submit(intent, principal)` 返回 `request_id, disposition, reason_code`。202 QUEUED 后轮询核实，200 DUPLICATE 读 `original` |
+| GET `snapshot` | 可选 `after=N` 和 `task_id`，各最多一个，默认 `after=0` | `snapshot(principal, task_id=None, after=0)` 返回 `view, events, cursor, reset`。保存 cursor，按 event_cursor 去重。reset 为真时用新 view 覆盖并丢弃旧增量 |
+| POST `heartbeat` / `disconnect` | 空对象 `{}` | 返回 `ok`。控制会话建议每秒保活，活跃或校验中超过 5 秒触发失联处理。查询快照和回放不续租。退出撤销旧会话 |
+| POST `bind` | 仅 `task_id` | 新会话只可重绑本人已失联的 PAUSED 或 WAITING_ASSISTANCE 任务。核对 `ok`，仍需显式继续或接管 |
+| GET `tasks/{id}/record` | 本人任务号 | `record(principal, task_id)` 的只读投影，含 view、events、result、assets。外层 `source=replay, read_only=true`，内部保留原来源，allowed 为空 |
+| GET `tasks/{id}/export` / `maintenance` | 分别为本人任务号、维护者会话 | 前者只输出脱敏结果和状态事件，后者当前 `capabilities=[]`。两者均不能发动作 |
 
-路径是建议新增的开发位置。`a3` 作 Python 命名空间包，先不共改顶层初始化文件。已存在的 `research_tools` 由马维护，`tools/simulation` 由张维护，`prototypes/ui` 的 A2 历史版本保持可回放。优先包一层适配，避免改动有指纹绑定的原始证据、历史算法和课堂原型。旧代码中的设备状态机只描述设备执行，任务权属只由马的 Engine 修改。
+**浏览器提交六字段**　`request_id` 是本次请求号，`idempotency_key` 是重试键，另带 `action, task_id, control_generation, payload`。重试原样发送。网关补写 `schema_version, source`，浏览器多传身份、来源、许可或任意未知字段均拒绝。
 
-## 边界一 · 胡与马
-
-同一 Python 应用进程。胡提供 `serve(engine, host, port)`，仅本地监听。马提供 `engine.submit(intent, principal) -> dict` 和 `engine.snapshot(principal, task_id=None, after=0) -> dict`。提交快速入队，耗时计算不占用停止路径。网关转换 HTTP 和会话，不做第二份业务状态机。胡先按相同签名写 FakeEngine。
-
-| 浏览器接口 | 内部对象 | 关键约定 |
+| action | task_id / control_generation | payload |
 |---|---|---|
-| `POST /api/v1/intents` | intent → receipt | request_id、idempotency_key、action、payload，已创建任务再带 task_id、control_generation。START 请求的 task_id 与 control_generation 均为 null。receipt 返回 request_id、disposition（QUEUED / REJECTED / DUPLICATE）、reason_code；回执不代表动作完成 |
-| `GET /api/v1/snapshot?after=N`，可带 task_id | 最新 view 和增量 events | 返回 `{view, events, cursor, reset}`。首次 after=0，断档 reset=true 用完整快照覆盖，按游标排重。命令与轮询分离，先用 250 ms 轮询测量，推送为备选 |
-| `GET /api/v1/tasks/{id}/record` | `engine.record(principal, task_id)` | 返回只读 `{view, events, result, assets}`。可见性由核心复查。asset 为授权后的逻辑资源引用。回放光标仅在浏览器内变化 |
-| `POST /api/v1/heartbeat` | `engine.heartbeat(principal)` | 活跃控制会话显式保活，返回 ok。记录心跳与显示数据的新鲜度，读历史不得续期控制权 |
+| START | 两者均为 null | `{"profile_version":"shirt-1","prepared":true}`。false 可入队，但校验拒绝，不分配任务号 |
+| CANCEL_START | 两者均为 null | `{"request_id":"原 START 请求号"}` |
+| PAUSE、RESUME、ASK_HELP、TAKE_CONTROL、RETURN、TERMINATE | 最新快照的任务号与整数代次 | `{}` |
+| ADJUST | 同上 | `{"adjustment_id":"realign"}`。页面仅在 allowed 含 ADJUST 且 adjustments 明列 realign 时启用并提交 |
 
-- 网关用服务器维护的会话关联 `principal={session_id,user_id,role}`，角色为 HOUSEHOLD 或 MAINTAINER。浏览器不自报角色、证据或授权。来源和版本由服务端写入，网关和核心双重校验。相同键同载荷返回原处置，不生成新任务或动作；同键异载荷报 IDEMPOTENCY_CONFLICT。鉴权失败返回 401/403，版本或代次冲突 409，字段错误 422，接受入队 202。
-- 动作固定为 START、CANCEL_START、PAUSE、RESUME、ASK_HELP、TAKE_CONTROL、ADJUST、RETURN、TERMINATE。启动载荷含 profile_version 与 prepared，DR01 其余测量来自服务端。调整仅传已登记的 adjustment_id，缺能力时禁用。取消初始校验在载荷引用原请求。终止不因普通计算超时排队等待。
-- view 由核心单向生成。固定 schema_version、source、task_id、control_generation、sequence_no、state、stop、authority、allowed、reason_code、evaluation_eligible；相关请求补 request_id。页面仅按 allowed 开放操作，可因失联进一步收紧。完整版本增加 stage、attempts、remaining、last_confirmed_at、profile_version、本人可见 result，缺值显示待验证。状态和文字映射由胡维护。
-- 双方按同一任务序列显示 READY、VALIDATING、RUNNING、RECOVERING、PAUSED、WAITING_ASSISTANCE、ASSISTING、COMPLETED、FAILED、TERMINATED。stop 独立为 NOT_REQUESTED、REQUEST_ACCEPTED、STOPPING、CONFIRMED、UNCONFIRMED，authority 为 NONE、AUTO、MANUAL。RUNNING 不自动等于有权执行。COMPLETED 需满足 DR03 且已静止。
-- 传输层 source 用 synthetic、simulation、replay。历史记录保留原始来源和版本，回放外层加 replay 只读标识。实测仿真若使用几何、脚本目标或诊断配置，额外标注 evidence_mode 与限制，默认不进入正式验收。
+- 同一用户重送相同请求只返回原处置。复用键或请求号且内容冲突返回 409 IDEMPOTENCY_CONFLICT。旧任务或代次返回 409 OLD_GENERATION。401 查会话，403 查角色、来源或当前权限，422 查字段和能力，503 保留故障记录。遇到冲突先刷新，不能改键盲目重试。
+- `view` 核对 `schema_version, source, profile_version, task_id, request_id, control_generation, sequence_no`。另读 `state, stop, authority, allowed, adjustments, reason_code, stage, attempts, remaining, last_confirmed_at, result, evidence_mode, evaluation_eligible`。不得由页面从状态名推导权限，断线时进一步禁用。
+- 任务状态有 READY、VALIDATING、RUNNING、RECOVERING、PAUSED、WAITING_ASSISTANCE、ASSISTING、COMPLETED、FAILED、TERMINATED。停止状态另记 NOT_REQUESTED、REQUEST_ACCEPTED、STOPPING、CONFIRMED、UNCONFIRMED，控制权为 NONE、AUTO、MANUAL。确认静止后仍需取得对应权限。
+- 终止优先于暂停，二者先于迟到的策略结果。启动、继续、归还校验失败分别回准备、暂停、待协助。归还先撤人工权限，失败需重新接管。结果分列 `outcome, local_recovery, help_requested, manual, quality, autonomous_success`。本轮 `evaluation_eligible=false`，缺质量证据保留 NOT_ASSESSED。
 
-## 边界二 · 马与张
+## 马祥珲与张茗博 · 执行和反馈
 
-马只依赖 `adapter.send(order)`、`adapter.poll(timeout_ms) -> list[feedback]`、`adapter.capabilities() -> dict`，张提供 `create_adapter(config)`。先以同机消息队列或进程间 JSON Lines 对接，适配器内部封装 Isaac 环境。停止与撤权通道可打断正常队列，不能只等同步宏全部返回。禁止在 HTTP 线程初始化 Isaac。
+张提供 `create_adapter(config)`。马只调用 `capabilities()`、`send(order)`、`poll(timeout_ms)`，poll 交回反馈列表。胡与张不直接调用。设备只报告事实。动作是否接续由核心判定。
 
-| 消息 | 最小内容 | 谁决定 |
+### 接入前核对
+
+1. 核对版本表、`source, device_session, adapter_version, clock_domain`。`clock_comparable, can_measure_rest, queue_visible, generation_barrier` 必须有独立证据并全为 true。设备会话改变后重新装配和验证。心跳独立于图像，设备超过 1 秒无有效联系按失联处理。
+2. `channels` 列全受控通道及 rad/s 或 m/s。`stages` 有序且不重复，`phase_rules` 覆盖每个阶段，列出合法 phase 和 expected_hold。`operations` 至少有 HALT、OBSERVE、NORMAL。缺 RECOVERY 时不许重抓。ADJUST 与非空 `adjustments` 同时出现。
+3. 仿真必须显式选择 `source=simulation` 与 `mode=isolated_simulation`。先离线核对资产、设备和时钟，再用 `capability_id(caps)` 固定除 device_session 外的指纹。配置含 `adapter, profile, centroids, capabilities_sha256`。当前只允许非计费隔离诊断及已批准的 `phase-centroid-rms/1`。禁用脚本 case、自动切换来源或把软件证明改标签复用。
+
+### 消息及顺序
+
+每条 order 带 `schema_version, source, device_session, task_id, control_generation, sequence_no, command_id, profile_version, operation`。feedback 复用身份、代次及关联命令号，含自己的 `sequence_no, event, device_sim_s`。两个方向独立编号，心跳可无动作号。旧代、外来会话、倒序、重复或失配的完成消息不能推进任务。故障独立处理。
+
+| 方向与消息 | 必查字段及行为 |
+|---|---|
+| → OBSERVE | 只读，purpose 为 START、RESUME、RETURN、MONITOR、PREFLIGHT、VERIFY 或 ADJUST。启动前可无任务号。按 command_id 等待 OBSERVATION |
+| ← OBSERVATION | `observation` 含 observation_id、frame_id、stage、phase、expected_hold、采样与读取时间、相机和关节引用等。见[字段白名单](../../a3/core/guards.py)。禁用未来帧、注入标签及最终成绩。几何诊断要明确标注 |
+| → NORMAL / RECOVERY / ADJUST | 带 `stage, phase, observation_id, decision_id, authorization_id, proof_id, proposal_ref, clock_domain, capture_wall_monotonic_s, valid_until_wall_s, duration_sim_s, max_wall_s`。执行前重查候选、观测新鲜度、授权、代次、预算、去重及路径约束。`proof_id` 允许在不要求新停稳证明时为空 |
+| → 两种特定动作 | RECOVERY 另带 `recovery_request_id, attempt, policy, conditional_full_task_success`，本软件组合仅 `fixed_diagnostic` 且 attempt=1。ADJUST 另带获准的 `adjustment_id` |
+| ← SEGMENT_FINISHED | 对应实际派发的命令，含 `queue_empty=true, segment_active=false, evidence_ref`。正常阶段结束核对 `stage_complete, stage`。恢复后再取同阶段新窗口复检，未知或冲突求助 |
+| → HALT | 撤销原代次、阻断旧队列，带 `stop_request_id, last_command_id, accepted_at`。不可等普通动作或慢推理完成。末次命令可为空 |
+| ← HALT_ACK / REST_SAMPLES | ACK 仅证收到。用本次停止号、命令、代次、时钟、队列、屏障和逐通道样本核实静止，见下节 |
+| ← HEARTBEAT / REJECTED / FAULT | 分别用于存活、拒绝原因、故障。拒绝不能证明动作从未执行。断联后保留未证实状态，恢复连接不重放旧动作 |
+
+**合成端的撤销例外**　仅 `source=synthetic` 且 `can_attest_undispatched=true` 时，HALT 可另带 `previous_command_id`。若末次动作已排队但未派发，ACK 和样本必须给出相同的 `undispatched_command_id`，样本里的末次已执行命令等于前一条命令。普通动作可按规则重测一次。禁止把这个例外沿用到仿真，调整和重抓不自动重发。
+
+## 跨端追踪与停稳
+
+| 核对对象 | 对齐方法 | 不能接受的做法 |
 |---|---|---|
-| capabilities | profile_version、设备版本、单位与坐标系、可读通道、支持的操作、队列可见性、时钟域、能否给停稳证据 | 张报实情，马根据所选模式判断是否允许启动 |
-| order | schema_version、source、task_id、control_generation、sequence_no、command_id、operation | 马提交已授权的 NORMAL、RECOVERY、ADJUST 或独立 HALT。HALT 有 stop_request_id，不因缺图、缺模型或记录故障失效 |
-| 执行载荷 | profile_version、observation_id、clock_domain、capture_wall_monotonic_s、valid_until_wall_s、proposal_ref；恢复另有 decision_id | proposal_ref 解析为已冻结、可检验的候选、单位、路径和前置条件。张在最后派发点核验权限凭据、时效、代次、去重和约束，不能擅自改目标 |
-| feedback | 身份、代次、反馈序号、event、对应命令或停止请求、观测或测量引用、时钟 | OBSERVATION、HEARTBEAT、SEGMENT_FINISHED、HALT_ACK、REST_SAMPLES、FAULT、REJECTED。观测和心跳没有对应命令时用 null。报告事实，不切任务态 |
-| REST_SAMPLES | stop_request_id、last_command_id、同代各样本时间与通道值、单位、queue_empty、segment_active、证据引用 | 张采样，马验证。缺字段、过旧、旧代、队列有残留或只收到 HALT_ACK 时不解锁 |
-| Observation | observation_id、阶段、相机与关节引用、采样时间、配置、缺失原因、已执行历史 | 张提供白名单，马只读当时可用字段。材料点、注入标签、未来帧和事后成绩另存，禁止混入可观测模式 |
+| 请求 → 任务 | START 先留 request_id，`VALIDATION_ACCEPTED` 后取得 task_id。用同一任务号查页面、核心、设备及回放 | 给拒绝的启动虚构任务号，刷新后重开任务 |
+| 任务 → 试次 | 当前 Gate 在首次有任务号的 OBSERVE 建立 `trials[task_id]`。按执行端审计的 trial_id 对照任务号，保留设备会话和提交号。试验表另记 block_id | 要求网页上报 trial_id，或按时间最近拼接。未进入设备观测的任务注明无试次 |
+| 观测 → 派发 → 结果 | observation_id → decision_id → authorization_id → command_id → 执行端派发与完成 → 同任务 view。停止另连 stop_request_id。跨代后不再接纳旧授权 | 把 ORDER_ACCEPTED、DISPATCH_PREPARED、HTTP 202 或本地 ACK 计为设备已执行 |
+| 时钟 | 核心 `wall_monotonic_s`、HALT `accepted_at`、采样 `wall_s` 和采集 `capture_wall_monotonic_s` 在可比单调时钟中以秒计。`device_sim_s, sim_time_s` 仅计物理进度，UTC 供审计。图龄须在 0–1 秒 | 混用仿真秒和实际秒，直接相减不同进程的计数器。跨端须记录同步方法、偏差、误差上界，界限内无法判定时禁止放行 |
 
-开发机用 synthetic 端口，仿真端只接受受信应用开启的 simulation 通道。样例中的 proposal_ref 是占位引用，不能生成许可。首次有效静止证明在任务建立前关联设备会话与 stop_request_id，无 task_id；接受任务后才绑定任务号。控制代次单调递增。反馈与命令在各自流内排重，消息顺序不能代替实际采样顺序。
+**T07 合格条件**　从本次 HALT 的 `accepted_at` 到核心确认不超过 1 实际秒。`REST_SAMPLES` 要与设备会话、来源、任务、代次、HALT 命令号、停止请求号、末次实际命令号和时钟域一致。任务建立前按设备会话和停止请求核对。以下条件缺一不可。
 
-## 联调争议提前定好
+- `queue_empty=true`、`segment_active=false`、`barrier_installed=true`，且有可查的队列与在途动作记录。
+- `samples` 为 6–512 个新样本，每个含 `wall_s` 与全通道 `velocities`。时间在接受与核验之间，严格递增，间隔 ≤0.020 秒，总跨度 ≥0.10 秒。
+- 每个样本所有值有限。旋转关节绝对速度 ≤0.01 rad/s，直线关节与夹爪开度绝对速度 ≤0.005 m/s。单位以能力表为准。
+- 缺证据保持锁定。活跃任务超时应见 FAILED / UNCONFIRMED，禁止自动恢复。先做[联调表的反例](integration-checklist.md)，再判断能否展示接管。整件质量和自主成功按[独立验收口径](validation.md)另判。
 
-1. 时间一律标单位。wall_monotonic_s 用于时效和超时，sim_time_s 用于物理窗口，UTC 用于审计。不同进程先验证单调时钟可比性，映射不可靠时不给动作许可。浏览器往返在浏览器计，跨端显示延迟须校时并保留误差。
-2. 核心只持有一个任务和一份有效控制权。终止高于暂停，高于策略结果。恢复接受先记账再派发，旧代命令在执行端二次拦截。未知方法或缺失证据默认阻断，预热和非持有阶段按原因处理。
-3. 12/14 前各自确认一个成功例和一个拒绝例，建议在各人的 PR 描述记版本、疑点、兼容处理。马维护共享文本。v1 冻结后可增可选字段，不改字段含义。破坏性调整写 v2 映射和受影响测试，旧版留到下一阶段切换。
-4. 胡与张不相互调用。故障分界只查四个位置：浏览器发出的 intent、核心发出的 order、设备返回的 feedback、核心公布的 view。第一处与预期偏离的输出由其生产者修复。对方保留同一个输入作为回归例。
-5. 各人遵循[协作约定](../../CONTRIBUTING.md)。张、胡以独立 feat 分支提 PR，马按固定 SHA 复核。一个人分支延迟不妨碍另两人合并各自带替身验证的独立工作。大型数据和个人记录不上 Git。
+## 代码与交接责任
+
+马维护 `a3/core/`、`a3/run.py`、`tests/a3_core/` 和共享约定。张维护 `a3/adapter/`、`tools/simulation/a3/`、`tests/a3_adapter/`。胡维护 `a3/gateway/`、`prototypes/a3/`、`tests/a3_ui/`。各自只写本人证据目录，原始日志不改写。按[协作约定](../../CONTRIBUTING.md)交固定提交和回归记录。历史设计见 [A2 接口](../design/interfaces.md)和[验收澄清](../design/contract-clarifications.md)。
