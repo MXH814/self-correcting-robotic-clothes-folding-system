@@ -43,7 +43,8 @@ def probe():
         assets[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
         prim = stage.DefinePrim("/Arm_" + side, "Xform")
         prim.GetReferences().AddReference(str(path.resolve()))
-        UsdGeom.XformCommonAPI(prim).SetTranslate(Gf.Vec3d(x, 0, .5))
+        UsdGeom.Xformable(prim).ClearXformOpOrder()
+        UsdGeom.Xformable(prim).AddTranslateOp(opSuffix="probe").Set(Gf.Vec3d(x, 0, .5))
     roots = [str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
     print("ROOTS", roots, flush=True)
     sid = UsdUtils.StageCache.Get().Insert(stage).ToLongInt()
@@ -59,7 +60,7 @@ def probe():
 
     tick()
     view = tensors.create_simulation_view("numpy", sid)
-    arms = [view.create_articulation_view("/Arm_" + side) for side in ("left", "right")]
+    arms = [view.create_articulation_view("/Arm_" + side + "/root_joint") for side in ("left", "right")]
     print("ARMS", [a.count for a in arms], flush=True)
     assert [a.count for a in arms] == [1, 1]
     names = [list(a.shared_metatype.dof_names) for a in arms]
@@ -104,5 +105,10 @@ def probe():
 try:
     probe()
     (out / "complete.json").write_text(json.dumps(dict(elapsed_before_close_s=now()-started)))
+except Exception:
+    import traceback
+    traceback.print_exc()
+    raise
 finally:
     app.shutdown()
+
