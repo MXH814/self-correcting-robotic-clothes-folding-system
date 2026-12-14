@@ -28,6 +28,50 @@ class RenewalTests(unittest.TestCase):
                 self.assertEqual([o["stage"] for o in x.a.executed], ["LEFT", "RIGHT", "FINISH"])
                 self.assertEqual(x.view()["attempts"], 0)
 
+    def test_realtime_remeasures_before_publishing_run_permissions(self):
+        for delay in (0, 11, 12, 17, 18, 30):
+            with self.subTest(delay=delay), Lab() as x:
+                x.e._rt.measure_at_entry = True
+                for action in ("START", "RESUME"):
+                    x.step(delay)
+                    previous = x.e._rt.proof
+                    x.command(action, **({"profile_version": "shirt-1", "prepared": True}
+                                         if action == "START" else {}))
+                    self.assertEqual(x.view()["state"], "VALIDATING")
+                    self.assertEqual(x.view()["authority"], "NONE")
+                    view = x.wait("RUNNING")
+                    self.assertNotEqual(x.e._rt.proof, previous)
+                    pause = intent(view, "PAUSE")
+                    x.step(6)
+                    self.assertEqual(x.submit(pause)["disposition"], "QUEUED")
+                    x.wait("PAUSED", "CONFIRMED")
+                    self.assertEqual(x.submit(pause)["original"]["disposition"], "ACCEPTED")
+                    self.assertEqual(x.submit(intent(view, "PAUSE"))["reason_code"], "OLD_GENERATION")
+
+    def test_realtime_adjust_waits_for_its_own_measurement_and_can_be_cancelled(self):
+        for cancel in (True, False):
+            with self.subTest(cancel=cancel), Lab() as x:
+                x.e._rt.measure_at_entry = True
+                x.start()
+                x.help()
+                x.command("TAKE_CONTROL")
+                x.wait("ASSISTING")
+                x.step(12)
+                old = x.e._rt.proof
+                request = x.command("ADJUST", adjustment_id="realign")
+                self.assertEqual(x.view()["authority"], "NONE")
+                self.assertFalse(x.view()["adjustments"])
+                if cancel:
+                    x.command("TERMINATE")
+                    x.wait("TERMINATED", "CONFIRMED")
+                    self.assertEqual(x.submit(request)["original"]["disposition"], "REJECTED")
+                    self.assertFalse(x.a.executed)
+                else:
+                    x.until(lambda v: "RETURN" in v["allowed"])
+                    self.assertEqual(len(x.a.executed), 1)
+                    self.assertNotEqual(old, x.a.executed[0]["proof_id"])
+                    self.assertEqual(x.submit(request)["original"]["disposition"], "ACCEPTED")
+
     def test_retake_never_reuses_the_authorization_frame_or_stop_id(self):
         with Lab() as x:
             old = pending_renewal(x)

@@ -33,6 +33,7 @@ class Runtime:
         self.last_command = self.inflight = self.accepted = None
         self._unsettled = self._undispatched_ack = None
         self._initial_proof = self._normal_renewal = None
+        self.measure_at_entry = False
         self.validation = self.preflight = self.verifying = None
         self.acquisition = self.pending = self.adjustment = None
         self.finishing = self.lost = self.broken = False
@@ -266,7 +267,7 @@ class Runtime:
         if (intent["payload"]["prepared"] is not True
                 or intent["payload"]["profile_version"] != self.profile.version):
             self._validation_failure("PREPARATION_REQUIRED")
-        elif not fresh(self.proof_at, self.clock()):
+        elif self.measure_at_entry or not fresh(self.proof_at, self.clock()):
             self._halt("RENEW_START_PROOF")
 
     def accept_intent(self, intent, user, session, *, halted=False):
@@ -297,7 +298,7 @@ class Runtime:
         elif action in ("RESUME", "RETURN"):
             self.validation = action
             self._transition("VALIDATING", "REST_PENDING")
-            if action == "RETURN" or not fresh(self.proof_at, self.clock()):
+            if action == "RETURN" or self.measure_at_entry or not fresh(self.proof_at, self.clock()):
                 self._halt(action)
             self.log("VALIDATION_STARTED", origin=action)
             return
@@ -308,7 +309,7 @@ class Runtime:
                 return
             self._grant_manual()
         elif action == "ADJUST":
-            if self.stop == "CONFIRMED" and not fresh(self.proof_at, self.clock()):
+            if self.stop == "CONFIRMED" and (self.measure_at_entry or not fresh(self.proof_at, self.clock())):
                 self.validation = "ADJUST"
                 self._halt("RENEW_MANUAL_PROOF")
                 return

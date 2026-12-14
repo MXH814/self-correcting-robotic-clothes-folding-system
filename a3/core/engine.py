@@ -408,6 +408,11 @@ class Engine:
             if isinstance(self._executor, IsolatedScorer):
                 self._executor.prewarm(self._rt.detector)
 
+            # A real-time user can start near the end of the previous proof's
+            # lifetime. Measure before publishing RUNNING so a generation change
+            # during the first action does not invalidate the first UI pause.
+            self._rt.measure_at_entry = True
+
             def loop():
                 try:
                     while not self._stop.is_set():

@@ -26,6 +26,7 @@ class CompositionTests(unittest.TestCase):
 
         def serve(engine, host, port):
             calls.append(engine._rt.caps["adapter_version"])
+            self.assertTrue(engine._rt.measure_at_entry)
             self.assertEqual(host, "127.0.0.1")
             self.assertEqual(engine.snapshot(HOUSEHOLD)["view"]["source"], "synthetic")
 
