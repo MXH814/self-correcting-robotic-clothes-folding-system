@@ -28,14 +28,14 @@
 <text x="464" y="263">任务、授权与预算</text><text x="464" y="288">校验停稳证据</text>
 <text x="753" y="263">代次、去重、时效</text><text x="753" y="288">HALT 优先清队列</text>
 <text x="1091" y="263">合成帧、模拟动作与回执</text><text x="1091" y="288">自控时钟，禁止实控</text></g>
-<path d="M282 251h75 M571 251h75" class="wire" marker-start="url(#end)"/>
+<path d="M282 251h75" class="wire" marker-start="url(#end)"/><path d="M571 251h75" class="wire" marker-start="url(#end)"/>
 <path d="M860 251h110" class="wire mock" marker-start="url(#end)"/>
 <rect x="40" y="429" rx="16" width="1200" height="222" fill="#edf6f1"/>
 <text x="66" y="466" class="section">02　独立 Isaac 进程　/　RTX 4060 Laptop · Windows 11</text>
 <path d="M753 312V491" class="wire plan"/>
 <text x="778" y="378" class="label">在线通道锁定</text><text x="778" y="405" class="fine">队列、开度速度与跨进程时钟尚未核实</text>
 <g class="box"><rect x="68" y="493" width="300" height="122" rx="8"/><rect x="490" y="493" width="345" height="122" rx="8"/><rect x="950" y="493" width="262" height="122" rx="8"/></g>
-<path d="M368 555h122 M835 555h115" class="wire"/>
+<path d="M368 555h122" class="wire"/><path d="M835 555h115" class="wire"/>
 <g text-anchor="middle" class="section"><text x="218" y="531">独立试验脚本</text><text x="662" y="531">双臂与衣物场景</text><text x="1081" y="531">只读评价与回放</text></g>
 <g text-anchor="middle" class="fine"><text x="218" y="565">固定抓点、注入条件、分块顺序</text><text x="218" y="591">单独保存条件与动作记录</text>
 <text x="662" y="565">CPU 双臂计时或 GPU 左袖诊断</text><text x="662" y="591">原始 RGB、关节与几何分开存储</text>
