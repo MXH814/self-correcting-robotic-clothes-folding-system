@@ -101,6 +101,10 @@ def run():
          target_source="garment_fault_probe.py scripted world m", pick_m=pick.tolist(),
          script_sha256=digest(here), hashes={str(p.as_posix()): digest(p) for p in
          [asset, Path("Env_Config/Robot/BimanualDex_Ur10e.py"), Path("Env_StandAlone/BaseEnv.py")]}))
+    if batch == "rest":
+        from rest_scene import measure
+        measure(env, robot, out)
+        return
     # The stop probe is a dispatch barrier, with no assumption about the internal SDK queue.
     robot.set_both_hand_state("open", "open")
     tick(30)
