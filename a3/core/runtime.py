@@ -34,6 +34,7 @@ class Runtime:
         self.acquisition = self.pending = self.adjustment = None
         self.finishing = self.lost = self.broken = False
         self.last_contact = self.last_ui = clock()
+        self._device_scope = None
         self.last_feedback = -1
         self.seen_frames = set()
         self.last_capture = None
@@ -106,7 +107,6 @@ class Runtime:
         if revoke:
             self.generation += 1
             self.proof = None
-            self.last_feedback = -1
         self.t.unusable = 0
         self.monitor.reset()
         self.t.clear.clear()
@@ -136,6 +136,15 @@ class Runtime:
                     self.log("LATE_SCORE_DISCARDED", decision_id=decision,
                              original_generation=generation)
 
+    def _transmit(self, order):
+        self.adapter.send(dict(order))
+        # A local revocation or rejected START need not reach the device. Keep
+        # its actual feedback stream and sequence until a new generation is sent.
+        scope = (order["task_id"], order["control_generation"])
+        if self._device_scope is None or scope[1] != self._device_scope[1]:
+            self.last_feedback = -1
+        self._device_scope = scope
+
     def _halt(self, reason, *, uncertain=False):
         previous = self.pending and self.pending["id"]
         revoked = self.accepted and self.accepted["command_id"]
@@ -145,7 +154,7 @@ class Runtime:
         order["accepted_at"] = self.clock()
         self.halt = order if not uncertain else None
         try:
-            self.adapter.send(dict(order))
+            self._transmit(order)
         except Exception:
             self.stop, self.halt, self.lost = "UNCONFIRMED", None, True
             if self.t.live:
@@ -398,9 +407,16 @@ class Runtime:
         if msg.get("event") == "FAULT":
             self.fatal("ADAPTER_DISCONNECTED", disconnected=True)
             return
-        if (msg.get("task_id") != self.t.task_id
-                or type(msg.get("control_generation")) is not int
-                or msg["control_generation"] != self.generation):
+        scope = (msg.get("task_id"), msg.get("control_generation"))
+        current = scope == (self.t.task_id, self.generation)
+        # Only reachability can outlive a task identity. Never accept a late
+        # stop proof, observation or completion through the idle heartbeat path.
+        if msg.get("event") == "HEARTBEAT":
+            valid_scope = scope == self._device_scope and (
+                current or not (self.t.live or self.validation or self.halt))
+        else:
+            valid_scope = current
+        if type(scope[1]) is not int or not valid_scope:
             self.log("OLD_GENERATION", received_id=msg.get("command_id"))
             return
         seq = msg.get("sequence_no")
@@ -796,7 +812,7 @@ class Runtime:
 
     def _send(self, order):
         try:
-            self.adapter.send(dict(order))
+            self._transmit(order)
         except Exception:
             self.fatal("ADAPTER_DISCONNECTED", disconnected=True)
             return False

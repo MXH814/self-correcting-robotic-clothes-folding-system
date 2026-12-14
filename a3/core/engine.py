@@ -184,6 +184,20 @@ class Engine:
                     self._rt.release = self._catalog.active
                 self._rt.accept_intent(intent, user, session)
 
+    def _poll(self):
+        r = self._rt
+        if r.lost:
+            return []  # Only an explicit supervisor recheck can reopen this link.
+        try:
+            batch = r.adapter.poll(0)
+        except Exception:
+            r.fatal("ADAPTER_DISCONNECTED", disconnected=True)
+            return []
+        if not isinstance(batch, list) or len(batch) > 256:
+            r.fatal("INVALID_ADAPTER_BATCH", disconnected=True)
+            return []
+        return batch
+
     def tick(self):
         """Advance one nonblocking control iteration. Commit and send span two ticks."""
         with self._lock:
@@ -199,14 +213,8 @@ class Engine:
                 r.watchdog()
                 if session and r.t.session != session:
                     self._revoked.add((owner, session))
-                try:
-                    batch = r.adapter.poll(0)
-                except Exception:
-                    r.fatal("ADAPTER_DISCONNECTED", disconnected=True)
-                    return
-                if not isinstance(batch, list) or len(batch) > 256:
-                    r.fatal("INVALID_ADAPTER_BATCH", disconnected=True)
-                    return
+                # Drain and reject queued intents even if polling failed.
+                batch = self._poll()
                 # A link loss outranks UI controls. A pause/terminate outranks
                 # completed inference and ordinary feedback in this iteration.
                 for msg in batch:
@@ -305,6 +313,8 @@ class Engine:
             if self._closed:
                 raise RuntimeError("ENGINE_CLOSED")
             try:
+                if self._rt.lost and not self._rt.broken:
+                    self._process_intents()
                 self._rt.recover_device()
             except sqlite3.Error:
                 self._rt.storage_failed()
