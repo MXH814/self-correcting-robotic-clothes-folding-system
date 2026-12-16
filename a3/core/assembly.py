@@ -1,6 +1,7 @@
 """Trusted application assembly. Never resolve model paths or plugins from a UI payload."""
 from pathlib import Path
 
+from .approval import sha
 from .detectors import Registry, distance_detector, identity, rnd_detector
 from .guards import Profile
 from .replay import read, require, trusted_model
@@ -29,6 +30,7 @@ def load_centroids(path):
 
 def replay_pair(assets, weights, centroids):
     import torch
+
     from research_tools.detection_encoder import FrozenRGBEncoder
 
     torch.set_num_threads(1)
@@ -42,18 +44,22 @@ def simulation_options(config):
     """A local, isolated simulator only. A2's frozen RND is replay-only here."""
     if (not isinstance(config, dict) or config.get("mode") != "isolated_simulation"
             or not isinstance(config.get("adapter"), dict)
+            or config["adapter"].get("mode") != "isolated_simulation"
             or not isinstance(config.get("profile"), dict)
-            or not isinstance(config.get("centroids"), str)):
+            or not isinstance(config.get("centroids"), str) or not config["centroids"].strip()):
         raise ValueError("ISOLATED_SIMULATION_CONFIG_REQUIRED")
-    profile = Profile(**config["profile"])
+    try:
+        profile = Profile(**config["profile"])
+    except TypeError as exc:
+        raise ValueError("INVALID_SIMULATION_PROFILE") from exc
     if profile.hourly_usd != 0:
         raise ValueError("PAID_ALLOCATION_NOT_IMPLEMENTED")
-    detector = load_centroids(Path(config["centroids"]))
     caps = config.get("capabilities_sha256")
-    if not isinstance(caps, str) or len(caps) != 64:
+    if not sha(caps):
         raise ValueError("PIN_SIMULATOR_CAPABILITIES")
-    return dict(source="simulation", profile=profile, detector=detector,
-                expected_capabilities=caps)
+    detector = load_centroids(Path(config["centroids"]))
+    return {"source": "simulation", "profile": profile, "detector": detector,
+                "expected_capabilities": caps}
 
 
 def capability_id(caps):

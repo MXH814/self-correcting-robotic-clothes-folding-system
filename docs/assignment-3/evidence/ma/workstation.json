@@ -1,0 +1,85 @@
+{
+  "bundles": {
+    "04-ma-p4-raw.zip": {
+      "bytes": 92034382,
+      "members": 455,
+      "sha256": "7a5a30325fc4b0e8521f755bd8d74f72edfc384fc0cbd2c07dbb515b5c3d8304"
+    },
+    "05-ma-ipc-stop.zip": {
+      "bytes": 225909,
+      "members": 26,
+      "sha256": "19c2469bab3c48303c1f53ec9d906434e274c2eb5c7178af79df0f23f94db96a"
+    },
+    "07-ma-pad-raw.zip": {
+      "bytes": 102798327,
+      "members": 504,
+      "sha256": "5be3cf2a64db26a0c5ffa5380900ea5a0ed8350a1491b24f8bcd6d0d5bfc6d6f"
+    }
+  },
+  "pilots": {
+    "p4-full03": {
+      "mode": "direct",
+      "plan": "98efd064d951fe1cc82ee14a45169289922697cd88eb21bc3842af5b5a987a5d",
+      "precheck_pass": 0,
+      "published_sha256": "8b692bbfbd2da462810d01185a8c348a640eaae43e0bcc8fb747844d6096eb18",
+      "raw_plan_file": "0f9e81685ebb0fe4dedce753ab69c02932694db46f71c907afefbcbc50299218",
+      "runs": 12
+    },
+    "p4-pad02": {
+      "mode": "kinematic-pad/1",
+      "plan": "0109e93e8934e3605ced843c861e3d1dd83a49190f7a8a7a86071402d30d4841",
+      "precheck_pass": 9,
+      "published_sha256": "b00046c920db69d6846135c63f832024b680bba0e30da2469ee6a001c17a938b",
+      "raw_plan_file": "8ba4f7e3accfac4c68b0073330b015ea91e071c3e93e1b08564561b567ef3ce1",
+      "runs": 12
+    }
+  },
+  "schema": "a3-workstation-intake/1",
+  "stop_lab": {
+    "ack_ms": [
+      32.187,
+      29.718,
+      33.666,
+      30.069,
+      33.271,
+      32.969,
+      31.164,
+      29.978
+    ],
+    "boot_ms": 165.294,
+    "cancelled": 8,
+    "channels": 68,
+    "clock_probes": 108,
+    "confirmed_motion_stops": 8,
+    "elapsed_ms": [
+      854.728,
+      831.198,
+      844.079,
+      839.029,
+      858.701,
+      840.338,
+      833.278,
+      817.291
+    ],
+    "feedback_messages": 59,
+    "max_error_ms": 0.0935,
+    "max_gap_ms": 12.422,
+    "median_ms": 839.6835,
+    "min_samples": 10,
+    "min_span_ms": 100.133,
+    "mode": "isolated_stop_lab",
+    "online_allowed": false,
+    "operations": [
+      "HALT",
+      "STEP"
+    ],
+    "peak_m_s": 0.0,
+    "peak_rad_s": 0.0013514102902263403,
+    "profile": "500f18f8592141f53694245f56b5d237818bbb8b6bd6233dec9f31b080ba3aad",
+    "rejected": 16,
+    "session": "db8c7fd2e16b475989e82d32e5296b56",
+    "stages": [
+      "PROBE"
+    ]
+  }
+}
