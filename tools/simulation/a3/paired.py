@@ -63,11 +63,13 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
         world.stop()
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(data["points"]))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(data["velocity"]))
-        cloth.set_pose(pos=data["origin"], ori=zeros)
         errors = dict(points=float(np.abs(np.asarray(mesh.GetPointsAttr().Get())-data["points"]).max()),
-                      velocity=float(np.abs(np.asarray(mesh.GetVelocitiesAttr().Get())-data["velocity"]).max()),
-                      origin=float(np.abs(cloth.garment_mesh.get_world_pose()[0]-data["origin"]).max()))
+                      velocity=float(np.abs(np.asarray(mesh.GetVelocitiesAttr().Get())-data["velocity"]).max()))
+        # World.reset rebuilds the cloth transform. Apply the drop position
+        # after reset, as in the original left-sleeve scene.
         env.reset()
+        cloth.set_pose(pos=data["origin"], ori=zeros)
+        errors["origin"] = float(np.abs(cloth.garment_mesh.get_world_pose()[0]-data["origin"]).max())
         for i, arm in enumerate(arms):
             arm.set_joint_positions(data["home"][i])
             arm.set_joint_velocities(np.zeros_like(data["home"][i]))
@@ -117,13 +119,18 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
         if max(errors.values()) > 1e-6:
             raise RuntimeError("RESET_MISMATCH")
         advance(120)
-        np.save(folder/"settled.npy", vertices())
+        settled = vertices()
+        np.save(folder/"settled.npy", settled)
+        distances = [float(np.linalg.norm(settled-t,axis=1).min()) for t in (pick, pick*mirror)]
+        print("PICK_DISTANCES", distances, flush=True)
+        if not np.isfinite(settled).all() or max(distances) > .04:
+            raise RuntimeError("GARMENT_OUTSIDE_PICK_REGION")
         t0 = sim()
         baseline = arms[0].get_joint_positions()[list(arms[0].hand_dof_indices)]
         events = []
         record = dict(source="simulation", trial_id=tid, operator="Zhang Mingbo", method=method,
                       plan_sha256=identity(schedule), mode="isolated_diagnostic", start_wall_s=start,
-                      reset_wall_s=clock()-start, initial_max_abs=errors, cost_usd=0., manual=False,
+                      reset_wall_s=clock()-start, initial_max_abs=errors, pick_distances_m=distances, cost_usd=0., manual=False,
                       attempts=0, help=False, method_failure=False, physical_anomaly=False,
                       pre_injection_failure=False, local_recovery="NOT_APPLICABLE", action_started=False,
                       stop_confirmed=False, quality="NOT_ASSESSED", events=events,
@@ -173,11 +180,13 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
             move(0, "lift", lift)
             advance(24)
             frame("before")
+            np.save(folder/"lifted.npy", vertices())
             if block["condition"] == "left_release":
                 action("inject", hands, "open")
             advance(24)
             decision = frame("hold")
             record["decision"] = decision
+            np.save(folder/"hold.npy", vertices())
             if decision == "REGRASP":
                 if frame("preflight") != "REGRASP":
                     return "PREFLIGHT_REFUSED"
