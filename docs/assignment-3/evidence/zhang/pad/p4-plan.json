@@ -1,0 +1,92 @@
+{
+  "schema": "a3-p4-plan/1",
+  "study": "pilot",
+  "frozen": true,
+  "profile_sha256": "fdc25b628e50d738756e0e24e4c1b29abc9a4cc16520735f4fa32748da20f434",
+  "controller_sha256": "3f44f020e11d647a8d4c2612efd5854a7bcb75f45ca2980a4b38b22e9bd31475",
+  "detector_sha256": "3f44f020e11d647a8d4c2612efd5854a7bcb75f45ca2980a4b38b22e9bd31475",
+  "protocol_sha256": "47a8e172f531f493583c3389ea1c6c59ed09fdf1632834e8db63c1e71494b5c9",
+  "blocks": [
+    {
+      "block_id": "P01",
+      "seed": 17,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": "b4a31cc6fc38d6701241dfe1a78253bfb7b61fd0da587c2815f96444b1cea999",
+      "reserve_for": null
+    },
+    {
+      "block_id": "P02",
+      "seed": 17,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": "b4a31cc6fc38d6701241dfe1a78253bfb7b61fd0da587c2815f96444b1cea999",
+      "reserve_for": null
+    },
+    {
+      "block_id": "P03",
+      "seed": 23,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": "c6ce09605e17445b31bb2c5601d3f67be5e5c4762ddb7963378152f2753e4548",
+      "reserve_for": null
+    },
+    {
+      "block_id": "P04",
+      "seed": 23,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": "c6ce09605e17445b31bb2c5601d3f67be5e5c4762ddb7963378152f2753e4548",
+      "reserve_for": null
+    },
+    {
+      "block_id": "P05",
+      "seed": 41,
+      "garment": "TCLC_018",
+      "condition": "normal",
+      "order": [
+        "none",
+        "fixed"
+      ],
+      "snapshot_sha256": "b237f8cfd4cb08beded57a1734ef42e94d05f874b4d01992079b4fdd170d5940",
+      "reserve_for": null
+    },
+    {
+      "block_id": "P06",
+      "seed": 41,
+      "garment": "TCLC_018",
+      "condition": "left_release",
+      "order": [
+        "fixed",
+        "none"
+      ],
+      "snapshot_sha256": "b237f8cfd4cb08beded57a1734ef42e94d05f874b4d01992079b4fdd170d5940",
+      "reserve_for": null
+    }
+  ],
+  "landmarks_sha256": "b257b1526e4d0c59bdedca8c101ed8be4362af31eb934b66caf082fc71dfcda3",
+  "window": {
+    "samples": 25,
+    "stride_physics_steps": 5,
+    "rest_steps": 8,
+    "max_wait_steps": 240
+  },
+  "grasp_model": "kinematic-pad/1",
+  "pad_sha256": "6e0db0525d54aab660f7d0d1ba3de41ea3b9e5fb13f20e455d346650fda27485"
+}

@@ -60,9 +60,14 @@ def run():
     origin = np.array([0., .8, .2])
     zeros = np.zeros(3)
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")
+    material = dict(particle_contact_offset=.012, fluid_rest_offset=.010, solid_rest_offset=.010)
+    profile = {}
+    if batch == "paired-pad":
+        from pads import MATERIAL, MODEL, PICK
+        material = MATERIAL
+        profile = dict(model=MODEL, material=material, pad_sha256=digest(here.with_name("pads.py")))
     cloth = Particle_Garment(env.world, pos=origin, ori=zeros, usd_path=str(asset.resolve()),
-                             contact_offset=.012, rest_offset=.010, particle_contact_offset=.012,
-                             fluid_rest_offset=.010, solid_rest_offset=.010)
+                             contact_offset=.012, rest_offset=.010, **material)
     robot = Bimanual_Ur10e(env.world, np.array([-.8, 0, .5]), zeros, np.array([.8, 0, .5]), zeros)
     left, right = robot.dexleft, robot.dexright
     cam = Recording_Camera(camera_position=np.array([0, 4., 6.]),
@@ -98,12 +103,17 @@ def run():
     save(out / "profile.json", dict(source="simulation", clock="process perf_counter seconds",
          init_s=now()-start, physics_dt_s=float(env.world.get_physics_dt()), asset=str(asset.as_posix()),
          vertices=len(vertices()), joints=[list(a.dof_names) for a in (left, right)],
-         target_source="garment_fault_probe.py scripted world m", pick_m=pick.tolist(),
+         target_source="pads.py scripted world m" if profile else "garment_fault_probe.py scripted world m",
+         pick_m=list(PICK) if profile else pick.tolist(), **profile,
          script_sha256=digest(here), hashes={str(p.as_posix()): digest(p) for p in
          [asset, Path("Env_Config/Robot/BimanualDex_Ur10e.py"), Path("Env_StandAlone/BaseEnv.py")]}))
-    if batch == "rest":
+    if batch in ("paired", "paired-pad"):
+        from paired import collect
+        collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads=bool(profile))
+        return
+    if batch in ("rest", "ipc"):
         from rest_scene import measure
-        measure(env, robot, out)
+        measure(env, robot, out, ipc=batch == "ipc")
         return
     # The stop probe is a dispatch barrier, with no assumption about the internal SDK queue.
     robot.set_both_hand_state("open", "open")

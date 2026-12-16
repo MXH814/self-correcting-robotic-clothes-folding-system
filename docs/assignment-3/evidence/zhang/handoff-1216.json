@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-16",
+  "status": "prepared_locally_not_sent",
+  "files": {
+    "01_胡知鱼_P3独立盲判_52张.zip": {
+      "bytes": 22315601,
+      "sha256": "8939af6eaf779ec7553ffeaa51968bbfdbfab779b507db4707b2219a1d4831c9"
+    },
+    "02_胡知鱼_P4整件终态独立复核.zip": {
+      "bytes": 15884759,
+      "sha256": "093a6469c8f67c4d4cfd558aa1cfcda5ffee815ec0e4b79d583fb93c2c8115f0"
+    },
+    "03_课堂离线备份/A3-ABC.mp4": {
+      "bytes": 1382804,
+      "sha256": "44bd914c1a9c658fa351947a88a00a7dce706af2bc476ac22bd1faca00088ebd"
+    },
+    "03_课堂离线备份/A3-P4-IPC.mp4": {
+      "bytes": 786546,
+      "sha256": "07f501fe055e286cf126f5083d74421b28601180b9d6cbea426b54c4a93a77df"
+    },
+    "04_马祥珲_P4原始试次与汇总输入.zip": {
+      "bytes": 92034382,
+      "sha256": "7a5a30325fc4b0e8521f755bd8d74f72edfc384fc0cbd2c07dbb515b5c3d8304"
+    },
+    "05_马祥珲_跨进程停车原始记录.zip": {
+      "bytes": 225909,
+      "sha256": "19c2469bab3c48303c1f53ec9d906434e274c2eb5c7178af79df0f23f94db96a"
+    }
+  },
+  "edge_offline_replay": [
+    {
+      "name": "A3-ABC",
+      "offline": true,
+      "ended": true,
+      "width": 1280,
+      "height": 720,
+      "seconds": 19.2,
+      "total": 192,
+      "dropped": 0,
+      "edge": "159.0.4402.55"
+    },
+    {
+      "name": "A3-P4-IPC",
+      "offline": true,
+      "ended": true,
+      "width": 1280,
+      "height": 720,
+      "seconds": 24,
+      "total": 240,
+      "dropped": 0,
+      "edge": "159.0.4402.55"
+    }
+  ],
+  "ffmpeg_decoded_frames": {
+    "A3-ABC": 192,
+    "A3-P4-IPC": 240
+  },
+  "blind_p3": {
+    "trials": 15,
+    "images": 52,
+    "matched_rgb_frames": 416
+  },
+  "p4": {
+    "trials": 12,
+    "terminal_frames": 300,
+    "independent_reviews": 0
+  }
+}

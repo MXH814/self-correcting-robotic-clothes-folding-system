@@ -1,0 +1,22 @@
+{
+  "06-hu-pad-endpoints.zip": {
+    "url": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/06-hu-pad-endpoints.zip",
+    "bytes": 15806952,
+    "sha256": "57ccb28677c7a89671852b51c2aa227a6e31ad7233f4a1afe6d7a61511ae4c82"
+  },
+  "07-ma-pad-raw.zip": {
+    "url": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/07-ma-pad-raw.zip",
+    "bytes": 102798327,
+    "sha256": "5be3cf2a64db26a0c5ffa5380900ea5a0ed8350a1491b24f8bcd6d0d5bfc6d6f"
+  },
+  "07a-ma-pad-raw.zip": {
+    "url": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/07a-ma-pad-raw.zip",
+    "bytes": 52049159,
+    "sha256": "75406754bce2a5ba58dc074cb40c364ace750028420d140551e2fc760c37457b"
+  },
+  "07b-ma-pad-raw.zip": {
+    "url": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/07b-ma-pad-raw.zip",
+    "bytes": 50749051,
+    "sha256": "3b7e742debdeab690bd75d185f4c8892eca45fa2b36aba5ef025feb9cde0e055"
+  }
+}
