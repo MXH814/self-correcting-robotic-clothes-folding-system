@@ -30,7 +30,7 @@ def choose(delta, valid, method):
     return "CONTINUE"
 
 
-def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
+def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads=False):
     import imageio.v2 as imageio
     import numpy as np
     from landmarks import landmarks, reference
@@ -43,7 +43,14 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
     sim = lambda: float(world.current_time)
     original_step = world.step
     # Do not pay for image rendering on every IK or settling step.
-    world.step = lambda render=True: original_step(render=False)
+    pads = None
+
+    def step(render=True):
+        if pads is not None:
+            pads.follow()
+        original_step(render=False)
+
+    world.step = step
 
     def advance(n):
         for _ in range(n):
@@ -83,6 +90,11 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
             errors["target%d"%i] = float(np.abs(target-data["targets"][i]).max())
         return errors
 
+    orientations = [np.array([.579, -.579, -.406, .406]), np.array([.406, -.406, -.579, .579])]
+    if use_pads:
+        from pads import Pads, PICK, RETRY, HEM, SLEEVES, STANDOFF, MODEL, AFTER_RETRY
+        pads = Pads(world, arms, orientations, mesh)
+
     schedule = json.loads(plan.read_text(encoding="utf8"))
     for seed in sorted({b["seed"] for b in schedule["blocks"]}):
         path = out / ("seed-%d.npz" % seed)
@@ -97,13 +109,14 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
     schedule["window"] = dict(samples=25, stride_physics_steps=5, rest_steps=8, max_wait_steps=240)
     schedule.update(frozen=True, profile_sha256=digest(out/"profile.json"), controller_sha256=digest(script),
                     detector_sha256=digest(script), protocol_sha256=digest(ROOT/"docs/assignment-3/validation.md"))
+    if use_pads:
+        schedule.update(grasp_model=MODEL, pad_sha256=digest(script.with_name("pads.py")))
     validate_plan(schedule)
     save(out/"plan.json", schedule)
-    orientations = [np.array([.579, -.579, -.406, .406]), np.array([.406, -.406, -.579, .579])]
     hands = robot.set_both_hand_state
-    pick = np.array([-.4600427, .6103945, .02])
+    pick = np.array(PICK if use_pads else [-.4600427, .6103945, .02])
     lift = pick.copy()
-    lift[2] = .30
+    lift[2] = .21 if use_pads else .30
     across = np.array([.160156, 1.0065818, .30])
     mirror = np.array([-1, 1, 1])
 
@@ -117,6 +130,9 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
         path = out/("seed-%d.npz" % block["seed"])
         if digest(path) != block["snapshot_sha256"]:
             raise RuntimeError("CHANGED_SNAPSHOT")
+        if use_pads:
+            for side in range(2):
+                pads.command(side, "open")
         with np.load(path) as data:
             errors = restore(data)
         print("RESTORE", block["block_id"], method, errors, flush=True)
@@ -142,6 +158,11 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                       stop_confirmed=False, quality="NOT_ASSESSED", events=events,
                       **{k:block[k] for k in ("block_id", "seed", "garment", "condition", "snapshot_sha256")})
 
+        def snapshot(name):
+            # Offline diagnostics only. These arrays never feed choose() or IK.
+            if use_pads:
+                np.save(folder/(name+".npy"), vertices())
+
         def frame(name):
             for _ in range(3):
                 original_step(render=True)
@@ -158,15 +179,24 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
             entry = dict(action=name, start=clock(), sim_s=sim())
             events.append(entry)
             record["action_started"] = True
+            if use_pads and func == hands:
+                entry["pads"] = [pads.command(i, state) for i, state in enumerate(args) if state != "None"]
             value = func(*args)
+            if use_pads and func != hands:
+                advance(10)
             entry.update(end=clock(), end_sim_s=sim())
             if value is not None and not value:
                 raise RuntimeError("IK_FAILED_"+name)
 
         def move(i, name, target):
+            if use_pads:
+                target = target + np.array([0, 0, STANDOFF])
             action(name, arms[i].dense_step_action, target, orientations[i])
 
         def settle(n):
+            if use_pads:
+                advance(n)
+                return
             cloth.particle_material.set_gravity_scale(10.)
             try:
                 advance(n)
@@ -174,11 +204,19 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                 cloth.particle_material.set_gravity_scale(1.)
 
         def finish_sleeve(i):
-            move(i, "transfer_%d"%i, across if i==0 else across*mirror)
+            if use_pads:
+                route = AFTER_RETRY if i == 0 and record["attempts"] else SLEEVES[i]
+                for phase, xyz in zip(("transfer", "lower"), route):
+                    move(i, "%s_%d" % (phase, i), np.array(xyz))
+                    advance(6)
+            else:
+                move(i, "transfer_%d"%i, across if i==0 else across*mirror)
+            snapshot("transfer_%d"%i)
             action("release_%d"%i, hands, *(("open","None") if i==0 else ("None","open")))
-            settle(200)
+            settle(15 if use_pads else 200)
             move(i, "clear_%d"%i, np.array([-.6 if i==0 else .6,.8,.5]))
             frame("sleeve_%d"%i)
+            snapshot("clear_%d"%i)
 
         def fold():
             move(0, "approach", pick)
@@ -198,12 +236,13 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                     return "PREFLIGHT_REFUSED"
                 record["attempts"] = 1
                 record["local_recovery"] = "UNCONFIRMED"
-                move(0, "retreat", lift+np.array([0,-.15,.05]))
+                move(0, "retreat", lift+np.array([0, -.065 if use_pads else -.15, .05]))
                 advance(45)
-                move(0, "retry", pick)
+                move(0, "retry", np.array(RETRY) if use_pads else pick)
                 action("reclose", hands, "close")
                 move(0, "relift", lift)
                 advance(24)
+                snapshot("relifted")
                 if frame("verify") != "CONTINUE":
                     return "OPEN_OR_MISSING"
                 # Continue the isolated controller to inspect the endpoint.
@@ -215,14 +254,20 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
             action("close_right", hands, "None", "close")
             move(1, "lift_right", lift*mirror)
             finish_sleeve(1)
-            for name, x, y, z in (("hem",.177,.524,.0), ("lift_hem",.177,.524,.24),
-                                  ("turn",.160,1.107,.20)):
+            hem_path = HEM if use_pads else (
+                ("hem",.177,.524,.0), ("lift_hem",.177,.524,.24), ("turn",.160,1.107,.20))
+            for name, x, y, z in hem_path:
+                if use_pads:
+                    z += STANDOFF
                 action(name, robot.dense_move_both_ik, np.array([-x,y,z]), orientations[0],
                        np.array([x,y,z]), orientations[1])
+                if use_pads:
+                    advance(5)
                 if name == "hem":
                     action("grasp_hem", hands, "close", "close")
+            snapshot("turn")
             action("release_hem", hands, "open", "open")
-            settle(100)
+            settle(30 if use_pads else 100)
             action("clear_hem", robot.dense_move_both_ik, np.array([-.42,.94,.45]), orientations[0],
                    np.array([.42,.94,.45]), orientations[1])
             return "SCRIPT_END"
@@ -236,7 +281,7 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                           pre_injection_failure=block["condition"]=="left_release" and
                           not any(e.get("action")=="inject" for e in events))
         # Passive recording only, including on help/abort. No motion after a refusal.
-        advance(60)
+        advance(300 if use_pads else 60)
         names = [list(a.dof_names) for a in arms]
         links = [[a._articulation_view.body_names.index(n) for n in TIPS] for a in arms]
         speed_rows, history, samples = [], [], []

@@ -3,11 +3,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from math import isfinite
 
 from a3.adapter.rest import measured
 from a3.core.detectors import identity
 from a3.core.study import join, validate_plan
 from .landmarks import landmarks, reference
+from .pads import MATERIAL, MODEL, PICK
 from .verify_rest import check, load
 
 
@@ -47,13 +49,41 @@ def verify_quality(folder, trial, names):
                 samples=len(times), span_s=times[-1]-times[0], max_gap_s=max(b-a for a,b in zip(times,times[1:])))
 
 
+def verify_pads(actions):
+    expected = {"close": [(0, "close")], "inject": [(0, "open")], "reclose": [(0, "close")],
+                "release_0": [(0, "open")], "close_right": [(1, "close")], "release_1": [(1, "open")],
+                "grasp_hem": [(0, "close"), (1, "close")], "release_hem": [(0, "open"), (1, "open")]}
+    held = set()
+    for action in actions:
+        rows = action.get("pads", [])
+        check([(r["side"], r["command"]) for r in rows] == expected.get(action["action"], []), "pad command")
+        for row in rows:
+            side = row["side"]
+            closed = row["command"] == "close"
+            check(row["constraint"] is closed and (side in held) != closed, "pad constraint")
+            check(len(row["centre_m"]) == 3 and all(isfinite(v) for v in row["centre_m"]), "pad position")
+            if closed:
+                held.add(side)
+            else:
+                held.remove(side)
+    check(not held, "unreleased pad")
+
+
 def verify(path):
     import numpy as np
     plan = load(path/"plan.json")
     blocks = validate_plan(plan)
     check(digest(path/"profile.json") == plan["profile_sha256"], "profile")
-    check(load(path/"launch.json")["batch"]=="paired" and (path/"complete.json").exists(), "incomplete batch")
-    names = load(path/"profile.json")["joints"]
+    profile = load(path/"profile.json")
+    batch = load(path/"launch.json")["batch"]
+    check(batch in ("paired", "paired-pad") and (path/"complete.json").exists(), "incomplete batch")
+    if batch == "paired-pad":
+        check(plan["grasp_model"] == profile["model"] == MODEL and profile["material"] == MATERIAL,
+              "pad model")
+        check(plan["pad_sha256"] == profile["pad_sha256"] and profile["pick_m"] == list(PICK), "pad binding")
+    else:
+        check("grasp_model" not in plan and "model" not in profile, "unexpected pad model")
+    names = profile["joints"]
     check(plan["window"] == dict(samples=25, stride_physics_steps=5, rest_steps=8, max_wait_steps=240), "window")
     check(plan["detector_sha256"] == plan["controller_sha256"], "shared diagnostic script")
     files = sorted(path.glob("*/trial.json"),key=lambda p:load(p)["start_wall_s"])
@@ -71,8 +101,9 @@ def verify(path):
             check(Path(name).name==name and digest(folder/name)==value, "file digest")
         raw = np.load(folder/"settled.npy", allow_pickle=False)
         check(raw.shape==(9844,3) and np.isfinite(raw).all(), "settled")
-        for side in (-1,1):
-            check(np.linalg.norm(raw-[side*.4600427,.6103945,.02],axis=1).min() <= .04, "pick region")
+        pick = np.array(PICK if batch == "paired-pad" else [-.4600427,.6103945,.02])
+        for target in (pick, pick*[-1,1,1]):
+            check(np.linalg.norm(raw-target,axis=1).min() <= .04, "pick region")
         if bid in previous:
             check(np.array_equal(raw,previous[bid]), "unequal starting mesh")
         previous[bid] = raw
@@ -89,6 +120,19 @@ def verify(path):
             check(r["attempts"] == 1 and "preflight" in frames and "verify" in frames and
                   frames["preflight"]["open_delta_rad"] < .2, "single regrasp")
         report = verify_quality(folder,r,names)
+        if batch == "paired-pad":
+            verify_pads(actions)
+            required = ["lifted", "hold"]
+            if r["outcome"] == "COMPLETED":
+                required += ["transfer_0", "clear_0", "transfer_1", "clear_1", "turn"]
+            if "verify" in frames:
+                required.append("relifted")
+            report["cuffs_m"] = {}
+            for key in required:
+                check(key+".npy" in r["files"], "missing pad mesh")
+                mesh = np.load(folder/(key+".npy"), allow_pickle=False)
+                check(mesh.shape == raw.shape and np.isfinite(mesh).all(), "invalid pad mesh")
+                report["cuffs_m"][key] = landmarks(mesh)[6:]
         r["action_count"] = len(actions)
         r["completed_stages"] = report["completed_stages"]
         checks.append(dict(block_id=bid,trial_id=r["trial_id"], settled_sha256=r["files"]["settled.npy"],
