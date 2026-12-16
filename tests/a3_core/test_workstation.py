@@ -219,6 +219,7 @@ class PilotTests(unittest.TestCase):
             ("evidence_sha256", "b" * 64),
             ("reviewer", "Zhang Mingbo"),
             ("reviewer", "Codex"),
+            ("reviewer", "Codex-AI-diagnostic"),
             ("quality", "MAYBE"),
             ("notes", ""),
         ):

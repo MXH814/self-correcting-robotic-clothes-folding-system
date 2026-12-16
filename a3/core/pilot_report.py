@@ -7,6 +7,7 @@ This view keeps candidate screens, reviewer decisions and measured stops distinc
 import argparse
 import csv
 import hashlib
+import io
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
@@ -33,7 +34,8 @@ def read_reviews(path, rows, checks):
     """Accept the original 02 / 06 review.csv layout. Never infer a human grade."""
     trials = index_by_trial(rows)
     ratings = []
-    with path.open(encoding="utf-8-sig", newline="") as source:
+    data = path.read_bytes()
+    with io.StringIO(data.decode("utf-8-sig"), newline="") as source:
         reader = csv.DictReader(source)
         require(reader.fieldnames == COLUMNS, "WRONG_REVIEW_HEADER")
         for fields in reader:
@@ -50,7 +52,16 @@ def read_reviews(path, rows, checks):
             key = "".join(reviewer.casefold().split())
             require(
                 text_id(reviewer)
-                and key not in {"zhangmingbo", "mingbozhang", "张茗博", "ai", "codex", "chatgpt"},
+                and key
+                not in {
+                    "zhangmingbo",
+                    "mingbozhang",
+                    "张茗博",
+                    "ai",
+                    "codex",
+                    "chatgpt",
+                    "codex-ai-diagnostic",
+                },
                 "INDEPENDENT_REVIEWER_REQUIRED",
             )
             require(
@@ -62,7 +73,27 @@ def read_reviews(path, rows, checks):
                 {k: fields[k] for k in ("trial_id", "run_sha256", "reviewer", "quality", "evidence_sha256")}
             )
     require(index_by_trial(ratings).keys() == trials.keys(), "INCOMPLETE_REVIEW_SHEET")
-    return ratings
+    return ratings, hashlib.sha256(data).hexdigest()
+
+
+def compare_ai(batch, raw, screens):
+    """Cross-check the separately published diagnostics without ingesting them as grades."""
+    path = MA.parent / "hu" / "handoff-1216" / (batch + "-ai-reviews.json")
+    diagnostic = index_by_trial(read(path))
+    require(raw.keys() == diagnostic.keys(), "AI_TRIAL_SET")
+    for tid, row in diagnostic.items():
+        screen = screens[tid]
+        require(
+            row["independent_human_review"] is False
+            and row["reviewer"] == "Codex-AI-diagnostic"
+            and row["run_sha256"] == raw[tid]["run_sha256"]
+            and row["block_id"] == raw[tid]["block_id"]
+            and row["evidence_sha256"] == screen["input_sha256"]
+            and row["quality"] == screen["precheck"]["quality"]
+            and row["reasons"] == screen["precheck"]["reasons"],
+            "AI_DIAGNOSTIC_MISMATCH",
+        )
+    return len(diagnostic)
 
 
 def middle(rows, key):
@@ -166,7 +197,7 @@ def batch_report(model, receipt, sheet=None):
             and all(screens[tid][k] == run[k] for k in ("block_id", "method", "condition", "reason")),
             "UNEXPECTED_TRIAL_SCOPE",
         )
-    ratings = read_reviews(sheet, runs, screens) if sheet else []
+    ratings, review_digest = read_reviews(sheet, runs, screens) if sheet else ([], None)
     rows = join(plan, runs, ratings)
     summary = summarize("pilot", plan, runs, ratings)
     require(all(r["valid"] and not r["success"] for r in rows), "NO_SAME_RUN_STOP")
@@ -187,7 +218,8 @@ def batch_report(model, receipt, sheet=None):
         "cells": cells,
         "paired_fixed_minus_none": paired,
         "autonomous_rate": None,
-        "review_csv_sha256": hashlib.sha256(sheet.read_bytes()).hexdigest() if sheet else None,
+        "review_csv_sha256": review_digest,
+        "matching_ai_diagnostics": compare_ai(batch, raw, screens),
         "reviews_received": len(ratings),
         "human_wait_s": None,
         "trials": [

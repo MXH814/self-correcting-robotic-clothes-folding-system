@@ -168,6 +168,7 @@
       ],
       "human_wait_s": null,
       "launch_wall_s": 526.0964387,
+      "matching_ai_diagnostics": 12,
       "median_reset_wall_s": 2.508051,
       "median_wall_s": 45.049764,
       "paired_fixed_minus_none": {
@@ -502,6 +503,7 @@
       ],
       "human_wait_s": null,
       "launch_wall_s": 586.4047512,
+      "matching_ai_diagnostics": 12,
       "median_reset_wall_s": 2.588396,
       "median_wall_s": 50.386241,
       "paired_fixed_minus_none": {
