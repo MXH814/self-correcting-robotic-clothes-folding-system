@@ -11,11 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from zipfile import ZipFile
 
-import numpy as np
-
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from review import quality
 
 FILES = {
     "01-hu-p3-blind-52.zip": "8939af6eaf779ec7553ffeaa51968bbfdbfab779b507db4707b2219a1d4831c9",
@@ -50,7 +46,16 @@ def table(z, name):
     return list(csv.DictReader(io.StringIO(z.read(name).decode("utf-8-sig"))))
 
 
-def compare_windows(z, out):
+def check_window_key(windows, key):
+    """Require the original trial, phase and ordered observation IDs for every code."""
+    require(isinstance(key, dict) and len(key) == len(windows), "key window count")
+    for i, (trial, window) in enumerate(windows, 1):
+        code = f"W{i:03}"
+        expected = dict(trial_id=trial["trial_id"], phase=window["phase"], ids=window["ids"])
+        require(key.get(code) == expected, "window key mismatch: " + code)
+
+
+def compare_windows(z, out, key_path=None):
     data = (HERE / "review.csv").read_bytes().replace(b"\r\n", b"\n")
     require(sha(data) == "a6db23de8d7092810b3d0b0a4488b4e6d6dfa9a1e9a17cb239b981bc014c37ee",
             "visual pass changed")
@@ -58,12 +63,18 @@ def compare_windows(z, out):
     obs = defaultdict(list)
     for row in table(z, "observations.csv"):
         obs[row["window"]].append(row)
-    # Reproduce sheets() ordering for a provisional comparison only. No key.json supplied.
+    # A reconstruction alone cannot authenticate the order within a trial.
     trials = json.loads((HERE.parent.parent / "zhang/combined-trials.json").read_bytes())
     windows = [(t, w) for t in sorted(trials, key=lambda r: (r["block_id"], r["method"]))
                for w in t["windows"] if w["phase"] != "closed" and w["valid_rgb"] == len(w["ids"])]
     random.Random(23).shuffle(windows)
     require(len(labels) == len(windows) == len(obs) == 52, "window count")
+    if key_path is None:
+        print("P3 PROVISIONAL: original key.json not supplied")
+    else:
+        data = key_path.read_bytes()
+        check_window_key(windows, json.loads(data))
+        print("P3 mapping matches supplied key, SHA-256", sha(data))
     pairs = set()
     with (out / "p3-comparison.csv").open("x", newline="", encoding="utf8") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -106,6 +117,9 @@ def passive(samples, rest):
 
 
 def rescore(raw, base, data):
+    import numpy as np
+    from review import quality
+
     def mesh(name):
         return np.load(io.BytesIO(raw.read(base + name + ".npy")), allow_pickle=False)
 
@@ -179,13 +193,15 @@ def endpoints(view, raw, batch, out):
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(HERE.parent))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archives", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--key", type=Path, help="Original P3 key.json from the producer, after freeze")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     with checked(args.archives, "01") as blind:
-        compare_windows(blind, args.output)
+        compare_windows(blind, args.output, args.key)
     for first, second, name in (("02", "04", "p4-full03"), ("06", "07", "p4-pad02")):
         with checked(args.archives, first) as view, checked(args.archives, second) as raw:
             endpoints(view, raw, name, args.output)

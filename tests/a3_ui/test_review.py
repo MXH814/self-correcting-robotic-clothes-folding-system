@@ -2,6 +2,7 @@ import runpy
 import unittest
 
 review = runpy.run_path("docs/assignment-3/evidence/hu/review.py")
+audit = runpy.run_path("docs/assignment-3/evidence/hu/handoff-1216/audit.py")
 
 
 def fixture():
@@ -12,6 +13,17 @@ def fixture():
 
 
 class Review(unittest.TestCase):
+    def test_key_requires_trial_phase_and_ordered_frames(self):
+        window = (dict(trial_id="trial"), dict(phase="hold", ids=["first", "last"]))
+        expected = dict(trial_id="trial", phase="hold", ids=["first", "last"])
+        check = audit["check_window_key"]
+        check([window], {"W001": expected})
+        for bad in ({}, {"W002": expected}, {"W001": dict(expected, trial_id="other")},
+                    {"W001": dict(expected, phase="verify")},
+                    {"W001": dict(expected, ids=["last", "first"])}):
+            with self.subTest(key=bad), self.assertRaises(ValueError):
+                check([window], bad)
+
     def test_missing_and_quality_failures(self):
         q = review["quality"]
         self.assertEqual(q(fixture())["quality"],"PASS")

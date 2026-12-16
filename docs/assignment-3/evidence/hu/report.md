@@ -17,7 +17,9 @@ A household user needs to know whether to wait while a sleeve is being recovered
 
 The [combined run](combined.json) used the shared entry point with an isolated scorer and a software adapter. A rejected preparation attempt created no task. The subsequent task produced 98 events. The first recovery order followed acceptance and a durable dispatch preparation. A later check established a local hold, while final garment quality remained unassessed.
 
-On one Windows host, 20 synthetic tasks generated 100 distinct browser requests. The 95th percentiles were 16 ms to read the queue receipt and 47 ms to display a matching state, measured with a browser clock and two animation frame callbacks. The [measurements](timing.json) exclude video, reading and device latency. The sample supports immediate refresh after submission. Passive notifications under workstation load and first-time user comprehension remain open.
+On one Windows host, 20 synthetic tasks generated 100 distinct browser requests. The 95th percentiles were 16 ms to read the queue receipt and 47 ms to display a matching state, measured with a browser clock and two animation frame callbacks. The [measurements](timing.json) exclude video, reading and device latency. The sample supports immediate refresh after submission. Passive notification latency under workstation load remains open.
+
+The two pre-change walkthroughs covered [one first-time user](feedback-1216/U01.md) and [one returning user at a narrow window width](feedback-1216/U02.md). The first user missed the stop receipt and interpreted it after seeing a screenshot. Generic event names also made takeover hard to locate. The returning user saw a configuration prompt after leaving the preparation box unchecked. Both distinguished completion from garment quality and recognized manual intervention. The updated interface labels handovers in replay and explains missing confirmation beside the checkbox. Automated checks passed. A second first-time participant and post-change walkthroughs are still needed.
 
 [Two simulation pilots](handoff-1216/README.md) each tested six pairs on the same garment. In each pilot, all three early-opening trials without recovery requested help and ended early. All three with a fixed retry completed without requesting help. The direct-contact pilot met the candidate quality limits in 0 of 12 runs. The simplified grasp pilot met them in 9 of 12. The second pilot also changed the trajectory and fabric parameters. Neither pilot supplied stop confirmation for those same runs. Help requests do not measure time spent supervising.
 
@@ -33,7 +35,7 @@ An initial automated check treated any new adapter message during replay as a re
 |---|---|---|
 | High, reproduced in software | A stop receipt arrives without a measurement. The interface and controller deny takeover. | Zhang and Hu to compare queue and velocity readings during integration |
 | High, frequency unknown | A stale tab submits an earlier generation. The controller rejects it. | Hu to repeat with a workstation disconnect and a fresh session |
-| Medium, user frequency unknown | A completed fold lacks quality evidence. Six separate result fields preserve uncertainty. | Hu to record user interpretations before the presentation |
+| Medium, user frequency unknown | A completed fold lacks quality evidence. Six separate result fields preserve uncertainty. | Hu to check the revised interface with another first-time user |
 
 ## 8. AI tools reflection
 
@@ -45,7 +47,7 @@ Codex used the A3 role brief, the interface examples and the shared controller t
 
 | Member | Traceable work | Confirmation still required |
 |---|---|---|
-| 胡知鱼 | [Gateway](../../../../a3/gateway/), [browser](../../../../prototypes/a3/), [tests](../../../../tests/a3_ui/), timing sample, [AI-assisted diagnostics](handoff-1216/README.md), diagram and [presentation draft](presentation.md) prepared with Codex | Personal review, user sessions, blind labels and rehearsal |
+| 胡知鱼 | [Gateway](../../../../a3/gateway/), [browser](../../../../prototypes/a3/), [tests](../../../../tests/a3_ui/), timing sample, [AI-assisted diagnostics](handoff-1216/README.md), diagram and [presentation draft](presentation.md) prepared with Codex | Personal review, another first-time user, post-change testing, blind labels and rehearsal |
 | 马祥珲 | [Controller, authorization and detector experiments](../ma/README.md) merged in PR #37 | Technical sign-off for this integration and final contribution statement |
 | 张茗博 | [Historical simulation and video](../../../research/zhangmingbo/pre-abc-evidence-20261109/Z3/index.html) used for playback | [Workstation artifacts and recordings](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216) received. Personal contribution statement pending |
 
