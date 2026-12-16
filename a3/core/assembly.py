@@ -59,7 +59,7 @@ def simulation_options(config):
         raise ValueError("PIN_SIMULATOR_CAPABILITIES")
     detector = load_centroids(Path(config["centroids"]))
     return {"source": "simulation", "profile": profile, "detector": detector,
-                "expected_capabilities": caps}
+            "expected_capabilities": caps}
 
 
 def capability_id(caps):

@@ -4,13 +4,14 @@ import math
 import sqlite3
 import threading
 import time
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 
 from .approval import Catalog
 from .detectors import Monitor, Registry, fixture_detector, identity
 from .guards import ACTIONS, SCHEMA, STOP_PRIORITY, Profile, capabilities_error, text_id
 from .isolated import IsolatedScorer
 from .ledger import Ledger
+from .maintenance import ReplayRemoval, Settings
 from .runtime import Runtime
 from .worker import Inline, worker
 
@@ -92,8 +93,10 @@ class Engine:
                           else Inline() if inline else worker())
         try:
             self._catalog = Catalog(self._ledger, selected, releases, source)
+            self._settings = Settings(self._ledger.db, profile, caps)
+            self._removal = ReplayRemoval(self._ledger.db)
             generation = self._ledger.restart(clock())
-            self._rt = Runtime(adapter, caps, profile, self._catalog.selected(), clock, self._executor,
+            self._rt = Runtime(adapter, caps, self._settings.selected, self._catalog.selected(), clock, self._executor,
                                self._ledger, source, generation)
         except BaseException:
             self._executor.shutdown(wait=False, cancel_futures=True)
@@ -198,6 +201,8 @@ class Engine:
                         request_id=intent["request_id"], disposition="REJECTED", reason_code=error))
             else:
                 if intent["action"] == "START":
+                    self._rt.profile = self._settings.selected
+                    self._rt.settings_revision = self._settings.version
                     self._rt.detector = self._catalog.selected()
                     self._rt.monitor = Monitor(self._rt.detector)
                     self._rt.release = self._catalog.active
@@ -307,6 +312,7 @@ class Engine:
         with self._lock:
             user, session = self._principal(principal)
             self._revoked.add((user, session))
+            self._removal.pending.pop((user, session), None)
             r = self._rt
             if (user, session) == (r.t.owner, r.t.session):
                 try:
@@ -348,6 +354,49 @@ class Engine:
             if not text_id(task_id):
                 raise ValueError("INVALID_TASK_ID")
             return self._ledger.record(user, task_id)
+
+    @contextmanager
+    def _idle_software(self):
+        """Called with the writer lock. A pending stop or start wins over administration."""
+        r = self._rt
+        if self._closed or r.broken or r.source != "synthetic":
+            raise RuntimeError("MAINTENANCE_UNAVAILABLE")
+        try:
+            r.watchdog()
+            if r.broken or r.lost or r.halt or r.stop != "CONFIRMED":
+                raise ValueError("REST_REQUIRED")
+            if r.t.live or r.validation or self._intents or r.inflight or r.accepted:
+                raise ValueError("TASK_OR_START_PENDING")
+            yield
+        except sqlite3.Error:
+            r.storage_failed()
+            raise
+
+    def settings(self, principal):
+        """Return detached fields for the next task, never the mutable running state."""
+        with self._lock:
+            maintainer(principal)
+            if self._closed or self._rt.broken or self._rt.source != "synthetic":
+                raise RuntimeError("MAINTENANCE_UNAVAILABLE")
+            return self._settings.current()
+
+    def save_settings(self, principal, *, expected_revision, changes):
+        with self._lock:
+            maintainer(principal)
+            with self._idle_software():
+                return self._settings.save(principal["user_id"], expected_revision, changes)
+
+    def preview_removal(self, principal, task_id):
+        with self._lock:
+            owner = self._principal(principal)
+            with self._idle_software():
+                return self._removal.preview(owner, task_id, self._rt.t.task_id, self._rt.clock())
+
+    def confirm_removal(self, principal, task_id, confirmation):
+        with self._lock:
+            owner = self._principal(principal)
+            with self._idle_software():
+                return self._removal.confirm(owner, task_id, self._rt.t.task_id, self._rt.clock(), confirmation)
 
     def change_model(self, principal, key, *, action="ACTIVATE"):
         """Trusted release ID only. No registration, file loading or scoring under the lock."""

@@ -23,6 +23,7 @@ class Runtime:
                  source, generation):
         self.adapter, self.caps = adapter, caps
         self.profile, self.source = profile, source
+        self.settings_revision = 0
         self.detector, self.monitor = detector, Monitor(detector)
         self.clock, self.executor, self.ledger = clock, executor, ledger
         self.generation, self.order_seq = generation, 0
@@ -438,7 +439,8 @@ class Runtime:
         self.log("VALIDATION_ACCEPTED", receipt=(intent["idempotency_key"], receipt),
                  origin=origin, observation_id=obs["observation_id"], proof_id=self.proof,
                  recovery_request_id=self.preflight["id"] if self.preflight else None,
-                 profile=self.profile.snapshot(), detector=self.detector.metadata(), release=self.release,
+                 profile=self.profile.snapshot(), settings_revision=self.settings_revision,
+                 detector=self.detector.metadata(), release=self.release,
                  capabilities=self.caps)
 
     def feedback(self, msg):

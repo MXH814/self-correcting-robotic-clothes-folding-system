@@ -98,3 +98,18 @@ python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 ## 代码与交接责任
 
 马维护 `a3/core/`、`a3/run.py`、`tests/a3_core/` 和共享约定。张维护 `a3/adapter/`、`tools/simulation/a3/`、`tests/a3_adapter/`。胡维护 `a3/gateway/`、`prototypes/a3/`、`tests/a3_ui/`。各自只写本人证据目录，原始日志不改写。按[协作约定](../../CONTRIBUTING.md)交固定提交和回归记录。历史设计见 [A2 接口](../design/interfaces.md)和[验收澄清](../design/contract-clarifications.md)。
+
+## 12/16 补充　任务之间的本地核心操作
+
+以下是 [Engine 的直接接口](../../a3/core/engine.py)。消息版本仍为 `folding-a3/1`。未增加 HTTP 路由，不改变现有 S04、S05 的按钮或维护能力列表。网关后续接入时从已验证会话取得 principal，拒绝由网页声明角色、用户或来源。只在合成模式提供，不能下发动作。参见[实现](../../a3/core/maintenance.py)和[临时库反例](../../tests/a3_core/test_maintenance.py)。
+
+| 调用 | 权限与输入 | 返回或拒绝 |
+|---|---|---|
+| `settings(principal)` | MAINTAINER | 下一任务的 revision、profile 和 limits 副本。revision 是本地设置序号，设备协议仍用 shirt-1 |
+| `save_settings(principal, expected_revision=…, changes=…)` | MAINTAINER。先读取版本，只提交变更字段 | 返回新版本。过期写入为 STALE_SETTINGS，未知字段为 UNSUPPORTED_SETTING。运行、待启动、停稳未确认或断联时拒绝。下次启动时才采用，VALIDATION_ACCEPTED 固定版本与完整设置 |
+| `preview_removal(principal, task_id)` | HOUSEHOLD 本人的历史合成任务。当前显示的任务、未确认停稳、完整性异常或有补评引用的任务受保护 | 返回任务号、事件数、一次性 confirmation 和 60 秒有效期。界面应说明删除范围并要求用户明确确认。不要记录或转发确认值 |
+| `confirm_removal(principal, task_id, confirmation)` | 同一用户、同一会话、同一任务，提交前重查引用和内容。每会话只保留最近一次预览 | 在单个事务中移除本地回放和事件正文，保留请求去重回执、序号与代次上界、终态和散列审计。过期、换会话、重放、出现补评或存储错误均不得删除内容 |
+
+**配置边界**　attempts 为正整数，max_active_s、max_segment_s 为正仿真秒，cap_usd 为正美元金额，均不得超过启动上限，分段不得长于任务。recovery 为布尔值，不能开启启动配置禁用的恢复。已实测的网页执行端最多一次固定重抓。衣物、场景、计费来源、模型、几何权限和设备版本不可通过该接口改动。保存设置不代表已支付或申请 GPU。
+
+**后续联调**　只用新建临时库检查权限、版本冲突、重新加载、回放不可见和失败回滚。现阶段仅覆盖应用内合成回放和补评引用，外部数据集、模型、备份与文件删除未接入。确认值不得写入 URL、日志或导出文件。网页导出沿用现有脱敏路径。
