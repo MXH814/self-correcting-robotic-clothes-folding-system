@@ -44,6 +44,18 @@ python -m a3.run --serve --with-adapter --case D --db runs/show-01/D.sqlite3
 
 逐条运行。仅在演示机打开终端输出的 HOUSEHOLD 会话，投屏时隐藏终端及完整地址。每次勾选准备并启动。C 观察接管锁定和超时，结束后 Ctrl+C 停服。D 启动后立即暂停，请求协助、接管、调整、归还。首次归还因超出工作区失败，再接管并调整归还，打开任务回放。若错过暂停，新建任务重试。D 的首次归还拒绝已触发时，重启服务并换用新数据库再演示。演示机另开新目录，避免混用历史记录。可用 Edge 与 Python Playwright 执行 `python docs/assignment-3/evidence/ma/check_web.py --out runs/show-01/web.json` 自动走 A–D。人工彩排另记。
 
+### 课堂排练包
+
+在包含候选提交的完整 Git 仓库中，从[工作站发布页](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)下载 `03-A3-ABC.mp4` 和 `03-A3-P4-IPC.mp4`，保留原名放到 `runs/input`。运行以下命令生成新包。打包时需要 Git，演示机解压后只需要标准 Python 3.9 或以上版本和本地浏览器。演示幻灯及视频需要相应的播放器。
+
+```powershell
+python -B -S docs/assignment-3/evidence/ma/package_demo.py --media runs/input --out runs/show-01/Group3_A3.zip
+```
+
+[打包脚本](package_demo.py)从 `bbdeb47` 取三端代码、网页、A2 历史回放和九页幻灯，核对两段原片及软件录像的 SHA-256，再加入离线交互页、[操作卡](classroom.txt)和[启动程序](classroom.py)。仅包含排练所需文件。若展示版发生变化，先更新固定版本和对应实测记录，再重新打包。
+
+完整解压后，在解压目录运行 `python -B -S start.py --check` 核对清单并检查 A–F 和 HTTP A–C。再运行 `python -B -S start.py`，自动用两个本地端口打开 D 和 C。终端不输出会话链接。回车关闭服务，下次重启使用新目录。手动方式见操作卡。保留最初的 ZIP，不要分发运行后的 `runs`。
+
 ## 1　快速验收
 
 ```powershell

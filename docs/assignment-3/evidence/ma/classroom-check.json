@@ -1,0 +1,117 @@
+{
+  "revision": "bbdeb4780e59739958c218f51440e5df82dbb9ab",
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "assembly": "Local classroom package, two separate loopback Gateway instances with synthetic adapters. No external web requests or credentials in terminal output. Default browser opener substituted by Edge for the check. No team rehearsal.",
+  "zip_sha256": "e7e05d321dbd7cda28dde54804fe7de28d4d4460be594e3d5e6747234166e1bb",
+  "members": 50,
+  "identical_repeat_build": true,
+  "slides": 9,
+  "embedded_external_links": 0,
+  "python_check": "3.9.13",
+  "python_browser": "3.12.14",
+  "edge": "149.0.4022.98",
+  "offline_sequential": [
+    {
+      "error": 0,
+      "ended": true,
+      "seconds": 19.2,
+      "w": 1280,
+      "h": 720,
+      "dropped": 0,
+      "name": "03-A3-ABC.mp4"
+    },
+    {
+      "error": 0,
+      "ended": true,
+      "seconds": 24,
+      "w": 1280,
+      "h": 720,
+      "dropped": 0,
+      "name": "03-A3-P4-IPC.mp4"
+    },
+    {
+      "error": 0,
+      "ended": true,
+      "seconds": 46.72,
+      "w": 1440,
+      "h": 810,
+      "dropped": 0,
+      "name": "Group3_A3_Software_CD.mp4"
+    }
+  ],
+  "concurrent_playback_note": "Three at once was a stress test. All ended, one dropped frame in the software recording. Use sequential playback.",
+  "scripted": "ABCDEF",
+  "http": "ABC",
+  "web": [
+    {
+      "case": "C",
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "reason": "REST_TIMEOUT",
+      "adapter": "zhang-gate/2",
+      "events": 7,
+      "halt_reasons": [
+        "MODEL_OR_CALIBRATION_UNAVAILABLE"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [],
+      "finished": 0,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": false,
+        "outcome": "FAILED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "REST_TIMEOUT"
+      }
+    },
+    {
+      "case": "D",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "reason": "DR03_AND_REST",
+      "adapter": "zhang-gate/2",
+      "events": 118,
+      "halt_reasons": [
+        "USER_PAUSE",
+        "USER_HELP",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "VERIFY_COMPLETION"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [
+        "NORMAL",
+        "ADJUST",
+        "ADJUST",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "finished": 5,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": true,
+        "outcome": "COMPLETED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "DR03_AND_REST"
+      }
+    }
+  ],
+  "servers_closed": true,
+  "negative": [
+    "Modified prototype HTML failed startup verification before serving.",
+    "Changed release video failed the builder digest check."
+  ]
+}

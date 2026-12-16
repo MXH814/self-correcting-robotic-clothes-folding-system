@@ -6,6 +6,8 @@
 
 ## 独立开工
 
+**2026-12-16 候选版**　[复测与工作站核验](evidence/ma/integration.md)列出可运行路径和仍锁定的在线入口。[运行说明](evidence/ma/run.md)覆盖核心、网页、原始包复算和个人评分交接。[合稿与九项索引](evidence/ma/defense.md)标明现场还需记录的内容。勾选状态统一见[首页](../../README.md#马祥珲)。
+
 **2026-12-14 复测**　[三方软件联调与局部试次复算](evidence/ma/integration.md)列出网关和执行端两份候选提交的复现步骤、失败条件与验收要求。当前主线可独立运行任务核心和证据检查。
 
 **2026-12-14 首次交接**　[运行与成果索引](evidence/ma/README.md)已包含可执行核心、[同一任务的 17 条消息](evidence/ma/handoff-B.json)、[联调字段](evidence/ma/handoff.md)和[英文材料](evidence/ma/report.md)。从仓库根目录运行 `python -m a3.run` 即可验证 A–F。下方的 starter 保留作最小格式样例。

@@ -1,54 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="865" viewBox="0 0 1440 865" role="img" aria-labelledby="title desc">
-<title id="title">03    Technology and deployment boundaries</title><desc id="desc">The reference run uses one Windows workstation, a local database and a software device. Live simulator control remains open.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="850" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
+<title id="title">03    Where each experiment runs</title><desc id="desc">Each row has its own process boundary and evidence. Only the first row accepts household requests.</desc>
 <defs><marker id="end" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L12 5 L0 10Z" fill="#000"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
 <g font-family="Times New Roman, SimSun, serif" fill="#000">
-<text x="44" y="55" font-size="38" font-weight="700" text-anchor="start">03    Technology and deployment boundaries</text>
-<text x="45" y="94" font-size="22" font-weight="400" text-anchor="start">The reference run uses one Windows workstation, a local database and a software device. Live simulator control remains open.</text>
+<text x="44" y="55" font-size="38" font-weight="700" text-anchor="start">03    Where each experiment runs</text>
+<text x="45" y="94" font-size="22" font-weight="400" text-anchor="start">Each row has its own process boundary and evidence. Only the first row accepts household requests.</text>
 <polyline points="44,117 1396,117" stroke="#000" stroke-width="2.5" fill="none"/>
-<rect x="44" y="152" width="1352" height="600" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="68" y="190" font-size="25" font-weight="700" text-anchor="start">Local workstation    /    Python 3.9+ application</text>
-<rect x="83" y="231" width="328" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="247.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">Fixture driver</text>
-<text x="247.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Controllable time or real clock</text>
-<text x="247.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">No SDK dependency</text>
-<rect x="553" y="231" width="330" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="718.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">Control loop</text>
-<text x="718.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Serialized state changes</text>
-<text x="718.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">Stop requests have priority</text>
-<rect x="1025" y="231" width="328" height="106" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="1189.0" y="263.0" font-size="24" font-weight="700" text-anchor="middle">One scoring worker</text>
-<text x="1189.0" y="293.0" font-size="20" font-weight="400" text-anchor="middle">Features in, score out</text>
-<text x="1189.0" y="320.0" font-size="20" font-weight="400" text-anchor="middle">Late results are discarded</text>
-<polyline points="411,282 550,282" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<text x="480.5" y="272" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">submit</text>
-<polyline points="883,282 1022,282" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<text x="952.5" y="272" font-size="19" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">future</text>
-<rect x="83" y="414" width="328" height="114" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="247.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Browser and gateway</text>
-<text x="247.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">127.0.0.1 only</text>
-<text x="247.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Edge cases A–D tested</text>
-<rect x="553" y="414" width="330" height="114" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="718.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Embedded SQLite</text>
-<text x="718.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">Single writer, full sync</text>
-<text x="718.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Private file or memory</text>
-<rect x="1025" y="414" width="328" height="114" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="1189.0" y="450.0" font-size="24" font-weight="700" text-anchor="middle">Synthetic device</text>
-<text x="1189.0" y="480.0" font-size="20" font-weight="400" text-anchor="middle">No hardware connection</text>
-<text x="1189.0" y="507.0" font-size="20" font-weight="400" text-anchor="middle">Fault injection enabled</text>
-<polyline points="247,414 247,380 486,380 486,311 551,311" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<polyline points="718,337 718,412" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<polyline points="883,313 951,313 951,470 1022,470" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<polyline points="951,470 951,662 1022,662" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
-<rect x="1025" y="600" width="328" height="119" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
-<text x="1189.0" y="638.5" font-size="24" font-weight="700" text-anchor="middle">Isolated Isaac process</text>
-<text x="1189.0" y="668.5" font-size="20" font-weight="400" text-anchor="middle">Transport and clock mapping</text>
-<text x="1189.0" y="695.5" font-size="20" font-weight="400" text-anchor="middle">Live dispatch locked</text>
-<rect x="83" y="600" width="800" height="119" stroke="#000" stroke-width="2" fill="#fff"/>
-<text x="483.0" y="638.5" font-size="24" font-weight="700" text-anchor="middle">Separate offline processes</text>
-<text x="483.0" y="668.5" font-size="20" font-weight="400" text-anchor="middle">RGB replay with a frozen encoder and two detectors</text>
-<text x="483.0" y="695.5" font-size="20" font-weight="400" text-anchor="middle">Review of completed tasks and paired trial accounting</text>
-<polyline points="718,528 718,598" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
-<text x="720" y="797" font-size="21" font-weight="400" text-anchor="middle">Solid paths ran on the local workstation. The dashed path requires a verified simulator connection.</text>
-<text x="720" y="832" font-size="21" font-weight="400" text-anchor="middle">The simulation connection replaces the synthetic port. Neither the browser nor the model can issue device commands.</text>
+<text x="44" y="165" font-size="24" font-weight="700" text-anchor="start">A    Browser prototype on the local computer</text>
+<rect x="44" y="190" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="230.0" y="227.0" font-size="24" font-weight="700" text-anchor="middle">Edge</text>
+<text x="230.0" y="257.0" font-size="22" font-weight="400" text-anchor="middle">Authenticated local session</text>
+<text x="230.0" y="284.0" font-size="22" font-weight="400" text-anchor="middle">Household or maintainer</text>
+<rect x="534" y="190" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="720.0" y="227.0" font-size="24" font-weight="700" text-anchor="middle">Python application</text>
+<text x="720.0" y="257.0" font-size="22" font-weight="400" text-anchor="middle">Gateway, controller and log</text>
+<text x="720.0" y="284.0" font-size="22" font-weight="400" text-anchor="middle">Separate scoring process</text>
+<polyline points="416,248 531,248" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="473.5" y="238" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">HTTP</text>
+<rect x="1024" y="190" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1210.0" y="227.0" font-size="24" font-weight="700" text-anchor="middle">Software adapter</text>
+<text x="1210.0" y="257.0" font-size="22" font-weight="400" text-anchor="middle">One queued motion</text>
+<text x="1210.0" y="284.0" font-size="22" font-weight="400" text-anchor="middle">No robot connection</text>
+<polyline points="906,248 1021,248" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="963.5" y="238" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">orders</text>
+<text x="44" y="375" font-size="24" font-weight="700" text-anchor="start">B    Independent stop experiment on one Windows workstation</text>
+<rect x="44" y="400" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="230.0" y="437.0" font-size="24" font-weight="700" text-anchor="middle">Diagnostic controller</text>
+<text x="230.0" y="467.0" font-size="22" font-weight="400" text-anchor="middle">Local Runtime process</text>
+<text x="230.0" y="494.0" font-size="22" font-weight="400" text-anchor="middle">No browser or policy</text>
+<rect x="534" y="400" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="720.0" y="437.0" font-size="24" font-weight="700" text-anchor="middle">Private pipe</text>
+<text x="720.0" y="467.0" font-size="22" font-weight="400" text-anchor="middle">Same-host clock probes</text>
+<text x="720.0" y="494.0" font-size="22" font-weight="400" text-anchor="middle">STEP and HALT only</text>
+<polyline points="416,458 531,458" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="473.5" y="448" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">order</text>
+<rect x="1024" y="400" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1210.0" y="437.0" font-size="24" font-weight="700" text-anchor="middle">Isaac Sim 4.5</text>
+<text x="1210.0" y="467.0" font-size="22" font-weight="400" text-anchor="middle">Separate device process</text>
+<text x="1210.0" y="494.0" font-size="22" font-weight="400" text-anchor="middle">One writer, 68 channels</text>
+<polyline points="906,458 1021,458" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="963.5" y="448" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">input</text>
+<text x="44" y="585" font-size="24" font-weight="700" text-anchor="start">C    Whole-garment experiments and later review</text>
+<rect x="44" y="610" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="230.0" y="647.0" font-size="24" font-weight="700" text-anchor="middle">Frozen pilot plan</text>
+<text x="230.0" y="677.0" font-size="22" font-weight="400" text-anchor="middle">Three seeds, two conditions</text>
+<text x="230.0" y="704.0" font-size="22" font-weight="400" text-anchor="middle">One garment per batch</text>
+<rect x="534" y="610" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="720.0" y="647.0" font-size="24" font-weight="700" text-anchor="middle">Isaac Sim runs</text>
+<text x="720.0" y="677.0" font-size="22" font-weight="400" text-anchor="middle">Direct contact or pads</text>
+<text x="720.0" y="704.0" font-size="22" font-weight="400" text-anchor="middle">Keep separate trial IDs</text>
+<polyline points="416,668 531,668" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="473.5" y="658" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">run</text>
+<rect x="1024" y="610" width="372" height="116" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1210.0" y="647.0" font-size="24" font-weight="700" text-anchor="middle">Offline assessment</text>
+<text x="1210.0" y="677.0" font-size="22" font-weight="400" text-anchor="middle">Mesh screen and review</text>
+<text x="1210.0" y="704.0" font-size="22" font-weight="400" text-anchor="middle">No control connection</text>
+<polyline points="906,668 1021,668" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="963.5" y="658" font-size="23" font-weight="400" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke">files</text>
+<polyline points="44,765 1396,765" stroke="#000" stroke-width="1.5" fill="none"/>
+<text x="720" y="807" font-size="23" font-weight="700" text-anchor="middle">A stop measured in B cannot certify a fold in C. Online control from A to Isaac remains disabled.</text>
 </g></svg>

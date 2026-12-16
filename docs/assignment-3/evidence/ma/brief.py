@@ -14,11 +14,11 @@ def read(name):
 def build():
     evidence = {k: read(k) for k in (
         "p1", "p1-before", "p1-after", "p1-stale", "p2-conflict", "p2-replay",
-        "verification", "regression", "joint-results", "p4-diagnostic", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
-        "t18-overlap-3", "t18-rms", "p4-pilot-gap", "t17-formal-gap")}
+        "verification", "regression-rc", "joint-rc", "workstation", "p4-pilots", "p4-diagnostic", "t18", "t18-polling-paired", "t18-cold", "t18-overlap-1", "t18-overlap-2",
+        "t18-overlap-3", "t18-rms", "t17-formal-gap")}
     figures = {k: "data:image/svg+xml;base64," + base64.b64encode(
         (ROOT / (k + ".svg")).read_text(encoding="utf-8").encode("utf-8")).decode("ascii")
-               for k in ("logical", "sequence", "deployment")}
+               for k in ("logical", "sequence", "deployment", "technology")}
     data = json.dumps(dict(e=evidence, figures=figures), ensure_ascii=False, separators=(",", ":"))
     return PAGE.replace("<!--EMBED-->", data.replace("<", "\\u003c"))
 
@@ -92,11 +92,18 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 .metric b{font-size:29px}.tabs{gap:6px}h3{font-size:21px}.wide{overflow:auto}.wide table{min-width:580px}}
 @media(max-width:540px){#handoff pre{font-size:15px;padding:9px;overflow-x:auto;white-space:pre;overflow-wrap:normal}.modes,nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav button{text-align:left}h3{text-wrap:balance}}
 @media print{body{background:white;color:black}nav,.tabs,.modes,footer{display:none}section[hidden]{display:block!important}section{break-inside:avoid;break-before:page}section:first-of-type{break-before:auto}}
+.legend,.strow{display:flex;gap:10px;align-items:center;font-size:16px;font-variant-numeric:tabular-nums}
+.legend{color:var(--green);margin:14px 0 4px;justify-content:space-between;font-weight:bold}
+.strow{padding:6px 0}.strow span:last-child{width:70px;text-align:right}
+ .stoptrack{position:relative;flex:1;height:5px;background:#cadad7;border-radius:4px}
+ .stoptrack i{position:absolute;width:12px;height:12px;border:2px solid var(--green);background:white;border-radius:50%;top:50%;transform:translate(-50%,-50%)}
+ .stoptrack .measured{background:var(--green)}.content>*{min-width:0}
+@media(max-width:540px){nav button:last-child{grid-column:span 2}.metric b{overflow-wrap:anywhere}.wide{max-width:100%}}
 </style>
 </head>
 <body>
 <header>
-<div><strong>同济大学　/　系统分析与设计　/　第三组</strong><span>ASSIGNMENT 3　 ·　马祥珲　 ·　2026.12.14</span></div>
+<div><strong>同济大学　/　系统分析与设计　/　第三组</strong><span>ASSIGNMENT 3　 ·　马祥珲　 ·　2026.12.16</span></div>
 <h1>衣袖滑落之后，何时可以继续？</h1>
 <p class="lede">当告警超过一秒，控制器要重新核对哪些证据？切换四种情形，再比较两个检测器对同一帧的判断。</p>
 </header>
@@ -105,7 +112,8 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <button data-page="decision" aria-pressed="true">01　授权与暂停</button>
 <button data-page="method" aria-pressed="false">02　替换检测器</button>
 <button data-page="design" aria-pressed="false">03　系统架构</button>
-<button data-page="handoff" aria-pressed="false">04　验收与交接</button>
+<button data-page="results" aria-pressed="false">04　整件与停稳</button>
+<button data-page="handoff" aria-pressed="false">05　验收与交接</button>
 </nav>
 <section id="decision">
 <div class="content">
@@ -152,8 +160,31 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <section id="design" hidden>
 <h2>哪些决定必须留在控制器里？</h2>
 <p>实线是已运行的软件路径。虚线标注尚未接通的实时仿真路径。图源可重新生成，课堂讲解时优先指明谁决定、谁执行、谁提供证据。</p>
-<div class="tabs" aria-label="切换架构图"><button data-img="logical" aria-pressed="true">逻辑结构</button><button data-img="sequence" aria-pressed="false">授权时序</button><button data-img="deployment" aria-pressed="false">部署与技术</button></div>
+<div class="tabs" aria-label="切换架构图"><button data-img="logical" aria-pressed="true">逻辑结构</button><button data-img="sequence" aria-pressed="false">授权时序</button><button data-img="deployment" aria-pressed="false">部署位置</button><button data-img="technology" aria-pressed="false">技术架构</button></div>
 <figure><img id="diagram" alt="当前架构图"></figure>
+</section>
+<section id="results" hidden>
+<div class="topline"><h2>少求助三次，衣服就叠好了吗？</h2>
+<p>同一件上衣、三个种子。每个条件下，两种策略从同一初始网格出发。先看左袖提前开手的试次，再切换接触模型。</p></div>
+<div class="content">
+<article class="feature">
+<h3>整件先导　每组 3 次</h3>
+<div class="tabs" aria-label="选择独立批次"><button data-batch="direct" aria-pressed="true">直接接触</button><button data-batch="pad" aria-pressed="false">简化接触垫</button></div>
+<div class="wide"><table><thead><tr><th>条件</th><th>恢复</th><th>求助</th><th>走完</th><th>预检通过</th><th>实际秒¹</th></tr></thead><tbody id="pilot"></tbody></table></div>
+<p class="sub">¹ 每组实际用时中位数，含重置和采集。地标预检使用仿真材料点。</p>
+<div id="pair-summary" aria-live="polite"></div>
+<p class="note" id="pilot-finding"></p>
+<p class="sub">时差先按同种子相减再取中位数。两批还改了材料与轨迹，不能作单因素比较。重抓后持有仍未确认，未测人工等待，整件质量待个人判读。</p>
+<h3 style="margin-top:20px">真实使用反馈</h3>
+<p>U01 首次试用，错过短暂回执，借助截图后能解释应等待。U02 曾用过本版，在窄屏下发现漏勾准备项的提示不明确。页面现已区分启动确认、接管和归还事件。</p>
+<p class="sub">两份反馈都发生在本次改版之前。需新增首次用户，并让原参与者复测。100 次自动交互只衡量响应时间。</p>
+</article>
+<aside><h3>回执到了，为什么还要等？</h3>
+<p>在另一项固定手势实验中，控制器和 Isaac 分属两个进程。每条横线表示一次停止，起点为接受停止，右端为 1 秒。</p>
+<div class="legend"><span>○ 回执</span><span>● 确认停稳</span></div>
+<div id="stop-bars"></div>
+<p id="stop-caption" class="note"></p><p class="sub">8 次测量均已清队列并检查 68 路速度。独立停车没有经过网页，也不能用来补全整件试次的停稳证明。</p>
+</aside></div>
 </section>
 <section id="handoff" hidden>
 <div class="topline"><h2>网页已接通软件执行端，在线仿真仍待验证</h2>
@@ -162,7 +193,7 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <article class="feature">
 <h3>本机通过了什么</h3>
 <div id="tests"></div>
-<p class="sub">主线完整回归含 100 项核心测试。Python 3.9、3.12、3.13 的同一套核心测试只计一次。</p>
+<p class="sub">主线完整回归含 120 项核心测试。Python 3.9、3.12、3.13 的同一套核心测试只计一次。</p>
 <h3 style="margin-top:20px">浏览器与软件执行端</h3>
 <table><thead><tr><th>操作</th><th>任务结果</th><th>停稳</th><th>完成动作</th></tr></thead><tbody id="joint"></tbody></table>
 <p class="sub" id="interruption"></p>
@@ -175,20 +206,20 @@ header{padding-top:15px}header>div{font-size:14px}article,aside,.feature{padding
 <aside><h3>左袖提前开手后，重抓值得等吗？</h3>
 <p id="compare"></p>
 <p class="note">两组停在不同步骤，计时包含重置。三次复检中，几何参考均判持有，可观测通道均给出未知。整件质量和用户等待时间仍缺独立证据。</p>
-<h3 style="margin-top:20px">严格验收进度</h3>
+<h3 style="margin-top:20px">各阶段证据数量</h3>
 <div id="remaining"></div>
 <ol><li>胡复核调整权限与首次使用者能否读懂停稳和接管状态。</li>
-<li>张验证实时仿真端的时钟、队列、停止屏障和实际派发。</li>
-<li>马固定共用版本，核对完整任务的介入、时间、成本和质量。</li></ol>
+<li>张补完整任务内的在线仿真记录与失联保护。</li>
+<li>马已复算两批原件，待个人判读后合并质量列。</li></ol>
 <p class="sub">分母为零的格子保留空值。先导和正式盲测使用不同的计划与结果文件。</p>
 <h3 class="note" style="font-size:22px;margin-bottom:0">从仓库根目录检查</h3>
 <pre>python -m a3.run
 python -m unittest discover -s tests/a3_core -v
 python docs/assignment-3/evidence/ma/verify.py</pre>
-<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p><p class="sub">从干净的仓库导出副本运行。禁用第三方包后，六个场景和 100 项核心测试全部通过，B 的 98 条事件可重新读取。</p></aside></div>
+<p>需要私有 RGB 原件的实验、接线字段、18 项验收和英文报告见仓库 <code>docs/assignment-3/evidence/ma/</code>。</p><p class="sub">从干净的仓库导出副本运行。禁用第三方包后，六个场景和 120 项核心测试全部通过，B 的 98 条事件可重新读取。</p></aside></div>
 </section>
 </main>
-<footer>组内核验材料　 ·　复测主线 <span id="version"></span>　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/main/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
+<footer>组内核验材料　 ·　复测版本 <span id="version"></span>　 ·　离线可读　 ·　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/main/docs/assignment-3/evidence/ma" target="_blank" rel="noopener">打开 GitHub 交接目录</a></footer>
 <script id="facts" type="application/json"><!--EMBED--></script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('facts').textContent), e=data.e;
@@ -247,10 +278,10 @@ e['p2-conflict'].results.forEach((r,i)=>{
 Object.values(e['p2-replay'].results).forEach((s,i)=>Object.values(s.by_method).forEach((d,j)=>
  row('p2',[i?'B':'A',names[j],d.supported,d.counts.ANOMALY||0,d.counts.refresh_ANOMALY||0,d.scoring_only.p95_ms])));
 const ver=e.verification;
-$('version').textContent=e.regression.revision.slice(0,7);
-metric('tests','全仓库自动测试',e.regression.full_suite_windows_python39+' 项通过');
+$('version').textContent=e['regression-rc'].revision.slice(0,7);
+metric('tests','全仓库自动测试',e['regression-rc'].full_suite_windows_python39+' 项通过');
 metric('tests','60 组操作序列',ver.exploration.ticks.toLocaleString('en-US')+' 步');
-const joint=e['joint-results'], sleeve=e['p4-diagnostic'];
+const joint=e['joint-rc'], sleeve=e['p4-diagnostic'];
 const captions=['A 暂停后终止','B 自动重抓','C 仅有回执','D 再次接管'];
 joint.cases.forEach((c,i)=>row('joint',[captions[i],{COMPLETED:'完成',FAILED:'失败',TERMINATED:'终止'}[c.state],c.stop==='CONFIRMED'?'已确认':'未证实',c.finished]));
 $('interruption').textContent=joint.transport.length+' 种排队中断情形，新增派发 '+joint.transport.reduce((a,t)=>a+t.new_dispatches,0)+' 次。启动与继续共 '+joint.timing.reduce((a,t)=>a+t.completed,0)+' 个时点通过。C 保持锁定，D 计入人工介入。';
@@ -261,7 +292,29 @@ const timed=['t18-polling-paired','t18','t18-cold','t18-overlap-1','t18-overlap-
 timed.forEach((k,i)=>{const t=e[k];row('latency',[namesTime[i],t.non_warmup||t.decisions,t.unusable,(t.non_warmup_timing||t.decision_timing).p95_ms.toFixed(2)])});
 const exits=timed.slice(2).flatMap(k=>e[k].worker_exit_ms);
 $('exits').textContent='五组进程试验中，'+exits.filter(x=>x!==null&&x<=2000).length+' / '+exits.length+' 次超时在两秒内确认退出。最晚 '+(Math.max(...exits)/1000).toFixed(3)+' 秒。故障任务零动作。';
-for(const k of ['p4-pilot-gap','t17-formal-gap']){const g=e[k];metric('remaining',g.study==='pilot'?'P4 严格配对':'T17 正式盲测',g.submitted_runs+' / '+g.planned)}
+const pilots=e['p4-pilots'].models;
+options('batch',key=>{
+ const study=pilots[key], impact=study.paired_fixed_minus_none.left_release;
+ $('pilot').replaceChildren();$('pair-summary').replaceChildren();
+ study.cells.forEach(c=>row('pilot',[c.condition==='normal'?'正常':'提前开手',c.method==='fixed'?'固定':'关闭',c.help,c.completed,(c.screen.PASS||0)+' / 3',c.medians_s.wall_s.toFixed(2)]));
+ metric('pair-summary','开手组求助，关闭 → 固定',study.cells[2].help+' → '+study.cells[3].help);
+ metric('pair-summary','同种子配对耗时差','+'+impact.median_paired_wall_delta_s.toFixed(2)+' 秒');
+ $('pilot-finding').textContent=key==='direct'?'三次重抓后都走完整个脚本，却没有一件通过地标预检。自动继续可能掩盖质量问题。':'三次重抓后均通过地标预检。九个通过样本中，最差袖端误差距上限仅约 0.00223 倍衣宽。';
+});
+const lab=e.workstation.stop_lab;
+lab.elapsed_ms.forEach((ms,i)=>{
+ const entry=tag('div',undefined,'strow'), track=tag('div',undefined,'stoptrack');
+ const ack=tag('i'), stop=tag('i',undefined,'measured');
+ ack.style.left=(lab.ack_ms[i]/10)+'%'; stop.style.left=(ms/10)+'%';
+ track.append(ack,stop);entry.append(tag('span',String(i+1)),track,tag('span',ms.toFixed(1)+' ms'));
+ entry.setAttribute('aria-label','试次 '+(i+1)+' 回执 '+lab.ack_ms[i]+' 毫秒，停稳 '+ms+' 毫秒');
+ $('stop-bars').append(entry);
+});
+$('stop-caption').textContent='回执最迟 '+Math.max(...lab.ack_ms).toFixed(1)+' 毫秒到达，确认停稳的中位用时为 '+lab.median_ms.toFixed(1)+' 毫秒。在此之前接管保持锁定。';
+metric('remaining','直接接触先导',pilots.direct.trials.length+' / 12');
+metric('remaining','接触垫先导',pilots.pad.trials.length+' / 12');
+metric('remaining','独立人工质量判读',(pilots.pad.reviews_received+pilots.direct.reviews_received)+' / 24');
+metric('remaining','T17 正式盲测',e['t17-formal-gap'].submitted_runs+' / '+e['t17-formal-gap'].planned);
 </script>
 </body>
 </html>'''

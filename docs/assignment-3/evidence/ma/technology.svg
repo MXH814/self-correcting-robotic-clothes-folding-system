@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="858" viewBox="0 0 1440 858" role="img" aria-labelledby="title desc">
+<title id="title">04    How data moves through the prototype</title><desc id="desc">Only a checked proposal can become a command. Review data leaves the control path after the trial.</desc>
+<defs><marker id="end" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L12 5 L0 10Z" fill="#000"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Times New Roman, SimSun, serif" fill="#000">
+<text x="44" y="55" font-size="38" font-weight="700" text-anchor="start">04    How data moves through the prototype</text>
+<text x="45" y="94" font-size="22" font-weight="400" text-anchor="start">Only a checked proposal can become a command. Review data leaves the control path after the trial.</text>
+<polyline points="44,117 1396,117" stroke="#000" stroke-width="2.5" fill="none"/>
+<text x="44" y="158" font-size="24" font-weight="700" text-anchor="start">Online software path</text>
+<rect x="44" y="193" width="296" height="126" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="192.0" y="235.0" font-size="24" font-weight="700" text-anchor="middle">Local HTTP</text>
+<text x="192.0" y="265.0" font-size="22" font-weight="400" text-anchor="middle">Session and role</text>
+<text x="192.0" y="292.0" font-size="22" font-weight="400" text-anchor="middle">Request ID and intent</text>
+<rect x="396" y="193" width="296" height="126" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="544.0" y="235.0" font-size="24" font-weight="700" text-anchor="middle">Python controller</text>
+<text x="544.0" y="265.0" font-size="22" font-weight="400" text-anchor="middle">One writer and revocation</text>
+<text x="544.0" y="292.0" font-size="22" font-weight="400" text-anchor="middle">Task ID and generation</text>
+<polyline points="340,256 393,256" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<rect x="748" y="193" width="296" height="126" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="896.0" y="235.0" font-size="24" font-weight="700" text-anchor="middle">Device port</text>
+<text x="896.0" y="265.0" font-size="22" font-weight="400" text-anchor="middle">Check again before send</text>
+<text x="896.0" y="292.0" font-size="22" font-weight="400" text-anchor="middle">Command ID and expiry</text>
+<polyline points="692,256 745,256" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<rect x="1100" y="193" width="296" height="126" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1248.0" y="235.0" font-size="24" font-weight="700" text-anchor="middle">Software sink</text>
+<text x="1248.0" y="265.0" font-size="22" font-weight="400" text-anchor="middle">Record actual dispatch</text>
+<text x="1248.0" y="292.0" font-size="22" font-weight="400" text-anchor="middle">Feedback and samples</text>
+<polyline points="1044,256 1097,256" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<polyline points="1248,319 1248,364 653,364 653,322" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<text x="947" y="357" font-size="20" font-weight="400" text-anchor="middle">Ordered feedback</text>
+<rect x="44" y="436" width="383" height="122" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="235.5" y="476.0" font-size="24" font-weight="700" text-anchor="middle">SQLite transactions</text>
+<text x="235.5" y="506.0" font-size="22" font-weight="400" text-anchor="middle">Receipts, budgets and events</text>
+<text x="235.5" y="533.0" font-size="22" font-weight="400" text-anchor="middle">Versioned settings and audit</text>
+<rect x="528" y="436" width="382" height="122" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="719.0" y="476.0" font-size="24" font-weight="700" text-anchor="middle">Scoring process</text>
+<text x="719.0" y="506.0" font-size="22" font-weight="400" text-anchor="middle">Phase and feature vector</text>
+<text x="719.0" y="533.0" font-size="22" font-weight="400" text-anchor="middle">Discard late scores</text>
+<rect x="1013" y="436" width="383" height="122" stroke="#000" stroke-width="2" fill="#fff" stroke-dasharray="10 7"/>
+<text x="1204.5" y="476.0" font-size="24" font-weight="700" text-anchor="middle">Online Isaac port</text>
+<text x="1204.5" y="506.0" font-size="22" font-weight="400" text-anchor="middle">Missing task capabilities</text>
+<text x="1204.5" y="533.0" font-size="22" font-weight="400" text-anchor="middle">Locked at assembly</text>
+<polyline points="457,319 457,384 235,384 235,434" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<polyline points="547,319 547,395 719,395 719,434" stroke="#000" stroke-width="2" fill="none" marker-end="url(#end)"/>
+<polyline points="913,319 913,393 1204,393 1204,434" stroke="#000" stroke-width="2" fill="none" stroke-dasharray="9 7" marker-end="url(#end)"/>
+<text x="44" y="625" font-size="24" font-weight="700" text-anchor="start">Offline evidence</text>
+<rect x="44" y="651" width="630" height="122" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="359.0" y="691.0" font-size="24" font-weight="700" text-anchor="middle">Historical frames and detector comparison</text>
+<text x="359.0" y="721.0" font-size="22" font-weight="400" text-anchor="middle">Frozen RGB encoder, RND-OE and phase distance</text>
+<text x="359.0" y="748.0" font-size="22" font-weight="400" text-anchor="middle">Compare window decisions with a shared clock and input</text>
+<rect x="766" y="651" width="630" height="122" stroke="#000" stroke-width="2" fill="#fff"/>
+<text x="1081.0" y="691.0" font-size="24" font-weight="700" text-anchor="middle">Independent run checks</text>
+<text x="1081.0" y="721.0" font-size="22" font-weight="400" text-anchor="middle">Python and NumPy verify raw samples and mesh data</text>
+<text x="1081.0" y="748.0" font-size="22" font-weight="400" text-anchor="middle">Bind the plan, trial and review with SHA-256 digests</text>
+<text x="720" y="824" font-size="21" font-weight="400" text-anchor="middle">Solid paths ran in the stated scope. The dashed path is a proposed connection.</text>
+</g></svg>

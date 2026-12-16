@@ -35,7 +35,7 @@ class Figure:
     def arrow(self, a, b, label=None, *, dash=False):
         self.line([a, b], arrow=True, dash=dash)
         if label:
-            self.text((a[0]+b[0])/2, a[1]-10, label, 19, bg=True)
+            self.text((a[0]+b[0])/2, a[1]-10, label, 23, bg=True)
 
     def rect(self, x, y, w, h, *, dash=False):
         dashed = ' stroke-dasharray="10 7"' if dash else ""
@@ -47,7 +47,7 @@ class Figure:
         top = y + h/2 - 14*len(details) + 7
         self.text(x + w/2, top, title, 24, bold=True)
         for i, detail in enumerate(details):
-            self.text(x+w/2, top+30+i*27, detail, 20)
+            self.text(x+w/2, top+30+i*27, detail, 22)
 
     def section(self, y, label):
         self.text(44, y, label, 24, bold=True, start=True)
@@ -60,7 +60,7 @@ class Figure:
 def logical():
     f = Figure("01    From a diagnostic script to a task controller",
                "Only the task controller grants permission. Detection, execution and later quality review have separate outputs.", 910)
-    f.section(158, "Part II    •    Recorded simulation path")
+    f.section(158, "Part II    Recorded simulation path")
     for i, (title, detail) in enumerate([
             ("Camera observation", "Expected sleeve hold"),
             ("Fixed RND-OE method", "Phase-specific alert"),
@@ -71,13 +71,13 @@ def logical():
         if i:
             f.arrow((x-53, 229), (x-3, 229))
     f.line([(44, 309), (1396, 309)])
-    f.section(350, "Part III    •    One writer, two replaceable boundaries")
-    f.box(44, 382, 345, 109, "Household gateway", "Hu • session and HTTP", "Edge cases A–D tested")
+    f.section(350, "Part III    One writer, two replaceable boundaries")
+    f.box(44, 382, 345, 109, "Household gateway", "Session and HTTP", "Edge cases A–D tested")
     f.box(44, 558, 345, 109, "Software driver", "A–F commands and snapshots", "Synthetic inputs only")
     f.box(541, 382, 358, 285, "Engine and Runtime", "Own task, stop and authority",
           "Check the current generation", "Reserve budget and log intent",
           "Recheck before every send", "Commit one terminal outcome")
-    f.box(1051, 382, 345, 109, "Simulator adapter", "Zhang • offline diagnostics",
+    f.box(1051, 382, 345, 109, "Simulator adapter", "Offline diagnostics only",
           "Live control pending", dash=True)
     f.box(1051, 558, 345, 109, "Software adapter", "One queued motion", "Checked at the software sink")
     for y, label, back, dash in [(415, "intent", "view", True), (591, "intent", "view", False)]:
@@ -106,7 +106,7 @@ def sequence():
         f.arrow((actors[src][1], y), (actors[dst][1], y), label)
 
     msg(2, 1, 243, "Held-phase score")
-    msg(1, 4, 292, "Engine confirms an alert, revokes authority, raises generation and requests HALT")
+    msg(1, 4, 292, "Revoke authority, advance the generation and request HALT")
     msg(4, 1, 339, "Acknowledgement only. Takeover remains locked.")
     msg(4, 1, 386, "Current rest samples, empty queue and installed barrier")
     msg(1, 4, 433, "Request a new observation for the same recovery")
@@ -117,7 +117,7 @@ def sequence():
     f.rect(42, 640, 1354, 41)
     f.text(65, 668, "A    Pause arrives before the next dispatch check", 23, bold=True, start=True)
     msg(0, 1, 720, "Pause")
-    msg(1, 4, 765, "Revoke the accepted command and issue HALT. No recovery is sent.")
+    msg(1, 4, 765, "Revoke the command and issue HALT. No recovery is sent.")
     f.rect(42, 786, 1354, 41)
     f.text(65, 814, "B    No revocation arrives and every check still passes", 23, bold=True, start=True)
     msg(1, 3, 865, "Commit DISPATCH_PREPARED or stop on failure")
@@ -129,33 +129,68 @@ def sequence():
 
 
 def deployment():
-    f = Figure("03    Technology and deployment boundaries",
-               "The reference run uses one Windows workstation, a local database and a software device. Live simulator control remains open.", 865)
-    f.rect(44, 152, 1352, 600)
-    f.text(68, 190, "Local workstation    /    Python 3.9+ application", 25, start=True, bold=True)
-    f.box(83, 231, 328, 106, "Fixture driver", "Controllable time or real clock", "No SDK dependency")
-    f.box(553, 231, 330, 106, "Control loop", "Serialized state changes", "Stop requests have priority")
-    f.box(1025, 231, 328, 106, "One scoring worker", "Features in, score out", "Late results are discarded")
-    f.arrow((411, 282), (550, 282), "submit")
-    f.arrow((883, 282), (1022, 282), "future")
-    f.box(83, 414, 328, 114, "Browser and gateway", "127.0.0.1 only", "Edge cases A–D tested")
-    f.box(553, 414, 330, 114, "Embedded SQLite", "Single writer, full sync", "Private file or memory")
-    f.box(1025, 414, 328, 114, "Synthetic device", "No hardware connection", "Fault injection enabled")
-    f.line([(247, 414), (247, 380), (486, 380), (486, 311), (551, 311)], arrow=True)
-    f.arrow((718, 337), (718, 412))
-    f.line([(883, 313), (951, 313), (951, 470), (1022, 470)], arrow=True)
-    f.line([(951, 470), (951, 662), (1022, 662)], dash=True, arrow=True)
-    f.box(1025, 600, 328, 119, "Isolated Isaac process", "Transport and clock mapping", "Live dispatch locked", dash=True)
-    f.box(83, 600, 800, 119, "Separate offline processes",
-          "RGB replay with a frozen encoder and two detectors",
-          "Review of completed tasks and paired trial accounting")
-    f.line([(718, 528), (718, 598)], arrow=True)
-    f.text(720, 797, "Solid paths ran on the local workstation. The dashed path requires a verified simulator connection.")
-    f.text(720, 832, "The simulation connection replaces the synthetic port. Neither the browser nor the model can issue device commands.")
+    f = Figure("03    Where each experiment runs",
+               "Each row has its own process boundary and evidence. Only the first row accepts household requests.", 850)
+    for y, title, boxes, labels in [
+        (165, "A    Browser prototype on the local computer", [
+            ("Edge", "Authenticated local session", "Household or maintainer"),
+            ("Python application", "Gateway, controller and log", "Separate scoring process"),
+            ("Software adapter", "One queued motion", "No robot connection")],
+         ("HTTP", "orders")),
+        (375, "B    Independent stop experiment on one Windows workstation", [
+            ("Diagnostic controller", "Local Runtime process", "No browser or policy"),
+            ("Private pipe", "Same-host clock probes", "STEP and HALT only"),
+            ("Isaac Sim 4.5", "Separate device process", "One writer, 68 channels")],
+         ("order", "input")),
+        (585, "C    Whole-garment experiments and later review", [
+            ("Frozen pilot plan", "Three seeds, two conditions", "One garment per batch"),
+            ("Isaac Sim runs", "Direct contact or pads", "Keep separate trial IDs"),
+            ("Offline assessment", "Mesh screen and review", "No control connection")],
+         ("run", "files")),
+    ]:
+        f.section(y, title)
+        for i, (label, line1, line2) in enumerate(boxes):
+            x = 44 + i * 490
+            f.box(x, y+25, 372, 116, label, line1, line2)
+            if i:
+                f.arrow((x-118, y+83), (x-3, y+83), labels[i-1])
+    f.line([(44, 765), (1396, 765)], weight=1.5)
+    f.text(720, 807, "A stop measured in B cannot certify a fold in C. Online control from A to Isaac remains disabled.", 23, bold=True)
     f.save("deployment")
+
+
+def technology():
+    f = Figure("04    How data moves through the prototype",
+               "Only a checked proposal can become a command. Review data leaves the control path after the trial.", 858)
+    f.section(158, "Online software path")
+    for i, (title, desc, detail) in enumerate([
+            ("Local HTTP", "Session and role", "Request ID and intent"),
+            ("Python controller", "One writer and revocation", "Task ID and generation"),
+            ("Device port", "Check again before send", "Command ID and expiry"),
+            ("Software sink", "Record actual dispatch", "Feedback and samples")]):
+        x = 44 + 352*i
+        f.box(x, 193, 296, 126, title, desc, detail)
+        if i:
+            f.arrow((x-56, 256), (x-3, 256))
+    f.line([(1248, 319), (1248, 364), (653, 364), (653, 322)], arrow=True)
+    f.text(947, 357, "Ordered feedback", 20)
+    f.box(44, 436, 383, 122, "SQLite transactions", "Receipts, budgets and events", "Versioned settings and audit")
+    f.box(528, 436, 382, 122, "Scoring process", "Phase and feature vector", "Discard late scores")
+    f.box(1013, 436, 383, 122, "Online Isaac port", "Missing task capabilities", "Locked at assembly", dash=True)
+    f.line([(457, 319), (457, 384), (235, 384), (235, 434)], arrow=True)
+    f.line([(547, 319), (547, 395), (719, 395), (719, 434)], arrow=True)
+    f.line([(913, 319), (913, 393), (1204, 393), (1204, 434)], dash=True, arrow=True)
+    f.section(625, "Offline evidence")
+    f.box(44, 651, 630, 122, "Historical frames and detector comparison",
+          "Frozen RGB encoder, RND-OE and phase distance", "Compare window decisions with a shared clock and input")
+    f.box(766, 651, 630, 122, "Independent run checks",
+          "Python and NumPy verify raw samples and mesh data", "Bind the plan, trial and review with SHA-256 digests")
+    f.text(720, 824, "Solid paths ran in the stated scope. The dashed path is a proposed connection.", 21)
+    f.save("technology")
 
 
 if __name__ == "__main__":
     logical()
     sequence()
     deployment()
+    technology()

@@ -1,107 +1,212 @@
 # Self-Correcting Robotic Clothes Folding System
 
-Group 3 · Assignment 3 · Integration draft, 14 December 2026
-
-These sections document the task controller and its experiments. They include a local browser test and a separate analysis of first-sleeve simulation records. Independent user observations and classroom feedback are pending. The [artifact index](defense.md) tracks the other contributions.
+Group 3, Assignment 3. Integration draft for Sections 1–4 and 6, 16 December 2026.
 
 ## 1 Summary
 
-When a sleeve slips from a gripper, a household user needs to know whether the folding system can recover, whether to wait and when intervention is safe. Our project studies how a controller should make those decisions while manipulating deformable clothing. We restrict the prototype to one shirt profile on a fixed table with two simulated arms. The intended benefit is less supervision during folding. Measuring that benefit requires both an intervention count and an independent check of the finished garment.
+A sleeve slips while a shirt is being folded. Should the machine try again, wait for help, or let someone move the garment? For a household user, the answer matters more than the detector score. A retry can save an interruption, but it can also leave the shirt badly folded. Our prototype explores this decision with two simulated arms, a fixed table and one shirt. We measure requests for help separately from the condition of the finished garment.
 
-In Part II, a diagnostic demonstration connected RGB observations, a phase-specific anomaly detector, a scripted recovery and a geometric check inside the simulator. That workflow exposed an important design question. Even if a detector reports an unusual image, who decides whether an action may still run after the user has pressed Pause?
+Part II connected an image detector, a scripted recovery and a check based on simulated cloth geometry. During one recovery, the simulation advanced a quarter of a second while more than three seconds passed on the workstation. The image that triggered the decision was already stale. We therefore gave one controller responsibility for action permission. It records the decision, lets a pause revoke pending work and checks the observation again immediately before dispatch.
 
-We built a task controller that owns permission to act. A software device supplies observations, command receipts and measured-rest fixtures. The controller records each accepted recovery before dispatch, invalidates older commands on a stop and checks permission again immediately before sending. A separate worker computes scores. The user can request a pause during scoring. Acknowledging a stop leaves manual controls locked until the controller receives evidence of rest and an empty queue. Task outcome, local recovery, assistance and final quality remain separate throughout replay.
+This design changed the outcome of a storage failure. When we made the database read-only after accepting a recovery, an earlier version still sent one command. With a second durable check it sent none. The extra local transaction took a median of 2.20 milliseconds. In a separate experiment, we replaced the original detector with a feature-distance method without changing the authorization rules. The methods disagreed on one of 128 comparable windows. The disagreement exposed a case where the system needed to ask for assistance.
 
-Ten targeted fault scenarios tested that design. A counterfactual reader that counted every accepted order as a dispatch would have counted three extra actions. The guarded software device recorded zero excess actions. One development failure was especially informative. When storage became read-only between acceptance and dispatch, the first implementation sent one recovery before it detected the error. A second durable check reduced that count to zero on the same fault. Across 102 local file transactions, this extra step took a median of 2.20 milliseconds.
+We used Codex to propose code, tests and experiment scripts. Checking the generated expectations against event logs exposed a test that treated a cancelled action as if it had moved the sleeve.
 
-We also replayed two historical RGB trajectories through the original frozen detector and a distance-based alternative. Of 958 records, 148 supported feature scoring and 128 had complete detection windows. Both methods first raised an alert at the same simulated time. Their decisions differed once. At that frame, the alternative detector raised an alert while a simulator-only signal indicated a hold. In a controlled five-frame reconstruction, the controller requested assistance. An independent observer must still determine which interpretation best represents the garment.
+We also tested what a user should see after pressing Pause. In eight independent simulator stops, every acknowledgement arrived within 34 milliseconds. Confirming rest took between 817 and 859 milliseconds. The software interface keeps manual control locked until it receives its own evidence of rest. One first-time participant missed the brief acknowledgement and later identified it in the event history. We changed the wording of the startup check and made takeover and return easier to distinguish in replay.
 
-We then connected a browser and gateway to the software execution adapter. Eight interruptions while an action awaited dispatch produced no extra motion. In a separate simulator study, three early releases with recovery disabled led directly to help. Three fixed regrasp trials reached a local recheck, adding 14.24 seconds to the median elapsed time. The two groups stopped at different points. We still need independent judgments of the garment and complete tasks to learn whether recovery reduces supervision or improves the final fold.
+Two whole-shirt pilots tested whether a fixed regrasp justified the extra time. In each pilot, all three early releases led to help when recovery was disabled. With recovery enabled, all three scripts finished without requesting help. The median additional time per pair was 33.75 seconds with direct contact and 35.84 seconds with simplified contact pads. No direct-contact regrasp passed the preliminary geometric check. All three pad regrasp trials passed it. Material and trajectory changes prevent us from attributing this difference to the pads alone.
+
+The browser operates a software device. The simulator measurements come from separate runs. Independent quality judgments, an integrated stop record for each fold and further first-time observations are still needed to judge whether this system reduces supervision. Our next decision is whether observable contact evidence can support continuation when a camera view is ambiguous.
 
 ## 2 Refined design
 
-### Logical structure
+![Logical separation of task decisions, sensing and execution](logical.svg)
 
-![Logical structure before and after Part II](logical.svg)
+A household request passes through the authenticated gateway. A single writer decides whether the request still applies to the current task. The detector supplies a score, the adapter reports what it actually dispatched, and a later review can add a quality judgment. No reviewer can restart a motion by editing a result.
 
-The main separation concerns who owns a decision. The gateway authenticates a session and translates a request. The engine serializes changes to a task, its authority and the device stop state. A detector processes a phase and a vector. The execution port resolves a frozen proposal reference and reports observations or acknowledgements. A reviewer can add a quality verdict without reopening the task.
+#### Changes since Part II
 
-The design uses three independent state variables. For example, a task may be TERMINATED while its stop is still UNCONFIRMED. An operator reading that result has no authority to move the device. A late acknowledgement cannot change the terminal outcome. A successful recovery can be followed by a poor fold, so it is recorded independently.
-
-### Authorization and interruption
-
-![Two dispatch branches for one accepted recovery](sequence.svg)
-
-A new control generation revokes the old command stream. A recovery attempt is charged at durable acceptance, including cases in which a subsequent pause prevents dispatch. The next control iteration handles stop requests before ordinary work. It writes a preparation event and rechecks the current task, authority, budget, generation and frame age. A failed write triggers the independent halt path. One bounded motion can be outstanding at a time.
-
-A pause can also arrive while an order waits in the adapter queue. We now send the stop before polling that queue. The software adapter must identify the cancelled command both in its acknowledgement and in the rest samples. If dispatch is uncertain, the controller cannot repeat the action. Restart seals the interrupted task and requires fresh rest evidence.
-
-### Technology and deployment
-
-![Implemented reference deployment and missing simulator connection](deployment.svg)
-
-An Edge session sent requests through a local HTTP gateway to a single controller backed by SQLite. A separate process scored features. In the joined software test, the execution adapter queued each motion until its next poll. The controller acquired fresh rest evidence before exposing the first running state, avoiding a generation change that had invalidated fast pause requests. The live simulator path still requires a verified stopping barrier and comparable clocks.
-
-| Decision | Alternative considered | Basis and cost |
+| Earlier limitation | Design change | Evidence and remaining question |
 |---|---|---|
-| ADR-A3-01 · Single task writer | Let the gateway and recovery script both update state | One writer establishes the order of pause, termination and scoring. The adapter must guarantee bounded send and poll calls. |
-| ADR-A3-02 · SQLite journal and a second write | Treat acceptance as permission to send later | The write-failure test exposed an unwanted order. The additional commit adds measured latency and leaves a residual uncertainty across process boundaries. |
-| ADR-A3-03 · Registered detector with pinned context | Embed one algorithm name in the coordinator | Two different methods share the same authorization path. Each method still needs a frozen calibration, encoder, score direction and phase mapping. |
-| ADR-A3-04 · Isolated scorer and event-driven wake | Let the worker thread finish late | A separate process can be stopped. Starting it on demand increased tail latency, so the service overlaps startup with the initial device checks. |
-| ADR-A3-05 · Explicit diagnostic evidence | Let privileged geometry silently settle disagreements | The frame 989 disagreement motivates conservative handling. Additional requests for assistance are a possible cost to measure in P3 and P4. |
-| ADR-A3-06 · Fixed diagnostic recovery | Deploy an unverified learned ranker | We can exercise the full authorization loop while preserving the probability requirement for a later calibrated model. |
+| A script owned both detection and recovery. | Separate intent, permission and device feedback. | FR01–09. [Pause tests](joint-rc.json) cover queued software commands. A complete simulator task is still due. |
+| A frame aged during an apparently short simulated step. | Bind a fresh capture to the same request and generation. | DR04–05. [Four refresh cases](p1-stale.json) distinguish a persistent alert from stale evidence. |
+| Method identity was fixed. | Check the encoder, phase and calibration at assembly. | NFR03. [Two detectors](p2-replay.json) affect decisions. Accuracy needs unseen garments. |
+| Geometry could settle a disputed grip. | Keep privileged material points outside the camera policy. | AI05. The [window comparison](../hu/handoff-1216/README.md) needs independent judgments. |
+| A finished script could conceal an assisted or poor fold. | Separate outcome, help, intervention, local recovery, quality and autonomy. | FR10–11. A [failed handback](joint-rc.json) can precede completion with help. |
 
-### Changes since Part II
+### When can an accepted action still be stopped?
 
-| Part II evidence or limitation | Part III refinement | Affected requirement and remaining check |
+![Two outcomes for the same accepted recovery](sequence.svg)
+
+The controller charges one attempt when it records acceptance. A pause increments the control generation, invalidating earlier work even if a score later arrives. When an order is waiting inside the software adapter, the controller sends the stop before polling the queue. A cancelled order must be identified in the stop evidence. A missing receipt leaves the dispatch uncertain and prevents an automatic retry.
+
+#### What an acknowledgement leaves unresolved
+
+The [independent stopping experiment](workstation.json) ran the controller and simulator in separate processes. The controller accepted the first moving stop and received its acknowledgement 32.187 ms later. Only at 854.728 ms did it confirm an empty queue, no active segment, an installed barrier and a qualifying sample window. The software screen applies the same decision rule to its own samples.
+
+| Stop check | Required | Observed across eight moving stops |
 |---|---|---|
-| A scripted demonstration left task ownership implicit | Separate request, accepted task, device stop and action authority | FR01–FR09, T01–T07. Verify at the real execution boundary. |
-| The historical B refresh took 3.078 wall seconds while simulation advanced 0.250 seconds | Preserve the original request across fresh captures and renewed stop evidence | DR04–DR05, NFR05–06. Measure the end-to-end device clocks. |
-| Method substitution retained a fixed identity check | Admit a separately calibrated implementation at assembly time | NFR03, T16. Repeat with actual gateway and adapter. |
-| Geometric continuation depended on hidden simulator state | Keep diagnostic and observable inputs separate. A conflict vetoes continuation. | DR02, AI01, AI05. Blind comparison remains open. |
-| Partial records could be mistaken for whole-task success | Keep immutable task outcome and separate quality, assistance and trial accounting | FR10–FR11, AI02–03, T08–T09 and T17. Obtain independent quality evidence. |
+| Accepted to confirmed | At most 1 s | 817.291–858.701 ms |
+| Window | At least 6 samples over 100 ms | At least 10 over 100.133 ms or more |
+| Sampling interval | At most 20 ms | Maximum 12.422 ms |
+| Absolute speed | Joints ≤0.01 rad/s, finger openings ≤0.005 m/s | At most 0.001352 rad/s and 0 m/s in accepted windows |
 
-These refinements preserve the original SRS thresholds. The diagnostic profile is narrower than the acceptance target. No change to the agreed product requirements is implied by a passing component test. The proposed OBSERVE message and stage profile still require joint confirmation.
+### Deployment and technology architecture
+
+![The browser, stop experiment and whole-garment trials run separately](deployment.svg)
+
+The gateway listens only on the local computer. The workstation study uses a private pipe and a shared Windows performance counter. The fold and stop experiments have independent identifiers.
+
+![Data paths, storage and the boundary of the unconnected simulator port](technology.svg)
+
+The software adapter and controller exchange versioned messages. Raw meshes and images stay outside the event journal. Reviewers compare the recorded hashes before joining a score to a trial.
+
+### Decisions and trade-offs
+
+The [interface contract](../../interfaces.md) fixes message meanings at both boundaries. Changing the scoring method should not change who may move the device. Replacing the execution environment requires evidence that its clock, stages and stopping behavior meet that contract.
+
+| Decision | Alternative | Reason and cost |
+|---|---|---|
+| 01 Single task writer | Let the browser and recovery script both update state. | One order of events resolves simultaneous pause and recovery. A blocking device call could delay that writer, so the port must return promptly. |
+| 02 Durable dispatch check | Treat acceptance as lasting permission. | An extra commit detects storage failure before sending. A database cannot undo external motion, so restart requires reconciliation. |
+| 03 Registered detector | Branch on a method name inside the coordinator. | Both methods share the action policy. Each new method still needs versioned inputs, a score direction and phase calibration. |
+| 04 Separate scorer | Discard late worker-thread output. | A process can be stopped and checked for exit. Starting it on demand increases tail latency. Startup now overlaps initial device checks. |
+| 05 Explicit evidence source | Use simulator geometry whenever images are ambiguous. | The controller can disclose what a household camera cannot know. Conservative refusal may increase requests for help. |
+| 06 One fixed retry | Deploy a learned recovery ranker now. | The fixed retry exposes the delay and quality cost. There is no calibrated probability of whole-task success for a learned alternative. |
+
+#### Configuration and privacy
+
+The [local maintenance contract](../../../../a3/core/maintenance.py) limits changes to idle software sessions with confirmed rest. A maintainer can tighten configured limits for future tasks. The previous task retains its version. Removing a historical software replay requires the owner, a one-use confirmation and a second dependency check. An evaluation protects its source. The journal retains deduplication receipts and an audit digest. The browser does not yet expose these two operations.
 
 ## 3 Prototype and PoC
 
-[Repository and tested code](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/6a2c790788ba7b6944c9bdacfb1a7b313a45a760) · [Reproduction instructions](run.md) · [Interface sample](handoff-B.json)
-
-From the repository root, use Python 3.9 or later. The local exercise needs only the standard library.
+The first demonstration runs from the [tested repository revision](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/bbdeb4780e59739958c218f51440e5df82dbb9ab). It needs Python 3.9 or later and a local browser. Run the commands from the repository root. The first runs all six software cases, the second checks the HTTP contract and the third starts the interactive demonstration.
 
 ```powershell
-python -m a3.run
-python -m a3.run --case B --out runs/course-B
-python -m unittest discover -s tests/a3_core -v
+python -S -m a3.run
+python -S docs/assignment-3/evidence/ma/check_contract.py
+python -m a3.run --serve --with-adapter --case D --db runs/show-D.sqlite3
 ```
 
-The six cases exercise normal operation, recovery, missing evidence, failed return of control, incomplete evaluation and late feedback. In a clean export with third-party packages disabled, all six ran and the [100 core tests](regression.json) passed on Python 3.9, 3.12 and 3.13. We reopened the case B database and recovered 98 events for the same task. The 17-message interface sample selects the key exchanges and omits repeated samples. A stored record can be inspected without creating a device. There is no deployed service or trial account. Replaying raw images also requires the privately held source archives and weights. The system has no live hardware path, approved learned recovery model, provider billing integration or verified browser-to-simulator run.
+Open the household link printed by the local server. Keep its session key private. Confirm preparation and start. Pause promptly, request help, take control, adjust and return. The first return fails. Take control again, adjust and return, then inspect the record. Stop the local server with Ctrl+C. Use a fresh database name for the next run.
 
-In a [separate checkout](integration.md), the gateway and execution adapter were tested with the main controller. Three Edge runs covered start rejection, pause and termination, local recovery, a missing stop measurement and a rejected return of control. In the last case, the user had to take control again. The final record retained the intervention. [Recorded outcomes](joint-results.json) describe software behavior. No household participated.
+| Case | Stimulus | Observable result |
+|---|---|---|
+| A | Normal software run | Three normal motions complete. A separate browser test pauses and terminates early. |
+| B | Early release | One authorized recovery precedes three normal motions. Local hold and final quality are separate. |
+| C | Missing evidence | No motion. Acknowledgement alone leaves takeover locked. A timeout ends the task. |
+| D | Rejected return | Adjustment disappears immediately. The second intervention is recorded even if the task completes. |
+| E | Later request for help | The earlier local recovery remains visible. Manual help rules out autonomous success. |
+| F | Late feedback | A retired control generation cannot trigger another dispatch. |
+
+#### What another team can reproduce
+
+We verified all 761 tracked files in a [clean export](regression-rc.json). The full suite passed 389 tests, including 120 core tests. We ran the core suite on Python 3.9, 3.12 and 3.13. One separate offline package check also passed. The [browser log](joint-rc.json) covers A–D. Eight queue interruptions produced no extra dispatches, and 128 timing cases covered starts and resumes.
+
+The [reproduction guide](run.md) gives separate commands for the standard library, browser automation, raw NumPy data and private historical RGB assets. The public [workstation archives](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216) support offline checks. We have no hosted trial service or web connection to a live robot.
 
 ## 4 PoC evaluation
 
-| Question and controls | Evidence | Effect on the design |
+#### P1. Can an accepted action outlive its permission?
+
+We compared an acceptance-only count with observed software dispatches across [ten targeted cases](p1.json). The first count exceeded the expected number of actions by three. The guarded path matched the expected count in every case. This comparison identifies a race in a defined sequence. It cannot estimate the probability of an incident in a home.
+
+| Test | Observation | Design consequence |
 |---|---|---|
-| P1. Can authorization be revoked after acceptance? Replay the same accepted commands in a read-only counterfactual and a recording device. | [Ten scenarios](p1.json) yielded 3 excess entries versus 0 excess sends. [Four clock challenges](p1-stale.json) yielded one recovery only when the alert persisted and evidence was refreshed. | Retain the second check and require an execution-side barrier. These cases cannot estimate a failure probability. |
-| P2. Can a second detector affect the result? Hold the encoder, frame order, phase, history and generation constant. Fit on one trajectory and calibrate on four others. | [Historical comparison](p2-replay.json) gave one disagreement among 128 complete windows. Both first alerted at 7.033334 simulated seconds on B. [Frame 989](p2-conflict.json) produced distinct controller states. | Retain a registered, phase-specific interface. The two recordings do not establish comparative accuracy. |
-| P3. Can observable evidence support continuation without simulated material points? | In six early-release windows, the geometric reference indicated a hold while the observable channel blocked continuation. All three post-regrasp checks remained unknown to that channel. Independent labels are pending. | Keep the conservative refusal and track the extra assistance it may require. |
-| P4. Does recovery reduce supervision while preserving quality? Pair recovery-off and fixed recovery under normal and sleeve-release conditions. | [Twelve local runs](p4-diagnostic.json) matched the planned order. Early release led to help at a median 20.95 s without recovery or to recheck at 35.19 s with fixed recovery. The [paired pilot](p4-pilot-gap.json) has 0/12 eligible runs and the [formal comparison](t17-formal-gap.json) has 0/180. | The 14.24 s gap includes reset and ends at different steps. We cannot estimate time saved, avoided help or final quality. Verify initial states and follow both policies to completion. |
+| Storage becomes read-only after acceptance. | [Before](p1-before.json), one recovery escaped. [After](p1-after.json), none did. Both consumed one attempt. | Persist dispatch preparation and check authority again. The median extra commit cost was 2.20 ms across 102 transactions. |
+| An alert ages during a pause. | [3.078 seconds](p1-stale.json) elapsed while simulation advanced 0.250 seconds. Only a persistent alert with renewed evidence triggered recovery. | Use the capture clock for image age. Keep the original request identity when obtaining a new frame. |
 
-A separate [timing run](t18.json) measured 128 synthetic policy decisions on one Windows CPU using an asynchronous worker and full SQLite synchronization. Six decisions were unusable, including three consecutive timeouts. The median and 95th percentile were 5.13 and 29.04 ms. The paired polling run had a 47.58 ms 95th percentile, while an earlier polling run reached 18.18 ms. The spread precludes a general speed claim. The latest observed timeout in the event-driven run exceeded the two-second deadline by 11.93 ms. No expired result authorized motion. A running thread could still consume resources after its output had expired.
+#### P2. Can another detector change the decision?
 
-The service now runs scoring in a separate process. At 1.90 seconds the input is already too old to authorize motion. The supervisor uses the remaining 100 ms to stop the scorer and check that it has exited. Starting on the [first call](t18-cold.json) raised the 95th percentile to 224.66 ms. Overlapping startup with device checks produced 81.69, 54.10 and 32.17 ms across [three runs](evaluation.md). We retain this arrangement and report its variability.
+We held the encoder, phase, history and action policy fixed. We fitted a feature centroid for each sleeve on one normal trajectory and calibrated distance thresholds on four others. We then compared the frozen RND-OE detector with root-mean-square feature distance on [two historical runs](p2-replay.json). Of 958 inputs, 148 supported scoring. After 20 warm-up observations, 128 decisions remained comparable.
 
-A [separate run](t18-rms.json) used the registered distance method with repeated vectors from 14 historical images. Of 292 scoring requests, 164 initialized windows. The other 128 included six failures and had a 95th percentile of 7.21 ms. Across all five isolated runs, the supervisor confirmed all 15 forced exits within two seconds. The last confirmation took 1.922 seconds. These measurements exclude online encoding and transport. Device stopping and deadline behavior under simulator load remain open.
+| Detector on B | Main alerts | Preflight alerts | Score P95, ms |
+|---|---:|---:|---:|
+| RND-OE | 5 | 1 | 7.7651 |
+| Phase distance | 6 | 1 | 0.0073 |
+
+The scoring times exclude image encoding. Both methods first alerted at simulated time 7.033334 s. At [frame 989](p2-conflict.json), RND-OE scored 1.051602 against 1.206608. Distance scored 0.224238 against 0.222793. Only the latter exceeded its threshold. A nearby geometry observation indicated a hold. Replaying the five frames made the distance branch request assistance. Neither branch dispatched within those frames. One disagreement demonstrates a change in behavior. It cannot identify the more accurate detector.
+
+#### T18. What happens when inference stalls?
+
+[Cold process startup](t18-cold.json) raised decision P95 to 224.66 ms. Overlapping startup with device checks yielded 81.69, 54.10 and 32.17 ms across three runs. In [a separate distance run](t18-rms.json), 128 decisions after warm-up included six unavailable results and gave P95 of 7.21 ms. Across five process trials, all 15 injected timeouts ended within two seconds. These tests exclude live camera encoding and transport.
+
+### What should make the user wait?
+
+#### P3. Is a visible grip enough to continue?
+
+The [masked set](../hu/handoff-1216/README.md) contains 52 windows from 15 trials. We separated seven planned releases. An AI-assisted visual pass classified 27 windows as apparent holds, 11 as apparent non-holds and seven as uncertain. The images show overlap and finger posture. They cannot establish contact force.
+
+| Source | Continuations allowed among 11 apparent non-holds | Undecided among 27 apparent holds |
+|---|---:|---:|
+| Internal geometry | 11 | 0 |
+| Image validity and finger readings | 0 | 27 |
+| Missing input | 0 | 27 |
+
+The mapping is provisional. An independent reader must freeze judgments before the original key is checked. Neighboring windows share trials, so the 11 disagreements cannot be counted as independent accidents. The observable rule avoids a disputed release at the cost of blocking many apparent holds. We will retain the wait state until a second view or a contact signal justifies continuation.
+
+#### Does the stop signal arrive soon enough?
+
+We [verified eight motion stops](integration.md) after a separate startup check. The raw archive yielded 108 clock probes and 59 ordered feedback messages. The worst clock uncertainty bound was 0.0935 ms. Each accepted window contained at least ten samples across 68 channels, spanned at least 100.133 ms and had no interval above 12.422 ms. All eight queued items were cancelled and 16 repeated or stale orders added no dispatches. The one-second target held for fixed movements. Disconnects and a full folding task still require separate tests.
+
+#### Can a first-time user understand the difference?
+
+[U01](../hu/feedback-1216/U01.md) started within two minutes, missed the brief acknowledgement and explained the locked controls after a screenshot prompt. [U02](../hu/feedback-1216/U02.md) had used the system previously and noticed an unclear preparation error on a narrow screen. We revised the error, startup explanation and replay event names. Both observations predate those edits.
+
+| Browser measurement | Median, ms | P95, ms | Maximum, ms |
+|---|---:|---:|---:|
+| Click to acknowledgement | 13.6 | 16.0 | 17.6 |
+| Click to matching display update | 45.1 | 47.0 | 47.6 |
+
+The [100 automated interactions](../hu/timing.json) measure local response. They cannot establish comprehension. We still need another first-time participant and retests of both changes.
+
+### P4. Does a fixed retry reduce the need for help?
+
+We verified the [direct-contact](../zhang/workstation-1216.md) and [contact-pad](../zhang/pad/README.md) pilots separately. Each used one shirt and three seeds, 17, 23 and 41. We matched 9,844 starting vertices within each pair and varied policy order across blocks. We checked the injection order and recomputed the endpoint screen from 25 samples over two simulated seconds. Each row below retains all three scheduled trials, including requests for help.
+
+| Contact | Condition | Retry | Help | Finished | Screen pass | Wall s | Sim s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Direct | Normal | Off | 0 | 3 | 0 | 44.77 | 25.50 |
+| Direct | Normal | Fixed | 0 | 3 | 0 | 45.33 | 25.50 |
+| Direct | Release | Off | 3 | 0 | 0 | 16.39 | 6.18 |
+| Direct | Release | Fixed | 0 | 3 | 0 | 50.00 | 28.73 |
+| Pads | Normal | Off | 0 | 3 | 3 | 48.72 | 25.52 |
+| Pads | Normal | Fixed | 0 | 3 | 3 | 52.05 | 25.52 |
+| Pads | Release | Off | 3 | 0 | 0 | 19.52 | 10.18 |
+| Pads | Release | Fixed | 0 | 3 | 3 | 55.14 | 28.87 |
+
+Wall and simulation times are row medians in seconds. Wall time includes resetting and capture. Simulation time begins after settling. The scripts stopped when they requested help. No participant completed those trials. The screen checks candidate landmarks, motion and stage order. It cannot exclude every wrinkle or hidden intersection.
+
+#### The cost of continuing
+
+For each early-release pair, we subtracted the time with recovery off from the time with a fixed retry. The [median paired differences](p4-pilots.json) were +33.75 s for direct contact and +35.84 s for pads. The two processes took 526.10 and 586.40 wall seconds in total. They incurred no metered GPU charge. Local hardware, energy and human effort remain unpriced.
+
+With direct contact, even the three retry scripts that finished failed the screen. With pads, all three passed. The largest sleeve error among the nine passing pad runs was about 0.07777 shirt widths against a limit of 0.08. Material properties and motion paths also changed, so we cannot isolate the effect of the pads.
+
+All six regrasp checks left local hold unconfirmed. We have no independent final grades or same-run stopping proofs. The [two automated calculations](../hu/handoff-1216/README.md) agreed on all 24 screens. The autonomous success rate remains unavailable. No pilot contributes to the [180 planned formal trials](t17-formal-gap.json).
 
 ## 6 Agentic development reflection
 
-Codex inspected the prior contracts and proposed a Python control loop with isolated scoring and a recording adapter. The first harness made common behavior easy to exercise. It also exposed a blind spot. Successful command logging after a send did not tell us what happened if write access disappeared just before that send.
+We used OpenAI Codex to turn scenarios into executable checks, implement the controller and adapter, and build scripts for comparing event logs and meshes. For each question we specified what an external observer should be able to verify. We then compared the proposed code with request records, device feedback and stored outcomes. Three changes show how review altered the design.
 
-The next test waited for a durable recovery acceptance and enabled SQLite's actual query-only mode. The original [failure trace](p1-before.json) contains a recovery followed by a halt. The expected dispatch count was zero. We added a durable preparation step and moved the final freshness and authority checks after that write. The [retest](p1-after.json) shows a halt without a recovery, while the accepted attempt remains charged. A separate test terminates the controller process immediately after acceptance and reopens the journal twice. Both openings show the same interruption record and no repeated movement.
+#### A passing authorization test missed a storage failure
 
-The harness itself needed review. A budget test initially expected 0.35 seconds of residual motion. The simulation had also advanced by 0.10 seconds before termination, with that update still awaiting delivery. The test now accounts for both intervals. A coarse monotonic timer also hid scheduler jitter. Repeating the experiment with both participants on the same high-resolution clock exposed the delay. We then tested a separate scoring process under delay, child failure and pause. The exit times and startup penalty informed our final choice.
+Ma’s first test checked that a recovery was accepted and debited once. It missed a second question. Could the system still record a dispatch at the moment of sending? We changed SQLite to read-only between those steps and counted outgoing orders at the software sink. One order escaped. Adding a second write and checking permission again prevented that send. We then killed a [controller subprocess](../../../../tests/a3_core/test_integrity.py) and reopened the journal twice. It retained one interruption record and sent no replacement motion.
 
-A third failure came from the test itself. After the controller stopped a queued command correctly, a test still expected a stage mismatch caused by the original unintended movement. We separated queue cancellation from an intentionally incorrect resume observation in a local review copy.
+#### An old expected result depended on a defect
 
-The checks cover software behavior and recorded data. They cannot assess a first-time user's interpretation, verify an SDK's stopping behavior or supply missing ground truth. Personal contributions, independent reviews and the team's classroom feedback remain to be confirmed before submission.
+In [Zhang’s device tests](../zhang/defense.md), a pause once let a queued movement change the active stage. After the controller began cancelling the command before polling, the old test waited for a mismatch that could no longer occur. We split the test into a zero-dispatch assertion and a deliberate wrong-stage observation during resume. The latter must leave the task paused without control authority. This preserves both checks without reintroducing motion.
+
+#### A browser test blamed replay for an independent stop
+
+[Hu’s initial browser check](../hu/report.md) treated any new adapter message as proof that replay had issued a command. A controller-only run reproduced the extra stop after a heartbeat expired. The revised test separately observes browser traffic, new motion and the controller’s own stop. This distinction lets the controller continue protecting the device during replay.
+
+| Development stage | AI contribution | Check on the output |
+|---|---|---|
+| Prototyping | Proposed task and adapter fixtures | Compare event order with actual browser requests and [stored results](joint-rc.json). |
+| Implementation | Drafted control logic and fault cases | Check both [dispatch counts](p1.json) and timing after a deliberately delayed response. |
+| Experiments | Generated mesh checks and result tables | Recompute from [raw packages](workstation.json), retain failures and compare per-trial identifiers. |
+
+#### What the test harness still misses
+
+A fake clock makes interruption order reproducible. A shared high-resolution clock exposed scheduling delays that deterministic tests missed. Raw-data recomputation also caught the distinction between a script finishing and a garment meeting a quality threshold. We now reject mixed trial hashes and keep AI diagnostics out of the personal review column. These checks cannot establish a reader’s independence, resolve hidden cloth contact, or determine whether a user needs less supervision. Those claims need separate observations.

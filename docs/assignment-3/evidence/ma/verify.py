@@ -1,12 +1,13 @@
 """Cross-check public evidence and explore seeded control sequences without the simulator."""
 import csv
+import hashlib
 import json
 import random
 import re
 import sys
 from collections import Counter
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -206,6 +207,146 @@ def joined_evidence():
             "timing_cases": sum(r["completed"] for r in timing), "unscored_local_trials": 12}
 
 
+def provisional_evidence():
+    """Recompute page 8 without turning machine judgments into personal reviews."""
+    folder = HERE.parent / "hu" / "handoff-1216"
+    with (folder / "review.csv").open(encoding="utf-8-sig", newline="") as stream:
+        header, *raw = csv.reader(stream)
+    with (folder / "p3-comparison.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    ids = {f"W{i:03d}" for i in range(1, 53)}
+    check(len(header) == 5 and len(rows) == len(raw) == 52 and {r[0] for r in raw} == ids
+          and {r["window"] for r in rows} == ids and len({r["trial_alias"] for r in rows}) == 15,
+          "masked window or trial count")
+    original = {r[0]: r[1] for r in raw}
+    check(all(r[-1].startswith("Codex AI ") for r in raw) and all(
+        row["primary"] == original[row["window"]] and row["frames"] == "1-8"
+        and row["missing"] == "UNKNOWN" for row in rows), "masked labels or source")
+    planned = [r for r in rows if r["provisional_phase"] == "legal_release"]
+    check(len(planned) == 7 and all(r["geometry"] == r["observable"] == "EXCLUDED" for r in planned),
+          "planned release counted as a slip")
+    active = [r for r in rows if r["provisional_phase"] != "legal_release"]
+    check(Counter((r["primary"], r["geometry"], r["observable"]) for r in active) == {
+        ("持有", "HELD", "UNKNOWN"): 27, ("未持有", "HELD", "BLOCK"): 11,
+        ("不确定", "HELD", "UNKNOWN"): 7}, "provisional P3 comparison")
+    ui = read("../hu/timing.json")
+    check(ui["source"] == "synthetic" and ui["evaluation_eligible"] is False
+          and len(ui["rows"]) == ui["n"] == 100, "UI timing scope")
+    for field in ("ack_ms", "visible_ms"):
+        samples = sorted(row[ui["columns"].index(field)] for row in ui["rows"])
+        check({str(p): samples[p-1] for p in (50, 95, 100)} == ui["stats"][field],
+              "UI timing nearest ranks " + field)
+    return dict(p3_windows=len(active), planned_releases=len(planned), interactions=ui["n"])
+
+
+def candidate():
+    from a3.core.pilot_report import report
+
+    regression = read("regression-rc.json")
+    joint = read("joint-rc.json")
+    http = read("contract-rc.json")
+    for run in (joint, http):
+        check(run["source"] == "synthetic" and run["evaluation_eligible"] is False, "RC scope")
+    check(http["simulator_block"] == "UNSUPPORTED_EVIDENCE", "unexpected online access")
+    check([(r["case"], r["state"], r["stop"], len(r["motions"])) for r in http["runs"]] == [
+        ("A", "COMPLETED", "CONFIRMED", 3), ("B", "COMPLETED", "CONFIRMED", 4),
+        ("C", "FAILED", "UNCONFIRMED", 0)], "RC HTTP outcomes")
+    for key in ("task_id", "trial_id", "request_id"):
+        check(len({r[key] for r in http["runs"] if r[key]}) == 3, "HTTP identity " + key)
+    prev = read("joint-v2.json")
+    check(joint["transport"] == prev["transport"] and joint["timing"] == prev["timing"],
+          "RC stop or timing outcomes")
+    keys = ("case", "state", "stop", "reason", "adapter", "result", "attempts", "attempts_left")
+    check(len(joint["cases"]) == 4 and all(
+        a[k] == b[k] for a, b in zip(joint["cases"], prev["cases"]) for k in keys
+    ), "RC browser state")
+
+    clip = read("software-cd.json")
+    check(clip["file"] == "Group3_A3_Software_CD.mp4" and clip["revision"] == regression["revision"]
+          and clip["source"] == joint["source"] and clip["evaluation_eligible"] is False
+          and hashlib.sha256((HERE / clip["file"]).read_bytes()).hexdigest() == clip["sha256"],
+          "software video or version changed")
+    check(clip["freeze_s"] == [3.12, 8.12] and clip["duration_s"] == 46.72
+          and clip["fps"] == 25 and len(clip["runs"]) == 2, "software recording scope")
+    offsets = [row["offset_s"] for row in clip["timeline"]]
+    check(offsets == sorted(set(offsets)) and offsets[0] == 0 and offsets[-1] < clip["duration_s"],
+          "video timeline")
+    # Manual pacing changes the number of proof renewals. Compare effects, not poll counts.
+    for run, baseline in zip(clip["runs"], joint["cases"][2:]):
+        audit = run["audit"]
+        check(all(audit[k] == baseline[k] for k in (*keys, "sent", "finished")),
+              "recorded case diverges from browser regression")
+    check(not clip["runs"][0]["audit"]["sent"] and
+          clip["runs"][1]["audit"]["sent"].count("ADJUST") == 2, "recorded dispatches")
+
+    kit = read("classroom-check.json")
+    check(kit["revision"] == clip["revision"] and kit["servers_closed"] is True
+          and kit["source"] == "synthetic" and kit["evaluation_eligible"] is False
+          and kit["slides"] == 9 and len(kit["web"]) == 2, "classroom scope")
+    check(all(a[k] == b["audit"][k] for a, b in zip(kit["web"], clip["runs"])
+              for k in (*keys, "sent", "finished")), "classroom outcomes")
+    movies = kit["offline_sequential"]
+    check(len(movies) == 3 and {v["name"]: v["seconds"] for v in movies} ==
+          {"03-A3-ABC.mp4": 19.2, "03-A3-P4-IPC.mp4": 24, clip["file"]: clip["duration_s"]}
+          and all(v["ended"] and not v["error"] and not v["dropped"] for v in movies),
+          "individual offline playback")
+
+    raw = read("workstation.json")
+    stops = raw["stop_lab"]
+    check(sum(row["members"] for row in raw["bundles"].values()) == 985, "workstation inventory")
+    check(stops["mode"] == "isolated_stop_lab" and stops["online_allowed"] is False
+          and stops["confirmed_motion_stops"] == 8 and stops["channels"] == 68
+          and stops["clock_probes"] == 108 and stops["feedback_messages"] == 59
+          and stops["max_error_ms"] == .0935, "stop experiment")
+    pilots = read("p4-pilots.json")
+    check(report() == pilots and pilots["formal_trials"] == 0, "pilot report or eligibility changed")
+    for model, delta in (("direct", 33.75), ("pad", 35.84)):
+        batch = pilots["models"][model]
+        release = batch["paired_fixed_minus_none"]["left_release"]
+        check(batch["matching_ai_diagnostics"] == 12 and batch["reviews_received"] == 0
+              and batch["autonomous_rate"] is None and batch["human_wait_s"] is None,
+              "pilot diagnostic versus personal review")
+        check(release["n"] == 3 and release["help_rate_delta"] == -1
+              and round(release["median_paired_wall_delta_s"], 2) == delta, "paired cost " + model)
+    return dict(revision=regression["revision"], stop_checks=stops["confirmed_motion_stops"],
+                pilot_rows=sum(len(b["trials"]) for b in pilots["models"].values()),
+                formal_trials=pilots["formal_trials"], recording=clip["file"])
+
+
+def word_content(markdown, word, document, ns):
+    base = "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system"
+    links = ElementTree.fromstring(word.read("word/_rels/document.xml.rels"))
+    targets = {node.get("Id"): node.get("Target") for node in links if node.get("TargetMode") == "External"}
+    revision = {url.split("/blob/")[1].split("/")[0] for url in targets.values() if "/blob/" in url}
+    check(len(revision) == 1 and re.fullmatch("[a-f0-9]{40}", next(iter(revision))), "Word link revision")
+    prefix = base + "/blob/" + revision.pop() + "/"
+    expected, actual = [], []
+    for url in re.findall(r"(?<!!)\[[^\]]+\]\(([^)]+)\)", markdown):
+        if not url.startswith("https://"):
+            url = prefix + quote((HERE / url).resolve().relative_to(ROOT).as_posix())
+        expected.append(url)
+    rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    for node in document.findall(".//w:hyperlink", ns):
+        actual.append(targets[node.get(rid)])
+    check(expected == actual and set(actual) == set(targets.values()), "Word evidence links")
+
+    # Compare every visible heading, paragraph and table cell with the source.
+    text = []
+    for line in markdown.splitlines():
+        if not line or line.startswith(("![", "```", "Group 3, Assignment 3.")):
+            continue
+        if line.startswith("|") and re.fullmatch(r"[ |:\-]+", line):
+            continue
+        line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
+        text.append(line.lstrip("# ").replace("|", " "))
+    visible = []
+    for p in document.findall(".//w:p", ns):
+        visible.append("".join((n.text or "") if n.tag.endswith("}t") else " " if n.tag.endswith("}br")
+                               else "" for n in p.iter()))
+    check(" ".join(text).split() == " ".join(visible).split(), "Word text differs from report.md")
+    return len(actual)
+
+
 def documents():
     import runpy
     import zipfile
@@ -217,10 +358,11 @@ def documents():
                 continue
             check((HERE / unquote(ref.split("#")[0])).exists(), "missing local link "+ref)
             count += 1
-    for name in ("sequence", "logical", "deployment"):
+    for name in ("sequence", "logical", "deployment", "technology"):
         root = ElementTree.parse(HERE / (name+".svg")).getroot()
         check(root.get("viewBox"), "missing figure viewBox")
-    summary = (HERE/"report.md").read_text(encoding="utf-8").split("## 1 Summary")[1].split("## 2")[0]
+    markdown = (HERE/"report.md").read_text(encoding="utf-8")
+    summary = markdown.split("## 1 Summary")[1].split("## 2")[0]
     renderer = runpy.run_path(str(HERE/"brief.py"))
     check(renderer["build"]().encode("utf-8") == (HERE/"Group3_A3_Ma_Review.html").read_bytes(),
           "regenerate the offline brief after evidence changes")
@@ -229,19 +371,22 @@ def documents():
         document = ElementTree.fromstring(word.read("word/document.xml"))
         ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
         tables, figures = len(document.findall(".//w:tbl", ns)), len(document.findall(".//w:drawing", ns))
-        check(tables == 10 and figures == 3, "incomplete integration draft")
+        check(tables == 10 and figures == 4, "incomplete integration draft")
+        links = word_content(markdown, word, document, ns)
         body = " ".join(document.itertext())
         check(" ".join(summary.split()) in " ".join(body.split()), "Word and Markdown summaries diverged")
-        regression = read("regression.json")
+        regression = read("regression-rc.json")
         counts = set(regression["core_tests_passed"].values())
         check(len(counts) == 1 and len(regression["core_tests_passed"]) == 3, "core regression")
-        for value in (f"{counts.pop()} tests", f"{regression['full_suite_windows_python39']} tests",
-                      f"{read('p4-diagnostic.json')['release_wall_median_gap_s']:.2f} s"):
+        for value in (f"{counts.pop()} core tests", f"{regression['full_suite_windows_python39']} tests",
+                      "+33.75 s", "+35.84 s", "0.0935 ms"):
             check(value in body, "outdated Word evidence " + value)
     return dict(local_links=count, summary_words=len(summary.split()), offline_brief="matches",
-                draft_tables=tables, draft_figures=figures)
+                draft_tables=tables, draft_figures=figures, word_links=links)
 
 
 if __name__ == "__main__":
     evidence()
-    print(json.dumps({"exploration": explore(), "joined": joined_evidence(), "documents": documents()}, indent=2))
+    print(json.dumps({"exploration": explore(), "joined": joined_evidence(),
+                      "candidate": candidate(), "provisional": provisional_evidence(),
+                      "documents": documents()}, indent=2))
