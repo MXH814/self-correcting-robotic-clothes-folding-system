@@ -33,6 +33,8 @@ def choose(delta, valid, method):
 def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
     import imageio.v2 as imageio
     import numpy as np
+    from landmarks import landmarks, reference
+    from a3.adapter.rest import TIPS, SIDES, measured
     from pxr import UsdGeom, Vt
     from isaacsim.core.utils.types import ArticulationAction
 
@@ -91,6 +93,8 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
             if b["seed"] == seed:
                 b["snapshot_sha256"] = digest(path)
     script = Path(__file__)
+    schedule["landmarks_sha256"] = digest(script.with_name("landmarks.py"))
+    schedule["window"] = dict(samples=25, stride_physics_steps=5, rest_steps=8, max_wait_steps=240)
     schedule.update(frozen=True, profile_sha256=digest(out/"profile.json"), controller_sha256=digest(script),
                     detector_sha256=digest(script), protocol_sha256=digest(ROOT/"docs/assignment-3/validation.md"))
     validate_plan(schedule)
@@ -125,6 +129,8 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
         print("PICK_DISTANCES", distances, flush=True)
         if not np.isfinite(settled).all() or max(distances) > .04:
             raise RuntimeError("GARMENT_OUTSIDE_PICK_REGION")
+        quality = reference(settled)
+        save(folder/"reference.json", quality)
         t0 = sim()
         baseline = arms[0].get_joint_positions()[list(arms[0].hand_dof_indices)]
         events = []
@@ -217,6 +223,8 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                     action("grasp_hem", hands, "close", "close")
             action("release_hem", hands, "open", "open")
             settle(100)
+            action("clear_hem", robot.dense_move_both_ik, np.array([-.42,.94,.45]), orientations[0],
+                   np.array([.42,.94,.45]), orientations[1])
             return "SCRIPT_END"
 
         try:
@@ -229,12 +237,40 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
                           not any(e.get("action")=="inject" for e in events))
         # Passive recording only, including on help/abort. No motion after a refusal.
         advance(60)
-        history = []
-        for j in range(9):
+        names = [list(a.dof_names) for a in arms]
+        links = [[a._articulation_view.body_names.index(n) for n in TIPS] for a in arms]
+        speed_rows, history, samples = [], [], []
+        stable = 0
+        # Passive rest of the simulated arms, in physics time. This does not
+        # establish the timed IPC HALT contract, which is tested separately.
+        for _ in range(240):
+            advance(1)
+            reading = dict(sim_s=sim(), step=int(world.current_time_step_index))
+            for side, arm, ids in zip(SIDES, arms, links):
+                phys = arm._articulation_view._physics_view
+                reading[side] = dict(q_rad_s=phys.get_dof_velocities().ravel().tolist(),
+                                     tips_m=phys.get_link_transforms().reshape(-1,7)[ids,:3].tolist())
+            reading["wall_s"] = clock()
+            if speed_rows:
+                speed = measured(speed_rows[-1], reading, names)
+                good = all(abs(v) <= (.005 if k.endswith("_opening") else .01) for k,v in speed.items())
+                stable = stable+1 if good else 0
+            speed_rows.append(reading)
+            if stable >= 8:
+                break
+        save(folder/"passive.json", speed_rows)
+        quality["rest_sim_s"] = sim() if stable >= 8 else None
+        for j in range(25):
             if j:
-                advance(13)
+                advance(2)
             frame("end_%02d"%j)
             history.append(vertices())
+            samples.append(dict(sim_s=sim(),positions_m=landmarks(history[-1])))
+        stages = [label for action_id,label in (("release_0","left"),("release_1","right"),("release_hem","hem"))
+                  if any(e.get("action")==action_id and "end" in e for e in events)]
+        quality.update(completed_stages=stages, samples=samples)
+        quality["physical_anomaly"] = bool(not np.isfinite(history).all() or np.max(np.abs(history)) > 5)
+        save(folder/"quality-input.json", quality)
         points = np.array(history)
         np.save(folder/"endpoint.npy", points)
         record.update(active_sim_s=sim()-t0,wall_s=clock()-start,
