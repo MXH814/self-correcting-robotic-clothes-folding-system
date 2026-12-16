@@ -70,6 +70,8 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads
 
     def restore(data):
         world.stop()
+        if pads is not None:
+            pads.park()
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(data["points"]))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(data["velocity"]))
         errors = dict(points=float(np.abs(np.asarray(mesh.GetPointsAttr().Get())-data["points"]).max()),
@@ -130,9 +132,6 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads
         path = out/("seed-%d.npz" % block["seed"])
         if digest(path) != block["snapshot_sha256"]:
             raise RuntimeError("CHANGED_SNAPSHOT")
-        if use_pads:
-            for side in range(2):
-                pads.command(side, "open")
         with np.load(path) as data:
             errors = restore(data)
         print("RESTORE", block["block_id"], method, errors, flush=True)

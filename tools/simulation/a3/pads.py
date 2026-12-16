@@ -50,6 +50,13 @@ class Pads:
 
             solver.compute_inverse_kinematics = solve
 
+    def park(self):
+        """Reset kinematic poses only with the world stopped, before the next drop."""
+        from pxr import Gf
+        for side, pad in enumerate(self.pads):
+            self.command(side, "open")
+            pad.Set(Gf.Vec3d(-1+2*side, 0., 1.))
+
     def follow(self):
         from pxr import Gf
         for arm, offset, pad in zip(self.arms, self.offsets, self.pads):
