@@ -2,6 +2,8 @@
 
 [运行](run.md) · [正式约定 v1](../../interfaces.md) · [可执行样例](handoff-B.json) · [边界测试](../../../../tests/a3_core/test_boundaries.py)
 
+**12/16 更新**　联调先读[当前三条路径](integration.md)与[合同复测](contract-rc.json)。仿真配置的 `mode` 和 `adapter.mode` 必须同时为 `isolated_simulation`，执行端仍须通过能力与证据检查。05 包的 `isolated_stop_lab` 只验证固定动作与停止，不能把它的指纹填入在线配置。任务间配置调整和历史回放删除的权限见[正式接口约定](../../interfaces.md)，目前只在软件核心调用。
+
 **历史交接稿**　以下记录合并前的实现提案。合并后按[正式约定](../../interfaces.md)与[联调检查表](../../integration-checklist.md)复核，现有早期样例保留原貌。新样例中的 `intent` 和 `receipt` 发生在分配任务之前，`accepted` 开始带任务号。`messages` 只截取 17 条关键消息，省略心跳和重复采样。先核一条成功接续和一条拒绝，再联调完整 A–F。旧 `starter.py` 继续用来理解字段，缺少证据的示例不能直接当作动作许可。
 
 [12 月 14 日联调](integration.md)使用隔离源码。旧 B 样例保留初版字段和预算。新版网页读当前能力和任务剩余次数。

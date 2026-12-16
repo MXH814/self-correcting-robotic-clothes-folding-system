@@ -4,6 +4,46 @@
 
 请保留完整 Git 导出目录并从仓库根目录执行命令。只复制 `a3/` 和测试目录会缺少 [候选检查依赖](../../../../research_tools/recovery_gate.py)。编号 `run-01` 是例子，再跑一次换成新编号。软件替身无需浏览器、NVIDIA 驱动、Isaac 或外部服务。运行目录 `runs/` 已由 Git 忽略。命令只写本地测试产物。
 
+## 0　候选版本与快速复核
+
+[固定代码 bbdeb47](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/bbdeb4780e59739958c218f51440e5df82dbb9ab) 包含三端和最新计算工具。报告、图源与复测结果在当前目录，版本对应关系见[记录](regression-rc.json)。完整仓库可直接运行。若使用 Git 导出，Windows 上建议 ZIP，避免部分 tar 解码器丢失中文路径。测试时在空目录核过 761 个受版本控制的文件。默认使用本机合成设备，不需要登录外部服务。
+
+```powershell
+python -S -m a3.run
+python -S docs/assignment-3/evidence/ma/check_contract.py
+python -S -m a3.core.pilot_report --check docs/assignment-3/evidence/ma/p4-pilots.json
+python -S -m unittest discover -s tests/a3_core -q
+```
+
+前两条分别验证 A–F 脚本与本地 HTTP 网关 A、B、C。C 缺证据，预期 FAILED / UNCONFIRMED 且零派发。末行出现 UNSUPPORTED_EVIDENCE 表明在线探针仍锁定，程序正常退出。第三条用已核对的仓库清单和收据复算，不读取原始网格。后续数据变化必须先重新核对原件。
+
+### 从公开原包复验
+
+在[工作站 Release](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)下载 `04-ma-p4-raw.zip`、`05-ma-ipc-stop.zip`、`07-ma-pad-raw.zip`，按原名放入 `runs/input`。本工具使用完整的 07。Python 3.9.13、NumPy 2.0.2 已验证。无需 Isaac SDK。脚本先验证整包哈希与成员清单，再在临时目录展开并从速度、排程和网格复算。
+
+```powershell
+python -m a3.core.workstation runs/input --check docs/assignment-3/evidence/ma/workstation.json
+```
+
+### 独立评判到达后
+
+胡用 02、06 包内的空白 review.csv 分别保留个人判读、原始证据指纹和理由。每批 12 条，未知为 NOT_ASSESSED。收到一批可只传对应参数，两批齐后运行下列命令。命令只创建新文件。输出不包含评判人姓名或自由文本，原件在仓库外由成员保管。声明是否事先看过条件，并由本人核实身份。每批报告的质量与原始运行、自动预检分开，不能以新增评分补签停稳。
+
+```powershell
+python -S -m a3.core.pilot_report --direct runs/input/direct.csv --pad runs/input/pad.csv --out runs/ratings-01.json
+```
+
+### 网页现场演示
+
+现场网络或服务不可用时，可离线播放 [C、D 录屏](Group3_A3_Software_CD.mp4)。视频全长 46.72 秒，无声，带中文字幕。画面来自候选版的两个独立软件任务。3.12 至 8.12 秒定格展示收到回执但尚未停稳的界面，13.72 秒切到 D，26.96 秒展示归还被拒，43.96 秒展示只读回放。计时请用[原始操作与审计摘要](software-cd.json)，视频时长不能用来衡量设备性能。Isaac 独立实录见[工作站交付](../zhang/workstation-1216.md)。
+
+```powershell
+python -m a3.run --serve --with-adapter --case C --db runs/show-01/C.sqlite3
+python -m a3.run --serve --with-adapter --case D --db runs/show-01/D.sqlite3
+```
+
+逐条运行。仅在演示机打开终端输出的 HOUSEHOLD 会话，投屏时隐藏终端及完整地址。每次勾选准备并启动。C 观察接管锁定和超时，结束后 Ctrl+C 停服。D 启动后立即暂停，请求协助、接管、调整、归还。首次归还因超出工作区失败，再接管并调整归还，打开任务回放。若错过暂停，新建任务重试。D 的首次归还拒绝已触发时，重启服务并换用新数据库再演示。演示机另开新目录，避免混用历史记录。可用 Edge 与 Python Playwright 执行 `python docs/assignment-3/evidence/ma/check_web.py --out runs/show-01/web.json` 自动走 A–D。人工彩排另记。
+
 ## 1　快速验收
 
 ```powershell
@@ -80,7 +120,7 @@ python -m a3.core.policy_latency --assets $assets --weights $weights --centroids
 
 最后一条仅取历史 A 左右袖各 7 帧经冻结编码器生成的特征，重用这些向量计时。验算 292 次评分路径、164 次滑窗预热、128 次非预热决策和 6 次故障。图龄由软件替身设置，不复用旧观测作为新动作许可。先核对帧号、质心和模型指纹，再比较时间。
 
-## 5　接入两位组员后再运行
+## 5　软件与仿真入口区别
 
 ```powershell
 python -m a3.run --serve --source synthetic --case B --db runs/run-01/web.sqlite3
@@ -88,7 +128,7 @@ python -m a3.run --serve --with-adapter --case B --db runs/run-01/joint.sqlite3
 python -m a3.run --serve --source simulation --config runs/run-01/isolated.json --db runs/run-01/sim.sqlite3
 ```
 
-第一条装配胡的 `a3.gateway.serve` 和本地替身。第二条经张的合成执行端再到本地替身，按现有端口只允许一次固定重抓。见[三方复测与前置条件](integration.md)。第三条需要张的 `a3.adapter.create_adapter`、胡的网关、冻结配置和与审查记录一致的距离法质心。默认仅绑定 `127.0.0.1:8030`。未接入时预期分别报 `MISSING_GATEWAY`、`MISSING_ADAPTER`。未公布部署地址或试用账号。这里的 `--case` 在服务模式只设置设备侧条件，交互由用户发起。A–F 完整脚本只在离线命令运行。仿真不接受脚本场景参数，不自动降级。
+第一条装配胡的 `a3.gateway.serve` 和本地替身。第二条经张的合成执行端再到本地替身，按现有端口只允许一次固定重抓。见[三方复测与前置条件](integration.md)。第三条需要张的 `a3.adapter.create_adapter`、胡的网关、冻结配置和与审查记录一致的距离法质心。默认仅绑定 `127.0.0.1:8030`。当前两个软件入口可用。第三条是接入模板，尚无正式仿真配置，禁止使用独立试验的指纹解锁。未公布部署地址或试用账号。这里的 `--case` 在服务模式只设置设备侧条件，交互由用户发起。A–F 完整脚本只在离线命令运行。仿真不接受脚本场景参数，不自动降级。
 
 ## 6　完整回归和资料生成
 
@@ -98,11 +138,17 @@ python -m unittest discover -s tests -p 'test_*.py'
 python docs/assignment-3/evidence/ma/figures.py
 ```
 
-`tmp/pr29-review-deps` 是本机旧测试所用的临时依赖目录。若依赖已经安装，可直接执行第二条。完整回归还需 A2 图像和模型测试环境。核心套件没有这些要求。导出图形使用标准库，原地按图源更新三份 SVG。
+`tmp/pr29-review-deps` 是本机旧测试所用的临时依赖目录。若依赖已经安装，可直接执行第二条。完整回归还需 A2 图像和模型测试环境。核心套件没有这些要求。导出图形使用标准库，原地按图源更新四份 SVG。
 
-以下两条只使用 Python 标准库。第一条按 60 组固定种子推进 10,800 次，检查撤权、时效、计次和未授权派发。它同时核对证据分母、时延分位数、配对分歧和文档链接。第二条将原始计数、分歧、时间线和三张图嵌入组内只读网页，可离线打开。如果输入证据不变，按 UTF-8 与 LF 重新生成的 HTML 应与本目录的 `Group3_A3_Ma_Review.html` 完全一致。
+以下两条只使用 Python 标准库。第一条按 60 组固定种子推进 10,800 次，检查撤权、时效、计次和未授权派发。它同时核对证据分母、时延分位数、配对分歧和文档链接。第二条将原始计数、分歧、时间线和四张图嵌入组内只读网页，可离线打开。如果输入证据不变，按 UTF-8 与 LF 重新生成的 HTML 应与本目录的 `Group3_A3_Ma_Review.html` 完全一致。
 
 ```powershell
 python docs/assignment-3/evidence/ma/verify.py
 python docs/assignment-3/evidence/ma/brief.py --out runs/run-01/brief.html
+```
+
+需要重新生成英文 Word 时，在含报告源文件的仓库版本安装 `python-docx`、Python Playwright 并使用本机 Edge。指定包含被引用材料的完整 Git 提交号，输出到新路径。生成器把四幅 SVG 渲染成图，保留正文和表格可编辑。提交前用 WPS 检查分页、字体和链接。
+
+```powershell
+python docs/assignment-3/evidence/ma/build_report.py --revision (git rev-parse HEAD) --out runs/run-01/report.docx
 ```

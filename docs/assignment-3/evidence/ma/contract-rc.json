@@ -1,0 +1,298 @@
+{
+  "schema_version": "folding-a3/1",
+  "profile_version": "shirt-1",
+  "adapter_version": "zhang-gate/2",
+  "source": "synthetic",
+  "clock": "FakeClock",
+  "evaluation_eligible": false,
+  "simulator_probe": "isaac-probe/1",
+  "simulator_block": "UNSUPPORTED_EVIDENCE",
+  "runs": [
+    {
+      "task_id": "4663af2e604249269e48210f159c150b",
+      "trial_id": "8efdf36654a645b7bd05f21ff78a5e04",
+      "device_session": "5326ef0dfee84a84ad18b7fb49fa737b",
+      "motions": [
+        {
+          "operation": "NORMAL",
+          "stage": "LEFT",
+          "observation_id": "obs-4",
+          "authorization_id": "6a19c555beab423ea55f6a420b7f5e5e",
+          "generation": 1,
+          "decision_id": "1a383e9f0bf848ca9ed4e2bd3e21cb7a",
+          "command_id": "746a8e689f1145f6bfe1b112c2f26243",
+          "capture_s": 100.5,
+          "dispatch_s": 100.6,
+          "finish_sim_s": 0.6
+        },
+        {
+          "operation": "NORMAL",
+          "stage": "RIGHT",
+          "observation_id": "obs-7",
+          "authorization_id": "a3d968a1f6734effbbd79ff968f77074",
+          "generation": 1,
+          "decision_id": "a6c7582020614a339c44c116f5ebec71",
+          "command_id": "73b4c5cfa34042d3b15dd86fd2e84802",
+          "capture_s": 100.9,
+          "dispatch_s": 101.0,
+          "finish_sim_s": 1.1
+        },
+        {
+          "operation": "NORMAL",
+          "stage": "FINISH",
+          "observation_id": "obs-10",
+          "authorization_id": "b9dc553af43945628b0edfc2baa043a9",
+          "generation": 1,
+          "decision_id": "926aa9cfd04140c1800d2770e77ea71f",
+          "command_id": "61bd05695e9f426bb7538cccbf0662ac",
+          "capture_s": 101.2,
+          "dispatch_s": 101.3,
+          "finish_sim_s": 1.6
+        }
+      ],
+      "last_stop": {
+        "stop_request_id": "d8658e4ebff24f1894ba7f5167561d56",
+        "command_id": "31f240883e4a4441bdbe42636104fc20",
+        "generation": 2,
+        "accepted_s": 101.9,
+        "ack_s": 101.95,
+        "negative_checks": 8,
+        "confirmed_s": 102.0,
+        "samples": [
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 101.9
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 101.92
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 101.94000000000001
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 101.96000000000001
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 101.98
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.0
+          }
+        ],
+        "last_command_id": "61bd05695e9f426bb7538cccbf0662ac",
+        "barrier_installed": true,
+        "queue_empty": true,
+        "segment_active": false
+      },
+      "case": "A",
+      "request_id": "6934b7e3bddd45ab8c2cd1985f80c1f2",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "result": {
+        "outcome": "COMPLETED",
+        "terminal_reason": "DR03_AND_REST",
+        "local_recovery": null,
+        "help_requested": false,
+        "manual": false,
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "autonomous_success": null
+      },
+      "clock_domain": "fixture",
+      "units": {
+        "joint": "rad/s",
+        "gripper": "m/s"
+      },
+      "capabilities_sha256": "f7081a1497caee44f4e0ee6e9a9210a4a0e79e455c31d35dcfed485dc46c0bec"
+    },
+    {
+      "task_id": "f0cbb21310f74f9cb1c750f9991e7d14",
+      "trial_id": "27bbb73c5f6a4be4907820d73dcf0a3b",
+      "device_session": "f4b508c45f8d4df1b12e760305457619",
+      "motions": [
+        {
+          "operation": "RECOVERY",
+          "stage": "LEFT",
+          "observation_id": "obs-3",
+          "authorization_id": "d452134de7374d70b312465da4863c3b",
+          "generation": 2,
+          "decision_id": "2c6d0475c14a49bca37cb722b0a5c2e7",
+          "command_id": "7025789d85cf440fa501977b1dcd04f5",
+          "capture_s": 100.45,
+          "dispatch_s": 100.55,
+          "finish_sim_s": 0.5
+        },
+        {
+          "operation": "NORMAL",
+          "stage": "LEFT",
+          "observation_id": "obs-9",
+          "authorization_id": "01cbf08600614ce69b1d3aea087dac70",
+          "generation": 2,
+          "decision_id": "5d0ca338aed94d51a50163d2e9895c9d",
+          "command_id": "700cc71c091e4b8bb4c9c8cffcb40f35",
+          "capture_s": 101.15,
+          "dispatch_s": 101.25,
+          "finish_sim_s": 1.3
+        },
+        {
+          "operation": "NORMAL",
+          "stage": "RIGHT",
+          "observation_id": "obs-12",
+          "authorization_id": "8820113929374c03bd546079c8433ec7",
+          "generation": 2,
+          "decision_id": "a9177959edd942f18805f14d718c6c1d",
+          "command_id": "aecec0e424e94322b52c6a133c6c3ae6",
+          "capture_s": 101.55,
+          "dispatch_s": 101.65,
+          "finish_sim_s": 1.8
+        },
+        {
+          "operation": "NORMAL",
+          "stage": "FINISH",
+          "observation_id": "obs-15",
+          "authorization_id": "d463ab20480e4740bb882041dc101ad2",
+          "generation": 2,
+          "decision_id": "d59f46fd21c54cdd8fab287e41da500e",
+          "command_id": "a778588ebfab4765b5d3d78543731de2",
+          "capture_s": 101.85,
+          "dispatch_s": 101.95,
+          "finish_sim_s": 2.3
+        }
+      ],
+      "last_stop": {
+        "stop_request_id": "4333cd1214ad4021a621c76dee6c1fa8",
+        "command_id": "4a9c8d1f760e470bbb3ff0495ff936cb",
+        "generation": 3,
+        "accepted_s": 102.55,
+        "ack_s": 102.6,
+        "negative_checks": 8,
+        "confirmed_s": 102.65,
+        "samples": [
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.55
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.57
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.59
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.61
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.63
+          },
+          {
+            "velocities": {
+              "gripper": 0.001,
+              "joint": 0.002
+            },
+            "wall_s": 102.64999999999999
+          }
+        ],
+        "last_command_id": "a778588ebfab4765b5d3d78543731de2",
+        "barrier_installed": true,
+        "queue_empty": true,
+        "segment_active": false
+      },
+      "case": "B",
+      "request_id": "a3aef64704e64d74bc567bb6bb50fb30",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "result": {
+        "outcome": "COMPLETED",
+        "terminal_reason": "DR03_AND_REST",
+        "local_recovery": "HELD",
+        "help_requested": false,
+        "manual": false,
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "autonomous_success": null
+      },
+      "clock_domain": "fixture",
+      "units": {
+        "joint": "rad/s",
+        "gripper": "m/s"
+      },
+      "capabilities_sha256": "f7081a1497caee44f4e0ee6e9a9210a4a0e79e455c31d35dcfed485dc46c0bec"
+    },
+    {
+      "task_id": "f7e4e18078d740fb9705c250841bcd4e",
+      "trial_id": "d1e91f6e837945bd9d9410b87102e711",
+      "device_session": "1c94f6eb776442cda309572fa39356a5",
+      "motions": [],
+      "last_stop": {
+        "stop_request_id": "4e6f39342c184ffbbaf580c5a47eb8c1",
+        "command_id": "82ed3c0f74b3437197827b077a2bfd41",
+        "generation": 2,
+        "accepted_s": 100.3,
+        "ack_s": 100.35,
+        "timeout_s": 101.35
+      },
+      "case": "C",
+      "request_id": "33db746ecda4447a8e0090d25016165f",
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "result": {
+        "outcome": "FAILED",
+        "terminal_reason": "REST_TIMEOUT",
+        "local_recovery": null,
+        "help_requested": true,
+        "manual": false,
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "autonomous_success": false
+      },
+      "clock_domain": "fixture",
+      "units": {
+        "joint": "rad/s",
+        "gripper": "m/s"
+      },
+      "capabilities_sha256": "f7081a1497caee44f4e0ee6e9a9210a4a0e79e455c31d35dcfed485dc46c0bec"
+    }
+  ]
+}

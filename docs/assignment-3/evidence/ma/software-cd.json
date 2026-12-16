@@ -1,0 +1,313 @@
+{
+  "revision": "bbdeb4780e59739958c218f51440e5df82dbb9ab",
+  "file": "Group3_A3_Software_CD.mp4",
+  "sha256": "368a340fd059d2f9e7c72d1b0cea96631d2e250fc63ccd0b742c772bd01c0080",
+  "source": "synthetic",
+  "evaluation_eligible": false,
+  "browser": "149.0.4022.98",
+  "capture": "Separate recordings of cases C and D in Edge. No robot or Isaac execution. The added hold in C is for explanation only. Use the original ledgers for timing.",
+  "fps": 25,
+  "duration_s": 46.72,
+  "freeze_s": [
+    3.12,
+    8.12
+  ],
+  "timeline": [
+    {
+      "offset_s": 0,
+      "label": "C   软件原型",
+      "caption": "启动折叠任务，观察右侧的停止状态。"
+    },
+    {
+      "offset_s": 3.12,
+      "label": "C   画面定格",
+      "caption": "已收到停止回执。缺少连续低速样本，仍不能接管。"
+    },
+    {
+      "offset_s": 8.4,
+      "label": "C   软件原型",
+      "caption": "停稳确认超时，系统结束任务。本次没有派发运动。"
+    },
+    {
+      "offset_s": 13.72,
+      "label": "D   软件原型",
+      "caption": "新任务启动后暂停，切换到人工协助流程。"
+    },
+    {
+      "offset_s": 16.92,
+      "label": "D   软件原型",
+      "caption": "暂停后已确认停稳。现在可以请求协助。"
+    },
+    {
+      "offset_s": 19.6,
+      "label": "D   软件原型",
+      "caption": "请求协助后，控制权仍为空。用户需要主动接管。"
+    },
+    {
+      "offset_s": 22.2,
+      "label": "D   首次接管",
+      "caption": "取得调整权限。归还控制时，系统会重新检查衣物。"
+    },
+    {
+      "offset_s": 26.96,
+      "label": "D   归还被拒",
+      "caption": "衣物仍超出工作区。上次调整权限已撤销，必须重新接管。"
+    },
+    {
+      "offset_s": 31.32,
+      "label": "D   重新接管",
+      "caption": "再次接管、调整衣物，然后归还控制。"
+    },
+    {
+      "offset_s": 36.0,
+      "label": "D   复检通过",
+      "caption": "系统恢复自动折叠，保留本次任务的人工介入记录。"
+    },
+    {
+      "offset_s": 38.04,
+      "label": "D   本次结果",
+      "caption": "流程完成，人工参与为“是”，整件质量仍未评估。"
+    },
+    {
+      "offset_s": 43.96,
+      "label": "D   只读回放",
+      "caption": "按同一任务号核对事件，回放不会重新发送动作。"
+    }
+  ],
+  "runs": [
+    {
+      "steps_elapsed_s": [
+        [
+          "ready",
+          0.602,
+          [
+            "READY",
+            "CONFIRMED",
+            "NONE",
+            null
+          ]
+        ],
+        [
+          "receipt",
+          3.713,
+          [
+            "WAITING_ASSISTANCE",
+            "STOPPING",
+            "NONE",
+            "MODEL_OR_CALIBRATION_UNAVAILABLE"
+          ]
+        ],
+        [
+          "locked",
+          4.743,
+          [
+            "FAILED",
+            "UNCONFIRMED",
+            "NONE",
+            "REST_TIMEOUT"
+          ]
+        ],
+        [
+          "summary",
+          7.846,
+          [
+            "FAILED",
+            "UNCONFIRMED",
+            "NONE",
+            "REST_TIMEOUT"
+          ]
+        ]
+      ],
+      "audit": {
+        "case": "C",
+        "state": "FAILED",
+        "stop": "UNCONFIRMED",
+        "reason": "REST_TIMEOUT",
+        "adapter": "zhang-gate/2",
+        "events": 7,
+        "halt_reasons": [
+          "MODEL_OR_CALIBRATION_UNAVAILABLE"
+        ],
+        "attempts": 0,
+        "attempts_left": 1,
+        "sent": [],
+        "finished": 0,
+        "cancelled_before_dispatch": 0,
+        "result": {
+          "autonomous_success": false,
+          "help_requested": true,
+          "local_recovery": null,
+          "manual": false,
+          "outcome": "FAILED",
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "terminal_reason": "REST_TIMEOUT"
+        }
+      }
+    },
+    {
+      "steps_elapsed_s": [
+        [
+          "ready",
+          0.699,
+          [
+            "READY",
+            "CONFIRMED",
+            "NONE",
+            null
+          ]
+        ],
+        [
+          "pause",
+          4.373,
+          [
+            "PAUSED",
+            "CONFIRMED",
+            "NONE",
+            "USER_PAUSE"
+          ]
+        ],
+        [
+          "help",
+          6.876,
+          [
+            "WAITING_ASSISTANCE",
+            "CONFIRMED",
+            "NONE",
+            "USER_HELP"
+          ]
+        ],
+        [
+          "take1",
+          9.41,
+          [
+            "ASSISTING",
+            "CONFIRMED",
+            "MANUAL",
+            null
+          ]
+        ],
+        [
+          "adjust1",
+          12.223,
+          [
+            "ASSISTING",
+            "NOT_REQUESTED",
+            "MANUAL",
+            null
+          ]
+        ],
+        [
+          "reject",
+          14.227,
+          [
+            "WAITING_ASSISTANCE",
+            "CONFIRMED",
+            "NONE",
+            "INSIDE_WORKSPACE_REQUIRED"
+          ]
+        ],
+        [
+          "take2",
+          18.632,
+          [
+            "ASSISTING",
+            "CONFIRMED",
+            "MANUAL",
+            null
+          ]
+        ],
+        [
+          "adjust2",
+          21.471,
+          [
+            "ASSISTING",
+            "NOT_REQUESTED",
+            "MANUAL",
+            null
+          ]
+        ],
+        [
+          "resume",
+          23.458,
+          [
+            "RUNNING",
+            "CONFIRMED",
+            "AUTO",
+            null
+          ]
+        ],
+        [
+          "end",
+          25.267,
+          [
+            "COMPLETED",
+            "CONFIRMED",
+            "NONE",
+            "DR03_AND_REST"
+          ]
+        ],
+        [
+          "summary",
+          27.586,
+          [
+            "COMPLETED",
+            "CONFIRMED",
+            "NONE",
+            "DR03_AND_REST"
+          ]
+        ],
+        [
+          "replay",
+          31.323,
+          [
+            "COMPLETED",
+            "CONFIRMED",
+            "NONE",
+            "DR03_AND_REST"
+          ]
+        ]
+      ],
+      "audit": {
+        "case": "D",
+        "state": "COMPLETED",
+        "stop": "CONFIRMED",
+        "reason": "DR03_AND_REST",
+        "adapter": "zhang-gate/2",
+        "events": 123,
+        "halt_reasons": [
+          "USER_PAUSE",
+          "USER_HELP",
+          "RENEW_MANUAL_PROOF",
+          "RENEW_MANUAL_PROOF",
+          "RETURN",
+          "RENEW_MANUAL_PROOF",
+          "RENEW_MANUAL_PROOF",
+          "RETURN",
+          "VERIFY_COMPLETION"
+        ],
+        "attempts": 0,
+        "attempts_left": 1,
+        "sent": [
+          "NORMAL",
+          "ADJUST",
+          "ADJUST",
+          "NORMAL",
+          "NORMAL"
+        ],
+        "finished": 5,
+        "cancelled_before_dispatch": 0,
+        "result": {
+          "autonomous_success": false,
+          "help_requested": true,
+          "local_recovery": null,
+          "manual": true,
+          "outcome": "COMPLETED",
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "terminal_reason": "DR03_AND_REST"
+        }
+      }
+    }
+  ]
+}

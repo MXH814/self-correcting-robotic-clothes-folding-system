@@ -1,0 +1,21 @@
+{
+  "revision": "bbdeb4780e59739958c218f51440e5df82dbb9ab",
+  "source": "git archive --format=zip",
+  "tracked_files": 761,
+  "core_tests_passed": {
+    "3.9.13": 120,
+    "3.12.14": 120,
+    "3.13.2": 120
+  },
+  "full_suite_windows_python39": 389,
+  "offline_package_tests": 1,
+  "workspace": "Clean ZIP export. All tracked names and extracted bytes compared with the archive. Full suite uses the local legacy dependencies.",
+  "checks": {
+    "software_cases": "ABCDEF",
+    "http": "contract-rc.json",
+    "browser": "joint-rc.json",
+    "ipc_and_raw_meshes": "workstation.json",
+    "independent_screen_crosscheck": "p4-pilots.json"
+  },
+  "scope": "The 120 core tests are included in the 389. Browser and clock challenges use software devices. Raw Isaac evidence was replayed offline. No new user, equipment or classroom trials."
+}
