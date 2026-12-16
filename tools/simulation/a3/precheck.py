@@ -3,10 +3,15 @@ import argparse
 from pathlib import Path
 import runpy
 
-from .verify_paired import digest, verify
+from .verify_paired import digest, matches, verify
 from .verify_rest import check, load
 
 CALCULATOR = Path(__file__).resolve().parents[3] / "docs/assignment-3/evidence/hu/review.py"
+
+
+METRICS = {("rows", "precheck", "w0_m")} | {
+    ("rows", "precheck", "worst", key) for key in ("mean", "peak", "sleeve", "step", "span")
+}
 
 
 def screen(path, evidence):
@@ -41,5 +46,5 @@ if __name__ == "__main__":
             json.dump(summary, stream, indent=2, allow_nan=False)
             stream.write("\n")
     else:
-        check(load(args.compare) == summary, "precheck mismatch")
+        check(matches(summary, load(args.compare), METRICS), "precheck mismatch")
     print(summary["model"], summary["passed"], "/", summary["total"], "candidate checks passed.")

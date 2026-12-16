@@ -75,14 +75,30 @@ python -S -m tools.simulation.a3.verify_ipc runs/ipc-01 --out runs/ipc-01-result
 python -m tools.simulation.a3.verify_paired runs/paired-01 --out runs/paired-01-results
 ```
 
-普通电脑可解压组内原始包，在下方将 `$raw` 设为解压目录。IPC 核验仅需标准库，P4 另需 NumPy。新跑会产生不同 ID、时钟和哈希，只有原始包可以和已公布清单逐字对照。
+普通电脑可将 04、05、07 原始包分别解压到同一目录的 `04`、`05`、`07` 子目录，把 `$raw` 设为该目录。IPC 核验仅需标准库，P4 另需 NumPy。新采集会产生不同的编号、时钟和哈希，请使用上面的 `--out` 保存新结果。
 
 ```powershell
 $e = "docs/assignment-3/evidence/zhang"
-python -S -m tools.simulation.a3.verify_ipc "$raw/ipc01" --manifest "$e/ipc.json"
-python -m tools.simulation.a3.verify_paired "$raw/p4-full03" --compare $e
-python -S -m a3.core.study --study pilot --plan "$e/p4-plan.json" --runs "$e/p4-runs.json" --out runs/p4-no-reviews.json
-python -m tools.simulation.a3.brief --evidence $e --batch "$raw/p4-full03" --ffmpeg $env:FFMPEG --font $env:CJK_FONT --out runs/brief-01
+python -S -m tools.simulation.a3.verify_ipc "$raw/05/ipc01" --manifest "$e/ipc.json"
+python -m tools.simulation.a3.verify_paired "$raw/04/p4-full03" --compare $e
+python -m tools.simulation.a3.precheck "$raw/04/p4-full03" --compare "$e/p4-precheck.json"
+python -m tools.simulation.a3.verify_paired "$raw/07/p4-pad02" --compare "$e/pad"
+python -m tools.simulation.a3.precheck "$raw/07/p4-pad02" --compare "$e/pad/p4-precheck.json"
 ```
 
-第三条命令只使用仓库内清单，请先建立 runs 目录。收到独立复核后另加 `--reviews` 并使用新文件名。视频导出需要 Pillow、FFmpeg 和中文字体。
+### 复算规则与结果
+
+Windows 下分别使用 Python 3.9.13 搭配 NumPy 2.0.2、Python 3.13.2 搭配 NumPy 2.3.0 运行上述命令。两套环境均与已发布清单一致。04 和 07 各保留 12 次，其中各有 3 次求助。候选地标预检分别通过 0/12 和 9/12。05 的启动 1 次、运动中 8 次均通过核验。这里只复算原始记录，不计为新试次。
+
+- 仅对重新计算的有限浮点数允许绝对误差不超过 `1e-12`，相对容差为零。适用字段为地标坐标、宽度、袖端位置、抬升最高点、末段跨度和最大间隔、预检的 `w0_m` 与五项 `worst` 指标。比较时保持数据类型、文件哈希、编号、原始读数、阶段、判定和原因完全一致。AI02 计算器及阈值保持原样。
+- 采集和复核均按日志顺序读取已结束的释放动作，核对实际时间和仿真时间。完成试次须依次释放左袖、右袖、下摆，各一次。求助中止可以只完成前几个阶段或未释放，保留实际记录。
+- 首次生成 IPC 清单时，逐条核对动作与冻结能力的来源、设备会话、协议版本、配置版本和时钟域。授权号必须有效且全批唯一，`sample_s` 必须精确等于上一次确认窗口的末样本时间。提供 `--manifest` 时另核对已发布清单和原始文件哈希。
+
+### 汇总与视频导出
+
+汇总只使用仓库内清单，请先建立 runs 目录。收到独立复核后另加 `--reviews` 并使用新文件名。视频导出需要 Pillow、FFmpeg 和中文字体。
+
+```powershell
+python -S -m a3.core.study --study pilot --plan "$e/p4-plan.json" --runs "$e/p4-runs.json" --out runs/p4-no-reviews.json
+python -m tools.simulation.a3.brief --evidence $e --batch "$raw/04/p4-full03" --ffmpeg $env:FFMPEG --font $env:CJK_FONT --out runs/brief-01
+```

@@ -10,7 +10,36 @@ from a3.core.detectors import identity
 from a3.core.study import join, validate_plan
 from .landmarks import landmarks, reference
 from .pads import MATERIAL, MODEL, PICK
+from .paired import check_sequence, RELEASES
 from .verify_rest import check, load
+
+
+# Absolute tolerance for finite recomputed measurements only. A list index
+# does not change the field path. Recorded data and decisions stay exact.
+ABS_TOL = 1e-12
+REFERENCE_FIELDS = {("shoulder_m",), ("hem_m",), ("initial_m",), ("targets_m",)}
+PAD_FRAMES = ("lifted", "hold")
+PAD_FINISH = ("transfer_0", "clear_0", "transfer_1", "clear_1", "turn")
+CHECK_FIELDS = {("rows", k) for k in ("lifted_max_z_m", "span_s", "max_gap_s")} | {
+    ("rows", "cuffs_m", frame) for frame in PAD_FRAMES + PAD_FINISH + ("relifted",)
+}
+
+
+def matches(actual, expected, computed=(), path=()):
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(actual, dict):
+        return actual.keys() == expected.keys() and all(
+            matches(v, expected[k], computed, path + (k,)) for k, v in actual.items())
+    if isinstance(actual, list):
+        return len(actual) == len(expected) and all(
+            matches(a, b, computed, path) for a, b in zip(actual, expected))
+    if isinstance(actual, float):
+        if not (isfinite(actual) and isfinite(expected)):
+            return False
+        if path in computed:
+            return abs(actual - expected) <= ABS_TOL
+    return actual == expected
 
 
 def digest(path):
@@ -24,17 +53,15 @@ def verify_quality(folder, trial, names):
     x = np.load(folder/"endpoint.npy", allow_pickle=False)
     check(x.shape == (25,9844,3) and np.isfinite(x).all(), "terminal mesh")
     ref = reference(np.load(folder/"settled.npy",allow_pickle=False))
-    check(all(q[k] == v for k,v in ref.items() if k != "patches") and
-          q["patches"] == [list(p) for p in ref["patches"]], "landmark identity")
-    check(q["physical_anomaly"] == trial["physical_anomaly"], "physical anomaly")
-    actual = [label for action,label in (("release_0","left"),("release_1","right"),("release_hem","hem"))
-              if any(e.get("action")==action and "end" in e for e in trial["events"])]
+    ref["patches"] = [list(p) for p in ref["patches"]]
+    check(matches({k: q.get(k) for k in ref}, ref, REFERENCE_FIELDS), "landmark identity")
+    check(q["physical_anomaly"] is trial["physical_anomaly"], "physical anomaly")
+    actual = check_sequence(trial["events"], ref["required_stages"], trial["outcome"])
     check(actual == q["completed_stages"], "stages")
-    check(trial["outcome"]!="COMPLETED" or actual==q["required_stages"], "incomplete script")
     check(len(q["samples"]) == len(frames) == 25, "terminal count")
     for j,(f,sample) in enumerate(zip(frames,q["samples"])):
         check(f["valid"] and f["frame"] == "end_%02d"%j and sample["sim_s"] == f["sim_s"], "camera")
-        check(sample["positions_m"] == landmarks(x[j]), "material coordinates")
+        check(matches(sample["positions_m"], landmarks(x[j]), {()}), "material coordinates")
     times = [f["sim_s"] for f in frames]
     check(times[-1]-times[0] >= 2 and all(0 < b-a <= .1 for a,b in zip(times,times[1:])), "cadence")
     trace = load(folder/"passive.json")
@@ -49,12 +76,15 @@ def verify_quality(folder, trial, names):
                 samples=len(times), span_s=times[-1]-times[0], max_gap_s=max(b-a for a,b in zip(times,times[1:])))
 
 
-def verify_pads(actions):
+def verify_pads(actions, *, completed=False):
     expected = {"close": [(0, "close")], "inject": [(0, "open")], "reclose": [(0, "close")],
                 "release_0": [(0, "open")], "close_right": [(1, "close")], "release_1": [(1, "open")],
                 "grasp_hem": [(0, "close"), (1, "close")], "release_hem": [(0, "open"), (1, "open")]}
     held = set()
+    releases = iter(RELEASES)
     for action in actions:
+        if action["action"] in RELEASES:
+            check(action["action"] == next(releases, None), "pad release order")
         rows = action.get("pads", [])
         check([(r["side"], r["command"]) for r in rows] == expected.get(action["action"], []), "pad command")
         for row in rows:
@@ -67,6 +97,8 @@ def verify_pads(actions):
             else:
                 held.remove(side)
     check(not held, "unreleased pad")
+    if completed:
+        check(next(releases, None) is None, "missing pad release")
 
 
 def verify(path):
@@ -97,6 +129,8 @@ def verify(path):
         check(folder.name == r["trial_id"] and r["plan_sha256"] == identity(plan), "binding")
         check(digest(path/("seed-%d.npz"%r["seed"])) == r["snapshot_sha256"], "snapshot")
         check(max(r["initial_max_abs"].values()) <= 1e-6, "reset")
+        check({"settled.npy", "endpoint.npy", "quality-input.json", "passive.json", "lifted.npy"}
+              <= r["files"].keys(), "missing file digest")
         for name,value in r["files"].items():
             check(Path(name).name==name and digest(folder/name)==value, "file digest")
         raw = np.load(folder/"settled.npy", allow_pickle=False)
@@ -121,12 +155,11 @@ def verify(path):
                   frames["preflight"]["open_delta_rad"] < .2, "single regrasp")
         report = verify_quality(folder,r,names)
         if batch == "paired-pad":
-            verify_pads(actions)
-            required = ["lifted", "hold"]
-            if r["outcome"] == "COMPLETED":
-                required += ["transfer_0", "clear_0", "transfer_1", "clear_1", "turn"]
+            completed = r["outcome"] == "COMPLETED"
+            verify_pads(actions, completed=completed)
+            required = PAD_FRAMES + PAD_FINISH if completed else PAD_FRAMES
             if "verify" in frames:
-                required.append("relifted")
+                required += ("relifted",)
             report["cuffs_m"] = {}
             for key in required:
                 check(key+".npy" in r["files"], "missing pad mesh")
@@ -163,5 +196,6 @@ if __name__ == "__main__":
         if args.out:
             (args.out/name).write_text(json.dumps(data,allow_nan=False,indent=2)+"\n",encoding="utf8")
         if args.compare:
-            check(load(args.compare/name)==data,name)
+            fields = CHECK_FIELDS if key == "checks" else ()
+            check(matches(data, load(args.compare/name), fields), name)
     print("Verified",len(results["runs"]),"pilot runs. Independent review pending.")

@@ -8,9 +8,53 @@ from time import perf_counter as clock
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT))
-from a3.core.detectors import identity
+if not __package__:  # Isaac loads this file as a top-level module.
+    sys.path.insert(0, str(ROOT))
+from a3.core.detectors import identity, number
 from a3.core.study import validate_plan
+
+
+RELEASES = {"release_0": "left", "release_1": "right", "release_hem": "hem"}
+
+
+def completed_stages(events):
+    """Preserve log order and multiplicity, including in failed trials."""
+    return [RELEASES[e["action"]] for e in events
+            if e.get("action") in RELEASES and "end" in e and "end_sim_s" in e]
+
+
+def check_sequence(events, required, outcome):
+    """Both clocks must advance in log order. Help may leave a valid prefix."""
+    wall = sim = 0
+    finished = False
+    for event in events:
+        action = "action" in event
+        if action == ("frame" in event):
+            raise ValueError("invalid event")
+        if not action and event["frame"].startswith("end_"):
+            finished = True
+        if action and finished:
+            raise ValueError("action after endpoint")
+        if action and event["action"].startswith("release_") and event["action"] not in RELEASES:
+            raise ValueError("unknown release")
+        start = event.get("start" if action else "at")
+        sim_start = event.get("sim_s")
+        if not (number(start) and number(sim_start) and wall <= start and sim <= sim_start):
+            raise ValueError("event order")
+        wall, sim = start, sim_start
+        if action:
+            if outcome == "FAILED" and "end" not in event and "end_sim_s" not in event:
+                finished = True
+                continue
+            wall, sim = event.get("end"), event.get("end_sim_s")
+            if not (number(wall) and number(sim) and start < wall and sim_start < sim):
+                raise ValueError("action interval")
+    stages = completed_stages(events)
+    if stages != required[:len(stages)]:
+        raise ValueError("release order")
+    if outcome == "COMPLETED" and stages != required:
+        raise ValueError("incomplete script")
+    return stages
 
 
 def save(path, value):
@@ -310,8 +354,11 @@ def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads
             frame("end_%02d"%j)
             history.append(vertices())
             samples.append(dict(sim_s=sim(),positions_m=landmarks(history[-1])))
-        stages = [label for action_id,label in (("release_0","left"),("release_1","right"),("release_hem","hem"))
-                  if any(e.get("action")==action_id and "end" in e for e in events)]
+        try:
+            stages = check_sequence(events, quality["required_stages"], record["outcome"])
+        except ValueError as exc:
+            stages = completed_stages(events)
+            record.update(outcome="FAILED", reason=str(exc), method_failure=True)
         quality.update(completed_stages=stages, samples=samples)
         quality["physical_anomaly"] = bool(not np.isfinite(history).all() or np.max(np.abs(history)) > 5)
         save(folder/"quality-input.json", quality)

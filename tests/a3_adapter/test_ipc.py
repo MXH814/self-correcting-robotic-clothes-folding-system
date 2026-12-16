@@ -9,6 +9,7 @@ from a3.adapter.rest import StopPort
 from a3.core.assembly import capability_id
 from a3.core.guards import capabilities_error, Profile
 from tools.simulation.a3.paired import choose
+from tools.simulation.a3.verify_ipc import check_action
 
 
 class CrossProcess(unittest.TestCase):
@@ -79,6 +80,32 @@ class CrossProcess(unittest.TestCase):
         other = deepcopy(caps)
         other["channels"].popitem()
         self.assertNotEqual(capability_id(caps),capability_id(other))
+
+    def test_offline_step_must_match_frozen_device_and_previous_window(self):
+        stamp = self.port.window[-1]["wall_s"]
+        action = dict(self.msg, received=stamp+.01, dispatch=stamp+.02)
+        caps = self.port.capabilities()
+        check_action(action, caps, stamp, set())
+        for field, value in (("device_session", "foreign"), ("source", "synthetic"),
+                             ("profile_version", "other"), ("schema_version", "other"),
+                             ("clock_domain", "sim"), ("operation", "HALT"),
+                             ("authorization_id", ""), ("authorization_id", " "),
+                             ("sample_s", action["dispatch"]), ("sample_s", stamp-.001),
+                             ("received", stamp+1)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_action({**action, field: value}, caps, stamp, set())
+
+    def test_offline_authorization_cannot_be_reused_across_trials(self):
+        grants = set()
+        caps = self.port.capabilities()
+        first = dict(self.msg, received=self.msg["sample_s"]+.01)
+        check_action(first, caps, first["sample_s"], grants)
+        stamp = first["sample_s"]+1
+        second = dict(first, command_id="two", trial_id="t2", task_id="task2", control_generation=2,
+                      proof_id="next", sample_s=stamp, received=stamp+.01)
+        with self.assertRaisesRegex(ValueError, "reused authorization"):
+            check_action(second, caps, stamp, grants)
+        check_action(dict(second, authorization_id="grant2"), caps, stamp, grants)
 
     def test_clock_bounds_and_deadlines(self):
         good = [(1.,1.0005,1.001)]*12
