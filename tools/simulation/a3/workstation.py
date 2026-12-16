@@ -101,6 +101,10 @@ def run():
          target_source="garment_fault_probe.py scripted world m", pick_m=pick.tolist(),
          script_sha256=digest(here), hashes={str(p.as_posix()): digest(p) for p in
          [asset, Path("Env_Config/Robot/BimanualDex_Ur10e.py"), Path("Env_StandAlone/BaseEnv.py")]}))
+    if batch == "paired":
+        from paired import collect
+        collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan)
+        return
     if batch == "rest":
         from rest_scene import measure
         measure(env, robot, out)

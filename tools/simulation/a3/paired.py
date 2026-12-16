@@ -1,0 +1,240 @@
+"""Workstation-only P4 pilot. No production permission or quality label."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import random
+import sys
+from time import perf_counter as clock
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from a3.core.detectors import identity
+from a3.core.study import validate_plan
+
+
+def save(path, value):
+    with path.open("x", encoding="utf8") as f:
+        json.dump(value, f, allow_nan=False, indent=2)
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def choose(delta, valid, method):
+    if not valid:
+        return "MISSING"
+    if delta < .20:
+        return "REGRASP" if method == "fixed" else "HELP"
+    return "CONTINUE"
+
+
+def collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan):
+    import imageio.v2 as imageio
+    import numpy as np
+    from pxr import UsdGeom, Vt
+    from isaacsim.core.utils.types import ArticulationAction
+
+    arms = [robot.dexleft, robot.dexright]
+    world = env.world
+    sim = lambda: float(world.current_time)
+    original_step = world.step
+    # Do not pay for image rendering on every IK or settling step.
+    world.step = lambda render=True: original_step(render=False)
+
+    def advance(n):
+        for _ in range(n):
+            world.step()
+
+    mesh = UsdGeom.Mesh(cloth.garment_mesh.prim)
+    robot.set_both_hand_state("open", "open")
+    advance(100)
+    # The CPU readback backend exposes USD, not a live PhysX cloth setter.
+    # Freeze pre-drop inputs, then record the actual settled mesh independently.
+    home = np.array([a.get_joint_positions() for a in arms])
+    targets = np.array([a._articulation_view._physics_view.get_dof_position_targets().ravel() for a in arms])
+    world.stop()
+    authored = np.asarray(mesh.GetPointsAttr().Get()).copy()
+    if authored.shape != (9844, 3) or not np.isfinite(authored).all():
+        raise RuntimeError("INVALID_USD_INPUT")
+
+    def restore(data):
+        world.stop()
+        mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(data["points"]))
+        mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(data["velocity"]))
+        cloth.set_pose(pos=data["origin"], ori=zeros)
+        errors = dict(points=float(np.abs(np.asarray(mesh.GetPointsAttr().Get())-data["points"]).max()),
+                      velocity=float(np.abs(np.asarray(mesh.GetVelocitiesAttr().Get())-data["velocity"]).max()),
+                      origin=float(np.abs(cloth.garment_mesh.get_world_pose()[0]-data["origin"]).max()))
+        env.reset()
+        for i, arm in enumerate(arms):
+            arm.set_joint_positions(data["home"][i])
+            arm.set_joint_velocities(np.zeros_like(data["home"][i]))
+            arm.apply_action(ArticulationAction(joint_positions=data["targets"][i]))
+            q = arm.get_joint_positions()
+            target = arm._articulation_view._physics_view.get_dof_position_targets().ravel()
+            errors["q%d"%i] = float(np.abs(q-data["home"][i]).max())
+            errors["dq%d"%i] = float(np.abs(arm.get_joint_velocities()).max())
+            errors["target%d"%i] = float(np.abs(target-data["targets"][i]).max())
+        return errors
+
+    schedule = json.loads(plan.read_text(encoding="utf8"))
+    for seed in sorted({b["seed"] for b in schedule["blocks"]}):
+        path = out / ("seed-%d.npz" % seed)
+        offset = np.random.default_rng(seed).uniform(-.003,.003,size=2)
+        np.savez(path, points=authored, velocity=np.zeros_like(authored),
+                 origin=origin+np.r_[offset,0.], home=home, targets=targets)
+        for b in schedule["blocks"]:
+            if b["seed"] == seed:
+                b["snapshot_sha256"] = digest(path)
+    script = Path(__file__)
+    schedule.update(frozen=True, profile_sha256=digest(out/"profile.json"), controller_sha256=digest(script),
+                    detector_sha256=digest(script), protocol_sha256=digest(ROOT/"docs/assignment-3/validation.md"))
+    validate_plan(schedule)
+    save(out/"plan.json", schedule)
+    orientations = [np.array([.579, -.579, -.406, .406]), np.array([.406, -.406, -.579, .579])]
+    hands = robot.set_both_hand_state
+    pick = np.array([-.4600427, .6103945, .02])
+    lift = pick.copy()
+    lift[2] = .30
+    across = np.array([.160156, 1.0065818, .30])
+    mirror = np.array([-1, 1, 1])
+
+    def trial(block, method):
+        start = clock()
+        tid = uuid4().hex
+        folder = out/tid
+        folder.mkdir()
+        random.seed(block["seed"])
+        np.random.seed(block["seed"])
+        path = out/("seed-%d.npz" % block["seed"])
+        if digest(path) != block["snapshot_sha256"]:
+            raise RuntimeError("CHANGED_SNAPSHOT")
+        with np.load(path) as data:
+            errors = restore(data)
+        print("RESTORE", block["block_id"], method, errors, flush=True)
+        if max(errors.values()) > 1e-6:
+            raise RuntimeError("RESET_MISMATCH")
+        advance(120)
+        np.save(folder/"settled.npy", vertices())
+        t0 = sim()
+        baseline = arms[0].get_joint_positions()[list(arms[0].hand_dof_indices)]
+        events = []
+        record = dict(source="simulation", trial_id=tid, operator="Zhang Mingbo", method=method,
+                      plan_sha256=identity(schedule), mode="isolated_diagnostic", start_wall_s=start,
+                      reset_wall_s=clock()-start, initial_max_abs=errors, cost_usd=0., manual=False,
+                      attempts=0, help=False, method_failure=False, physical_anomaly=False,
+                      pre_injection_failure=False, local_recovery="NOT_APPLICABLE", action_started=False,
+                      stop_confirmed=False, quality="NOT_ASSESSED", events=events,
+                      **{k:block[k] for k in ("block_id", "seed", "garment", "condition", "snapshot_sha256")})
+
+        def frame(name):
+            for _ in range(3):
+                original_step(render=True)
+            image = cam.get_rgb_graph()
+            valid = image is not None and image.shape == (180,240,3) and np.std(image)>1
+            if valid:
+                imageio.imwrite(folder/(name+".png"), image)
+            q = arms[0].get_joint_positions()[list(arms[0].hand_dof_indices)]
+            delta = float(np.max(abs(q-baseline)))
+            events.append(dict(frame=name, at=clock(), sim_s=sim(), valid=bool(valid), open_delta_rad=delta))
+            return choose(delta, valid, method)
+
+        def action(name, func, *args):
+            entry = dict(action=name, start=clock(), sim_s=sim())
+            events.append(entry)
+            record["action_started"] = True
+            value = func(*args)
+            entry.update(end=clock(), end_sim_s=sim())
+            if value is not None and not value:
+                raise RuntimeError("IK_FAILED_"+name)
+
+        def move(i, name, target):
+            action(name, arms[i].dense_step_action, target, orientations[i])
+
+        def settle(n):
+            cloth.particle_material.set_gravity_scale(10.)
+            try:
+                advance(n)
+            finally:
+                cloth.particle_material.set_gravity_scale(1.)
+
+        def finish_sleeve(i):
+            move(i, "transfer_%d"%i, across if i==0 else across*mirror)
+            action("release_%d"%i, hands, *(("open","None") if i==0 else ("None","open")))
+            settle(200)
+            move(i, "clear_%d"%i, np.array([-.6 if i==0 else .6,.8,.5]))
+            frame("sleeve_%d"%i)
+
+        def fold():
+            move(0, "approach", pick)
+            action("close", hands, "close")
+            move(0, "lift", lift)
+            advance(24)
+            frame("before")
+            if block["condition"] == "left_release":
+                action("inject", hands, "open")
+            advance(24)
+            decision = frame("hold")
+            record["decision"] = decision
+            if decision == "REGRASP":
+                if frame("preflight") != "REGRASP":
+                    return "PREFLIGHT_REFUSED"
+                record["attempts"] = 1
+                record["local_recovery"] = "UNCONFIRMED"
+                move(0, "retreat", lift+np.array([0,-.15,.05]))
+                advance(45)
+                move(0, "retry", pick)
+                action("reclose", hands, "close")
+                move(0, "relift", lift)
+                advance(24)
+                if frame("verify") != "CONTINUE":
+                    return "OPEN_OR_MISSING"
+                # Continue the isolated controller to inspect the endpoint.
+                # Finger closure alone never establishes a successful recovery.
+            elif decision != "CONTINUE":
+                return decision
+            finish_sleeve(0)
+            move(1, "approach_right", pick*mirror)
+            action("close_right", hands, "None", "close")
+            move(1, "lift_right", lift*mirror)
+            finish_sleeve(1)
+            for name, x, y, z in (("hem",.177,.524,.0), ("lift_hem",.177,.524,.24),
+                                  ("turn",.160,1.107,.20)):
+                action(name, robot.dense_move_both_ik, np.array([-x,y,z]), orientations[0],
+                       np.array([x,y,z]), orientations[1])
+                if name == "hem":
+                    action("grasp_hem", hands, "close", "close")
+            action("release_hem", hands, "open", "open")
+            settle(100)
+            return "SCRIPT_END"
+
+        try:
+            reason = fold()
+            record.update(reason=reason, outcome="COMPLETED" if reason=="SCRIPT_END" else "TERMINATED",
+                          help=reason!="SCRIPT_END")
+        except RuntimeError as exc:
+            record.update(outcome="FAILED", reason=str(exc), method_failure=True,
+                          pre_injection_failure=block["condition"]=="left_release" and
+                          not any(e.get("action")=="inject" for e in events))
+        # Passive recording only, including on help/abort. No motion after a refusal.
+        advance(60)
+        history = []
+        for j in range(9):
+            if j:
+                advance(13)
+            frame("end_%02d"%j)
+            history.append(vertices())
+        points = np.array(history)
+        np.save(folder/"endpoint.npy", points)
+        record.update(active_sim_s=sim()-t0,wall_s=clock()-start,
+                      last_drift_m=float(np.linalg.norm(points[-1]-points[0],axis=1).max()),
+                      physical_anomaly=bool(not np.isfinite(points).all() or np.abs(points).max()>5),
+                      files={p.name:digest(p) for p in sorted(folder.iterdir())})
+        save(folder/"trial.json", record)
+        print("P4", block["block_id"], method, record["reason"], record["wall_s"], flush=True)
+
+    for block in schedule["blocks"]:
+        for method in block["order"]:
+            trial(block, method)

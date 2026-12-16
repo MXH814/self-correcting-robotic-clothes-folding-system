@@ -1,5 +1,5 @@
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Out,
-      [ValidateSet('probe','abc','pilot','cpu','combined','rest')][string]$Batch='probe')
+      [ValidateSet('probe','abc','pilot','cpu','combined','rest','paired','ipc')][string]$Batch='probe')
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path -LiteralPath $Root).Path
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
