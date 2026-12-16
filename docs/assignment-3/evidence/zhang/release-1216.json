@@ -1,0 +1,12 @@
+{
+  "url": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216",
+  "expected": "handoff-1216.json",
+  "downloads": {
+    "01_胡知鱼_P3独立盲判_52张.zip": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/01-hu-p3-blind-52.zip",
+    "02_胡知鱼_P4整件终态独立复核.zip": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/02-hu-p4-endpoints.zip",
+    "03_课堂离线备份/A3-ABC.mp4": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/03-A3-ABC.mp4",
+    "03_课堂离线备份/A3-P4-IPC.mp4": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/03-A3-P4-IPC.mp4",
+    "04_马祥珲_P4原始试次与汇总输入.zip": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/04-ma-p4-raw.zip",
+    "05_马祥珲_跨进程停车原始记录.zip": "https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/download/zhang-a3-workstation-20261216/05-ma-ipc-stop.zip"
+  }
+}

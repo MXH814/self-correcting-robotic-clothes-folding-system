@@ -6,7 +6,9 @@
 
 ## 12 月 16 日交接
 
-**[工作站实测、交接顺序与复现](workstation-1216.md)**　[跨进程停车记录](ipc.json)覆盖启动 1/1、运动中 8/8，最慢 858.701 ms。[P4 冻结计划](p4-plan.json)完成 6 对、12 次，见[汇总输入](p4-runs.json)及[复核](p4-checks.json)。9 次走完动作，3 次求助。候选地标预检 12 次均未达标，独立质量待评。网页到 Isaac 仍锁定。52 张盲判图与 12 份整件复核材料分别打包，待本人私下转交。
+**[整件复测及逐项核验](pad/README.md)**　新增独立的简化抓持批次 `166bd22`。按原八地标与阈值复算，[预检 9/12 通过](pad/p4-precheck.json)，[查看十二次终态](pad/endpoints.png)。正常 6/6、固定重抓 3/3 通过，另 3 次关闭恢复后求助。原灵巧手批次及两部视频保持原样。两轮均待独立复核。
+
+**[工作站实测、交接顺序与复现](workstation-1216.md)**　[跨进程停车记录](ipc.json)覆盖启动 1/1、运动中 8/8，最慢 858.701 ms。[P4 冻结计划](p4-plan.json)完成 6 对、12 次，见[汇总输入](p4-runs.json)及[复核](p4-checks.json)。9 次走完动作，3 次求助。候选地标预检 12 次均未达标，独立质量待评。网页到 Isaac 仍锁定。52 张盲判图、整件复核材料、原始记录及两部视频可从 [GitHub Release](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216) 下载。请先独立评判，后查看含分组信息的文件。
 
 ## 12 月 14 日交接清单
 
