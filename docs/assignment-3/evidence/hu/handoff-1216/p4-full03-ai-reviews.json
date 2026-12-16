@@ -1,0 +1,275 @@
+[
+  {
+    "trial_id": "0d444920ee064f1485fb3d3da724d27f",
+    "block_id": "P05",
+    "run_sha256": "c697ed60a74d2e31874302c717b4b8f089b9b4f27c45da241a7db5d8608b129c",
+    "evidence_sha256": "ee873df54a80e6a132d3f81a998217aa430a84567949a6dbfeb5f1120ddd1a7a",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.21998622,
+      "peak": 0.48851979,
+      "sleeve": 0.29906085,
+      "step": 0.00757896,
+      "span": 0.06044459
+    }
+  },
+  {
+    "trial_id": "16f4ec55a0f34d8780578a52730dabe1",
+    "block_id": "P01",
+    "run_sha256": "fc1f603a0ad608599548c625cefe23ddff126ee96a96790a7dbe0fb153b71fd6",
+    "evidence_sha256": "0337699e959d8ea228fe81136abb6aff26084b397813c4de22b3df9d7f46a88a",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.21072821,
+      "peak": 0.46388383,
+      "sleeve": 0.31100284,
+      "step": 0.00437606,
+      "span": 0.06241251
+    }
+  },
+  {
+    "trial_id": "1d4ecaa150af495b828b1a8f56421426",
+    "block_id": "P03",
+    "run_sha256": "3d9ffd1f1d7b831f7d922124d7255335324a1d13ce4569abf367cce40786ec9a",
+    "evidence_sha256": "201b7a6f99725227d75cbf0a9a517cdf7c4b14ef70fd18dbc1920642a752c4d5",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.23032316,
+      "peak": 0.45098083,
+      "sleeve": 0.30370642,
+      "step": 0.01016447,
+      "span": 0.09959863
+    }
+  },
+  {
+    "trial_id": "422df24d57304f6ebb6e3a11014cc408",
+    "block_id": "P04",
+    "run_sha256": "c5428c52d7f8b9d8fdf5bc6ac7cab990fad144f53a3b9b90a58ae59dd385e74d",
+    "evidence_sha256": "960531e3b5cbc154fc8d00a0dffcb6884f2ce24740c7c1e948a57d6c28d8a445",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span",
+      "order"
+    ],
+    "worst_w0": {
+      "mean": 1.01032314,
+      "peak": 1.97144663,
+      "sleeve": 1.97144663,
+      "step": 0.00311576,
+      "span": 0.0313132
+    }
+  },
+  {
+    "trial_id": "4d29f804eb2642deb1a7dbff95e8d5b9",
+    "block_id": "P02",
+    "run_sha256": "61823715a1b5bff1b9b7d7dd8052d37b99e6ec8bfe3ee802119cd05546967507",
+    "evidence_sha256": "3146039fe88a16ffb9d3ccce8cfc8ee43eebd40afcccebe0b8e321d512aa72d4",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span",
+      "order"
+    ],
+    "worst_w0": {
+      "mean": 1.0295289,
+      "peak": 2.0446941,
+      "sleeve": 2.0446941,
+      "step": 0.01012246,
+      "span": 0.05049868
+    }
+  },
+  {
+    "trial_id": "7b9a10b0a4bc4771b49889df33e6c8fb",
+    "block_id": "P04",
+    "run_sha256": "a5a9f3fa45fc6caf1fbadf40436542b908805d32933406922d0e471eb4ec7092",
+    "evidence_sha256": "e314fa34ed8abcc947910e693045a3dc3157087cb916fa50fc5e46126ee0e17e",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.22821358,
+      "peak": 0.55939903,
+      "sleeve": 0.55939903,
+      "step": 0.00491122,
+      "span": 0.0404106
+    }
+  },
+  {
+    "trial_id": "944dcfca85b54557be50cb088c81a8a4",
+    "block_id": "P03",
+    "run_sha256": "5747376fd517ecda775459aaf690c4628fe7c262ce36b60c0a6c7ff06251b4ab",
+    "evidence_sha256": "3eac1215ee778a960fefb9fb39a518d47c4d14b1ab7ea0a04721215de4872b22",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.19598508,
+      "peak": 0.40830891,
+      "sleeve": 0.27930988,
+      "step": 0.00335287,
+      "span": 0.04258068
+    }
+  },
+  {
+    "trial_id": "a4bd2aa2fd5148238d0c5f7ff078947f",
+    "block_id": "P06",
+    "run_sha256": "a8633905f4cbee2ee1f12fda70dda05a4e1b7aba3d2cb48630747a40a7e19bea",
+    "evidence_sha256": "31b564140505ccd14069564af7a7aaa2a0490da4838ca571854bc86102b018c2",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.23979113,
+      "peak": 0.45008446,
+      "sleeve": 0.35061269,
+      "step": 0.01624491,
+      "span": 0.11963053
+    }
+  },
+  {
+    "trial_id": "ad4045135a1a46ad8a3361045f819d43",
+    "block_id": "P02",
+    "run_sha256": "92e4a9536d56e44645068a0ecdd9f56e76e3a9a38a0c24dcac99708478e05b2c",
+    "evidence_sha256": "c6b7e93092659e5b22d862104df9a731df957154de2888357a503ef0525c1942",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.21607354,
+      "peak": 0.44794303,
+      "sleeve": 0.29675893,
+      "step": 0.00514106,
+      "span": 0.08128785
+    }
+  },
+  {
+    "trial_id": "c9793993de2f4cc0a478218f8c149e51",
+    "block_id": "P05",
+    "run_sha256": "79031bec72c400bdba81c6aac8971893287376b35616c36d62e617cc929cd5cc",
+    "evidence_sha256": "aac8a25c19317ef4de110e14d7962f9bd330cbec9d44eed92230679ede2e2c8b",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.26529327,
+      "peak": 0.51997082,
+      "sleeve": 0.2895623,
+      "step": 0.01200643,
+      "span": 0.12193104
+    }
+  },
+  {
+    "trial_id": "ca43f5c91c0349afb57598f36d641ef5",
+    "block_id": "P06",
+    "run_sha256": "31034ea7582362125fc8b279bd2350da19a9609dc877af2be9b02a0b5316e038",
+    "evidence_sha256": "9cc9b2aa28c3addab2356804a8d59caf81ea8246a0b7cc7cccc61cab724a332e",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span",
+      "order"
+    ],
+    "worst_w0": {
+      "mean": 1.02852509,
+      "peak": 2.05574768,
+      "sleeve": 2.05574768,
+      "step": 0.02204879,
+      "span": 0.13994215
+    }
+  },
+  {
+    "trial_id": "f711b0cbde834bbaa1b5f872af4741a0",
+    "block_id": "P01",
+    "run_sha256": "849141ec5fb750788381483ac6e330316fdbf8d57c2ad1b172bbb888eabffeb1",
+    "evidence_sha256": "e28e7bd50d3cab092d6cf2a1bfdd16596b13cb341bb664c8b1ea85517be09648",
+    "reviewer": "Codex-AI-diagnostic",
+    "independent_human_review": false,
+    "quality": "FAIL",
+    "reasons": [
+      "mean",
+      "peak",
+      "sleeve",
+      "step",
+      "span"
+    ],
+    "worst_w0": {
+      "mean": 0.2199823,
+      "peak": 0.47246837,
+      "sleeve": 0.30340204,
+      "step": 0.01190182,
+      "span": 0.07928286
+    }
+  }
+]

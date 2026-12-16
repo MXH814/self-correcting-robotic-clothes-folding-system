@@ -48,10 +48,10 @@
 - [x] H5 接入任务核心，验证重复请求、空查询和设备不支持调整时的按钮状态。[合并记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/38)
 - [x] H6 完成 [100 次自动交互计时](docs/assignment-3/evidence/hu/timing.json)，写好[首次使用走查方案](docs/assignment-3/evidence/hu/walkthrough.md)。
 - [x] H6 完成[九页幻灯初稿](docs/assignment-3/evidence/hu/Group3_A3_Demo.pptx)、讲稿和[报告分稿](docs/assignment-3/evidence/hu/report.md)。
-- [ ] **先做**　组织至少 2 名首次使用者独立操作，记录是否误接管、能否理解停稳与归还提示，改进后复测。
-- [ ] H6 收到张的图片后独立完成 P3 盲判，提交判断后再核对分歧。
-- [ ] H6 收到整件终态后独立评判 P4 质量，把试次编号与结果交马。
-- [ ] H6 合入实测数据与视频，核对幻灯、讲稿和演示顺序，标清实时运行与历史实录。
+- [ ] **先做**　用[匿名反馈表](docs/assignment-3/evidence/hu/feedback.html)组织至少 2 名首次使用者独立操作，记录是否误接管、能否理解停稳与归还提示，改进后复测。
+- [ ] H6 已收 52 张图。按[个人判读说明](docs/assignment-3/evidence/hu/walkthrough.md#独立判读)提交个人版，再请张用原表核对分歧。
+- [ ] H6 已收两批整件终态。[AI 辅助复算](docs/assignment-3/evidence/hu/handoff-1216/README.md)按试次列出，独立人工评判待交马。
+- [x] H6 更新九页幻灯和[讲稿及视频时间码](docs/assignment-3/evidence/hu/presentation.md)，本机离线试播两段实录。三人排练另记。
 
 ### 共同交接与截止时间
 
