@@ -26,7 +26,20 @@ FIELDS = {"request_id", "idempotency_key", "action", "payload", "task_id", "cont
 
 def project(packet):
     # Do not expose device identifiers, operator metadata, paths or measurement payloads.
-    events = [{k: event[k] for k in PUBLIC_EVENT if k in event} for event in packet["events"]]
+    events = []
+    for event in packet["events"]:
+        public = {k: event[k] for k in PUBLIC_EVENT if k in event}
+        details = event.get("details", {})
+        kind = event["event"]
+        if kind == "INTENT_ACCEPTED" and details.get("action") in (
+                "PAUSE", "ASK_HELP", "TAKE_CONTROL", "ADJUST", "TERMINATE", "CANCEL_START"):
+            public["action"] = details["action"]
+        elif kind in ("VALIDATION_STARTED", "VALIDATION_ACCEPTED", "VALIDATION_REJECTED"):
+            # The core records the rejection under action, the other two under origin.
+            action = details.get("action" if kind == "VALIDATION_REJECTED" else "origin")
+            if action in ("START", "RESUME", "RETURN"):
+                public["action"] = action
+        events.append(public)
     if "assets" in packet:
         packet = dict(packet, assets=[])
     return dict(packet, events=events)

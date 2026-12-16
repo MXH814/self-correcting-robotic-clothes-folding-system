@@ -8,7 +8,7 @@ from pathlib import Path
 
 from a3.core.demo import Lab, run_case
 from a3.core.fixtures import intent
-from a3.gateway.server import Gateway
+from a3.gateway.server import Gateway, project
 
 
 class Boundary(unittest.TestCase):
@@ -151,6 +151,17 @@ class Boundary(unittest.TestCase):
             self.assertTrue(all(r=="ADAPTER_DISCONNECTED" for r in reasons[1:]))
             self.assertFalse(x.a.executed)
 
+    def test_public_events_allowlist_actions_without_internal_details(self):
+        events = [dict(event="INTENT_ACCEPTED", details=dict(action="TAKE_CONTROL", secret="x")),
+                  dict(event="INTENT_ACCEPTED", details=dict(action="private")),
+                  dict(event="OBSERVATION", details=dict(action="ADJUST")),
+                  dict(event="VALIDATION_REJECTED"),
+                  dict(event="VALIDATION_ACCEPTED", details=dict(origin="private"))]
+        public = project(dict(events=events))["events"]
+        self.assertEqual(public[0], dict(event="INTENT_ACCEPTED", action="TAKE_CONTROL"))
+        for raw, item in zip(events[1:], public[1:]):
+            self.assertEqual(item, dict(event=raw["event"]))
+
     def test_d_adjust_return_reauthorize(self):
         x = self.lab
         x.start()
@@ -168,6 +179,16 @@ class Boundary(unittest.TestCase):
                 self.assertEqual(v["authority"],"NONE")
                 self.assertNotIn("ADJUST",v["allowed"])
         x.wait("COMPLETED")
+        path = "tasks/" + x.view()["task_id"]
+        for packet in (self.api("snapshot"), self.api(path + "/record")):
+            events = packet["events"]
+            self.assertFalse(any("details" in e for e in events))
+            self.assertEqual([e["action"] for e in events if e["event"] == "INTENT_ACCEPTED"],
+                             ["PAUSE", "ASK_HELP", "TAKE_CONTROL", "ADJUST", "TAKE_CONTROL", "ADJUST"])
+            self.assertEqual([e["event"] for e in events if e.get("action") == "RETURN"],
+                             ["VALIDATION_STARTED", "VALIDATION_REJECTED",
+                              "VALIDATION_STARTED", "VALIDATION_ACCEPTED"])
+        self.assertFalse(any("action" in e for e in self.api(path + "/export")["events"]))
         seq = [e["event"] for e in x.record()["events"]]
         for i,e in enumerate(x.record()["events"]):
             if e["details"].get("operation")=="ADJUST" and e["event"]=="SEGMENT_FINISHED":

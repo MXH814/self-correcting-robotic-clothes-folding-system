@@ -24,6 +24,8 @@ h2 {font-size:19px}
 p {color:#455e65;overflow-wrap:anywhere}
 #hint {min-height:58px;font-size:18px}
 #prep {background:#f2f7f6;padding:16px;border-radius:10px;margin:16px 0}
+#prepError {margin-top:8px;color:#9b3616;font-weight:600}
+#prepared[aria-invalid=true] {outline:2px solid #9b3616;outline-offset:2px}
 label {display:block;cursor:pointer;margin-top:8px}
 input {accent-color:#00765f}
 input[type=checkbox] {width:18px;height:18px;vertical-align:middle;margin:0 8px 3px 0}
