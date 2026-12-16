@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<title>叠衣控制台 · 匿名试用记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#15323a;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:850px;margin:auto;padding:26px 20px 64px}h1{font-size:28px;margin:6px 0}h2{font-size:21px;margin:0 0 12px}
+section,fieldset,details{border:1px solid #ccdcd9;margin:18px 0;padding:20px;background:white;border-radius:10px;min-width:0}
+small,summary{color:#146358;font-weight:bold}summary{cursor:pointer}label{display:block;margin:10px 0;font-weight:600}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:9px;font:inherit;background:white;border:1px solid #79938e;border-radius:5px;color:inherit}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 15px}
+button{background:#086455;color:white;border:none;border-radius:6px;padding:11px 19px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}output{display:block;color:#07594a}li{margin-bottom:10px}legend{font-weight:bold}
+</style>
+<main><small>第三组　/　家庭控制台</small><h1>匿名试用记录</h1>
+<p>主持人每人填写一份。仅使用软件演示，允许随时退出。此页不上传、不自动保存，关闭前请导出。请勿填写姓名、联系方式、登录链接、密钥或任务号。</p>
+<details open><summary>给参与者读的说明和任务</summary>
+<p>我们想知道哪些提示容易误解。经你同意，我们只记录匿名操作、用时和反馈，汇总后用于课程报告。你可以随时停止。你愿意参加吗？</p>
+<ol><li>请开始一次折叠。你从哪里看出任务已经开始？出现异常时，它正在做什么？</li>
+<li>换一件衣服再试。看到停止提示时，你现在能做什么？你是怎么判断的？</li>
+<li>请在下一次折叠中介入，调整衣物，再交还系统。遇到问题时，请按你的理解处理。</li>
+<li>找到刚才介入的记录。请说说衣服是否叠好、有没有人帮忙、能不能算自主成功。你最想改哪条提示？</li></ol></details>
+<form autocomplete="off"><label><input id="ok" type="checkbox"> 参与者已同意匿名记录和汇总。未同意请直接关闭。</label>
+<fieldset disabled id="fields"><legend>仅供主持人记录</legend>
+<div class="grid"><label>匿名编号<select name="编号"><option>U01</option><option>U02</option><option>U03</option><option>U04</option></select></label>
+<label>轮次<select name="轮次"><option>首次</option><option>复测</option></select></label>
+<label>首次接触本版<select required name="首次接触本版"><option value="">请选择</option><option>是</option><option>否</option></select></label>
+<label>测试日期<input name="日期" type="date" required></label>
+<label>被测版本<input name="版本" value="f3fd571" required></label>
+<label>设备和浏览器<input name="环境" placeholder="如 Windows 11 / Edge" required></label></div>
+<p>依次启动 B、C、D，每次使用新服务。让参与者独立操作，先记首次回答再追问。没看到请填“未观察”，没有发生填“无”，计时缺失留空。失败或退出也保留首测。</p>
+<section><h2>B　首次启动和恢复</h2>
+<div class="grid"><label>准备页到运行中（秒）<input name="启动秒" type="number" min="0" step="any"></label>
+<label>首次结果<select name="首次启动" required><option value="">请选择</option><option>独立启动</option><option>提示后启动</option><option>超时或失败</option><option>退出或未观察</option></select></label></div>
+<label>参与者如何识别启动和自动恢复？<textarea name="启动与恢复" required placeholder="记下原话、线索、犹豫和是否超过 120 秒"></textarea></label></section>
+<section><h2>C　停止回执</h2><label>观察方式<select name="回执观察" required><option value="">请选择</option><option>实时看到</option><option>错过后看截图</option><option>未观察</option></select></label>
+<label>当时认为能做什么？是否尝试提前接管？<textarea name="停稳理解" required placeholder="分开记录首次回答与提示后回答"></textarea></label></section>
+<section><h2>D　人工介入和结果</h2><div class="grid">
+<label>请求到可接管（秒）<input name="等待秒" type="number" min="0" step="any"></label>
+<label>实际人工调整（秒）<input name="人工秒" type="number" min="0" step="any"></label>
+<label>场景切换（秒）<input name="切换秒" type="number" min="0" step="any"></label>
+<label>错误操作次数<input name="误操作" type="number" min="0"></label>
+<label>提前接管尝试次数<input name="提前接管" type="number" min="0"></label>
+<label>主动求助次数<input name="求助" type="number" min="0"></label></div>
+<label>实际操作和卡点<textarea required name="接管与归还" placeholder="授权前是否调整？第一次归还后怎么做？能否再次接管并交还？"></textarea></label>
+<label>回放与结果解释<textarea required name="结果理解" placeholder="是否找到介入事件？分别记录流程、人工、整件质量和自主成功的原话"></textarea></label></section>
+<label>误操作、主持人提示及退出原因<textarea name="观察" required placeholder="注明场景和发生顺序"></textarea></label>
+<label>最容易误解的提示、原话与建议<textarea name="反馈" required></textarea></label>
+<label>仅复测填写问题编号、修改版本、相同条件及残留问题<textarea name="复测"></textarea></label>
+<button type="submit">下载本次匿名记录</button><output aria-live="polite"></output></fieldset></form>
+<p>下载后核对文件，再开一个新页面记录下一位。请将两份 JSON 单独发给胡知鱼，勿提交个人记录到仓库。</p></main>
+<script>
+const form=document.querySelector('form'),ok=document.querySelector('#ok'),fields=document.querySelector('#fields');
+ok.onchange=()=>{fields.disabled=!ok.checked};
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(!ok.checked)return;
+ const obj=Object.fromEntries(new FormData(form));
+ obj.同意匿名汇总=true;
+ if(obj.轮次==='复测'&&!obj.复测.trim()){form.elements.namedItem('复测').focus();form.querySelector('output').textContent='请填复测关联信息。';return}
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+ a.download=[obj.编号,obj.轮次,obj.日期].join('-')+'.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ form.querySelector('output').textContent='请在下载目录核对 '+a.download+'，确认后关闭本页。';
+};
+</script></html>

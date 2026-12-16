@@ -153,6 +153,18 @@ def test_browser(browser, folder):
                 }""")
                 click(p, "START")
                 p.wait_for_selector("#hint:text('准备检查未通过')")
+                p.wait_for_selector("#prepError:visible")
+                assert "请先勾选" in p.inner_text("#prepError")
+                assert "核对配置" not in p.inner_text("#control")
+                assert p.get_attribute("#prepared", "aria-invalid") == "true"
+                p.check("#prepared")
+                assert p.is_hidden("#prepError")
+                assert "已勾选" in p.inner_text("#hint")
+                assert p.evaluate("""() => {
+                    const start = {...view,validation_origin:'START',stop:'REQUEST_ACCEPTED'};
+                    return guidance(start).includes('启动请求') &&
+                        !guidance({...start,validation_origin:'RETURN'}).includes('启动请求');
+                }""")
                 assert "未创建" in p.text_content("#ids")
                 assert not a.executed
             start(p)
@@ -190,6 +202,7 @@ def test_browser(browser, folder):
                 assert "超时" in p.inner_text("#hint") and not a.executed
                 quality = "PASS"
             if case == "D":
+                p.set_viewport_size({"width":1366,"height":768})
                 click(p, "PAUSE")
                 click(p, "ASK_HELP")
                 for i in range(2):
@@ -217,6 +230,18 @@ def test_browser(browser, folder):
             assert "否" == p.locator("#scores dd").last.inner_text()
             assert ("任务失败" if case == "C" else "折叠流程已完成") in scores
             before = len(traffic), len(a.sent)
+            if case == "D":
+                labels = p.locator("#jump option").all_text_contents()
+                for text, expected in (("已接管控制", 2), ("已接受衣物调整请求", 2),
+                                       ("已归还控制，正在检查", 2), ("归还检查未通过", 1),
+                                       ("归还检查通过，恢复自动控制", 1)):
+                    matches = [i for i, label in enumerate(labels) if label.endswith(text)]
+                    assert len(matches) == expected, labels
+                    p.select_option("#jump", str(matches[-1]))
+                    assert text in p.inner_text("#frame")
+                assert p.evaluate("eventLabel({event:'INTENT_ACCEPTED'})") == "接受操作"
+                p.set_viewport_size({"width":390,"height":844})
+                assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
             p.locator("#seek").press("End")
             p.select_option("#jump", "1")
             p.wait_for_timeout(1100)

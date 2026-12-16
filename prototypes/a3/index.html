@@ -26,7 +26,8 @@
 <p id="hint"></p>
 <div id="prep" hidden>
 <p>固定桌面 · 双臂 · 单件上衣</p>
-<label><input id="prepared" type="checkbox">我已阅读说明，确认上衣已展开、无打结，台面无杂物。</label>
+<label><input id="prepared" type="checkbox" aria-describedby="prepError">我已阅读说明，确认上衣已展开、无打结，台面无杂物。</label>
+<p id="prepError" role="alert" hidden>请先勾选，确认衣物和台面已准备好。</p>
 </div>
 <div id="actions">
 <button id="START" class="primary">开始折叠</button>

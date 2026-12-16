@@ -8,7 +8,7 @@ const stops = {CONFIRMED:"已确认停稳", STOPPING:"已收到回执，仍在�
 const rights = {NONE:"无人控制", MANUAL:"人工", AUTO:"自动"};
 const stages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"收尾"};
 const reasons = {
-  PREPARATION_REQUIRED:"准备检查未通过。请确认衣物与台面，核对配置后再启动。",
+  PREPARATION_REQUIRED:"准备检查未通过。请重新确认衣物和台面。若已勾选仍无法启动，请刷新后重试。",
   REST_TIMEOUT:"停稳确认超时。所有调整已锁定，请联系维护人员检查设备。",
   INSIDE_WORKSPACE_REQUIRED:"归还失败，衣物超出工作区。请重新接管，调整后再归还。",
   RETURN_CHECK_FAILED:"归还检查失败，请重新接管并核对衣物位置。",
@@ -32,12 +32,23 @@ const names = {HALT_REQUESTED:"发出停止请求", HALT_ACK:"收到停止回执
   REST_TIMEOUT:"停稳超时", OLD_GENERATION:"忽略旧代反馈", UI_REBOUND:"已重新绑定", UI_SESSION_LOST:"会话失联",
   EVALUATION:"追加离线评价"};
 const sources = {synthetic:"可控软件替身",simulation:"实时仿真",replay:"历史回放"};
+const accepted = {TAKE_CONTROL:"已接管控制", ADJUST:"已接受衣物调整请求", ASK_HELP:"已请求协助",
+  PAUSE:"已接受暂停请求", TERMINATE:"已接受终止请求", CANCEL_START:"已取消启动检查"};
+function eventLabel(e) {
+  if (e.event === "INTENT_ACCEPTED" && Object.hasOwn(accepted,e.action)) return accepted[e.action];
+  if (e.action === "RETURN") {
+    if (e.event === "VALIDATION_STARTED") return "已归还控制，正在检查";
+    if (e.event === "VALIDATION_REJECTED") return "归还检查未通过";
+    if (e.event === "VALIDATION_ACCEPTED") return "归还检查通过，恢复自动控制";
+  }
+  return names[e.event] || e.event;
+}
 const terminal = v => ["COMPLETED","TERMINATED","FAILED"].includes(v?.state);
 const live = v => v && !terminal(v) && v.state !== "READY";
 const value = x => x === true ? "是" : x === false ? "否" : x ?? "待验证";
 const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
-let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording;
+let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
 async function api(path, data) {
   const abort = new AbortController(), timeout = setTimeout(()=>abort.abort(),1800);
@@ -79,6 +90,8 @@ function canAdjust(v) {
 function guidance(v) {
   const reason = reasons[v.reason_code] || "";
   if (v.stop === "UNCONFIRMED") return reason || "停稳未证实。请联系维护人员，勿调整衣物。";
+  if (v.validation_origin === "START" && ["REQUEST_ACCEPTED","STOPPING"].includes(v.stop))
+    return "已收到启动请求，正在确认设备停稳。检查通过后会自动开始折叠，无需重复点击。";
   if (v.stop === "REQUEST_ACCEPTED" || v.stop === "STOPPING")
     return reason+" 仍在确认静止，暂不能接管或调整。";
   if (terminal(v)) return reason || "请分别查看流程、人工参与和整件质量。";
@@ -104,7 +117,15 @@ function paint() {
     ["ASSISTING","WAITING_ASSISTANCE"].includes(v.state) ? "人工协助" : "任务进度";
   $("state").textContent = states[v.state] || "未知状态";
   $("state").parentElement.dataset.warn = String(["FAILED","WAITING_ASSISTANCE"].includes(v.state));
-  $("hint").textContent = guidance(v);
+  // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
+  // when this tab submitted an unchecked START and the matching request failed.
+  const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
+    v.request_id === uncheckedStart;
+  const showError = !!missing && !$("prepared").checked;
+  $("prepError").hidden = !showError;
+  $("prepared").setAttribute("aria-invalid",String(showError));
+  $("hint").textContent = missing ? (showError ? "准备检查未通过。请先确认下方准备项。" :
+    "已勾选准备项，请点击“开始折叠”。") : guidance(v);
   $("prep").hidden = !ready;
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
@@ -126,7 +147,7 @@ function paint() {
   }
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
-    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span","#"+e.sequence_no+"　"+(names[e.event] || e.event)));
+    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span","#"+e.sequence_no+"　"+eventLabel(e)));
     return li;
   }));
   if (!events.length) $("events").append(node("p","暂无事件。可按任务号查询历史记录。"));
@@ -202,6 +223,7 @@ async function act(action) {
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
   clearTimeout(timer);
+  if (action === "START") uncheckedStart = payload.prepared ? null : id;
   busy = true;
   pending = {id,start:performance.now()};
   paint();
@@ -228,7 +250,7 @@ async function act(action) {
 function showFrame() {
   const i = Number($("seek").value), e = recording.events[i];
   $("jump").value = i;
-  $("frame").textContent = e ? "#"+e.sequence_no+"　"+(names[e.event] || e.event)+"　"+states[e.state]+"　"+stops[e.stop] : "暂无事件";
+  $("frame").textContent = e ? "#"+e.sequence_no+"　"+eventLabel(e)+"　"+states[e.state]+"　"+stops[e.stop] : "暂无事件";
   $("detail").textContent = e ? [e.utc,rights[e.authority],e.reason_code,e.request_id].filter(Boolean).join(" ｜ ") : "";
 }
 
@@ -245,7 +267,7 @@ async function lookup() {
     results("scores",data.result);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = 0;
-    $("jump").replaceChildren(...data.events.map((e,i)=>new Option("#"+e.sequence_no+" "+(names[e.event] || e.event),i)));
+    $("jump").replaceChildren(...data.events.map((e,i)=>new Option("#"+e.sequence_no+" "+eventLabel(e),i)));
     showFrame();
     $("record").hidden = false;
   } catch(e) {
@@ -306,6 +328,7 @@ $("archive").ontoggle = async ()=>{
   catch { $("videoError").textContent = "无法载入历史录像，请检查仓库文件或会话。"; }
 };
 $("query").onsubmit = e=>{ e.preventDefault(); lookup(); };
+$("prepared").onchange = ()=>{ if (mode === "live") paint(); };
 $("seek").oninput = showFrame;
 $("jump").onchange = ()=>{ $("seek").value = $("jump").value; showFrame(); };
 $("download").onclick = async ()=>{

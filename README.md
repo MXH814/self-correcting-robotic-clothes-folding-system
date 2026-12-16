@@ -14,7 +14,7 @@
 |---|---|---|
 | [马祥珲](#马祥珲) · 核心与集成 | 拿到工作站能力与时钟记录后，按[联调表](docs/assignment-3/integration-checklist.md)核验 Isaac 接入条件 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
 | [张茗博](#张茗博) · 仿真与工作站 | 交接 52 张盲判图，准备离线实录和工作站 | [任务书](docs/assignment-3/zhang.md) · [证据](docs/assignment-3/evidence/zhang/README.md) |
-| [胡知鱼](#胡知鱼) · 交互与答辩 | 用软件版组织至少 2 名新用户走查，记录误操作 | [任务书](docs/assignment-3/hu.md) · [证据](docs/assignment-3/evidence/hu/README.md) |
+| [胡知鱼](#胡知鱼) · 交互与答辩 | 再邀请至少 1 位新用户，安排改版后复测 | [任务书](docs/assignment-3/hu.md) · [证据](docs/assignment-3/evidence/hu/README.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · **[12/17 联调检查表](docs/assignment-3/integration-checklist.md)** · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
@@ -48,10 +48,11 @@
 - [x] H5 接入任务核心，验证重复请求、空查询和设备不支持调整时的按钮状态。[合并记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/38)
 - [x] H6 完成 [100 次自动交互计时](docs/assignment-3/evidence/hu/timing.json)，写好[首次使用走查方案](docs/assignment-3/evidence/hu/walkthrough.md)。
 - [x] H6 完成[九页幻灯初稿](docs/assignment-3/evidence/hu/Group3_A3_Demo.pptx)、讲稿和[报告分稿](docs/assignment-3/evidence/hu/report.md)。
-- [ ] **先做**　组织至少 2 名首次使用者独立操作，记录是否误接管、能否理解停稳与归还提示，改进后复测。
-- [ ] H6 收到张的图片后独立完成 P3 盲判，提交判断后再核对分歧。
-- [ ] H6 收到整件终态后独立评判 P4 质量，把试次编号与结果交马。
-- [ ] H6 合入实测数据与视频，核对幻灯、讲稿和演示顺序，标清实时运行与历史实录。
+- [x] H6 整理 [U01 首次试用](docs/assignment-3/evidence/hu/feedback-1216/U01.md)和 [U02 窄屏复测](docs/assignment-3/evidence/hu/feedback-1216/U02.md)，改进启动提示与回放事件名称。
+- [ ] **先做**　按[试用方案](docs/assignment-3/evidence/hu/walkthrough.md)再补至少 1 位首次使用者，并邀请原参与者在改版后复测。
+- [ ] H6 已收 52 张图。按[个人判读说明](docs/assignment-3/evidence/hu/walkthrough.md#独立判读)提交个人版，再请张用原表核对分歧。
+- [ ] H6 已收两批整件终态。[AI 辅助复算](docs/assignment-3/evidence/hu/handoff-1216/README.md)按试次列出，独立人工评判待交马。
+- [x] H6 更新九页幻灯和[讲稿及视频时间码](docs/assignment-3/evidence/hu/presentation.md)，本机离线试播两段实录。三人排练另记。
 
 ### 共同交接与截止时间
 
