@@ -5,6 +5,8 @@ $Root = (Resolve-Path -LiteralPath $Root).Path
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 New-Item -ItemType Directory -Path $Out -ErrorAction Stop | Out-Null
 $project = Join-Path $Root 'DexGarmentLab'
+$oldCore = $env:A3_CORE_PYTHON
+if ($Batch -eq "ipc") { $env:A3_CORE_PYTHON = (Get-Command python.exe -ErrorAction Stop).Source }
 $old = $env:PYTHONPATH
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $sha = git -C $PSScriptRoot rev-parse HEAD
@@ -19,6 +21,7 @@ try {
     } finally { Pop-Location }
 } finally {
     $env:PYTHONPATH = $old
+    $env:A3_CORE_PYTHON = $oldCore
     @{gpu=$gpu;commit=$sha;batch=$Batch;elapsed_s=$watch.Elapsed.TotalSeconds;utc=[DateTime]::UtcNow.ToString("o")} |
         ConvertTo-Json | Set-Content -Encoding utf8 "$Out\launch.json"
 }

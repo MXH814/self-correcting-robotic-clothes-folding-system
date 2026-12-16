@@ -105,9 +105,9 @@ def run():
         from paired import collect
         collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan)
         return
-    if batch == "rest":
+    if batch in ("rest", "ipc"):
         from rest_scene import measure
-        measure(env, robot, out)
+        measure(env, robot, out, ipc=batch == "ipc")
         return
     # The stop probe is a dispatch barrier, with no assumption about the internal SDK queue.
     robot.set_both_hand_state("open", "open")

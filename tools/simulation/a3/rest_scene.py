@@ -24,7 +24,7 @@ def save(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",",":")), encoding="utf8")
 
 
-def measure(env, robot, out):
+def measure(env, robot, out, ipc=False):
     import numpy as np
     from pxr import UsdGeom
     from isaacsim.core.utils.types import ArticulationAction
@@ -93,6 +93,25 @@ def measure(env, robot, out):
                    targets={k:{s:v.tolist() for s,v in t.items()} for k,t in templates.items()},
                    caps=port.capabilities(),dt=world.get_physics_dt(),
                    source_sha256={k:hashlib.sha256((ROOT/k).read_bytes()).hexdigest() for k in files})
+    if ipc:
+        from ipc_device import run_device
+        for rel in ("a3/adapter/ipc.py", "tools/simulation/a3/ipc_device.py", "tools/simulation/a3/ipc_core.py"):
+            profile["source_sha256"][rel] = hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()
+
+        def execute(action):
+            side = action["side"]
+            expected[side] = templates[action["pose"]][side].copy()
+            action["dispatch"] = clock()
+            arms[side].apply_action(ArticulationAction(joint_positions=expected[side].copy()))
+            step()
+            action["completed"] = clock()
+            action["step"] = int(world.current_time_step_index)
+            action["pre_halt_peak_rad_s"] = float(np.abs(phys[side].get_dof_velocities()).max())
+            return matches(expected)
+
+        ledger.close()
+        run_device(port, profile, out, sample, execute)
+        return
     save(out/"frozen.json", profile)
     # The real task manager's stop path only. No detector or autonomous actions run.
     core = Runtime(port,port.capabilities(),Profile(),fixture_detector(),clock,None,ledger,"simulation",0)
