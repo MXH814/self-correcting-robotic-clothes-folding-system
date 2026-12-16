@@ -6,15 +6,15 @@
 
 > **12/21（周一）13:30 开课 · 第 2 组 → 第 3 组（我们第二个汇报）**。全员课前就位。组内计划 12/19 排练封版，12/20 上传幻灯和视频。
 
-**2026 年 12 月 14 日更新 · 软件联调通过，下一步接入 Isaac 并补齐用户和质量验证。**
+**2026 年 12 月 16 日更新 · 工作站实测和两批整件试次已交付。现在可以并行做数据汇总、在线联调准备和用户复测。**
 
-[当前联调版本 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6) 已跑通网页 → 网关 → 任务核心 → 软件执行端。Isaac 已单独跑过左袖场景，网页在线控制和整件折叠效果仍待验证。
+[主线 e4c1217](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/e4c12178a4c5a3756a0b86b63085dcf964025598) 已合入 [工作站实测 #40](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/40) 和 [交互验证与答辩材料 #41](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/41)。网页可通过任务核心驱动软件执行端。Isaac 已有独立实录和跨进程停稳记录，网页在线控制 Isaac 仍锁定。联调未通过时，现场操作软件原型，分开播放仿真实录。
 
 | 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
-| [马祥珲](#马祥珲) · 核心与集成 | 拿到工作站能力与时钟记录后，按[联调表](docs/assignment-3/integration-checklist.md)核验 Isaac 接入条件 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
-| [张茗博](#张茗博) · 仿真与工作站 | 交接 52 张盲判图，准备离线实录和工作站 | [任务书](docs/assignment-3/zhang.md) · [证据](docs/assignment-3/evidence/zhang/README.md) |
-| [胡知鱼](#胡知鱼) · 交互与答辩 | 再邀请至少 1 位新用户，安排改版后复测 | [任务书](docs/assignment-3/hu.md) · [证据](docs/assignment-3/evidence/hu/README.md) |
+| [马祥珲](#马祥珲) · 核心与集成 | 核对工作站能力、时钟与任务记录，分批汇总 P4，更新九项交付索引 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
+| [张茗博](#张茗博) · 仿真与工作站 | 核实在线执行条件，准备联调和演示机；收到个人判读后再解盲 | [任务书](docs/assignment-3/zhang.md) · [实测与附件](docs/assignment-3/evidence/zhang/workstation-1216.md) |
+| [胡知鱼](#胡知鱼) · 交互与答辩 | 补首次用户和改版复测，独立判读 P3、P4，组织两轮计时 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · **[12/17 联调检查表](docs/assignment-3/integration-checklist.md)** · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
@@ -28,8 +28,9 @@
 - [x] M5 提供[统一入口](a3/run.py)，用网页发起 A–D 场景，验证核心和软件执行端联动。[联调复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/38#pullrequestreview-6329646472)
 - [x] M6–M7 整理逻辑图、授权时序图、九项交付索引和[技术报告初稿](docs/assignment-3/evidence/ma/report.md)。
 - [x] M5 登记组长确认的场次，核实[三端接口版本](docs/assignment-3/interfaces.md)，完成[任务号、试次号、时间和停稳检查表](docs/assignment-3/integration-checklist.md)及[软件复测](docs/assignment-3/evidence/ma/contract-v1.json)。
-- [ ] M5 等张接入 Isaac 后，和胡从网页跑 A/B/C，逐条核对网页、核心日志和仿真记录。
-- [ ] M6 收齐张的有效试次和胡的盲评后，汇总 P4，分别报告局部恢复、人工介入、整件质量和全程自主结果。
+- [ ] M5 对照[跨进程记录](docs/assignment-3/evidence/zhang/ipc.json)核验能力指纹、时钟误差和适用范围。具备条件后按 A、C、B 顺序逐场核对三端任务号、试次号、控制代次、命令号、时间戳和停稳证据。
+- [ ] M6 先用[原始包 04、07](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)分批汇总 P4。收到胡的独立判定后补入人工结果，分列局部恢复、求助、人工介入、整件质量和自主成功。缺同轮停稳证据的试次不计自主成功。
+- [ ] M6–M7 合并第 1–4、6 项，更新架构与 A2 变更、运行说明、P1–P4 和 T01–T18 证据索引、三人 AI 迭代。锁定演示版本并回归，展示后按反馈收齐九项成果。
 
 ### 张茗博
 
@@ -37,10 +38,12 @@
 - [x] Z2–Z3、Z5 实现适配器，在软件端验证撤权、去重、旧指令拒绝和无法确认停稳时锁定。[联调记录](docs/assignment-3/evidence/zhang/software.json)
 - [x] Z4 在 Isaac 单独跑通左袖正常、提前释放和模型缺失三种场景。[A/B/C 实录索引](docs/assignment-3/evidence/zhang/A3-ABC.json)
 - [x] Z6 完成[同进程停稳测量](docs/assignment-3/evidence/zhang/t07-v2.json)、[P3 历史回放](docs/assignment-3/evidence/zhang/p3-replay.json)和 [12 次局部对照](docs/assignment-3/evidence/zhang/combined-trials.json)。
-- [ ] **先做**　按[交接说明](docs/assignment-3/evidence/zhang/README.md)把 52 张盲判图交给胡，单独保管答案，收到判定后再对照。
-- [ ] Z6 在演示机预热工作站，备好 `A3-ABC.mp4`，断网试播并标明实录来源。
-- [ ] Z5 接通 Isaac 跨进程执行，验证暂停后队列已清空、旧动作不再执行、设备确实停稳，交付带时间戳的日志。
-- [ ] Z6 按相同初态和故障条件采集 P4 成对试次，保留整件终态，分别交马汇总、交胡独立评判。
+- [x] Z5 完成[跨进程固定手势停稳实测](docs/assignment-3/evidence/zhang/workstation-1216.md)。运动中 8/8 次确认停稳，16 条重复或旧代命令均未新增派发。范围限独立试验。
+- [x] Z6 已向胡交付 [P3 的 52 个匿名图窗、两批 P4 终态及两段实录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)，并提供原始试次。工作站已离线试播。
+- [x] Z6 完成两批整件先导，各 6 对。两批分别保留终态、失败与求助样本，独立质量评判待交。[第一批记录](docs/assignment-3/evidence/zhang/workstation-1216.md) · [第二批记录](docs/assignment-3/evidence/zhang/pad/README.md)（均含结果，个人判读后再看）
+- [ ] Z5 补齐在线观测、动作路径与权限校验，和马、胡核对同一任务的实际执行与停止，验证硬超时、恢复中终止和断线重连。证据不足时保持锁定。
+- [ ] Z6 等胡冻结个人判读后，私下用原始映射核对 P3，保留分歧。演示机课前预热并断网试播两段实录。
+- [ ] Z7 更新第 5、7 项的生产计划与风险，展示后按反馈补测，从干净目录复核运行说明。
 
 ### 胡知鱼
 
@@ -49,10 +52,12 @@
 - [x] H6 完成 [100 次自动交互计时](docs/assignment-3/evidence/hu/timing.json)，写好[首次使用走查方案](docs/assignment-3/evidence/hu/walkthrough.md)。
 - [x] H6 完成[九页幻灯初稿](docs/assignment-3/evidence/hu/Group3_A3_Demo.pptx)、讲稿和[报告分稿](docs/assignment-3/evidence/hu/report.md)。
 - [x] H6 整理 [U01 首次试用](docs/assignment-3/evidence/hu/feedback-1216/U01.md)和 [U02 窄屏复测](docs/assignment-3/evidence/hu/feedback-1216/U02.md)，改进启动提示与回放事件名称。
-- [ ] **先做**　按[试用方案](docs/assignment-3/evidence/hu/walkthrough.md)再补至少 1 位首次使用者，并邀请原参与者在改版后复测。
-- [ ] H6 已收 52 张图。按[个人判读说明](docs/assignment-3/evidence/hu/walkthrough.md#独立判读)提交个人版，再请张用原表核对分歧。
-- [ ] H6 已收两批整件终态。[AI 辅助复算](docs/assignment-3/evidence/hu/handoff-1216/README.md)按试次列出，独立人工评判待交马。
+- [x] H6 收到匿名图窗和两批整件终态，冻结 AI 初判并完成[辅助复算](docs/assignment-3/evidence/hu/handoff-1216/README.md)（含判读结果，独立判读前请勿打开）。
 - [x] H6 更新九页幻灯和[讲稿及视频时间码](docs/assignment-3/evidence/hu/presentation.md)，本机离线试播两段实录。三人排练另记。
+- [ ] H5 在线联调时从网页触发任务，核对请求、事件、结果回放与后台记录，标明实际执行端。
+- [ ] H6 按[试用方案](docs/assignment-3/evidence/hu/walkthrough.md)再补至少 1 位首次使用者，邀请 U01、U02 改版后复测。首次、复测、提示后回答分开统计。
+- [ ] H6 从空白包[独立判读](docs/assignment-3/evidence/hu/walkthrough.md#独立判读) P3 的 52 个图窗，冻结个人原判后请张核对映射。P4 两批分别按试次号和记录哈希交马，标明已知信息和无法判断项。
+- [ ] H6–H7 组织主流程和备用流程计时，结合[张的开发记录](docs/assignment-3/evidence/zhang/defense.md)更新第 8、9 项并请三人核对。展示后记录问答、修改和复测位置。
 
 ### 共同交接与截止时间
 
