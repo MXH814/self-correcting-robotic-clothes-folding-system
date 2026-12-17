@@ -10,6 +10,7 @@ const stages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"收尾"};
 const reasons = {
   PREPARATION_REQUIRED:"准备检查未通过。请重新确认衣物和台面。若已勾选仍无法启动，请刷新后重试。",
   REST_TIMEOUT:"停稳确认超时。所有调整已锁定，请联系维护人员检查设备。",
+  DISPATCH_EXPIRED:"动作执行前授权或测量已过期。本次任务已停止派发，请重新准备场景。",
   INSIDE_WORKSPACE_REQUIRED:"归还失败，衣物超出工作区。请重新接管，调整后再归还。",
   RETURN_CHECK_FAILED:"归还检查失败，请重新接管并核对衣物位置。",
   MODEL_OR_CALIBRATION_UNAVAILABLE:"模型或标定不可用，系统已请求协助。",

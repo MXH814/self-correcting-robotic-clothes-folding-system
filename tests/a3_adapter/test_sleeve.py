@@ -1,12 +1,19 @@
 """Protocol negative cases. These never enter the simulator evidence."""
 from copy import deepcopy
 from dataclasses import replace
+import sys
 from time import perf_counter
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 from a3.adapter.rest import StopPort
 from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, JOINTS, Permit, capabilities, sleeve_detector
 from a3.core.assembly import capability_id, validate_simulation
+from a3.core.fixtures import FakeClock
+from a3.core.runtime import Runtime
+from a3.core.state import Task
+from tools.simulation.a3 import live_scene
 
 
 class SleeveProtocol(unittest.TestCase):
@@ -50,6 +57,109 @@ class SleeveProtocol(unittest.TestCase):
             validate_simulation(detector,caps,"0"*64,PROFILE)
         with self.assertRaises(ValueError):
             validate_simulation(replace(detector,direction="above"),caps,capability_id(caps),PROFILE)
+
+    def run_first_step(self, *, capture=10.1, camera=10.1, rest=10.1, delay=.020, gains=True):
+        clock = FakeClock()
+        clock.now = 11.090
+        p = self.port
+        p.clock = clock
+        p.stop_drive = Mock()
+        p.window = [dict(wall_s=rest)]
+        self.obs["capture_wall_monotonic_s"] = capture
+        self.order.update(capture_wall_monotonic_s=capture, valid_until_wall_s=capture+1)
+        arm = Mock()
+        arm._articulation_view.set_gains.side_effect = lambda *a, **kw: clock.advance(delay)
+        scene = live_scene.Sleeve.__new__(live_scene.Sleeve)
+        scene.p, scene.permit, scene.left = p, self.permit, arm
+        scene.camera_stamp, scene.drive, scene.aborted = camera, (1, 2), False
+        scene.rows, scene.expected, scene.trace = [Mock(), Mock()], {}, []
+        scene.matches, scene.step, scene.phys = Mock(return_value=True), Mock(), {"left": Mock()}
+        modules = {"isaacsim.core.utils.types": SimpleNamespace(ArticulationAction=SimpleNamespace),
+                   "numpy": SimpleNamespace(abs=lambda _: SimpleNamespace(max=lambda: 0.))}
+        with patch.dict(sys.modules, modules), patch.object(live_scene, "clock", clock):
+            scene.command(self.order)
+        if gains:
+            arm._articulation_view.set_gains.assert_called_once()
+        else:
+            arm._articulation_view.set_gains.assert_not_called()
+        return scene
+
+    def assert_expired(self, scene):
+        p = self.port
+        scene.left.apply_action.assert_not_called()
+        scene.step.assert_not_called()
+        self.assertFalse(any("dispatch" in r or "step" in r for r in scene.trace))
+        self.assertEqual(p.dispatches, [])
+        self.assertIsNone(p.last)
+        self.assertTrue(p.locked and scene.aborted)
+        self.assertFalse(p.active or p.confirmed or p.queue or self.permit.offer)
+        p.stop_drive.assert_called_once()
+        rejected, = p.poll()
+        self.assertEqual((rejected["event"], rejected["command_id"], rejected["reason_code"]),
+                         ("REJECTED", "move", "DISPATCH_EXPIRED"))
+        with self.assertRaisesRegex(ValueError, "DUPLICATE"):
+            self.permit.accept(self.order)
+        # Even a new barrier and fresh offer cannot revive the spent authorization.
+        p.confirmed, p.generation, p.window = "next", 5, [dict(wall_s=11.2)]
+        self.permit.offer = dict(self.obs, capture_wall_monotonic_s=11.2)
+        retry = dict(self.order, command_id="retry", sequence_no=3, control_generation=5,
+                     capture_wall_monotonic_s=11.2, valid_until_wall_s=12.2, proof_id="next")
+        self.permit.accept(retry)
+        with self.assertRaisesRegex(ValueError, "GRANT"):
+            self.permit.authorize(retry, 11.3)
+        self.assertTrue(p.locked)
+
+    def test_first_write_within_all_deadlines(self):
+        scene = self.run_first_step(delay=.005)
+        scene.left.apply_action.assert_called_once()
+        scene.step.assert_called_once()
+        self.assertEqual(self.port.dispatches, ["move"])
+        self.assertEqual([r["dispatch"] for r in scene.trace if "dispatch" in r], [11.095])
+        self.assertFalse(self.port.locked)
+
+    def test_command_expires_in_set_gains(self):
+        self.assert_expired(self.run_first_step(camera=10.2, rest=10.2))
+
+    def test_image_expires_in_set_gains(self):
+        self.assert_expired(self.run_first_step(capture=10.2, rest=10.2))
+
+    def test_rest_expires_in_set_gains(self):
+        self.assert_expired(self.run_first_step(capture=10.2, camera=10.2))
+
+    def test_expired_before_gain_change(self):
+        self.assert_expired(self.run_first_step(camera=10.0, gains=False))
+
+    def test_expired_recovery_fails_in_core_and_never_resumes(self):
+        self.obs.update(embedding=[.01], deviation_clear=False)
+        self.obs["proposal"]["operation"] = "RECOVERY"
+        self.order.update(operation="RECOVERY", attempt=1, policy="fixed_diagnostic",
+                          recovery_request_id="alert")
+        scene = self.run_first_step()
+        self.assertTrue(self.permit.recovered)
+        self.assertFalse(self.port.dispatches)
+        scene.left.apply_action.assert_not_called()
+        transport = Mock()
+        rt = Runtime(transport, self.port.caps, PROFILE, sleeve_detector(), self.port.clock,
+                     Mock(), Mock(), "simulation", 3)
+        rt.t = Task(task_id="task", state="RECOVERING", recovery="CHECK_PENDING", attempts=1)
+        rt.halt, rt.inflight, rt.last_command = None, self.order, "move"
+        rejected, = self.port.poll()
+        rt.feedback(rejected)
+        self.assertEqual((rt.t.state, rt.t.reason, rt.t.recovery), ("FAILED", "DISPATCH_EXPIRED", "UNCONFIRMED"))
+        self.assertEqual(rt.allowed(), [])
+        self.assertIsNone(rt.inflight)
+        self.assertEqual(transport.send.call_args.args[0]["operation"], "HALT")
+        self.assertEqual(rt.generation, 5)
+
+    def test_equal_deadlines_and_clock_margin(self):
+        self.assert_expired(self.run_first_step(delay=.009))
+
+    def test_follow_up_without_proof_ignores_old_window(self):
+        self.port.locked, self.port.confirmed = False, None
+        self.order["proof_id"] = None
+        scene = self.run_first_step(capture=10.2, camera=10.2, rest=8.)
+        scene.left.apply_action.assert_called_once()
+        self.assertEqual(self.port.dispatches, ["move"])
 
     def test_scope_replay_and_stale_generation(self):
         for key, value in (("source","synthetic"),("schema_version","old"),("device_session","other"),

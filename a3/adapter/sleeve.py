@@ -11,6 +11,7 @@ from .rest import channel_map
 
 VERSION = "isaac-sleeve/1"
 CAPABILITIES_SHA256 = "d4ea0856b98ec49e5c89dbd09f05a7d2bcdc9700e19e022943880783c131e548"
+TIME_MARGIN_S = .002  # maximum QPC uncertainty admitted by ipc.bounds
 JOINTS = ("shoulder_pan_joint shoulder_lift_joint elbow_joint wrist_1_joint wrist_2_joint wrist_3_joint "
           "WRJ2 WRJ1 FFJ4 LFJ5 MFJ4 RFJ4 THJ5 FFJ3 LFJ4 MFJ3 RFJ3 THJ4 FFJ2 LFJ3 MFJ2 RFJ2 THJ3 "
           "FFJ1 LFJ2 MFJ1 RFJ1 THJ2 LFJ1 THJ1").split()
@@ -133,6 +134,15 @@ class Permit:
         self.sequence = order["sequence_no"]
         self.used.add(command)
 
+    def first_deadline(self, order, camera_stamp):
+        # Snapshot the bound proof before authorize consumes it. Later segments
+        # without a proof must not inherit an old window from the previous stop.
+        deadline = min(order["valid_until_wall_s"], camera_stamp + 1)
+        if self.port.locked:
+            require(self.port.confirmed and self.port.window, "REST_EXPIRED")
+            deadline = min(deadline, self.port.window[-1]["wall_s"] + 1)
+        return deadline - TIME_MARGIN_S
+
     def authorize(self, order, now):
         p = self.port
         obs, self.offer = self.offer, None
@@ -155,12 +165,13 @@ class Permit:
                 and all(order.get(k) == proposal[k] for k in
                         ("proposal_ref", "duration_sim_s", "max_wall_s")), "SUBSTITUTED_OFFER")
         require(order.get("valid_until_wall_s") == obs["capture_wall_monotonic_s"]+1
-                and now <= order["valid_until_wall_s"]-.002, "EXPIRED")
+                and now <= order["valid_until_wall_s"]-TIME_MARGIN_S, "EXPIRED")
         grant = order.get("authorization_id")
         require(text_id(order.get("decision_id")) and text_id(grant) and grant not in self.grants, "GRANT")
         require("proof_id" in order and order["proof_id"] == p.confirmed, "PROOF")
         if p.locked:
-            require(p.confirmed and p.window and 0 <= now-p.window[-1]["wall_s"] <= .998, "REST_EXPIRED")
+            require(p.confirmed and p.window and 0 <= now-p.window[-1]["wall_s"] <= 1-TIME_MARGIN_S,
+                    "REST_EXPIRED")
         if op == "RECOVERY":
             require(p.locked and not self.recovered and order.get("policy") == "fixed_diagnostic"
                     and type(order.get("attempt")) is int and order["attempt"] == 1

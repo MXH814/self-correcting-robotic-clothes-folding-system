@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 
 from a3.adapter.ipc import bounds, proof_time
-from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, capabilities
+from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabilities
 from a3.core.assembly import capability_id
 from a3.core.guards import rest_error
 from .verify_rest import check, load, speeds
@@ -78,6 +78,7 @@ def verify_case(folder):
     check(delivered==[s["order"] for s in device["stops"]], "stop order mismatch")
     confirmations={r["details"]["evidence"]["stop_request_id"]:r for r in select("REST_CONFIRMED")}
     stops=[]
+    proof_by_generation={}
     for record in device["stops"]:
         order=record["order"]
         req=order["stop_request_id"]
@@ -95,6 +96,7 @@ def verify_case(folder):
                   all(msg[k]==order[k] for k in ("device_session","task_id","control_generation","command_id"))
                   and not rest_error(msg,order,caps,now),"unconfirmed")
             stop.update(verify_stop(record,msg,now,profile["joint_names"],err))
+            proof_by_generation[order["control_generation"]]=(req,msg["samples"][-1]["wall_s"])
         else:
             check(name=="timeout" and select("REST_TIMEOUT") and
                   any(r.get("withheld")==req for r in device["trace"]),"missing stop proof")
@@ -117,7 +119,15 @@ def verify_case(folder):
           and len(completed)==len(set(completed)), "completion mismatch")
     for order,move in zip(sent,moves):
         check(move["task"]==task and move["generation"]==order["control_generation"]
-              and move["dispatch"]+err <= order["valid_until_wall_s"], "dispatch scope")
+              and order["valid_until_wall_s"]==order["capture_wall_monotonic_s"]+1
+              and order["capture_wall_monotonic_s"]<=move["dispatch"]<=order["valid_until_wall_s"]-TIME_MARGIN_S,
+              "dispatch scope")
+        proof=proof_by_generation.pop(move["generation"],None)
+        if proof:
+            check(order["proof_id"]==proof[0] and proof[1]<=move["dispatch"]<=proof[1]+1-TIME_MARGIN_S,
+                  "dispatch rest proof")
+        else:
+            check(order["proof_id"] is None and order["operation"]=="NORMAL", "reused stop proof")
         captured,=[r for r in trace if r.get("observation")==order["observation_id"]]
         observation,=[r["observation"] for r in feedback if r["event"]=="OBSERVATION"
                       and r["observation"]["observation_id"]==order["observation_id"]]
@@ -129,7 +139,7 @@ def verify_case(folder):
               and observation["proposal"]["proposal_ref"]==order["proposal_ref"]
               and observation["proposal"]["operation"]==order["operation"], "observation binding")
         age=move["dispatch"]-captured["camera_start"]
-        check(0<=age<=1-err and (folder/captured["camera"]).is_file(), "camera age")
+        check(0<=age<=1-TIME_MARGIN_S and (folder/captured["camera"]).is_file(), "camera age")
         move["camera_age_ms"]=round(age*1000,3)
         check([r["order"] for r in trace if r.get("order",{}).get("command_id")==move["command"]]==[order],
               "received order")

@@ -520,6 +520,10 @@ class Runtime:
                 self.fatal("HALT_REJECTED", disconnected=True)
             elif self.validation:
                 self._validation_failure("ADAPTER_REJECTED")
+            elif (self.inflight and self.caps.get("adapter_version") == "isaac-sleeve/1"
+                  and msg.get("reason_code") == "DISPATCH_EXPIRED"):
+                # Do not infer rest or rewind last_command from a rejection.
+                self.fatal("DISPATCH_EXPIRED")
             elif (self.inflight and self.inflight["operation"] == "NORMAL" and self.inflight["proof_id"]
                   and msg.get("reason_code") == "REST_EXPIRED" and supports_cancellation_proof(self.caps)):
                 self._renew_normal_proof()

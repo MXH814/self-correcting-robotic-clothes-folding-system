@@ -11,10 +11,13 @@ from threading import Thread
 from time import perf_counter as clock
 from uuid import uuid4
 
-from rest_scene import measure, save, ROOT
+if __package__:
+    from .rest_scene import measure, save, ROOT
+else:  # Isaac launches workstation.py directly.
+    from rest_scene import measure, save, ROOT
 from a3.adapter.ipc import require
 from a3.adapter.rest import SIDES
-from a3.adapter.sleeve import (ASSETS, JOINTS, PROFILE, Permit, capabilities, read, write,
+from a3.adapter.sleeve import (ASSETS, JOINTS, PROFILE, TIME_MARGIN_S, Permit, capabilities, read, write,
                                sleeve_detector)
 from a3.core.assembly import capability_id
 
@@ -305,14 +308,38 @@ class Sleeve:
         if interrupted:
             self.aborted = True
 
-    def advance(self):
+    def reject_expired(self, now, first_until):
+        self.emergency("dispatch-expired")
+        grant = self.p.order.get("authorization_id")
+        if isinstance(grant, str):
+            self.permit.grants.add(grant)
+        self.trace.append(dict(rejected=self.p.order["command_id"], wall_s=now,
+                               reason="DISPATCH_EXPIRED", first_until=first_until))
+        self.p.emit("REJECTED", reason_code="DISPATCH_EXPIRED")
+
+    def advance(self, first_until=None):
         import numpy as np
         from isaacsim.core.utils.types import ArticulationAction
         p = self.p
         target = self.rows[self.index]
-        require(clock() < self.deadline and not p.locked, "PATH_EXPIRED")
-        self.expected["left"] = target.copy()
-        self.left.apply_action(ArticulationAction(joint_positions=target.copy()))
+        expected = target.copy()
+        action = ArticulationAction(joint_positions=target.copy())
+        # Gain restoration and SDK action construction may consume the remaining
+        # lease. Only the first write needs that lease. Later ticks use the path limit.
+        now = clock()
+        if first_until is not None:
+            if not (now <= first_until and now < self.deadline):
+                return self.reject_expired(now, first_until)
+            require(not p.locked and self.index == 0 and p.active is None, "DISPATCH_BLOCKED")
+            p.active = p.last = p.order["command_id"]
+            p.dispatches.append(p.last)
+        else:
+            require(now < self.deadline and not p.locked and p.active and self.index > 0, "PATH_EXPIRED")
+        self.left.apply_action(action)
+        self.expected["left"] = expected
+        if first_until is not None:
+            self.trace.append(dict(dispatch=now, command=p.last, task=self.permit.task,
+                                   operation=p.order["operation"], generation=p.generation))
         self.step()
         require(self.matches(self.expected), "TARGET_READBACK")
         self.index += 1
@@ -340,17 +367,17 @@ class Sleeve:
             else:
                 self.observe(order)
         else:
+            require(not self.aborted, "REPREPARE_SCENE")
             now = clock()
-            require(0 <= now-self.camera_stamp <= .998, "STALE_CAMERA")
+            p.order = order
+            first_until = self.permit.first_deadline(order, self.camera_stamp)
+            if now > first_until:
+                return self.reject_expired(now, first_until)
+            require(now >= self.camera_stamp, "STALE_CAMERA")
             self.permit.authorize(order, now)
             self.left._articulation_view.set_gains(*self.drive, save_to_usd=False)
             self.deadline, self.index = now+order["max_wall_s"], 0
-            p.order = order
-            p.active = p.last = order["command_id"]
-            p.dispatches.append(p.last)
-            self.trace.append(dict(dispatch=clock(), command=p.last, task=self.permit.task,
-                                   operation=op, generation=p.generation))
-            self.advance()
+            self.advance(first_until)
 
     def loop(self, pipe, faults):
         p = self.p
@@ -414,10 +441,10 @@ class Sleeve:
                     proc.terminate()
                     proc.wait(timeout=8)
 
-    def emergency(self):
+    def emergency(self, reason="local-disconnect"):
         p = self.p
         p.locked, p.active, p.confirmed = True, None, None
         p.queue.clear()
         self.permit.offer = None
         self.aborted = True
-        p.stop_drive(dict(stop_request_id="local-disconnect"))
+        p.stop_drive(dict(stop_request_id=reason))
