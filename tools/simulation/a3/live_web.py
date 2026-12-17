@@ -11,7 +11,7 @@ from time import perf_counter, sleep
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from a3.adapter import create_adapter
-from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, VERSION, sleeve_detector, write
+from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, VERSION, read, sleeve_detector, write
 from a3.core.engine import Engine
 from a3.gateway.server import Gateway
 
@@ -19,6 +19,28 @@ from a3.gateway.server import Gateway
 def save(path, row):
     with path.open("x", encoding="utf8") as f:
         json.dump(row, f, allow_nan=False)
+
+
+def close_link(link):
+    """After the engine stops, keep the reader open until the device stops writing."""
+    pipe = link.pipe
+    try:
+        session = link.caps["device_session"]
+        write(pipe, dict(close=True, device_session=session))
+        deadline = perf_counter() + 2
+        while True:
+            remaining = deadline - perf_counter()
+            if remaining <= 0:
+                raise TimeoutError("CLOSE_TIMEOUT")
+            message = read(pipe, remaining)
+            if message == {"closed": session}:
+                return
+            # Only a heartbeat can be discarded. Late movement or stop evidence
+            # makes the capture incomplete and must not be treated as an ACK.
+            if message.get("event") != "HEARTBEAT" or message.get("device_session") != session:
+                raise ValueError("UNEXPECTED_FEEDBACK_AT_CLOSE")
+    finally:
+        pipe.close()
 
 
 def run(out, name):
@@ -71,11 +93,10 @@ def run(out, name):
                     server.shutdown()
                     thread.join(3)
     finally:
-        save(out/"transport.json", dict(pid=os.getpid(), trace=link.trace))
         try:
-            write(link.pipe, dict(close=True))
+            save(out/"transport.json", dict(pid=os.getpid(), trace=link.trace))
         finally:
-            link.pipe.close()
+            close_link(link)
 
 
 if __name__ == "__main__":

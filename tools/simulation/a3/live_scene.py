@@ -396,7 +396,14 @@ class Sleeve:
                         and clock()-p.order["accepted_at"] < 1.)
             if pipe.poll(0 if settling or p.active else .008):
                 order = read(pipe)
-                if order.get("close"):
+                if "close" in order:
+                    session = p.caps["device_session"]
+                    require(order.get("close") is True and set(order) == {"close", "device_session"}
+                            and order.get("device_session") == session, "INVALID_CLOSE")
+                    if p.active or not p.locked:
+                        self.emergency()
+                    # Transport teardown only. Never publish this as HALT_ACK or rest.
+                    write(pipe, dict(closed=session))
                     return
                 self.command(order)
             elif p.active:
