@@ -122,7 +122,7 @@ async function readCamera(session) {
       } finally { image.close(); }
       session.frame = result.headers.get("X-Frame");
       session.updated = performance.now();
-      $("cameraFrame").textContent = "采集帧 "+session.frame;
+      $("cameraFrame").textContent = session.task === "preview" ? "640 × 480" : "采集帧 "+session.frame;
     }
     const waiting = ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
     const label = !session.frame ? "等待图像" : terminal(view) ? "末次采集" :

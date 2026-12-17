@@ -34,19 +34,23 @@ async function run() {
     throw Error("Missing page state " + condition.toString())
   }
   try {
-    await page.goto(url)
-    await wait(v=>v.allowed.includes("START"))
-    if (!joint) {
-      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
-      if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
-      await page.evaluate(()=>{
-        window.renderedFrames = new Set()
+    // Install on each document, including the page opened after offline rebind.
+    if (!joint) await page.addInitScript(()=>{
+      window.renderedFrames = new Set()
+      document.addEventListener("DOMContentLoaded",()=>{
         const frame = document.querySelector("#cameraFrame")
+        if (!frame) return
         new MutationObserver(()=>{
           if (document.querySelector("#cameraState").dataset.live==="true")
             window.renderedFrames.add(frame.textContent)
         }).observe(frame, {childList:true})
       })
+    })
+    await page.goto(url)
+    await wait(v=>v.allowed.includes("START"))
+    if (!joint) {
+      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
+      if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
       await page.check("#prepared")
       await page.click("#START")
     }
@@ -133,7 +137,7 @@ async function run() {
       }
       if (audit.intents.length!==before || audit.video.download!=="Isaac-"+current.task_id+".mp4" ||
           audit.video.width!==640 || audit.video.height!==480 || !(audit.video.duration>=2) ||
-          (["A","B"].includes(name) && !(audit.liveFrames>2))) throw Error("TASK_VIDEO")
+          (["A","B","pause"].includes(name) && !(audit.liveFrames>2))) throw Error("TASK_VIDEO")
     }
     if (joint) {
       if (audit.intents.map(i=>i.action).join(",") !== "START,TERMINATE") throw Error("Unexpected intent")

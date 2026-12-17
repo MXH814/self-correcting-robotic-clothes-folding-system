@@ -36,10 +36,10 @@ class FrameWriter:
         if rgb is None or rgb.shape != (*RESOLUTION[::-1], 3):
             return
         try:
-            self.index += 1
             if task is None:
                 path = self.root / "preview.jpg"
             else:
+                self.index += 1
                 folder = task_folder(self.root, task)
                 folder.mkdir(exist_ok=True)
                 kind = "motion" if moving else "observation"
