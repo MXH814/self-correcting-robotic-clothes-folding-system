@@ -43,12 +43,18 @@ def verify_case(folder):
     db=sqlite3.connect((folder/"events.sqlite3").resolve().as_uri()+"?mode=ro",uri=True)
     try:
         events=[json.loads(row) for row, in db.execute("SELECT body FROM events ORDER BY cursor")]
+        (task_id,terminal,view),=db.execute("SELECT task,terminal,view FROM tasks")
     finally:
         db.close()
     def select(event):
         return [row for row in events if row["event"]==event]
     accepted=select("VALIDATION_ACCEPTED")[0]
     task=device["task"]
+    stored=json.loads(view)
+    check(task_id==task and terminal==browser["last"]["state"]
+          and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
+          and browser["replay"]["count"]==sum(e["task_id"]==task for e in events)
+          and accepted["details"]["capabilities"]==caps, "persisted result or replay mismatch")
     check(task and task==accepted["task_id"]==browser["last"]["task_id"]==browser.get("replay",{}).get("task_id")
           and browser["replay"]["read_only"] and browser["last"]["source"]=="simulation"
           and accepted["request_id"]==browser["intents"][0]["request_id"]
@@ -67,6 +73,9 @@ def verify_case(folder):
         check(numbers==sorted(set(numbers)), "out of order")
     check([r for r in wire if r["operation"]=="HALT"]==[s["order"] for s in device["stops"]],
           "missing HALT")
+    delivered=[r["details"]["order"] for r in select("HALT_REQUESTED")
+               if r["details"]["reason"]!="ADAPTER_DISCONNECTED"]
+    check(delivered==[s["order"] for s in device["stops"]], "stop order mismatch")
     confirmations={r["details"]["evidence"]["stop_request_id"]:r for r in select("REST_CONFIRMED")}
     stops=[]
     for record in device["stops"]:
@@ -97,16 +106,28 @@ def verify_case(folder):
              if r["details"]["revoked_command"]}
     check(revoked <= {r["command_id"] for r in accepted_orders} and
           sent==[r for r in accepted_orders if r["command_id"] not in revoked],"accepted/sent")
-    check(len({r["authorization_id"] for r in sent})==len(sent),"authorization reuse")
+    check(all(o["authorization_id"] for o in sent)
+          and len({r["authorization_id"] for r in sent})==len(sent),"authorization reuse")
     trace=device["trace"]
     check(sent==[r for r in wire if r["operation"] in ("NORMAL","RECOVERY")],"wire dispatch")
     moves=[r for r in trace if "dispatch" in r]
     check([r["command_id"] for r in sent]==device["dispatches"]==[r["command"] for r in moves],"dispatch")
     completed=[r["details"]["command_id"] for r in select("SEGMENT_FINISHED")]
+    check(completed==[r["command_id"] for r in feedback if r["event"]=="SEGMENT_FINISHED"]
+          and len(completed)==len(set(completed)), "completion mismatch")
     for order,move in zip(sent,moves):
         check(move["task"]==task and move["generation"]==order["control_generation"]
               and move["dispatch"]+err <= order["valid_until_wall_s"], "dispatch scope")
         captured,=[r for r in trace if r.get("observation")==order["observation_id"]]
+        observation,=[r["observation"] for r in feedback if r["event"]=="OBSERVATION"
+                      and r["observation"]["observation_id"]==order["observation_id"]]
+        finding,=[r["details"] for r in select("FINDING") if r["details"]["decision_id"]==order["decision_id"]]
+        check(finding["observation_id"]==observation["observation_id"]
+              and finding["raw_score"]==captured["delta"]==observation["embedding"][0]
+              and observation["camera_ref"]==captured["camera"]
+              and observation["capture_wall_monotonic_s"]==order["capture_wall_monotonic_s"]
+              and observation["proposal"]["proposal_ref"]==order["proposal_ref"]
+              and observation["proposal"]["operation"]==order["operation"], "observation binding")
         age=move["dispatch"]-captured["camera_start"]
         check(0<=age<=1-err and (folder/captured["camera"]).is_file(), "camera age")
         move["camera_age_ms"]=round(age*1000,3)
@@ -172,6 +193,7 @@ def verify_case(folder):
     if name in ("A","pause","B"):
         check(all(m["completed"] for m in moves),"incomplete motion")
     return dict(case=name,edge=browser["edge"],task=task,trial=device["trial"],request=accepted["request_id"],
+                replay_events=browser["replay"]["count"],
                 session=caps["device_session"],capabilities_sha256=capability_id(caps),
                 sync_error_ms=round(err*1000,4),handshakes=len(sync),state=state["state"],stop=state["stop"],
                 reasons=reasons, scorer_timeouts=timeouts,
@@ -185,8 +207,15 @@ def verify(root):
     rows=[verify_case(root/name) for name in ("A","C","B","timeout","interrupt","disconnect","pause","deadline")]
     for field in ("task","trial","session","request"):
         check(len({r[field] for r in rows})==len(rows),field)
+    for field in ("command","decision_id","authorization_id","observation_id"):
+        ids=[m[field] for row in rows for m in row["moves"]]
+        check(len(ids)==len(set(ids)), "cross-task reuse "+field)
     check((root/"complete.json").is_file(),"batch incomplete")
-    return dict(scope="isolated left sleeve only",launch=load(root/"launch.json"),rows=rows)
+    launch=load(root/"launch.json")
+    check(launch["batch"]=="web-check", "wrong batch")
+    return dict(scope="isolated left sleeve only",launch=launch,rows=rows,
+                root_sha256={k:sha256((root/k).read_bytes()).hexdigest()
+                             for k in ("profile.json","complete.json","launch.json")})
 
 
 if __name__=="__main__":
