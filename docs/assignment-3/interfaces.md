@@ -2,7 +2,7 @@
 
 [联调检查表与实测记录](integration-checklist.md) · [总计划](README.md) · [实验与验收](validation.md) · [任务清单](../../README.md#assignment-3-任务清单)
 
-**生效范围**　2026-12-14 由马祥珲按合入 #37、#39、#38 后的[主线代码 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6)整理。合成 A/B/C 有[软件记录](evidence/ma/contract-v1.json)。12/17 新增[左袖隔离诊断与跨进程停稳](evidence/zhang/live-1217.md)，待组长独立审核和三人现场验收。
+**生效范围**　2026-12-14 由马祥珲按合入 #37、#39、#38 后的[主线代码 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6)整理。合成 A/B/C 有[软件记录](evidence/ma/contract-v1.json)。12/17 新增[左袖隔离诊断与跨进程停稳](evidence/zhang/live-1217.md)，本轮由张独立操作，马离线复核，见[工作站流程](evidence/zhang/review-1217.md#工作站独立联调)。
 
 | 从哪里看 | 本轮约定 | 复核位置 |
 |---|---|---|

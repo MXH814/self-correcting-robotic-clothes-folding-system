@@ -1,6 +1,6 @@
 # 修复后工作站交接与现场联调
 
-[部署图](deployment.svg) · [生产计划与风险](report.md) · [英文合稿片段](report-update-en.md) · [三人检查表](../../integration-checklist.md) · [P3 判读来源](live-1217.md#解盲与判读分歧)
+[部署图](deployment.svg) · [生产计划与风险](report.md) · [英文合稿片段](report-update-en.md) · [联调检查表](../../integration-checklist.md) · [P3 判读来源](live-1217.md#解盲与判读分歧)
 
 ## 联调记录验收
 
@@ -146,32 +146,46 @@ $revision = 'bf176871c2dfb622d9dc071a2c4697bcc4e321cd'
 python -S -m tools.simulation.a3.verify_live "$env:A3_RAW/auto-dry-run-only-bf17687-r2" --revision $revision --compare "$env:A3_RAW/index.json"
 ```
 
-## 三人现场操作
+## 工作站独立联调
 
-先按[进入在线仿真前检查](../../integration-checklist.md#进入在线仿真前)由马独立核对能力、版本及停止条件。需要已配置 [Isaac、Edge、Node Playwright 的工作站](live-1217.md#从新目录复跑)。每轮换新目录。脚本自动打开三个独立 Edge 会话，顺序为 A、C、B。每个会话只接受一个任务，限时 5 分钟。浏览器记录器只观察用户操作。现场不加载自动点击脚本。
+**张茗博独立操作网页和 Isaac，马祥珲收到记录后离线复核。** 本轮限定 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4) 的隔离左袖诊断。无需等其他人上线。胡知鱼按需处理网页问题。课堂排练另行计时。
+
+在已配置 [Isaac、Edge 和 Node Playwright 的工作站](live-1217.md#从新目录复跑)使用指定提交的干净副本。先核对[接入前检查项](../../integration-checklist.md#进入在线仿真前)、电源、设备和停止条件，避免多个 Isaac 实例并行。设备能力以该版本 `a3/adapter/sleeve.py` 的 `CAPABILITIES_SHA256` 为准。来源、版本或能力不符立即停止。链接和终端仅在本机查看。
+
+### 操作步骤
+
+保留本页作为操作说明，运行时在指定版本的仓库根目录用 PowerShell 7 执行下方命令。脚本依次打开 A、C、B 三个 Edge 会话，每场限时 5 分钟，只接受一个任务。记录器只观察，三场均由张手动点击。
+
+1. 每场确认网页显示实时仿真和几何诊断，检查设备会话、场景及输出目录。勾选准备项并启动。
+2. A 应抬升并释放，C 缺输入时应求助且零实派，B 应只重抓一次、复检再释放。逐场等到求助且停稳已确认后终止。终态打开“查看本次回放”，核对来源、任务、事件和结果，点击“当前任务”结束本场。
+3. 若异常，按停止流程终止并核对停稳，未证实静止时保持锁定。停止该轮，记录首个偏差和复现步骤。保留失败目录，下一轮从 A 开始，不拼接其他轮的场次。
 
 ```powershell
-$revision = Read-Host '输入组长指定的 40 位 Git 提交号'
-if ($revision -cnotmatch '^[0-9a-f]{40}$' -or (git rev-parse HEAD) -cne $revision -or (git status --porcelain)) {
-    throw '请核对本次提交号和工作区差异'
+$revision = '66151f23330bb4c40be9beebc7828d160f9e78f4'
+if (-not $env:ROBOTICS_ROOT) { throw '请先配置工作站的 ROBOTICS_ROOT' }
+if ((git rev-parse HEAD) -cne $revision -or (git status --porcelain)) {
+    throw '请使用指定提交的干净副本'
 }
-./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out runs/joint-01 -Batch web-joint
-if ($LASTEXITCODE -eq 0) {
-    python -S -m tools.simulation.a3.verify_live runs/joint-01 --revision $revision --out runs/joint-01.json
-    if ($LASTEXITCODE) { throw '整轮核验失败，请保留原目录' }
-}
+$run = 'runs/joint-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+$index = "$run.json"
+./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out $run -Batch web-joint
+if ($LASTEXITCODE) { throw "本轮中断，保留 $run" }
+python -S -m tools.simulation.a3.verify_live $run --revision $revision --out $index
+if ($LASTEXITCODE) { throw "整轮核验失败，保留 $run" }
+Get-FileHash -Algorithm SHA256 -LiteralPath $index
 ```
 
-1. 张在非投屏的工作站启动，确认接电和唯一的 Isaac 实例。每场重置场景后核对输出目录的场景名和设备会话。连接链接只在本机使用。
-2. 胡核对网页显示实时仿真和几何诊断，勾选准备项后启动。A 应抬升、释放，C 缺输入零实派，B 仅重抓一次、复检再释放。三场均等求助及停稳确认后终止。终态打开“查看本次回放”，核对来源、任务和结果，检查完点击“当前任务”结束本场。
-3. 马核对同一任务的请求、授权、末次实派与停止记录，张核对设备试次、代次及采样。任一场未达到预期，记录首个偏差并停止该轮。未证实静止时不得解锁。出现异常先终止并核对停稳，保留失败目录。
-4. 三人按[检查表](../../integration-checklist.md)记录本轮人员、时间、提交和结论。检查程序能验证记录，无法证明人员身份。早期自动脚本曾因 Windows 路径转义错误未启动，修正后另起新目录排练。以下现场行仅由参验人填写。
+### 交接与复核
 
-| 场景 | 本轮任务、试次和停止号 | 张核设备 | 胡核网页 | 马核台账 | 结论 |
-|---|---|---|---|---|---|
-| A | 待采集 | | | | 未签认 |
-| C | 待采集 | | | | 未签认 |
-| B | 待采集 | | | | 未签认 |
+- 张按[检查表](../../integration-checklist.md)记录操作者、上海时间、完整提交号、设备会话、三场标识、终态和首个偏差。通过后交接整轮索引、SHA-256 和脱敏摘要。核验失败时交失败记录，保留未测项。原始数据库、照片、会话链接和凭据不进仓库。
+- 马核对索引哈希、版本、13 个文件指纹与三场任务、试次、授权、实派和停稳记录，检查终态和回放。需要核对原件时，在获授权的同轮目录运行 `python -S -m tools.simulation.a3.verify_live $run --revision $revision --compare $index`。只有摘要或索引时注明复核范围，不能据此确认未查看的原件。
+- 实操和复核分栏填写。只有完成本轮实测才可填入新任务号。自动排练、历史实录及独立软件场景另列。
+
+| 场景 | 本轮任务、试次和停止号 | 张核设备、网页及回放 | 马离线复核 | 结论 |
+|---|---|---|---|---|
+| A | 待采集 | | | 待实测 |
+| C | 待采集 | | | 待实测 |
+| B | 待采集 | | | 待实测 |
 
 ## 指定提交复验
 

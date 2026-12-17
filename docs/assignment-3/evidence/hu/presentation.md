@@ -2,7 +2,7 @@
 
 [九页幻灯](Group3_A3_Demo.pptx) · [启动](run.md) · [检测演示](../ma/defense.md) · [备份视频下载](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216) · [先导复核](handoff-1216/README.md)
 
-12/21 周一 13:30 开课，第 2 组之后上台。**讲解预算 10 分钟，问答 2 分钟**，计时含两次视频切换。张全程操作演示机，胡计时并记录问题，胡讲解时由马代记。[12/17 同任务复核和现场分工](verification-1217.md)。以下时间为目标，三人实测另填。
+12/21 周一 13:30 开课，第 2 组之后上台。**讲解预算 10 分钟，问答 2 分钟**，计时含两次视频切换。张全程操作演示机，胡计时并记录问题，胡讲解时由马代记。[12/17 同任务复核和联调分工](verification-1217.md)。以下时间为目标，三人实测另填。
 
 ## 上场前与切换
 

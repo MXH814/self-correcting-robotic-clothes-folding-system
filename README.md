@@ -6,15 +6,15 @@
 
 > **12/21（周一）13:30 开课 · 第 2 组 → 第 3 组（我们第二个汇报）**。全员课前就位。组内计划 12/19 排练封版，12/20 上传幻灯和视频。
 
-**12/17 · 下一步由马祥珲指定联调版本，三人按 A → C → B 现场验收。** [判读复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/42)、[用户复测与汇报材料](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/45)、[工作站回执与终态校验](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46)已合入 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4)，该版 434 项自动测试通过。现场签认和两轮计时排练仍待完成。
+**12/17 · 下一步由张茗博独立执行[工作站联调](docs/assignment-3/evidence/zhang/review-1217.md#工作站独立联调)，马祥珲随后离线复核。** [判读复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/42)、[用户复测与汇报材料](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/45)、[工作站回执与终态校验](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46)已合入 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4)，该版 434 项自动测试通过。本轮人工联调与三人计时排练分别记录，均待完成。
 
 [软件候选 bbdeb47](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/bbdeb4780e59739958c218f51440e5df82dbb9ab) 包含[工作站实测 #40](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/40)和[交互验证与答辩材料 #41](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/41)。现场可[操作软件原型](docs/assignment-3/evidence/ma/run.md)，故障时播放 [C、D 备用录像](docs/assignment-3/evidence/ma/Group3_A3_Software_CD.mp4)。新工作站入口只开放固定左袖诊断，通用探针、人工调整和整件在线控制仍锁定。演示时区分实时仿真、软件替身和历史录像。
 
 | 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
-| [马祥珲](#马祥珲) · 核心与集成 | 指定联调版本并核对台账，更新英文合稿和演示包 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
-| [张茗博](#张茗博) · 仿真与工作站 | 操作 Isaac 并核对设备记录，按封版提交复跑和试播 | [任务书](docs/assignment-3/zhang.md) · [实测与操作](docs/assignment-3/evidence/zhang/live-1217.md) |
-| [胡知鱼](#胡知鱼) · 交互与答辩 | 现场操作网页并核对回放，组织两轮计时和上传复核 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
+| [马祥珲](#马祥珲) · 核心与集成 | 更新英文合稿和演示包，收到新记录后离线核对台账 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
+| [张茗博](#张茗博) · 仿真与工作站 | 用 `66151f2` 独立操作网页和 Isaac，提交 A、C、B 记录 | [任务书](docs/assignment-3/zhang.md) · [实测与操作](docs/assignment-3/evidence/zhang/live-1217.md) |
+| [胡知鱼](#胡知鱼) · 交互与答辩 | 组织两轮计时和上传复核，按需排查网页异常 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · **[12/17 联调检查表](docs/assignment-3/integration-checklist.md)** · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
@@ -32,10 +32,10 @@
 - [x] M6 分别复算[直接接触和简化接触垫](docs/assignment-3/evidence/ma/p4-pilots.json)各 12 次试验，逐条核对预检结果，保留未判和求助项。完成 [P1–P4 与 T01–T18 证据清单](docs/assignment-3/evidence/ma/evaluation.md)。
 - [x] M6 固定软件候选并完成[空目录回归](docs/assignment-3/evidence/ma/regression-rc.json)、[网页 A–D 复跑](docs/assignment-3/evidence/ma/joint-rc.json)与[备用录像核验](docs/assignment-3/evidence/ma/software-cd.json)。已[打包排练材料](docs/assignment-3/evidence/ma/run.md#课堂排练包)并在本机[解压试播](docs/assignment-3/evidence/ma/classroom-check.json)。
 - [x] M6–M7 合并第 1–4、6 项[英文稿](docs/assignment-3/evidence/ma/Group3_A3_Ma_Integration_Draft.docx)，第 9 页为个人实验记录。更新[四幅图源](docs/assignment-3/evidence/ma/figures.py)、A2 变更、三人 AI 迭代、[讲稿与九项索引](docs/assignment-3/evidence/ma/defense.md)。
-- [ ] M5 指定完整提交号，核对左袖能力指纹与停稳条件。三人按 A、C、B 顺序现场核对任务、试次、代次、命令、时间戳及停稳证据并签认。缺项时保留锁定和分开演示方案。
+- [ ] M5 收到张的同轮索引后，离线核对版本、任务与试次、授权、末次实派、回执、停稳和回放。记录复核范围与结论，再确定可演示范围。
 - [x] M5 完成[三批工作站记录离线复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46#pullrequestreview-6386815527)，核对 24 个任务、99 条回执与 96 个有效停稳窗口。
 - [ ] M6 将[判读复核](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)、[用户首测与复测](docs/assignment-3/evidence/hu/feedback-1216/follow-up.md)和[工作站实测](docs/assignment-3/evidence/zhang/review-1217.md)写入英文合稿、P3/P4、T13 与答辩材料。区分辅助判读与独立盲评，缺同轮停稳证据的试次不计自主成功。
-- [ ] M6–M7 按三人联调和排练结果确认展示版，有改动则重跑。核对课前上传回执，展示后据问答修订并收齐九项成果。
+- [ ] M6–M7 按联调复核和三人排练结果确认展示版，有改动则重跑。核对课前上传回执，展示后据问答修订并收齐九项成果。
 
 ### 张茗博
 
@@ -47,7 +47,7 @@
 - [x] Z6 已向胡交付 [P3 的 52 个匿名图窗、两批 P4 终态及两段实录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)，并提供原始试次。工作站已离线试播。
 - [x] Z6 完成两批整件先导，各 6 对。两批逐次核对质量结果，分别为 0/12 与 9/12，保留失败与求助样本。[第一批记录](docs/assignment-3/evidence/zhang/workstation-1216.md) · [第二批记录](docs/assignment-3/evidence/zhang/pad/README.md)（均含结果，个人判读后再看）
 - [x] Z5 网页通过 Gateway 和 Engine 驱动 Isaac 左袖。[修复后原始证据及复核](docs/assignment-3/evidence/zhang/review-1217.md)覆盖 A、C、B、仅回执、恢复中终止、设备失联重连、网页暂停重绑和判决硬超时。
-- [ ] Z5 张操作工作站、胡操作网页、马核对台账，按[现场流程](docs/assignment-3/evidence/zhang/review-1217.md#三人现场操作)完成同版 A、C、B 三人验收。
+- [ ] Z5 按[工作站独立联调流程](docs/assignment-3/evidence/zhang/review-1217.md#工作站独立联调)手动跑 A → C → B，逐场检查网页、设备和回放，交脱敏记录、索引及哈希。失败保留原记录，注明首个偏差。
 - [x] Z6 完成[解盲与逐窗核对](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)。按[胡知鱼的复核表](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92)单列 7 个计划松手窗。45 个预期持有窗从初判的持有 31、未持有 11、不确定 3，调整为[持有 28、未持有 11、不确定 6](docs/assignment-3/evidence/zhang/rechecked-1217.json)。复核时已知动作和交叉统计，不计作独立盲评。
 - [x] Z6 工作站预热并完成[两段离线试播](docs/assignment-3/evidence/zhang/offline-1217.json)。课堂设备与投影另按 12/21 现场检查。
 - [x] Z7 更新[部署图](docs/assignment-3/evidence/zhang/deployment.svg)和[第 5、7 项生产计划与风险](docs/assignment-3/evidence/zhang/report.md)，从[空目录复跑候选版](docs/assignment-3/evidence/zhang/review-1217.md#指定提交复验)。
@@ -66,7 +66,6 @@
 - [x] H6 提交 [P3、P4 审核与复核记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/42)。45 个预期持有窗复核后为持有 28、未持有 11、不确定 6，另列 7 个计划松手窗。P4 两批分别为 0/12、9/12。[手填记录和辅助判读](docs/assignment-3/evidence/hu/evaluation.md)分列，全表未在解盲前冻结，不能算独立盲评。
 - [x] H6 按工作站实测、P3 复核、P4 质量和用户复测更新[九页幻灯与讲稿](docs/assignment-3/evidence/hu/presentation.md)，本机离线试播两段实录。
 - [x] H7 更新[第 8、9 项](docs/assignment-3/evidence/hu/report.md#8-ai-tools-reflection)，列出工具使用、失误、复验和三人分工。
-- [ ] H5 参加 [web-joint 现场联调](docs/assignment-3/evidence/zhang/review-1217.md#三人现场操作)，胡从网页启动 A、C、B，三人核实同一任务的请求、事件、结果与回放。
 - [ ] H6–H7 完成[主、备用两轮计时](docs/assignment-3/evidence/hu/presentation.md#两轮排练与问答)，请三人核对贡献。上传后复核文件和回执，展示后记录问答、修改与复测。
 
 ### 共同交接与截止时间
@@ -74,7 +73,7 @@
 以下均为上海时间。组内倒排按 12/21 13:30 开课计算，上台时间随前一组进度。
 
 - [x] **12/16 18:00 前 · 已提前交付**　三份独立版本已合入主线，含启动命令、测试记录和异常样例。[核心](docs/assignment-3/evidence/ma/run.md) · [执行端](docs/assignment-3/evidence/zhang/run.md) · [控制台](docs/assignment-3/evidence/hu/run.md)
-- [ ] **原定 12/17 13:30 前 · 待现场执行与签认**　[三人现场联调](docs/assignment-3/evidence/zhang/review-1217.md#三人现场操作)。张操作仿真，胡从网页触发并回放，马核对台账。逐场填写任务号、试次号和结论，失败时登记首个偏差与修复人。
+- [ ] **12/17 工作站联调**　张独立执行，马异步复核。记录写入[本轮验收表](docs/assignment-3/evidence/zhang/review-1217.md#工作站独立联调)。本轮无需三人同时在线。
 - [ ] **12/18 13:30 前**　各自核对一页实验记录、可编辑图源和 AI 开发迭代的交付位置。
 - [ ] **12/18**　胡、张[复核 T08](docs/assignment-3/evidence/zhang/report.md)，确认质量缺测时显示未评估。
 - [ ] **三人贡献确认**　胡汇总[第 8、9 项](docs/assignment-3/evidence/hu/report.md)，三人分别确认工具使用、个人贡献、版本和日期。

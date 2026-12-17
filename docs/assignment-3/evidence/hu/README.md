@@ -11,7 +11,7 @@
 | 工作 | 本轮可复查的产物 | 还需什么 |
 |---|---|---|
 | H1–H4 | [网关](../../../../a3/gateway/)、[独立页面](../../../../prototypes/a3/)、[测试](../../../../tests/a3_ui/)。支持准备、运行、协助、只读回放及独立维护身份 | 配置写入与删除无核心接口，保持禁用 |
-| H5 | [网页联调复核](verification-1217.md)覆盖四个软件任务和八场工作站自动记录 | 三人按 web-joint 另做现场联调 |
+| H5 | [网页联调复核](verification-1217.md)覆盖四个软件任务和八场工作站自动记录 | 张独立操作 web-joint，胡按需排查网页问题 |
 | H6 | [两名首次用户及两人改版复测](feedback-1216/follow-up.md)、[52 窗与 24 次整件审核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md)、[100 次交互](timing.json)、[九页幻灯](Group3_A3_Demo.pptx)和[逐页讲稿](presentation.md) | 三人按主、备用路线各计时一次 |
 | H7 | [反馈与提交核对表](presentation.md)、[第 8、9 项](report.md) | 课堂原话、组员签认、正式页码和回执待实际发生后核对 |
 
