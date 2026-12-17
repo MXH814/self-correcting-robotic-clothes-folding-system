@@ -1,9 +1,19 @@
 """One prepared Isaac scene. No media passes through the control pipe."""
 import re
+from shutil import which
 import subprocess
 from threading import Lock
 
 RESOLUTION = (640, 480)
+
+
+def encoder_path():
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+        return get_ffmpeg_exe()
+    except (ImportError, RuntimeError, OSError):
+        # Keep the camera and stop controls available without MP4 support.
+        return which("ffmpeg") or ""
 
 
 def task_folder(root, task):

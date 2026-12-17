@@ -30,6 +30,7 @@
 <p id="step" class="eyebrow"></p>
 <h1 id="state" aria-live="polite">正在连接…</h1>
 <p id="hint"></p>
+<p id="cameraStop" hidden></p>
 <div id="prep" hidden>
 <p>固定桌面 · 双臂 · 单件上衣</p>
 <label><input id="prepared" type="checkbox" aria-describedby="prepError">我已阅读说明，确认上衣已展开、无打结，台面无杂物。</label>
@@ -48,10 +49,11 @@
 <button id="bind">重新绑定原任务</button>
 </div>
 <p id="receipt" role="status"></p>
+<div id="replayAction" hidden></div>
 </section>
 <section class="status"><h2>设备与权限</h2><dl id="facts"></dl></section>
 <section class="wide" id="results" hidden><h2>本次结果</h2><dl id="summary" class="grid"></dl></section>
-<section class="wide"><div class="row"><h2>最近事件</h2><button id="inspect">查看本次回放 →</button></div>
+<section class="wide"><div class="row" id="eventHead"><h2>最近事件</h2><button id="inspect">查看本次回放 →</button></div>
 <ol id="events"></ol><details><summary>核对任务和请求</summary><p id="ids"></p></details></section>
 </div>
 <section id="history" hidden>

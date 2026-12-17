@@ -81,6 +81,9 @@ function stopCamera() {
   cameraSession = null;
   $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
   $("cameraPanel").hidden = true;
+  $("cameraStop").hidden = $("replayAction").hidden = true;
+  $("eventHead").append($("inspect"));
+  $("inspect").classList.remove("primary");
   $("control").classList.remove("withCamera");
 }
 
@@ -93,6 +96,9 @@ function syncCamera(enabled) {
   if (cameraSession?.task === task) return;
   stopCamera();
   $("cameraPanel").hidden = false;
+  $("cameraStop").hidden = false;
+  $("replayAction").append($("inspect"));
+  $("inspect").classList.add("primary");
   $("control").classList.add("withCamera");
   $("cameraTask").textContent = view.task_id ? "任务 "+task.slice(0,8) : "工作区预览";
   $("cameraFrame").textContent = "";
@@ -252,6 +258,11 @@ function paint() {
     " ｜ "+(v.result?.quality_reason || "无质量说明");
   const awaitingUpdate = busy || !!pending;
   $("inspect").disabled = !terminal(v) || awaitingUpdate;
+  if (cameraSession) {
+    $("cameraStop").textContent = "设备状态 · "+stops[v.stop];
+    $("cameraStop").dataset.warn = String(v.stop === "UNCONFIRMED");
+    $("replayAction").hidden = !terminal(v);
+  }
   $("past").disabled = live(v) || awaitingUpdate;
   for (const b of $("actions").children) {
     const bind = b.id === "bind" && !v.allowed.length && ["PAUSED","WAITING_ASSISTANCE"].includes(v.state);

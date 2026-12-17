@@ -67,6 +67,9 @@ footer {color:#597076;margin:24px 0}
 #cameraPanel {padding:18px 20px;background:#102f39;color:white}
 #cameraState,.caption,#clipNote {font-size:14px}
 #cameraState {color:#d5e5e6}
+#cameraStop {padding:10px 14px;background:#f2f7f6;color:#234b53;border-radius:9px;font-weight:600}
+#cameraStop[data-warn=true] {background:#fff1d8;color:#73470a}
+#replayAction {margin-top:22px}
 #cameraState[data-live=true] {color:#83e0c4}
 #cameraState::before {content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:currentColor}
 .lens {position:relative;margin-block:12px;border-radius:10px;overflow:hidden;background:#071f28}

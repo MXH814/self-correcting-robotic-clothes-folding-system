@@ -20,7 +20,7 @@ from a3.adapter.rest import SIDES
 from a3.adapter.sleeve import (ASSETS, JOINTS, PROFILE, TIME_MARGIN_S, Permit, capabilities, read, write,
                                sleeve_detector)
 from a3.core.assembly import capability_id
-from tools.simulation.a3.live_media import FrameWriter, RESOLUTION
+from tools.simulation.a3.live_media import FrameWriter, RESOLUTION, encoder_path
 
 # Faults belong to the rig. The device receives measurements, never case labels.
 CASES = {
@@ -120,6 +120,7 @@ class Sleeve:
         self.camera, self.vertices, self.phys, self.out = camera, vertices, phys, out
         self.permit = Permit(port)
         self.video = FrameWriter(out/"media")
+        self.recorded = False
         self.trace, self.stops = [], []
         self.at_pick = True
         self.camera_stamp = None
@@ -237,7 +238,7 @@ class Sleeve:
 
     def observe(self, order):
         import numpy as np
-        import imageio.v2 as imageio
+        from PIL import Image
         p = self.p
         next_frame = p.order["operation"] == "OBSERVE"
         p.order = order
@@ -251,17 +252,22 @@ class Sleeve:
         if fresh_rgb:
             self.camera_stamp = clock()
             self.world.step(render=True)
+            rendered = clock()
             frame = self.camera.get_rgb_graph()
             self.valid_rgb = bool(frame is not None and frame.shape == (*RESOLUTION[::-1],3)
                                   and np.std(frame)>1)
             self.picture = key+".png"
+            readback = clock()
             if self.valid_rgb:
-                imageio.imwrite(self.out/self.picture, frame)
+                # Preserve the exact RGB while keeping PNG compression off the control path.
+                Image.fromarray(frame).save(self.out/self.picture, compress_level=0)
                 self.last_rgb = frame.copy()
+            self.trace.append(dict(rgb=key, render_s=rendered-self.camera_stamp,
+                                   readback_s=readback-rendered, save_s=clock()-readback))
         else:
             self.step()
         # The first MONITOR can reuse START's RGB. Bind it only once a task exists.
-        if self.valid_rgb and self.permit.task and (fresh_rgb or not getattr(self, "recorded", False)):
+        if self.valid_rgb and self.permit.task and (fresh_rgb or not self.recorded):
             self.video.capture(self.last_rgb, self.permit.task)
             self.recorded = True
         self.previous_rgb = fresh_rgb
@@ -434,7 +440,6 @@ class Sleeve:
                 write(pipe, msg)
 
     def serve(self, name, faults):
-        from imageio_ffmpeg import get_ffmpeg_exe
         self.aborted = False
         p = self.p
         address = r"\\.\pipe\folding-" + uuid4().hex
@@ -445,7 +450,7 @@ class Sleeve:
                      Path(__file__).with_name("live_web.py"))
             proc = subprocess.Popen([os.environ["A3_CORE_PYTHON"], "-I", "-S",
                     str(entry), str(self.out), name],
-                    cwd=ROOT, stdin=subprocess.PIPE, env=dict(os.environ, A3_VIDEO_ENCODER=get_ffmpeg_exe()))
+                    cwd=ROOT, stdin=subprocess.PIPE, env=dict(os.environ, A3_VIDEO_ENCODER=encoder_path()))
             proc.stdin.write((json.dumps([address,secret.hex()])+"\n").encode())
             proc.stdin.close()
             try:
