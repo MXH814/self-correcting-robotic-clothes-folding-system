@@ -12,6 +12,7 @@ start = now()
 here = Path(__file__).resolve()
 out = Path(sys.argv[1])
 batch = sys.argv[2]
+web_batch = batch in ("web", "web-check", "web-joint")
 plan = here.parents[3] / "docs/assignment-3/evidence/ma/p4-pilot-draft.json"
 
 
@@ -62,7 +63,7 @@ def run():
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")
     material = dict(particle_contact_offset=.012, fluid_rest_offset=.010, solid_rest_offset=.010)
     profile = {}
-    if batch in ("web", "web-check"):
+    if web_batch:
         material["solver_position_iteration_count"] = 6
         profile["material"] = material
     if batch == "paired-pad":
@@ -114,9 +115,9 @@ def run():
         from paired import collect
         collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads=bool(profile))
         return
-    if batch in ("web", "web-check"):
+    if web_batch:
         from live_scene import run_live
-        run_live(env, robot, cloth, cam, vertices, origin, zeros, out, batch == "web-check")
+        run_live(env, robot, cloth, cam, vertices, origin, zeros, out, batch)
         return
     if batch in ("rest", "ipc"):
         from rest_scene import measure
@@ -259,7 +260,7 @@ def run():
 if __name__ == "__main__":
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
-    render_options = dict(anti_aliasing=0) if batch in ("web", "web-check") else {}
+    render_options = dict(anti_aliasing=0) if web_batch else {}
     app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, **render_options, extra_args=["--/app/vulkan=false",
         "--/plugins/carb.tasking.plugin/threadCount=4", "--/plugins/omni.tbb.globalcontrol/maxThreadCount=4",
         "--/persistent/physics/numThreads=4"]))

@@ -1,4 +1,4 @@
-"""Reconcile private web-check artifacts without running Isaac or issuing a command."""
+"""Reconcile web-check or observed web-joint runs without issuing a command."""
 import argparse
 from hashlib import sha256
 import json
@@ -32,25 +32,45 @@ def verify_stop(record, message, now, names, err):
                 confirmed_ms=round(1000*(now-order["accepted_at"]),3))
 
 
-def verify_case(folder):
-    name=folder.name
-    profile, device, transport, browser = [load(folder/(k+".json")) for k in
-                                           ("profile","device","transport","browser")]
-    caps=profile["caps"]
-    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
-          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
-          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
+def read_ledger(folder):
     db=sqlite3.connect((folder/"events.sqlite3").resolve().as_uri()+"?mode=ro",uri=True)
     try:
         events=[json.loads(row) for row, in db.execute("SELECT body FROM events ORDER BY cursor")]
         (task_id,terminal,view),=db.execute("SELECT task,terminal,view FROM tasks")
     finally:
         db.close()
+    return dict(events=events, task=task_id, terminal=terminal, view=json.loads(view))
+
+
+def verify_case(folder, joint=False):
+    data = {k:load(folder/(k+".json")) for k in ("profile","device","transport","browser")}
+    photos = {f.name for f in folder.glob("*.png") if f.is_file()}
+    result = verify_records(folder.name, **data, ledger=read_ledger(folder), photos=photos, joint=joint)
+    result["files"] = {f.name:sha256(f.read_bytes()).hexdigest() for f in sorted(folder.iterdir())
+                       if f.suffix in {".json",".sqlite3",".png"}}
+    return result
+
+
+def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
+    caps=profile["caps"]
+    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
+          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
+          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
+    check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
+          "wrong browser run")
+    if joint:
+        check(name in ("A","C","B") and browser["replay"].get("returned") is True
+              and [i["action"] for i in browser["intents"]] == ["START","TERMINATE"],
+              "missing joint interaction")
+        check(any(v["state"]=="WAITING_ASSISTANCE" and v["stop"]=="CONFIRMED"
+                  and v["task_id"]==device["task"] and v["reason_code"]==(
+                      "MODEL_OR_CALIBRATION_UNAVAILABLE" if name=="C" else "SLEEVE_ONLY")
+                  for v in browser["views"]), "joint assistance")
+    events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
     def select(event):
         return [row for row in events if row["event"]==event]
     accepted=select("VALIDATION_ACCEPTED")[0]
     task=device["task"]
-    stored=json.loads(view)
     check(task_id==task and terminal==browser["last"]["state"]
           and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
           and browser["replay"]["count"]==sum(e["task_id"]==task for e in events)
@@ -139,7 +159,7 @@ def verify_case(folder):
               and observation["proposal"]["proposal_ref"]==order["proposal_ref"]
               and observation["proposal"]["operation"]==order["operation"], "observation binding")
         age=move["dispatch"]-captured["camera_start"]
-        check(0<=age<=1-TIME_MARGIN_S and (folder/captured["camera"]).is_file(), "camera age")
+        check(0<=age<=1-TIME_MARGIN_S and captured["camera"] in photos, "camera age")
         move["camera_age_ms"]=round(age*1000,3)
         check([r["order"] for r in trace if r.get("order",{}).get("command_id")==move["command"]]==[order],
               "received order")
@@ -156,7 +176,8 @@ def verify_case(folder):
         move["age_ms"]=round(1000*(move.pop("dispatch")-order["capture_wall_monotonic_s"]),3)
         move.update({k:order[k] for k in ("observation_id","decision_id","authorization_id")})
     state=browser["last"]
-    check(state["result"]["quality"]=="NOT_ASSESSED" and not state["result"]["autonomous_success"]
+    check(state["evaluation_eligible"] is False and state["result"]["quality"]=="NOT_ASSESSED"
+          and not state["result"]["autonomous_success"]
           and state["state"]==("FAILED" if name in ("timeout","disconnect") else "TERMINATED")
           and not state["allowed"] and not state["result"]["manual"],"terminal state")
     operations=[m["operation"] for m in moves]
@@ -208,21 +229,27 @@ def verify_case(folder):
                 sync_error_ms=round(err*1000,4),handshakes=len(sync),state=state["state"],stop=state["stop"],
                 reasons=reasons, scorer_timeouts=timeouts,
                 accepted_count=len(accepted_orders),revoked=sorted(revoked),
-                recovery=state["result"]["local_recovery"],moves=moves,stops=stops,
-                files={f.name:sha256(f.read_bytes()).hexdigest() for f in sorted(folder.iterdir())
-                       if f.suffix in {".json",".sqlite3",".png"}})
+                recovery=state["result"]["local_recovery"],moves=moves,stops=stops)
 
 
-def verify(root):
-    rows=[verify_case(root/name) for name in ("A","C","B","timeout","interrupt","disconnect","pause","deadline")]
+CASES = ("A","C","B","timeout","interrupt","disconnect","pause","deadline")
+
+
+def check_ids(rows):
     for field in ("task","trial","session","request"):
         check(len({r[field] for r in rows})==len(rows),field)
     for field in ("command","decision_id","authorization_id","observation_id"):
         ids=[m[field] for row in rows for m in row["moves"]]
         check(len(ids)==len(set(ids)), "cross-task reuse "+field)
+
+
+def verify(root):
     check((root/"complete.json").is_file(),"batch incomplete")
     launch=load(root/"launch.json")
-    check(launch["batch"]=="web-check", "wrong batch")
+    check(launch["batch"] in ("web-check","web-joint"), "wrong batch")
+    joint = launch["batch"] == "web-joint"
+    rows = [verify_case(root/name, joint) for name in (CASES[:3] if joint else CASES)]
+    check_ids(rows)
     return dict(scope="isolated left sleeve only",launch=launch,rows=rows,
                 root_sha256={k:sha256((root/k).read_bytes()).hexdigest()
                              for k in ("profile.json","complete.json","launch.json")})

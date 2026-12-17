@@ -1,12 +1,12 @@
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Out,
-      [ValidateSet('probe','abc','pilot','cpu','combined','rest','paired','paired-pad','ipc','web','web-check')][string]$Batch='probe')
+      [ValidateSet('probe','abc','pilot','cpu','combined','rest','paired','paired-pad','ipc','web','web-check','web-joint')][string]$Batch='probe')
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path -LiteralPath $Root).Path
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 New-Item -ItemType Directory -Path $Out -ErrorAction Stop | Out-Null
 $project = Join-Path $Root 'DexGarmentLab'
 $oldCore = $env:A3_CORE_PYTHON
-if ($Batch -in "ipc","web","web-check") { $env:A3_CORE_PYTHON = (Get-Command python.exe -ErrorAction Stop).Source }
+if ($Batch -in "ipc","web","web-check","web-joint") { $env:A3_CORE_PYTHON = (Get-Command python.exe -ErrorAction Stop).Source }
 $old = $env:PYTHONPATH
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $sha = git -C $PSScriptRoot rev-parse HEAD

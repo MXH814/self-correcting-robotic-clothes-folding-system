@@ -50,7 +50,7 @@ def accept_peer(listener, proc):
     raise TimeoutError("GATEWAY_UNAVAILABLE")
 
 
-def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, testing):
+def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
     import numpy as np
     from pxr import UsdGeom, Vt
     from omni.kit.viewport.utility import get_active_viewport
@@ -76,7 +76,8 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, testing):
     velocity = np.asarray(mesh.GetVelocitiesAttr().Get()).copy()
     require(points.shape == (9844,3), "GARMENT")
     failures = []
-    for name in (CASES if testing else ("manual",)):
+    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B")}[batch]
+    for name in names:
         directory = out/name
         directory.mkdir()
         world.stop()
@@ -98,12 +99,12 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, testing):
             scene = Sleeve(*args, camera, vertices, world, robot, directory)
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
-            scene.serve(name, faults)
+            scene.serve("joint-"+name if batch == "web-joint" else name, faults)
 
         try:
             measure(env, robot, directory, live=start)
         except (ValueError, BrokenPipeError, EOFError) as exc:
-            if not testing or (isinstance(exc, ValueError) and str(exc)!="GATEWAY_FAILED"):
+            if batch != "web-check" or (isinstance(exc, ValueError) and str(exc)!="GATEWAY_FAILED"):
                 raise
             failures.append(name)
     require(not failures,"Incomplete browser trials: "+str(failures))

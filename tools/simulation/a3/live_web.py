@@ -60,7 +60,7 @@ def run(out, name):
                                         engine.recover_device()
                                         break
                                     sleep(.03)
-                            if proc.wait(timeout=50):
+                            if proc.wait(timeout=320 if name.startswith("joint-") else 50):
                                 raise RuntimeError("BROWSER_FAILED")
                         finally:
                             if proc.poll() is None:
