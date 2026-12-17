@@ -4,7 +4,14 @@
 
 ## 组长如何独立复核
 
-从本 PR 根目录执行。仅需 Python 标准库。第一条命令读取[八项工作站记录](live-1217-c350396.zip)，对照[同一轮索引](live-1217-c350396.json)复算。第二条用可控时钟重放首步过期，另测篡改样本、缺少相机引用、冒用现场记录及回放未完成等情况。
+[组长复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/43#pullrequestreview-6385644896)确认 `52b8649` 的首步修复。原审查核对了 `1ad878d` 的汇总索引。现在也可直接读取[该轮原始设备、传输和停稳记录](live-1217-1ad878d.zip)，核对[原索引](live-1217-1ad878d.json)中的 32 个有效窗口、539 组样本和最长确认 380.265 ms。压缩包 SHA-256 为 `3842a8ef15b479fe1ca05a6f8a0daa2a899ddc86be342cb6cce99f2d96cd1150`。组长的批准针对当时的修复提交，后加的现场入口与三人验收另记。
+
+```powershell
+$e = 'docs/assignment-3/evidence/zhang'
+python -S -m tools.simulation.a3.review_live --index "$e/live-1217-1ad878d.json" --archive "$e/live-1217-1ad878d.zip"
+```
+
+以下命令也从本 PR 根目录执行，仅需 Python 标准库。第一条命令读取增加现场入口后的[八项工作站记录](live-1217-c350396.zip)，对照[同一轮索引](live-1217-c350396.json)复算。第二条用可控时钟重放首步过期，另测篡改样本、缺少相机引用、冒用现场记录及回放未完成等情况。
 
 ```powershell
 python -S -m tools.simulation.a3.review_live
