@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 840" width="1440" height="840" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-labelledby="title desc">
 <title id="title">Left-sleeve simulation on one Windows workstation</title>
-<desc id="desc">The browser sends requests to the local gateway. The engine owns authorization. A private pipe connects to the sole Isaac Sim writer. Measured stop evidence returns to the engine. No hardware or full-garment control.</desc>
+<desc id="desc">The browser sends requests to the local gateway. The engine owns authorization. A private pipe connects to the sole Isaac Sim writer. Measured stop evidence returns to the engine. Offline verification matches the termination request and checks the selected Git revision across all three scenes. No hardware or full-garment control.</desc>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1c4656"/></marker>
   <style>
@@ -15,7 +15,7 @@
     .center{text-anchor:middle}
   </style>
 </defs>
-<rect width="1440" height="840" fill="#fff"/>
+<rect width="1440" height="900" fill="#fff"/>
 <text x="48" y="43" class="meta">GROUP 3   /   DEPLOYMENT</text>
 <text x="1392" y="43" class="meta" text-anchor="end">17 DEC 2026</text>
 <text x="48" y="100" class="heading">One workstation controls the simulated left sleeve</text>
@@ -64,6 +64,9 @@
 <text x="755" y="655">Require an empty queue, no active segment and a barrier.</text>
 <text x="755" y="685">Check 60 joint speeds and 8 fingertip opening rates.</text>
 <text x="755" y="715">Without valid proof within 1 s, keep control locked.</text>
-<rect x="48" y="758" width="1344" height="57" rx="6" fill="#133448"/>
-<text x="720" y="794" class="center" style="fill:#fff;font-weight:600">Scope   /   Left-sleeve diagnostics only. Manual adjustment, full-garment control and hardware remain disabled.</text>
+<rect x="48" y="748" width="1344" height="57" rx="6" fill="#e6f4ef"/>
+<text x="72" y="783" class="meta">RUN REVIEW</text>
+<text x="244" y="784">Match each termination to its task and stop. Check 13 file hashes against one Git commit for A, C and B.</text>
+<rect x="48" y="818" width="1344" height="57" rx="6" fill="#133448"/>
+<text x="720" y="854" class="center" style="fill:#fff;font-weight:600">Scope   /   Left-sleeve diagnostics only. Manual adjustment, full-garment control and hardware remain disabled.</text>
 </svg>

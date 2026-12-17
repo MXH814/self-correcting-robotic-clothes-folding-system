@@ -44,10 +44,10 @@
 - [x] Z6 完成[同进程停稳测量](docs/assignment-3/evidence/zhang/t07-v2.json)、[P3 历史回放](docs/assignment-3/evidence/zhang/p3-replay.json)和 [12 次局部对照](docs/assignment-3/evidence/zhang/combined-trials.json)。
 - [x] Z5 完成[跨进程固定手势停稳实测](docs/assignment-3/evidence/zhang/workstation-1216.md)。运动中 8/8 次确认停稳，16 条重复或旧代命令均未新增派发。范围限独立试验。
 - [x] Z6 已向胡交付 [P3 的 52 个匿名图窗、两批 P4 终态及两段实录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/releases/tag/zhang-a3-workstation-20261216)，并提供原始试次。工作站已离线试播。
-- [x] Z6 完成两批整件先导，各 6 对。两批分别保留终态、失败与求助样本，独立质量评判待交。[第一批记录](docs/assignment-3/evidence/zhang/workstation-1216.md) · [第二批记录](docs/assignment-3/evidence/zhang/pad/README.md)（均含结果，个人判读后再看）
+- [x] Z6 完成两批整件先导，各 6 对。两批逐次核对质量结果，分别为 0/12 与 9/12，保留失败与求助样本。[第一批记录](docs/assignment-3/evidence/zhang/workstation-1216.md) · [第二批记录](docs/assignment-3/evidence/zhang/pad/README.md)（均含结果，个人判读后再看）
 - [x] Z5 网页通过 Gateway 和 Engine 驱动 Isaac 左袖。[修复后原始证据及复核](docs/assignment-3/evidence/zhang/review-1217.md)覆盖 A、C、B、仅回执、恢复中终止、设备失联重连、网页暂停重绑和判决硬超时。
 - [ ] Z5 张操作工作站、胡操作网页、马核对台账，按[现场流程](docs/assignment-3/evidence/zhang/review-1217.md#三人现场操作)完成同版 A、C、B 三人验收。
-- [x] Z6 按[胡的审核记录 #42 · 50550c4](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/50550c4d9c35e822586ce66b80dd4a0ef60b268c/docs/assignment-3/evidence/hu/review-1216/README.md)私下解盲。[逐窗对照](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)分列正文和文末记录。45 个预期持有窗中，正文有 3 个不确定，文末有 6 个。材料来源混合，无法追认为全量独立盲评。
+- [x] Z6 完成[解盲与逐窗核对](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)。按[胡知鱼的复核表](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92)单列 7 个计划松手窗。45 个预期持有窗从初判的持有 31、未持有 11、不确定 3，调整为[持有 28、未持有 11、不确定 6](docs/assignment-3/evidence/zhang/rechecked-1217.json)。复核时已知动作和交叉统计，不计作独立盲评。
 - [x] Z6 工作站预热并完成[两段离线试播](docs/assignment-3/evidence/zhang/offline-1217.json)。课堂设备与投影另按 12/21 现场检查。
 - [x] Z7 更新[部署图](docs/assignment-3/evidence/zhang/deployment.svg)和[第 5、7 项生产计划与风险](docs/assignment-3/evidence/zhang/report.md)，从[空目录复跑候选版](docs/assignment-3/evidence/zhang/review-1217.md#指定提交复验)。
 - [ ] Z7 展示后按课堂反馈补测，最终封版从空目录再次核验该版交付。

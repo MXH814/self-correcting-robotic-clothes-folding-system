@@ -1,0 +1,42 @@
+{
+  "scope": "Automated rehearsal, aborted at A. No participant sign-off or joint index.",
+  "launch": {
+    "commit": "bf176871c2dfb622d9dc071a2c4697bcc4e321cd",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 2452 MiB",
+    "batch": "web-joint",
+    "elapsed_s": 46.1355079,
+    "utc": "2026-12-17T06:34:38.6794166Z"
+  },
+  "task": "d0817be2f7694df88ce3f1dccd976a0f",
+  "trial": "929e0425242c4aa9b360ba88d3a07996",
+  "attempts": [
+    {
+      "command": "d7ad50d8adbc479b90342d992a8fd7b2",
+      "stop_proof": "f5e33a9a0e5e4e0aa4f33dfb65cdb704",
+      "last_sample_wall_s": 263389.0276181,
+      "revoked_wall_s": 263390.0355411,
+      "sample_age_at_halt_ms": 1007.923,
+      "reason": "REST_PENDING"
+    },
+    {
+      "command": "99f7c6b36fef421687b5df9714c6035f",
+      "stop_proof": "dae3dab82f9b406b915d1d0268897ff9",
+      "last_sample_wall_s": 263390.1994945,
+      "revoked_wall_s": 263391.3837422,
+      "sample_age_at_halt_ms": 1184.248,
+      "reason": "REST_EXPIRED"
+    }
+  ],
+  "dispatches": 0,
+  "steps": 0,
+  "final_state": "TERMINATED",
+  "final_stop": "CONFIRMED",
+  "file_sha256": {
+    "browser.json": "f5d8bf2391dce397eabaa59fe17641272d93e3310c56ec7149b7dfed80c4287b",
+    "device.json": "7209f529c4518c8fdd62543a0dc814225944b99cd4a9b4bf871f81baac4d7ad2",
+    "events.sqlite3": "a51e7865809e34f156d248d44525739e425ae2323424eb945da02a8b8959f494",
+    "profile.json": "8fcfc571bda53d8c6080b6a21579585372b6c0e62d60209bc6b183f380e7dfec",
+    "transport.json": "2999618b200dab67532e6f51930b2a3a7efcdb6af389b49e30d4453ba3f65539"
+  },
+  "workstation_archive_sha256": "18040c63b70e46257a2a594482397f3559ffbcbdf9b58f051d7d5b26af59770e"
+}
