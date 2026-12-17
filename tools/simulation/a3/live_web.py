@@ -38,7 +38,7 @@ def run(out, name):
                 try:
                     url = server.origin+"/#"+next(k for k,v in server.keys.items() if v[0]=="HOUSEHOLD")
                     if name == "manual":
-                        # The one-use local link is not included in any evidence.
+                        # This session bootstrap link must never appear in evidence.
                         (out/"open-local.txt").write_text(url, encoding="ascii")
                         end = perf_counter()+300
                         while perf_counter()<end and not (out/"close").exists():

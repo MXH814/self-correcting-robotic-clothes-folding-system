@@ -35,6 +35,16 @@ async function run() {
       await wait(v=>v.state === "PAUSED" && v.stop === "CONFIRMED")
       await page.reload()
       await wait(v=>v.allowed.includes("RESUME"))
+      // Drop the page's network long enough for the server to revoke this
+      // session even if the browser's disconnect request could not get out.
+      await page.context().setOffline(true)
+      await page.waitForTimeout(5600)
+      await page.context().setOffline(false)
+      await page.goto("about:blank")
+      await page.goto(url)
+      await wait(v=>v.state==="PAUSED" && !v.allowed.length)
+      await page.click("#bind")
+      await wait(v=>v.state==="PAUSED" && v.allowed.includes("RESUME"))
       await page.click("#RESUME")
     }
     if (name === "interrupt") {
@@ -51,6 +61,10 @@ async function run() {
       await wait(v=>v.state === "TERMINATED" && v.stop === "CONFIRMED")
     }
     const current = audit.views.at(-1)
+    if (name === "disconnect" && !(await page.textContent("#hint")).includes("重新确认停稳"))
+      throw Error("Stale reconnect message")
+    if (name === "interrupt" && !(await page.textContent("#summary")).includes("未证实"))
+      throw Error("Pending recovery after termination")
     await page.click("#inspect")
     await page.waitForSelector("#record:visible")
     const record = await page.evaluate("recording")

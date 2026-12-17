@@ -135,7 +135,14 @@ def verify_case(folder):
         check(operations==["NORMAL","NORMAL"] and "SLEEVE_ONLY" in reasons, "A did not release")
         if name=="pause":
             check(any(v["state"]=="PAUSED" and v["stop"]=="CONFIRMED" for v in browser["views"])
-                  and len(select("VALIDATION_ACCEPTED"))==2, "pause/resume")
+                  and len(select("VALIDATION_ACCEPTED"))==2 and len(select("UI_SESSION_LOST"))==1
+                  and len(select("UI_REBOUND"))==1, "pause/resume")
+            lost=events.index(select("UI_SESSION_LOST")[0])
+            rebound=events.index(select("UI_REBOUND")[0])
+            resume=events.index(select("VALIDATION_ACCEPTED")[-1])
+            check(lost<rebound<resume and all(r["event"]!="ORDER_SENT" for r in events[:resume])
+                  and [i["action"] for i in browser["intents"]]==["START","PAUSE","RESUME","TERMINATE"],
+                  "automatic resumption")
     elif name=="B":
         check(operations==["RECOVERY","NORMAL"] and state["attempts"]==1 and
               len(select("RECOVERY_VERIFIED"))==1 and "SLEEVE_ONLY" in reasons, "B recovery")

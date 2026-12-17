@@ -78,7 +78,8 @@ function fields(id,rows) {
 
 function results(id,r) {
   const quality = {PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"};
-  fields(id,[["流程结局",states[r.outcome] || "尚无结局"],["局部恢复",r.local_recovery === "HELD" ? "重新夹稳" : r.local_recovery ?? "无结论"],
+  const recovery = {HELD:"重新夹稳",UNCONFIRMED:"未证实",CHECK_PENDING:"等待复检"};
+  fields(id,[["流程结局",states[r.outcome] || "尚无结局"],["局部恢复",recovery[r.local_recovery] ?? r.local_recovery ?? "无结论"],
     ["曾求助",r.help_requested],["人工参与",r.manual],["整件质量",quality[r.quality] || "待验证"],["自主成功",r.autonomous_success]]);
 }
 
@@ -90,6 +91,8 @@ function canAdjust(v) {
 
 function guidance(v) {
   const reason = reasons[v.reason_code] || "";
+  if (v.reason_code === "ADAPTER_DISCONNECTED" && v.stop === "CONFIRMED")
+    return "设备重连后已重新确认停稳。原任务已失败，未继续执行。";
   if (v.stop === "UNCONFIRMED") return reason || "停稳未证实。请联系维护人员，勿调整衣物。";
   if (v.validation_origin === "START" && ["REQUEST_ACCEPTED","STOPPING"].includes(v.stop))
     return "已收到启动请求，正在确认设备停稳。检查通过后会自动开始折叠，无需重复点击。";
@@ -97,6 +100,8 @@ function guidance(v) {
     return reason+" 仍在确认静止，暂不能接管或调整。";
   if (terminal(v)) return reason || "请分别查看流程、人工参与和整件质量。";
   if (!v.allowed.length && live(v)) return "当前只读。请核对任务号，原会话失联后需重新绑定。";
+  if (v.source === "simulation" && v.method === "left-aperture/1" && v.state === "PAUSED")
+    return "左袖诊断不支持人工调整。继续前将重新检查，动作中断后须终止并重新准备场景。";
   if (v.state === "ASSISTING" && !canAdjust(v)) {
     if (v.allowed.includes("RETURN")) return "当前设备未授权此操作，无法调整衣物位置。你可以归还控制权。";
     if (v.allowed.includes("ADJUST")) return "当前设备未授权此操作，无法调整衣物位置。";
