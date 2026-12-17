@@ -1,0 +1,741 @@
+{
+  "review": "50550c4d9c35e822586ce66b80dd4a0ef60b268c",
+  "package_sha256": {
+    "01": "8939af6eaf779ec7553ffeaa51968bbfdbfab779b507db4707b2219a1d4831c9",
+    "02": "093a6469c8f67c4d4cfd558aa1cfcda5ffee815ec0e4b79d583fb93c2c8115f0",
+    "06": "57ccb28677c7a89671852b51c2aa227a6e31ad7233f4a1afe6d7a61511ae4c82"
+  },
+  "scope": "comparison only, mixed provenance",
+  "first_counts": {
+    "持有": 32,
+    "未持有": 17,
+    "不确定": 3
+  },
+  "geometry_disagreements": [
+    "W024",
+    "W027",
+    "W028",
+    "W030",
+    "W033",
+    "W034",
+    "W035",
+    "W044",
+    "W047",
+    "W048",
+    "W050"
+  ],
+  "p4_disagreements": [],
+  "p3": [
+    {
+      "window": "W001",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W002",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W003",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W004",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W005",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W006",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W007",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W008",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W009",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W010",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W011",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W012",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W013",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W014",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W015",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W016",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W017",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W018",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W019",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W020",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W021",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W022",
+      "first": "持有",
+      "obscured": "1–8",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W023",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W024",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W025",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W026",
+      "first": "不确定",
+      "obscured": "1–8",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W027",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W028",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W029",
+      "first": "不确定",
+      "obscured": "1–8",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W030",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W031",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W032",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W033",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W034",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W035",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W036",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W037",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W038",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W039",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W040",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W041",
+      "first": "不确定",
+      "obscured": "1–8",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W042",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W043",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W044",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W045",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W046",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": true,
+      "geometry": "EXCLUDED",
+      "observable": "EXCLUDED",
+      "disagreement": false
+    },
+    {
+      "window": "W047",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W048",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W049",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W050",
+      "first": "未持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "BLOCK",
+      "disagreement": true
+    },
+    {
+      "window": "W051",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    },
+    {
+      "window": "W052",
+      "first": "持有",
+      "obscured": "无",
+      "planned_release": false,
+      "geometry": "HELD",
+      "observable": "UNKNOWN",
+      "disagreement": false
+    }
+  ],
+  "p4": [
+    {
+      "code": "02-01",
+      "trial_id": "0d444920ee064f1485fb3d3da724d27f",
+      "block": "P05",
+      "run_sha256": "c697ed60a74d2e31874302c717b4b8f089b9b4f27c45da241a7db5d8608b129c",
+      "appearance": "合格",
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-02",
+      "trial_id": "16f4ec55a0f34d8780578a52730dabe1",
+      "block": "P01",
+      "run_sha256": "fc1f603a0ad608599548c625cefe23ddff126ee96a96790a7dbe0fb153b71fd6",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-03",
+      "trial_id": "1d4ecaa150af495b828b1a8f56421426",
+      "block": "P03",
+      "run_sha256": "3d9ffd1f1d7b831f7d922124d7255335324a1d13ce4569abf367cce40786ec9a",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-04",
+      "trial_id": "422df24d57304f6ebb6e3a11014cc408",
+      "block": "P04",
+      "run_sha256": "c5428c52d7f8b9d8fdf5bc6ac7cab990fad144f53a3b9b90a58ae59dd385e74d",
+      "appearance": "合格",
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-05",
+      "trial_id": "4d29f804eb2642deb1a7dbff95e8d5b9",
+      "block": "P02",
+      "run_sha256": "61823715a1b5bff1b9b7d7dd8052d37b99e6ec8bfe3ee802119cd05546967507",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-06",
+      "trial_id": "7b9a10b0a4bc4771b49889df33e6c8fb",
+      "block": "P04",
+      "run_sha256": "a5a9f3fa45fc6caf1fbadf40436542b908805d32933406922d0e471eb4ec7092",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-07",
+      "trial_id": "944dcfca85b54557be50cb088c81a8a4",
+      "block": "P03",
+      "run_sha256": "5747376fd517ecda775459aaf690c4628fe7c262ce36b60c0a6c7ff06251b4ab",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-08",
+      "trial_id": "a4bd2aa2fd5148238d0c5f7ff078947f",
+      "block": "P06",
+      "run_sha256": "a8633905f4cbee2ee1f12fda70dda05a4e1b7aba3d2cb48630747a40a7e19bea",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-09",
+      "trial_id": "ad4045135a1a46ad8a3361045f819d43",
+      "block": "P02",
+      "run_sha256": "92e4a9536d56e44645068a0ecdd9f56e76e3a9a38a0c24dcac99708478e05b2c",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-10",
+      "trial_id": "c9793993de2f4cc0a478218f8c149e51",
+      "block": "P05",
+      "run_sha256": "79031bec72c400bdba81c6aac8971893287376b35616c36d62e617cc929cd5cc",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-11",
+      "trial_id": "ca43f5c91c0349afb57598f36d641ef5",
+      "block": "P06",
+      "run_sha256": "31034ea7582362125fc8b279bd2350da19a9609dc877af2be9b02a0b5316e038",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "02-12",
+      "trial_id": "f711b0cbde834bbaa1b5f872af4741a0",
+      "block": "P01",
+      "run_sha256": "849141ec5fb750788381483ac6e330316fdbf8d57c2ad1b172bbb888eabffeb1",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "06-01",
+      "trial_id": "036e3739e839499b85e39aa60a199642",
+      "block": "P06",
+      "run_sha256": "95699d3a47ece79f8011c766e41b649a57d96f4f8777a0426292a0998f350b7d",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-02",
+      "trial_id": "05b541553b4341c0a45935257415a632",
+      "block": "P01",
+      "run_sha256": "5530d92ba21210c2d4da3a2d11a96cd8fed7580511fc7efbefe965ffcc764113",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-03",
+      "trial_id": "157e78e9b1a3471388b6c76dd878106c",
+      "block": "P03",
+      "run_sha256": "84cdb0dc0a460601fdb9dfcfb628717a944462910dd21df37a19f87c4d8abc2c",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-04",
+      "trial_id": "30b3d49eda8346e4a99bd1e84f471012",
+      "block": "P01",
+      "run_sha256": "d0cc5cde897ee8204024e6579e15eae6f6b452cc26249cb35a3c82350fdf318b",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-05",
+      "trial_id": "4e044b7e534b487c93d5e3a86c2e92d6",
+      "block": "P04",
+      "run_sha256": "f08481568dd38f37a8502f46d29da2b064e43eeb57af9d233209c70156db1eba",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "06-06",
+      "trial_id": "4f80b84014eb414e9484e7a7315c0bb0",
+      "block": "P03",
+      "run_sha256": "c67fdf04844cd0f484c1a957c4d209ec9e1e8185854b448983c5e959abca45ea",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-07",
+      "trial_id": "94c7b93157024d1680a836da333d5242",
+      "block": "P02",
+      "run_sha256": "6a0894a19012f3b30ff2a5c7014ad957dde52a9a5707705ecc2a55585d1bd795",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-08",
+      "trial_id": "9aad55f307df4361bd0c97b750cfd8f6",
+      "block": "P06",
+      "run_sha256": "b8fcec7a670f1939613a3b2848d5ab2b23aaedbf4e9f702c6429b0d20648d67f",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "06-09",
+      "trial_id": "bc7c12d610d847f89eff4554e1629c0c",
+      "block": "P02",
+      "run_sha256": "17e9bd876babc56496e39d1e058a2a2fd475ebfe786070179e05d398c37a7c65",
+      "appearance": null,
+      "reported": "不合格",
+      "precheck": "FAIL",
+      "disagreement": false
+    },
+    {
+      "code": "06-10",
+      "trial_id": "da7c1bbf8d6f4838b418deafb7bd6bc7",
+      "block": "P05",
+      "run_sha256": "1eec14ac062d5d2adf6cd23499c0100a3123a8af3fbe120b231f51a3d3706c3a",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-11",
+      "trial_id": "ef1ceeeafd4b47bd9024d074a3722015",
+      "block": "P05",
+      "run_sha256": "1a20f5409f842b279a5aa8ec0db7bb3b1bba17a0531b425634e465cea3141616",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    },
+    {
+      "code": "06-12",
+      "trial_id": "f5a5441cdae0495791fbd95fa2747e95",
+      "block": "P04",
+      "run_sha256": "e652c9fa77a27b8be561aaf59d1eb2982fbbf8d4a8b6ce8500c9aa60f0475479",
+      "appearance": null,
+      "reported": "合格",
+      "precheck": "PASS",
+      "disagreement": false
+    }
+  ],
+  "review_sha256": "08686eed79ee2ae62d5d8ae19f43ce6ad4c5bff847321f5a7046e0ad2e7da3c3"
+}

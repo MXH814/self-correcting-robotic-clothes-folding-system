@@ -1,0 +1,29 @@
+{
+  "edge": "159.0.4402.55",
+  "headless": true,
+  "muted": true,
+  "rows": [
+    {
+      "file": "A3-ABC.mp4",
+      "sha256": "44bd914c1a9c658fa351947a88a00a7dce706af2bc476ac22bd1faca00088ebd",
+      "offline": true,
+      "ended": true,
+      "width": 1280,
+      "height": 720,
+      "seconds": 19.2,
+      "total": 192,
+      "dropped": 0
+    },
+    {
+      "file": "A3-P4-IPC.mp4",
+      "sha256": "07f501fe055e286cf126f5083d74421b28601180b9d6cbea426b54c4a93a77df",
+      "offline": true,
+      "ended": true,
+      "width": 1280,
+      "height": 720,
+      "seconds": 24,
+      "total": 240,
+      "dropped": 0
+    }
+  ]
+}
