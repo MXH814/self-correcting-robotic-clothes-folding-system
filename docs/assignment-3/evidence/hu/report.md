@@ -25,7 +25,7 @@ The two pre-change walkthroughs covered [one first-time user](feedback-1216/U01.
 
 The [revised review](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md) covers 52 windows from 15 trials. Excluding seven planned releases leaves 45 expected holds. The first labels were 31 held, 11 not held and 3 uncertain. The fingers obscured the contact point in W008, W020 and W022. The revised counts are 28 held, 11 not held and 6 uncertain. Five entries across P3 and P4 preserve handwritten judgments. The remaining entries draw on images and measurements. Prior knowledge of the actions and results limits any claim of independent assessment.
 
-[Four browser tasks](verification-1217.md) matched all 294 replay events to the controller journal. An independent check of the [eight workstation cases](../zhang/review-1217.md) confirmed 32 stop windows using 505 samples. These tests cover software handover and isolated sleeve simulation separately.
+[Four browser tasks](verification-1217.md) matched all 294 replay events to the controller journal. An independent check of the [eight workstation cases](../zhang/review-1217.md) confirmed 32 stop windows using 505 samples. For A, C and B, a [request check](../../../../tests/a3_ui/test_workstation_replay.py) matched all six start and termination requests to the corresponding journal entries. The three read-only replays contained 41, 10 and 54 events. The workstation driver operated the browser automatically. The three-person session remains pending.
 
 ## 6. Development iteration
 

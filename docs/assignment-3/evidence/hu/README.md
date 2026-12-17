@@ -15,4 +15,4 @@
 | H6 | [两名首次用户及两人改版复测](feedback-1216/follow-up.md)、[52 窗与 24 次整件审核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md)、[100 次交互](timing.json)、[九页幻灯](Group3_A3_Demo.pptx)和[逐页讲稿](presentation.md) | 三人按主、备用路线各计时一次 |
 | H7 | [反馈与提交核对表](presentation.md)、[第 8、9 项](report.md) | 课堂原话、组员签认、正式页码和回执待实际发生后核对 |
 
-本次复核已同步到 `main` 的 `30c9ef1`，包含 [PR #36](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/36) 的 A2 课堂副本。A3 直接读取仓库中的 Z3 文件，录像不依赖个人临时目录。
+本次复核基于 `main` 的 `c60cb3a`，包含 [PR #36](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/36) 的 A2 课堂副本。A3 直接读取仓库中的 Z3 文件，录像不依赖个人临时目录。
