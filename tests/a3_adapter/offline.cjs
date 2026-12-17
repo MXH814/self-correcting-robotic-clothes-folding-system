@@ -3,11 +3,13 @@ const {chromium} = require("playwright")
 const {createHash} = require("node:crypto")
 const fs = require("node:fs"), path = require("node:path")
 const {pathToFileURL} = require("node:url")
-const [dir, output] = process.argv.slice(2)
+const [dir, output, mode] = process.argv.slice(2)
 const folder = path.resolve(__dirname,"../../docs/assignment-3/evidence/zhang")
 async function verify() {
   const files = JSON.parse(fs.readFileSync(path.join(folder,"handoff-1216.json"),"utf8")).files
-  const browser = await chromium.launch({channel:"msedge",headless:true})
+  if (mode && mode !== "--software") throw Error("Unknown playback mode")
+  const args = mode ? ["--disable-accelerated-video-decode", "--disable-gpu"] : []
+  const browser = await chromium.launch({channel:"msedge",headless:true,args})
   try {
     const context = await browser.newContext({offline:true})
     const page = await context.newPage()
@@ -38,7 +40,7 @@ async function verify() {
       rows.push({file:path.basename(file),sha256, ...result})
     }
     if (rows.length!==2) throw Error("incomplete inventory")
-    const report={edge:browser.version(),headless:true,muted:true,rows}
+    const report={edge:browser.version(),headless:true,muted:true,mode:mode?"software":"default",rows}
     fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n",{flag:"wx"})
     console.log(report)
   }finally{await browser.close()}

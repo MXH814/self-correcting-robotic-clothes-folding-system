@@ -1,16 +1,56 @@
 """Reconcile web-check or observed web-joint runs without issuing a command."""
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 import json
 from math import dist
 from pathlib import Path
+import re
 import sqlite3
+import subprocess
 
 from a3.adapter.ipc import bounds, proof_time
 from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabilities
 from a3.core.assembly import capability_id
-from a3.core.guards import rest_error
+from a3.core.detectors import number
+from a3.core.guards import rest_error, text_id
 from .verify_rest import check, load, speeds
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCES = (
+    "a3/adapter/rest.py", "tools/simulation/a3/rest_scene.py", "a3/core/guards.py",
+    "a3/core/runtime.py", "tools/simulation/a3/workstation.py", "a3/adapter/sleeve.py",
+    "a3/core/engine.py", "a3/core/assembly.py", "tools/simulation/a3/live_scene.py",
+    "tools/simulation/a3/live_web.py", "tests/a3_adapter/stalled_scorer.py",
+    "tests/a3_adapter/live_browser.cjs", "prototypes/a3/app.js",
+)
+# These predate per-case commit recording. Pin their complete source maps so
+# published evidence can also be checked from a source ZIP without Git history.
+LEGACY = {
+    "fc619e17282f638d59029caf12115db7b0c9c7f4": "78da1d9e37b475618e30709c5f0183e5a7a0622e8cea9c8c3c4bdb3c6a153bc8",
+    "1ad878d8eea573e05612b39270d22fa06ff2a264": "298bb4a606029eb14fa038d2850489a73d2b3a6c990bda25ff9b27ca09aa2089",
+    "52b8649c77ceadad9289c22ba4690a6850188dd9": "298bb4a606029eb14fa038d2850489a73d2b3a6c990bda25ff9b27ca09aa2089",
+    "c350396233158391ab0d7e24036bca8c87853295": "ae4b7d85824830c60f3fe7de4cf6da2349d8e46cc4619353f1f6485d94dd7983",
+    "0694d532d739e2ad909b850b7a822565328f5291": "ae4b7d85824830c60f3fe7de4cf6da2349d8e46cc4619353f1f6485d94dd7983",
+}
+
+
+@lru_cache(maxsize=8)
+def revision_sources(commit):
+    # Never resolve paths or revision expressions supplied by the record.
+    check(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit), "invalid commit")
+    result = {}
+    for path in SOURCES:
+        try:
+            blob = subprocess.check_output(["git", "cat-file", "blob", commit+"^{commit}:"+path],
+                                           cwd=ROOT, stderr=subprocess.PIPE)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ValueError("missing source revision "+commit+" for "+path) from exc
+        # The Windows checkout may use CRLF while Git stores LF.
+        lf = blob.replace(b"\r\n", b"\n")
+        result[path] = {sha256(raw).hexdigest() for raw in (lf, lf.replace(b"\n", b"\r\n"))}
+    return result
 
 
 def verify_stop(record, message, now, names, err):
@@ -51,6 +91,172 @@ def verify_case(folder, joint=False):
     return result
 
 
+def check_requests(name, browser, ledger, task):
+    """Bind the browser's actions to accepted requests and the terminal stop."""
+    check(text_id(task), "invalid task")
+    intents = browser.get("intents", [])
+    actions = ["START"]
+    if name == "pause":
+        actions += ["PAUSE", "RESUME"]
+    if name not in ("timeout", "disconnect"):
+        actions.append("TERMINATE")
+    check([i.get("action") for i in intents] == actions, "browser actions")
+    requests = [i.get("request_id") for i in intents]
+    check(all(map(text_id, requests)) and len(set(requests)) == len(requests), "request identity")
+    check(intents[0].get("task_id") is None and all(i.get("task_id") == task for i in intents[1:]),
+          "intent task")
+
+    events = ledger["events"]
+    # Initialization events have no task. Within the task the sequence must
+    # be continuous, even if a replay count was edited along with the log.
+    task_events = [e for e in events if e.get("task_id") is not None]
+    count = len(task_events)
+    check(count and browser["replay"].get("count") == count
+          and all(e.get("task_id") == task and e.get("sequence_no") == i
+                  for i, e in enumerate(task_events, 1)), "task replay sequence")
+    check(browser["last"]["sequence_no"] == count, "terminal sequence")
+    accepted = [e for e in events if e["event"] in ("VALIDATION_ACCEPTED", "INTENT_ACCEPTED")]
+    check(len(accepted) == len(intents), "accepted request count")
+    for intent, event in zip(intents, accepted):
+        validation = intent["action"] in ("START", "RESUME")
+        check(event["event"] == ("VALIDATION_ACCEPTED" if validation else "INTENT_ACCEPTED")
+              and event.get("details", {}).get("origin" if validation else "action") == intent["action"]
+              and event.get("task_id") == task and event.get("request_id") == intent["request_id"],
+              "accepted request identity")
+
+    halts = [e for e in events if e["event"] == "HALT_REQUESTED"]
+    terminal = [e for e in halts if e.get("details", {}).get("reason") == "TERMINATED"]
+    if actions[-1] != "TERMINATE":
+        check(not terminal, "unexpected termination")
+        return requests
+    check(len(terminal) == 1 and terminal[0] is halts[-1], "termination HALT count")
+    halt = terminal[0]
+    request = requests[-1]
+    order = halt["details"].get("order", {})
+    check(order.get("operation") == "HALT" and text_id(order.get("command_id"))
+          and text_id(order.get("stop_request_id")) and "control_generation" in order,
+          "termination order")
+    generation = order["control_generation"]
+    # During recovery Runtime.preempt_motion fences the device before updating
+    # the task's current request. The trigger always identifies the new intent.
+    preempted = name == "interrupt" and halt.get("state") == "RECOVERING"
+    check(halt.get("task_id") == order.get("task_id") == task
+          and halt["details"].get("trigger_request_id") == request
+          and sum(h.get("details", {}).get("trigger_request_id") == request for h in halts) == 1
+          and halt.get("control_generation") == generation
+          and halt.get("request_id") == (requests[-2] if preempted else request)
+          and (preempted or halt.get("state") == "TERMINATED")
+          and events.index(accepted[-2]) < events.index(halt) < events.index(accepted[-1]),
+          "termination HALT identity")
+    # A late message from an obsolete generation can appear between these events.
+    tail = events[events.index(halt)+1:]
+    receipts = [e for e in tail if e["event"] in ("HALT_ACK", "REST_CONFIRMED")]
+    check([e["event"] for e in receipts] == ["HALT_ACK", "REST_CONFIRMED"]
+          and tail.index(accepted[-1]) < tail.index(receipts[0])
+          and receipts[0]["details"].get("command_id") == order["command_id"]
+          and receipts[1]["details"].get("evidence", {}).get("stop_request_id") == order["stop_request_id"],
+          "termination stop receipts")
+    check(all(
+        v.get("task_id") == task and v.get("request_id") == request
+        and v.get("control_generation") == generation and v.get("state") == "TERMINATED"
+        and v.get("reason_code") == "USER_TERMINATED"
+        for v in (accepted[-1], *receipts, browser["last"])),
+        "terminal request identity")
+    check(receipts[1].get("stop") == browser["last"]["stop"] == "CONFIRMED", "terminal stop")
+    return requests
+
+
+def check_terminal_views(browser, ledger, task):
+    """Compare the final frame, current browser view and persisted task independently."""
+    check(browser.get("views"), "missing terminal frame")
+    views = (browser["views"][-1], browser.get("last"), ledger.get("view"))
+    fields = ("task_id", "request_id", "control_generation", "sequence_no",
+              "state", "stop", "reason_code", "authority", "allowed", "pending_stop", "result")
+    result_fields = {"outcome", "terminal_reason", "local_recovery", "help_requested",
+                     "manual", "quality", "quality_reason", "autonomous_success"}
+    for view in views:
+        check(isinstance(view, dict) and view.get("source") == "simulation"
+              and view.get("evaluation_eligible") is False, "terminal source or eligibility")
+        check(all(k in view and view[k] == views[0][k] for k in fields)
+              and view["task_id"] == task and view["state"] == ledger.get("terminal")
+              and type(view["control_generation"]) is int and type(view["sequence_no"]) is int,
+              "terminal view mismatch")
+        result = view["result"]
+        # Dict equality alone treats 0 and False as equal.
+        check(isinstance(result, dict) and result.keys() == result_fields
+              and result["outcome"] == view["state"] and result["terminal_reason"] == view["reason_code"]
+              and result["quality"] == "NOT_ASSESSED" and result["quality_reason"] == "NO_REVIEW"
+              and type(result["help_requested"]) is bool and result["manual"] is False
+              and result["autonomous_success"] is False, "terminal result")
+
+
+def verify_stops(name, trace, device, events, profile, err):
+    """Consume the ordered HALT exchanges once, including startup and rechecks."""
+    # A disconnect logs a local HALT that never crossed the pipe. Its explicit
+    # recheck does cross it and must have an independent ACK and stop proof.
+    wire = (r for r in trace if r.get("order", {}).get("operation") == "HALT"
+            or r.get("message", {}).get("event") in ("HALT_ACK", "REST_SAMPLES"))
+    ledger = (e for e in events if e["event"] in ("HALT_ACK", "REST_CONFIRMED", "REST_TIMEOUT")
+              or (e["event"] == "HALT_REQUESTED" and e["details"]["reason"] != "ADAPTER_DISCONNECTED"))
+    received = [r for r in device["trace"] if r.get("order", {}).get("operation") == "HALT"]
+    check(len(received) == len(device["stops"]), "missing device HALT")
+    for field in ("command_id", "stop_request_id"):
+        ids = [r["order"].get(field) for r in received]
+        check(all(map(text_id, ids)) and len(set(ids)) == len(ids), "invalid or duplicate HALT "+field)
+
+    scope = ("schema_version", "source", "task_id", "control_generation")
+    identity = scope + ("device_session", "command_id", "stop_request_id")
+    stops, proof_by_generation = [], {}
+    for record, delivery in zip(device["stops"], received):
+        order = record["order"]
+        sent, receipt = next(wire, {}), next(wire, {})
+        request, ack = next(ledger, {}), next(ledger, {})
+        msg = receipt.get("message", {})
+        check(request.get("event") == "HALT_REQUESTED"
+              and request["details"].get("order") == sent.get("order") == delivery["order"] == order
+              and record["brake"]["stop_id"] == order["stop_request_id"], "stop order mismatch")
+        req = order["stop_request_id"]
+        check(msg.get("event") == ack.get("event") == "HALT_ACK"
+              and all(k in msg and msg[k] == order[k] for k in identity)
+              and all(k in e and e[k] == order[k] for e in (request, ack) for k in scope)
+              and all(type(e["control_generation"]) is int for e in (request, ack))
+              and ack["details"].get("command_id") == order["command_id"]
+              and ack["details"].get("undispatched_command_id") == msg.get("undispatched_command_id")
+              and ack.get("stop") == "STOPPING", "HALT_ACK identity")
+        accepted, arrival, logged = order.get("accepted_at"), receipt.get("received"), ack.get("wall_monotonic_s")
+        check(all(number(t) for t in (accepted, sent.get("sent"), delivery.get("received"), arrival,
+                                      request.get("wall_monotonic_s"), logged))
+              and accepted <= sent["sent"] <= arrival <= logged <= accepted+1
+              and accepted <= request["wall_monotonic_s"] <= arrival
+              and accepted-err <= delivery["received"] <= arrival+err, "HALT_ACK timing")
+        stop = dict(request=req, command=order["command_id"], last=order["last_command_id"],
+                    generation=order["control_generation"], interrupted=record["interrupted"],
+                    ack_ms=round((logged-accepted)*1000, 3))
+        row = next(ledger, {})
+        if row.get("event") == "REST_TIMEOUT":
+            check(name == "timeout" and number(row.get("wall_monotonic_s"))
+                  and logged <= row["wall_monotonic_s"] and row["wall_monotonic_s"] > accepted+1
+                  and any(r.get("withheld") == req for r in device["trace"]), "missing stop proof")
+        else:
+            packet = next(wire, {})
+            evidence = packet.get("message", {})
+            check(row.get("event") == "REST_CONFIRMED" and evidence.get("event") == "REST_SAMPLES"
+                  and evidence == row["details"].get("evidence")
+                  and all(k in evidence and evidence[k] == order[k] for k in identity)
+                  and all(k in row and row[k] == order[k] for k in scope), "stop evidence identity")
+            now = row.get("wall_monotonic_s")
+            # Link.poll can receive several messages before the engine logs them.
+            check(number(packet.get("received")) and number(now)
+                  and arrival <= packet["received"] <= now and logged <= now
+                  and not rest_error(evidence, order, profile["caps"], now)
+                  and proof_time(evidence["samples"], order, packet["received"], err), "unconfirmed")
+            stop.update(verify_stop(record, evidence, now, profile["joint_names"], err))
+            proof_by_generation[order["control_generation"]] = (req, evidence["samples"][-1]["wall_s"])
+        stops.append(stop)
+    check(next(wire, None) is None and next(ledger, None) is None, "unmatched stop or receipt")
+    return stops, proof_by_generation
+
+
 def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
     caps=profile["caps"]
     check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
@@ -58,70 +264,44 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
           and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
     check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
           "wrong browser run")
+    task=device.get("task")
+    check_terminal_views(browser, ledger, task)
     if joint:
-        check(name in ("A","C","B") and browser["replay"].get("returned") is True
-              and [i["action"] for i in browser["intents"]] == ["START","TERMINATE"],
+        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
               "missing joint interaction")
         check(any(v["state"]=="WAITING_ASSISTANCE" and v["stop"]=="CONFIRMED"
-                  and v["task_id"]==device["task"] and v["reason_code"]==(
+                  and v["task_id"]==task and v["reason_code"]==(
                       "MODEL_OR_CALIBRATION_UNAVAILABLE" if name=="C" else "SLEEVE_ONLY")
                   for v in browser["views"]), "joint assistance")
-    events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
+    events = ledger["events"]
     def select(event):
         return [row for row in events if row["event"]==event]
+    requests = check_requests(name, browser, ledger, task)
     accepted=select("VALIDATION_ACCEPTED")[0]
-    task=device["task"]
-    check(task_id==task and terminal==browser["last"]["state"]
-          and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
-          and browser["replay"]["count"]==sum(e["task_id"]==task for e in events)
-          and accepted["details"]["capabilities"]==caps, "persisted result or replay mismatch")
-    check(task and task==accepted["task_id"]==browser["last"]["task_id"]==browser.get("replay",{}).get("task_id")
-          and browser["replay"]["read_only"] and browser["last"]["source"]=="simulation"
-          and accepted["request_id"]==browser["intents"][0]["request_id"]
-          and profile["trial_id"]==device["trial"],"identity")
-    sync=[r["sync"] for r in transport["trace"] if "sync" in r]
+    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
+          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
+          and profile["trial_id"] == device["trial"], "identity")
+    transport_trace = transport["trace"]
+    check(all(sum(k in r for k in ("sync", "order", "message")) == 1 for r in transport_trace), "transport record")
+    sync=[r["sync"] for r in transport_trace if "sync" in r]
     check(len(sync)==(2 if name=="disconnect" else 1)
           and all(len(s["probes"])==12 and s==bounds(s["probes"]) for s in sync),"probes")
     err=max(s["error_s"] for s in sync)
-    wire=[r["order"] for r in transport["trace"] if "order" in r]
-    feedback=[r["message"] for r in transport["trace"] if "message" in r]
+    wire=[r["order"] for r in transport_trace if "order" in r]
+    feedback=[r["message"] for r in transport_trace if "message" in r]
     check(wire==[r["order"] for r in device["trace"] if "order" in r] and
-          all(r["device_session"]==caps["device_session"] and r["task_id"] in (None,task)
-              and r["source"]=="simulation" for r in wire+feedback),"wire identity")
+          all(isinstance(r, dict) and r.get("schema_version") == caps["schema_version"]
+              and r.get("device_session")==caps["device_session"] and "task_id" in r
+              and r["task_id"] in (None, task) and r.get("source")=="simulation"
+              and type(r.get("control_generation")) is int for r in wire+feedback),"wire identity")
     for stream in (wire,feedback):
-        numbers=[r["sequence_no"] for r in stream]
-        check(numbers==sorted(set(numbers)), "out of order")
-    check([r for r in wire if r["operation"]=="HALT"]==[s["order"] for s in device["stops"]],
-          "missing HALT")
-    delivered=[r["details"]["order"] for r in select("HALT_REQUESTED")
-               if r["details"]["reason"]!="ADAPTER_DISCONNECTED"]
-    check(delivered==[s["order"] for s in device["stops"]], "stop order mismatch")
-    confirmations={r["details"]["evidence"]["stop_request_id"]:r for r in select("REST_CONFIRMED")}
-    stops=[]
-    proof_by_generation={}
-    for record in device["stops"]:
-        order=record["order"]
-        req=order["stop_request_id"]
-        ack,=[r for r in select("HALT_ACK") if r["details"]["command_id"]==order["command_id"]]
-        check(record["brake"]["stop_id"]==req and ack["stop"]=="STOPPING"
-              and ack["wall_monotonic_s"]>=order["accepted_at"], "ACK identity")
-        stop=dict(request=req, command=order["command_id"], last=order["last_command_id"],
-                  generation=order["control_generation"], interrupted=record["interrupted"],
-                  ack_ms=round((ack["wall_monotonic_s"]-order["accepted_at"])*1000,3))
-        if req in confirmations:
-            row=confirmations.pop(req)
-            msg=row["details"]["evidence"]
-            now=row["wall_monotonic_s"]
-            check(msg in feedback and ack["wall_monotonic_s"] <= now and
-                  all(msg[k]==order[k] for k in ("device_session","task_id","control_generation","command_id"))
-                  and not rest_error(msg,order,caps,now),"unconfirmed")
-            stop.update(verify_stop(record,msg,now,profile["joint_names"],err))
-            proof_by_generation[order["control_generation"]]=(req,msg["samples"][-1]["wall_s"])
-        else:
-            check(name=="timeout" and select("REST_TIMEOUT") and
-                  any(r.get("withheld")==req for r in device["trace"]),"missing stop proof")
-        stops.append(stop)
-    check(not confirmations, "unmatched stop")
+        numbers = [r.get("sequence_no") for r in stream]
+        check(all(type(n) is int and n > 0 for n in numbers) and numbers == sorted(set(numbers)),
+              "out of order")
+    times = [r.get("sent") if "order" in r else r.get("received")
+             for r in transport_trace if "order" in r or "message" in r]
+    check(all(map(number, times)) and times == sorted(times), "transport timing")
+    stops, proof_by_generation = verify_stops(name, transport_trace, device, events, profile, err)
     sent=[r["details"]["order"] for r in select("ORDER_SENT")]
     accepted_orders=[r["details"]["order"] for r in select("ORDER_ACCEPTED")]
     revoked={r["details"]["revoked_command"] for r in select("HALT_REQUESTED")
@@ -132,7 +312,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
           and len({r["authorization_id"] for r in sent})==len(sent),"authorization reuse")
     trace=device["trace"]
     check(sent==[r for r in wire if r["operation"] in ("NORMAL","RECOVERY")],"wire dispatch")
-    moves=[r for r in trace if "dispatch" in r]
+    moves=[dict(r) for r in trace if "dispatch" in r]
     check([r["command_id"] for r in sent]==device["dispatches"]==[r["command"] for r in moves],"dispatch")
     completed=[r["details"]["command_id"] for r in select("SEGMENT_FINISHED")]
     check(completed==[r["command_id"] for r in feedback if r["event"]=="SEGMENT_FINISHED"]
@@ -176,10 +356,8 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
         move["age_ms"]=round(1000*(move.pop("dispatch")-order["capture_wall_monotonic_s"]),3)
         move.update({k:order[k] for k in ("observation_id","decision_id","authorization_id")})
     state=browser["last"]
-    check(state["evaluation_eligible"] is False and state["result"]["quality"]=="NOT_ASSESSED"
-          and not state["result"]["autonomous_success"]
-          and state["state"]==("FAILED" if name in ("timeout","disconnect") else "TERMINATED")
-          and not state["allowed"] and not state["result"]["manual"],"terminal state")
+    check(state["state"] == ("FAILED" if name in ("timeout", "disconnect") else "TERMINATED")
+          and not state["allowed"], "terminal state")
     operations=[m["operation"] for m in moves]
     reasons=[v["reason_code"] for v in browser["views"] if v["reason_code"]]
     timeouts=[r["details"] for r in select("DECISION_TIMEOUT")]
@@ -224,6 +402,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     if name in ("A","pause","B"):
         check(all(m["completed"] for m in moves),"incomplete motion")
     return dict(case=name,edge=browser["edge"],task=task,trial=device["trial"],request=accepted["request_id"],
+                request_ids=requests,source_sha256=profile.get("source_sha256"),commit=profile.get("commit"),
                 replay_events=browser["replay"]["count"],
                 session=caps["device_session"],capabilities_sha256=capability_id(caps),
                 sync_error_ms=round(err*1000,4),handshakes=len(sync),state=state["state"],stop=state["stop"],
@@ -235,7 +414,26 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
 CASES = ("A","C","B","timeout","interrupt","disconnect","pause","deadline")
 
 
-def check_ids(rows):
+def check_ids(rows, revision=None):
+    check(rows, "empty run")
+    sources = rows[0].get("source_sha256")
+    check(isinstance(sources, dict) and set(sources) == set(SOURCES)
+          and all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in sources.values()),
+          "source inventory")
+    check(all(r.get("source_sha256") == sources for r in rows), "mixed execution sources")
+    check(all(r.get("commit") == rows[0].get("commit") for r in rows), "mixed execution revisions")
+    if revision is not None:
+        check(isinstance(revision, str) and re.fullmatch("[0-9a-f]{40}", revision), "invalid commit")
+        if revision in LEGACY:
+            fingerprint = sha256(json.dumps(sources, sort_keys=True, separators=(",",":")).encode()).hexdigest()
+            check(rows[0]["commit"] is None and fingerprint == LEGACY[revision], "legacy source revision")
+        else:
+            check(rows[0]["commit"] == revision, "case revision")
+            expected = revision_sources(revision)
+            for path in SOURCES:
+                check(sources[path] in expected[path], "source revision "+path)
+    requests = [request for row in rows for request in row["request_ids"]]
+    check(len(requests) == len(set(requests)), "cross-task request reuse")
     for field in ("task","trial","session","request"):
         check(len({r[field] for r in rows})==len(rows),field)
     for field in ("command","decision_id","authorization_id","observation_id"):
@@ -243,13 +441,26 @@ def check_ids(rows):
         check(len(ids)==len(set(ids)), "cross-task reuse "+field)
 
 
-def verify(root):
+def index_rows(rows, launch, revision=None):
+    commit = launch.get("commit")
+    check(isinstance(commit, str) and (revision is None or commit == revision), "launch revision")
+    check_ids(rows, commit)
+    # Preserve the original indexes only after checking all newly derived fields.
+    if commit in LEGACY:
+        return [{k:v for k,v in r.items() if k not in ("request_ids","source_sha256","commit")} for r in rows]
+    return rows
+
+
+def verify(root, revision=None):
     check((root/"complete.json").is_file(),"batch incomplete")
     launch=load(root/"launch.json")
     check(launch["batch"] in ("web-check","web-joint"), "wrong batch")
     joint = launch["batch"] == "web-joint"
     rows = [verify_case(root/name, joint) for name in (CASES[:3] if joint else CASES)]
-    check_ids(rows)
+    rows = index_rows(rows, launch, revision)
+    check(load(root/"profile.json")["script_sha256"] ==
+          load(root/"A"/"profile.json")["source_sha256"]["tools/simulation/a3/workstation.py"],
+          "workstation source")
     return dict(scope="isolated left sleeve only",launch=launch,rows=rows,
                 root_sha256={k:sha256((root/k).read_bytes()).hexdigest()
                              for k in ("profile.json","complete.json","launch.json")})
@@ -260,13 +471,14 @@ if __name__=="__main__":
     parser.add_argument("path",type=Path)
     parser.add_argument("--out",type=Path)
     parser.add_argument("--compare",type=Path)
+    parser.add_argument("--revision", help="expected full Git commit of this run")
     args=parser.parse_args()
-    result=verify(args.path)
+    result=verify(args.path, args.revision)
+    if args.compare:
+        check(result==load(args.compare),"manifest")
     if args.out:
         with args.out.open("x", encoding="utf8",newline="\n") as f:
             json.dump(result,f,indent=2)
             f.write("\n")
-    if args.compare:
-        check(result==load(args.compare),"manifest")
     for r in result["rows"]:
         print(r["case"],r["state"],r["stop"],len(r["moves"]),r["reasons"])

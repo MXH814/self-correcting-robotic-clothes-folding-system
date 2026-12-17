@@ -1,0 +1,82 @@
+{
+  "scope": "Automated headless rehearsal with an external Edge operator script and --disable-gpu for the browser only. No participant sign-off.",
+  "launch": {
+    "utc": "2026-12-17T06:37:33.8629824Z",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3297 MiB",
+    "batch": "web-joint",
+    "commit": "bf176871c2dfb622d9dc071a2c4697bcc4e321cd",
+    "elapsed_s": 81.5751074
+  },
+  "tasks": [
+    {
+      "case": "A",
+      "task": "27f0d00f2bcf4172ba5ce440d725142c",
+      "trial": "dd8e49d09c8848be9931ceaa9f5e0576",
+      "request_ids": [
+        "8a753062-d5b8-4b3c-be55-a5cb1f356831",
+        "244939b8-3bbd-45fd-aefd-9722620cfe78"
+      ],
+      "dispatches": 2,
+      "completed": 2,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 41,
+      "last_stop": "1eb6e7a99e6a42389a8c6d1e362047d8"
+    },
+    {
+      "case": "C",
+      "task": "49f11c5157c14f0cb48d56dac3814811",
+      "trial": "b66948b3314548f7b9e58ceb862df767",
+      "request_ids": [
+        "44793162-ae7f-4f4a-ad8c-beba7e7e4fbf",
+        "74e6c92d-f518-427b-b8af-7f7ec1f4e8e2"
+      ],
+      "dispatches": 0,
+      "completed": 0,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 12,
+      "last_stop": "749842499a644a62a1e47caed3c7adc6"
+    },
+    {
+      "case": "B",
+      "task": "2432595a474440789ffae5e84af7b06a",
+      "trial": "eed7f760b694435e845f81656d6a783e",
+      "request_ids": [
+        "3ab94e11-9acb-4662-b8c6-74516308b6fd",
+        "9c2e7c02-a536-46ee-841c-ffc015fec4a6"
+      ],
+      "dispatches": 2,
+      "completed": 2,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 53,
+      "last_stop": "05601be0b33c447782c5e74e0e2d1fdf"
+    }
+  ],
+  "rest": {
+    "windows": 13,
+    "samples": 115,
+    "max_confirmation_ms": 601.992,
+    "max_gap_ms": 19.311,
+    "max_camera_age_ms": 421.349
+  },
+  "index_sha256": "70e82215e5704f3604563ff018db644e52beccb64327d94105862ccd15f9d8cc",
+  "workstation_archive_sha256": "c391b22352e03424d8c624dc453a4fd73aeeed257339d07e5022af27959198e7",
+  "total_replay_events": 106,
+  "source_sha256": {
+    "a3/adapter/rest.py": "c0b2d6ecbaf346059be09acaaed59da3b727d0b11971471273f587970b5966cb",
+    "tools/simulation/a3/rest_scene.py": "b98ca295061d9ba92025e6fdd968d768e4c3279c51848c91657929a6cef3d040",
+    "a3/core/guards.py": "71d75b8876ea7703f449b0f2b05648b953eeed6cc8274f95af7116386e144ddc",
+    "a3/core/runtime.py": "cfb5d35802948da8b3782300ec5f2e14b1d0c1bdf4f940f99a5dde577b9756bb",
+    "tools/simulation/a3/workstation.py": "9d7250c4166d07af923c15a0364609dd8964f723026a0afa9511386205136b2c",
+    "a3/adapter/sleeve.py": "b1510f467d34012fdd8dc5319d657109b09890ba2a2f865853dea33e74467cbf",
+    "a3/core/engine.py": "32562406410c463f3b15faa8f55441c3d998a0ef05c43a80e433cf7a98f4d449",
+    "a3/core/assembly.py": "f7cbc2339d1ed558fe3747398846fe223c0655462b0dce2c6f156600a9848f7a",
+    "tools/simulation/a3/live_scene.py": "5ed26202e1d1f845e8ec1970b5aae4546de957161bad8f05b1fa2454578766e4",
+    "tools/simulation/a3/live_web.py": "03db72ddcec235f03d69a0fd030086302d6c5359ffdcd3dbb9fd10326481a392",
+    "tests/a3_adapter/stalled_scorer.py": "5f02e6a62561ae2534882df0350ec54295d2f00960444a07bb3dde502f9a7376",
+    "tests/a3_adapter/live_browser.cjs": "afa13cdd4e14acacf38face16d000a575be066d685c1bd41a4a46e62e41bd617",
+    "prototypes/a3/app.js": "209ad1e23b86fff71cdf3943f94c7afc40be4a330b1d05d9756d66908148186c"
+  }
+}

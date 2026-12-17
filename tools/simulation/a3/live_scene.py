@@ -132,6 +132,10 @@ class Sleeve:
                     "tests/a3_adapter/stalled_scorer.py", "tests/a3_adapter/live_browser.cjs",
                     "prototypes/a3/app.js"):
             profile["source_sha256"][rel] = sha256((ROOT/rel).read_bytes()).hexdigest()
+        # Record each scene independently of launch.json. A checkout change
+        # between resets must invalidate the run even if source bytes match.
+        profile["commit"] = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD"], text=True).strip()
         profile.update(caps=port.caps, capabilities_sha256=capability_id(port.caps),
                        trial_id=self.permit.trial, pid=os.getpid())
 
