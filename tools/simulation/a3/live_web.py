@@ -1,0 +1,82 @@
+"""Local composition root. Engine owns every order. No Isaac imports in this process."""
+import json
+from multiprocessing.connection import Client
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+from time import perf_counter, sleep
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from a3.adapter import create_adapter
+from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, VERSION, sleeve_detector, write
+from a3.core.engine import Engine
+from a3.gateway.server import Gateway
+
+
+def save(path, row):
+    with path.open("x", encoding="utf8") as f:
+        json.dump(row, f, allow_nan=False)
+
+
+def run(out, name):
+    address, key = json.loads(sys.stdin.readline())
+    def connect():
+        return Client(address, family="AF_PIPE", authkey=bytes.fromhex(key))
+
+    link = create_adapter(dict(mode="isolated_simulation", transport=VERSION, pipe=connect()))
+    try:
+        with Engine(link, db=out/"events.sqlite3", clock=perf_counter, profile=PROFILE,
+                    source="simulation", detector=sleeve_detector(),
+                    expected_capabilities=CAPABILITIES_SHA256) as engine:
+            engine.start(.008)
+            with Gateway(engine) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    url = server.origin+"/#"+next(k for k,v in server.keys.items() if v[0]=="HOUSEHOLD")
+                    if name == "manual":
+                        # The one-use local link is not included in any evidence.
+                        (out/"open-local.txt").write_text(url, encoding="ascii")
+                        end = perf_counter()+300
+                        while perf_counter()<end and not (out/"close").exists():
+                            sleep(.2)
+                    else:
+                        script = ROOT/"tests/a3_adapter/live_browser.cjs"
+                        proc = subprocess.Popen(["node", str(script), name, str(out)], stdin=subprocess.PIPE)
+                        proc.stdin.write(url.encode("ascii"))
+                        proc.stdin.close()
+                        try:
+                            if name == "disconnect":
+                                end = perf_counter()+35
+                                while perf_counter() < end and proc.poll() is None:
+                                    packet = engine.snapshot(dict(role="HOUSEHOLD",user_id="local-home",
+                                                                  session_id="supervisor"))
+                                    if packet["view"]["reason_code"] == "ADAPTER_DISCONNECTED":
+                                        link.pipe.close()
+                                        link.connect(connect())
+                                        engine.recover_device()
+                                        break
+                                    sleep(.03)
+                            if proc.wait(timeout=50):
+                                raise RuntimeError("BROWSER_FAILED")
+                        finally:
+                            if proc.poll() is None:
+                                proc.terminate()
+                                proc.wait(timeout=5)
+                finally:
+                    (out/"open-local.txt").unlink(missing_ok=True)
+                    server.shutdown()
+                    thread.join(3)
+    finally:
+        save(out/"transport.json", dict(pid=os.getpid(), trace=link.trace))
+        try:
+            write(link.pipe, dict(close=True))
+        finally:
+            link.pipe.close()
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1]), sys.argv[2])

@@ -14,6 +14,7 @@ const reasons = {
   RETURN_CHECK_FAILED:"归还检查失败，请重新接管并核对衣物位置。",
   MODEL_OR_CALIBRATION_UNAVAILABLE:"模型或标定不可用，系统已请求协助。",
   CONFLICT_OR_HOLD_UNCONFIRMED:"无法确认衣袖是否夹稳，系统已请求协助。",
+  SLEEVE_ONLY:"左袖诊断动作已结束。整件尚未折完，请终止本次诊断。",
   RECHECK_REQUIRED:"检测到异常，正在复查当前状态。", RECOVERY_ACCEPTED:"恢复请求已获授权，等待执行。",
   EXECUTING_RECOVERY:"正在重新抓取，请等待复检。", HOLD_CHECK_PENDING:"正在检查衣袖是否重新夹稳。",
   LOCAL_HOLD_ONLY:"已重新夹稳，整件衣物仍需单独评估。", LOG_WRITE_FAILED:"记录失败，操作已锁定。",

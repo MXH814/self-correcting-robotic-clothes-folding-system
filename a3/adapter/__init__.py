@@ -1,4 +1,4 @@
-"""Bounded device-side gate. Only the explicit software transport can dispatch today."""
+"""Explicit transport selection. An unconfigured Isaac probe remains locked."""
 from collections import deque
 from copy import deepcopy
 from threading import RLock
@@ -14,6 +14,9 @@ def create_adapter(config):
         raise ValueError("EXPLICIT_MODE_REQUIRED")
     mode = config.get("mode")
     if mode == "isolated_simulation":
+        if config.get("transport") == "isaac-sleeve/1":
+            from .sleeve import Link
+            return Link(config["pipe"])
         return LockedIsaac()
     if mode != "synthetic":
         raise ValueError("EXPLICIT_MODE_REQUIRED")
