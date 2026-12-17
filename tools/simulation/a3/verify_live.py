@@ -106,6 +106,16 @@ def check_requests(name, browser, ledger, task):
           "intent task")
 
     events = ledger["events"]
+    # Initialization events have no task. Within the task the sequence must
+    # be continuous, even if a replay count was edited along with the log.
+    task_events = [e for e in events if e.get("task_id") is not None]
+    count = len(task_events)
+    check(count and browser["replay"].get("count") == count
+          and all(e.get("task_id") == task and e.get("sequence_no") == i
+                  for i, e in enumerate(task_events, 1)), "task replay sequence")
+    check(browser.get("views") and all(v.get("sequence_no") == count for v in
+          (browser["views"][-1], browser.get("last", {}), ledger.get("view", {}))),
+          "terminal sequence")
     accepted = [e for e in events if e["event"] in ("VALIDATION_ACCEPTED", "INTENT_ACCEPTED")]
     check(len(accepted) == len(intents), "accepted request count")
     for intent, event in zip(intents, accepted):
@@ -147,7 +157,7 @@ def check_requests(name, browser, ledger, task):
           and receipts[0]["details"].get("command_id") == order["command_id"]
           and receipts[1]["details"].get("evidence", {}).get("stop_request_id") == order["stop_request_id"],
           "termination stop receipts")
-    check(browser.get("views") and all(
+    check(all(
         v.get("task_id") == task and v.get("request_id") == request
         and v.get("control_generation") == generation and v.get("state") == "TERMINATED"
         and v.get("reason_code") == "USER_TERMINATED"
@@ -165,22 +175,21 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
           and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
     check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
           "wrong browser run")
+    task=device.get("task")
     if joint:
         check(name in ("A","C","B") and browser["replay"].get("returned") is True,
               "missing joint interaction")
         check(any(v["state"]=="WAITING_ASSISTANCE" and v["stop"]=="CONFIRMED"
-                  and v["task_id"]==device["task"] and v["reason_code"]==(
+                  and v["task_id"]==task and v["reason_code"]==(
                       "MODEL_OR_CALIBRATION_UNAVAILABLE" if name=="C" else "SLEEVE_ONLY")
                   for v in browser["views"]), "joint assistance")
     events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
     def select(event):
         return [row for row in events if row["event"]==event]
-    task=device.get("task")
     requests = check_requests(name, browser, ledger, task)
     accepted=select("VALIDATION_ACCEPTED")[0]
     check(task_id==task and terminal==browser["last"]["state"]
           and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
-          and browser["replay"]["count"]==sum(e["task_id"]==task for e in events)
           and accepted["details"]["capabilities"]==caps, "persisted result or replay mismatch")
     check(task and task==accepted["task_id"]==browser["last"]["task_id"]==browser.get("replay",{}).get("task_id")
           and browser["replay"]["read_only"] and browser["last"]["source"]=="simulation"

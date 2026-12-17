@@ -101,6 +101,18 @@ class JointEvidence(unittest.TestCase):
                 event+" duplicate": lambda b,l,a,h: l["events"].append(last(l, event)),
             })
 
+    def test_replay_has_no_gaps_or_stale_terminal_sequence(self):
+        def drop_event(browser, ledger, accepted, halt):
+            ledger["events"].remove(accepted)
+            browser["replay"]["count"] -= 1
+
+        self.reject_changes({
+            "gap with adjusted count": drop_event,
+            "duplicate sequence": lambda b,l,a,h: a.update(sequence_no=h["sequence_no"]),
+            "stale browser": lambda b,l,a,h: b["last"].update(sequence_no=a["sequence_no"]),
+            "stale ledger": lambda b,l,a,h: l["view"].update(sequence_no=a["sequence_no"]),
+        })
+
     def test_no_request_reuse_across_tasks(self):
         rows = deepcopy(self.rows)
         rows[2]["request_ids"][-1] = rows[0]["request"]
