@@ -1,10 +1,11 @@
 """Replay the workstation measurements. None of these tests starts the simulator."""
 from copy import deepcopy
+from io import BytesIO
 import json
 import unittest
 from zipfile import ZipFile
 
-from tools.simulation.a3.review_live import INDEX, browser_excerpt, review
+from tools.simulation.a3.review_live import INDEX, browser_excerpt, inventory, review
 from tools.simulation.a3.verify_live import CASES, verify_records
 from tools.simulation.a3.verify_rest import load
 
@@ -56,4 +57,42 @@ class WorkstationReview(unittest.TestCase):
         browser = deepcopy(self.a["browser"])
         browser["intents"][0].update(payload={"secret":"private"}, idempotency_key="private")
         browser["token"] = "private"
+        browser["replay"]["token"] = "private"
         self.assertNotIn("private", json.dumps(browser_excerpt(browser)))
+
+    def test_joint_inventory_is_exact_and_ordered(self):
+        for batch, names in (("web", "ACB"), ("web-check", "ACB"), ("web-joint", "AC"),
+                             ("web-joint", "ABC"), ("web-joint", "ACA"), ("web-joint", CASES)):
+            with self.subTest(batch=batch, names=names), self.assertRaises(ValueError):
+                inventory({"launch": {"batch": batch}, "rows": [{"case": n} for n in names]})
+
+    def test_joint_archive_checks_observer_and_return_for_every_case(self):
+        # Exercise the archive format only. These in-memory fixtures are never published as runs.
+        index = deepcopy(self.index)
+        index["launch"]["batch"] = "web-joint"
+        index["rows"] = index["rows"][:3]
+        for missing, expected in ((None, None), ("driver", "wrong browser run"),
+                                  ("returned", "missing joint interaction"), ("read_only", "identity")):
+            buffer = BytesIO()
+            with ZipFile(self.zip) as source, ZipFile(buffer, "w") as target:
+                for file in source.namelist():
+                    if file.split("/")[0] not in CASES[:3]:
+                        continue
+                    raw = source.read(file)
+                    if file.endswith("/browser.json"):
+                        browser = json.loads(raw)
+                        browser["driver"] = "observer"
+                        browser["replay"]["returned"] = True
+                        if file == "B/browser.json" and missing:
+                            (browser if missing == "driver" else browser["replay"]).pop(missing)
+                        raw = json.dumps(browser_excerpt(browser))
+                    target.writestr(file, raw)
+            with self.subTest(missing=missing):
+                if expected:
+                    with self.assertRaisesRegex(ValueError, expected):
+                        review(buffer, index)
+                else:
+                    rows = review(buffer, index, index["launch"]["commit"])
+                    self.assertEqual([r["case"] for r in rows], ["A", "C", "B"])
+                    with self.assertRaisesRegex(ValueError, "launch revision"):
+                        review(buffer, index, "0" * 40)
