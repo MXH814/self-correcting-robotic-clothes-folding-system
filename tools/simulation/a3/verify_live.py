@@ -92,7 +92,8 @@ def verify_case(folder, joint=False):
 
 def check_requests(name, browser, ledger, task):
     """Bind the browser's actions to accepted requests and the terminal stop."""
-    intents = browser["intents"]
+    check(text_id(task), "invalid task")
+    intents = browser.get("intents", [])
     actions = ["START"]
     if name == "pause":
         actions += ["PAUSE", "RESUME"]
@@ -110,35 +111,50 @@ def check_requests(name, browser, ledger, task):
     for intent, event in zip(intents, accepted):
         validation = intent["action"] in ("START", "RESUME")
         check(event["event"] == ("VALIDATION_ACCEPTED" if validation else "INTENT_ACCEPTED")
-              and event["details"].get("origin" if validation else "action") == intent["action"]
+              and event.get("details", {}).get("origin" if validation else "action") == intent["action"]
               and event.get("task_id") == task and event.get("request_id") == intent["request_id"],
               "accepted request identity")
 
     halts = [e for e in events if e["event"] == "HALT_REQUESTED"]
-    terminal = [e for e in halts if e["details"].get("reason") == "TERMINATED"]
+    terminal = [e for e in halts if e.get("details", {}).get("reason") == "TERMINATED"]
     if actions[-1] != "TERMINATE":
         check(not terminal, "unexpected termination")
         return requests
     check(len(terminal) == 1 and terminal[0] is halts[-1], "termination HALT count")
     halt = terminal[0]
     request = requests[-1]
-    order = halt["details"]["order"]
+    order = halt["details"].get("order", {})
+    check(order.get("operation") == "HALT" and text_id(order.get("command_id"))
+          and text_id(order.get("stop_request_id")) and "control_generation" in order,
+          "termination order")
     generation = order["control_generation"]
     # During recovery Runtime.preempt_motion fences the device before updating
     # the task's current request. The trigger always identifies the new intent.
+    preempted = name == "interrupt" and halt.get("state") == "RECOVERING"
     check(halt.get("task_id") == order.get("task_id") == task
           and halt["details"].get("trigger_request_id") == request
-          and sum(h["details"].get("trigger_request_id") == request for h in halts) == 1
+          and sum(h.get("details", {}).get("trigger_request_id") == request for h in halts) == 1
           and halt.get("control_generation") == generation
-          and halt.get("request_id") == (requests[-2] if halt["state"] == "RECOVERING" and name == "interrupt"
-                                          else request)
-          and events.index(halt) < events.index(accepted[-1]), "termination HALT identity")
-    check(browser["views"] and all(
+          and halt.get("request_id") == (requests[-2] if preempted else request)
+          and (preempted or halt.get("state") == "TERMINATED")
+          and events.index(accepted[-2]) < events.index(halt) < events.index(accepted[-1]),
+          "termination HALT identity")
+    # A late message from an obsolete generation can appear between these events.
+    tail = events[events.index(halt)+1:]
+    receipts = [e for e in tail if e["event"] in ("HALT_ACK", "REST_CONFIRMED")]
+    check([e["event"] for e in receipts] == ["HALT_ACK", "REST_CONFIRMED"]
+          and tail.index(accepted[-1]) < tail.index(receipts[0])
+          and receipts[0]["details"].get("command_id") == order["command_id"]
+          and receipts[1]["details"].get("evidence", {}).get("stop_request_id") == order["stop_request_id"],
+          "termination stop receipts")
+    check(browser.get("views") and all(
         v.get("task_id") == task and v.get("request_id") == request
         and v.get("control_generation") == generation and v.get("state") == "TERMINATED"
         and v.get("reason_code") == "USER_TERMINATED"
-        for v in (accepted[-1], browser["views"][-1], browser["last"], ledger["view"])),
+        for v in (accepted[-1], *receipts, browser["views"][-1], browser.get("last", {}), ledger.get("view", {}))),
         "terminal request identity")
+    check(all(v.get("stop") == "CONFIRMED" for v in
+              (receipts[1], browser["views"][-1], browser["last"], ledger["view"])), "terminal stop")
     return requests
 
 
@@ -150,8 +166,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
           "wrong browser run")
     if joint:
-        check(name in ("A","C","B") and browser["replay"].get("returned") is True
-              and [i["action"] for i in browser["intents"]] == ["START","TERMINATE"],
+        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
               "missing joint interaction")
         check(any(v["state"]=="WAITING_ASSISTANCE" and v["stop"]=="CONFIRMED"
                   and v["task_id"]==device["task"] and v["reason_code"]==(
@@ -160,7 +175,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
     def select(event):
         return [row for row in events if row["event"]==event]
-    task=device["task"]
+    task=device.get("task")
     requests = check_requests(name, browser, ledger, task)
     accepted=select("VALIDATION_ACCEPTED")[0]
     check(task_id==task and terminal==browser["last"]["state"]

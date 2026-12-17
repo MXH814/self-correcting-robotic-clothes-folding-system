@@ -21,8 +21,8 @@ def browser_excerpt(browser):
                          for i in browser["intents"]])
 
 
-def export(root, index, target):
-    check(index["launch"]["batch"]=="web-check" and verify(root)==index, "different private run")
+def export(root, index, target, revision=None):
+    check(index["launch"]["batch"]=="web-check" and verify(root, revision)==index, "different private run")
     with zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED) as archive:
         for name in CASES:
             folder = root/name
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     index = load(args.index)
     if args.export:
-        export(args.export, index, args.archive)
+        export(args.export, index, args.archive, args.revision)
     results = review(args.archive, index, args.revision)
     print(index["launch"]["commit"], "SHA-256", sha256(args.archive.read_bytes()).hexdigest())
     for r in results:

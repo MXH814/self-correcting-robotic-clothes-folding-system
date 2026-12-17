@@ -86,7 +86,20 @@ class JointEvidence(unittest.TestCase):
             "ledger": lambda b,l,a,h: l["view"].update(request_id="other"),
             "ledger task": lambda b,l,a,h: l["view"].update(task_id="other"),
             "wrong generation": lambda b,l,a,h: a.update(control_generation=0),
+            "stale last stop": lambda b,l,a,h: b["views"][-1].update(stop="STOPPING"),
         })
+
+    def test_terminal_stop_receipts(self):
+        def last(ledger, name):
+            return next(e for e in reversed(ledger["events"]) if e["event"] == name)
+
+        for event in ("HALT_ACK", "REST_CONFIRMED"):
+            self.reject_changes({
+                event+" request": lambda b,l,a,h: last(l, event).update(request_id="wrong"),
+                event+" task": lambda b,l,a,h: last(l, event).update(task_id="wrong"),
+                event+" missing": lambda b,l,a,h: l["events"].remove(last(l, event)),
+                event+" duplicate": lambda b,l,a,h: l["events"].append(last(l, event)),
+            })
 
     def test_no_request_reuse_across_tasks(self):
         rows = deepcopy(self.rows)
