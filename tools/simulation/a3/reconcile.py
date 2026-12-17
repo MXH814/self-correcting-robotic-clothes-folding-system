@@ -17,6 +17,28 @@ FILE = "docs/assignment-3/evidence/hu/review-1216/README.md"
 BASE = Path(__file__).resolve().parents[3]/"docs/assignment-3/evidence/zhang"
 
 
+def review_notes(text):
+    """Read the closing table independently of the body's 看图判断 fields."""
+    _, heading, tail = text.partition("\n## 核对记录")
+    check(heading, "missing P3 cross-check table")
+    notes = {}
+    for code, alias, action, comment in re.findall(
+            r"^\| \[(W\d+)\]\(#[^)]+\) \| (\w+) \| ([^|]+) \| [^|]+ \| ([^|]+) \|$", tail, re.M):
+        check(code not in notes and action in ("计划松手", "应当持有"), "invalid cross-check "+code)
+        notes[code] = (alias, action == "计划松手", comment.strip())
+    return notes
+
+
+def expected_summary(rows):
+    expected = [r for r in rows if not r["planned_release"]]
+    # Only the explicit uncertainty flags are counted in the closing table.
+    # Its free text is not an author-confirmed second set of labels.
+    uncertain = [r for r in expected if r["closing_note"].startswith("不确定")]
+    return dict(denominator=len(expected), body_counts=dict(Counter(r["first"] for r in expected)),
+                closing_uncertain=[r["window"] for r in uncertain],
+                body_held_closing_uncertain=[r["window"] for r in uncertain if r["first"]=="持有"])
+
+
 def reconcile(text, key, archive, direct, pad):
     packet = load(BASE/"handoff-1216.json")["files"]
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -26,7 +48,8 @@ def reconcile(text, key, archive, direct, pad):
     check(len(raw)==416 and len(key)==52, "P3 coverage")
     windows = {(t["trial_id"],w["phase"]):w for t in load(BASE/"combined-trials.json") for w in t["windows"]
                if w["phase"] != "closed"}
-    lookup = dict(re.findall(r"^\| \[(W\d+)\].*?\| (\w+) \|", text, re.M))
+    notes = review_notes(text)
+    check(notes.keys()==key.keys(), "P3 cross-check coverage")
     p3, seen, aliases = [], set(), {}
     for code, body in re.findall(r"^### (W\d+)\s+(.*?)(?=^##)", text, re.M|re.S):
         k = key[code]
@@ -35,18 +58,20 @@ def reconcile(text, key, archive, direct, pad):
         check(pair not in seen and k["ids"]==w["ids"] and len(w["ids"])==8, "private join")
         seen.add(pair)
         planned = k["phase"] == "legal_release"
+        alias, planned_in_table, comment = notes[code]
+        check(planned_in_table==planned, "release mismatch "+code)
         rows = [r for r in raw if r["window"]==code]
         check([r["frame"] for r in rows]==list("12345678") and all(
-            r["trial_alias"] == lookup[code] and r["expected_hold"] == str(not planned)
+            r["trial_alias"] == alias and r["expected_hold"] == str(not planned)
             and r["legal_release"] == str(planned) for r in rows), "01 aliases "+code)
-        check(aliases.setdefault(pair[0],lookup[code])==lookup[code], "trial alias")
+        check(aliases.setdefault(pair[0],alias)==alias, "trial alias")
         first = re.search(r"判断【(.*?)】", body)[1].strip()
         check(first in ("持有","未持有","不确定"), "invalid judgment")
         visible = re.search(r"看不清的帧【(.*?)】", body)[1].strip()
         # A geometric proxy is never substituted for a personal judgment.
         conflict = ((first=="持有" and w["reference"]=="OUTSIDE") or
                     (first=="未持有" and w["reference"]=="HELD"))
-        p3.append(dict(window=code, first=first, obscured=visible, planned_release=planned,
+        p3.append(dict(window=code, first=first, obscured=visible, closing_note=comment, planned_release=planned,
                        geometry=w["reference"], observable=w["observable"], disagreement=conflict))
     check(seen == windows.keys() and len(set(aliases.values()))==len(aliases)==15, "unmatched P3")
     p4 = []
@@ -81,7 +106,9 @@ def reconcile(text, key, archive, direct, pad):
                            reported=quality, precheck=pre, disagreement=(quality=="合格")!=(pre=="PASS")))
         check(len(used)==len(runs)==12, "P4 coverage")
     return dict(review=REVIEW, package_sha256=packages, scope="comparison only, mixed provenance",
+                first_source="50550c4 正文看图判断（全部 52 窗，含计划松手）",
                 first_counts=dict(Counter(row["first"] for row in p3)),
+                expected_hold=expected_summary(p3),
                 geometry_disagreements=[r["window"] for r in p3 if r["disagreement"]],
                 p4_disagreements=[r["code"] for r in p4 if r["disagreement"]], p3=p3, p4=p4)
 
