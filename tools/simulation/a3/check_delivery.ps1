@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string]$Out,
     [Parameter(Mandatory)][string]$Root,
     [Parameter(Mandatory)][string]$Videos,
-    [string]$WebPython = 'python'
+    [string]$WebPython = 'python',
+    [switch]$SoftwarePlayback
 )
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -43,10 +44,16 @@ try {
         $ma = 'docs/assignment-3/evidence/ma'
         Invoke-DeliveryCheck 'HTTP' { python -S "$ma/check_contract.py" --out "$Out/contract.json" }
         Invoke-DeliveryCheck 'Edge' { & $WebPython "$ma/check_web.py" --out "$Out/browser.json" }
-        Invoke-DeliveryCheck 'offline videos' { node tests/a3_adapter/offline.cjs $Videos "$Out/offline.json" }
-        $playback = Get-Content -Raw -Encoding utf8 "$Out/offline.json" | ConvertFrom-Json
-        if ($playback.rows.Count -ne 2 -or ($playback.rows | Where-Object { !$_.ended -or !$_.offline -or $_.dropped -ne 0 })) {
-            throw 'Review the offline playback log before presentation.'
+        Invoke-DeliveryCheck 'offline videos' {
+            $options = @()
+            if ($SoftwarePlayback) { $options += '--software' }
+            node tests/a3_adapter/offline.cjs $Videos "$Out/offline.json" @options
+            if ($LASTEXITCODE) { throw 'Offline playback failed.' }
+            $playback = Get-Content -Raw -Encoding utf8 "$Out/offline.json" | ConvertFrom-Json
+            if ($playback.rows.Count -ne 2 -or ($playback.rows | Where-Object { !$_.ended -or !$_.offline -or $_.dropped -ne 0 })) {
+                throw 'Review the offline playback log before presentation.'
+            }
+            if ($SoftwarePlayback -and $playback.mode -ne 'software') { throw 'Unsupported software playback option.' }
         }
         Invoke-DeliveryCheck 'Isaac web-check' {
             ./tools/simulation/a3/run.ps1 -Root $Root -Out "$Out/web-check" -Batch web-check
