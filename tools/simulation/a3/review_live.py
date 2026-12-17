@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import zipfile
 
-from .verify_live import CASES, check_ids, read_ledger, verify, verify_records
+from .verify_live import CASES, index_rows, read_ledger, verify, verify_records
 from .verify_rest import check, load
 
 ROOT = Path(__file__).resolve().parents[3] / "docs/assignment-3/evidence/zhang"
@@ -17,7 +17,8 @@ def browser_excerpt(browser):
     # Drop request payloads, bootstrap credentials and idempotency keys.
     return dict(name=browser["name"], edge=browser["edge"], last=browser["last"],
                 replay=browser["replay"], views=browser["views"],
-                intents=[dict(action=i["action"], request_id=i["request_id"]) for i in browser["intents"]])
+                intents=[dict(action=i["action"], request_id=i["request_id"], task_id=i["task_id"])
+                         for i in browser["intents"]])
 
 
 def export(root, index, target):
@@ -34,7 +35,7 @@ def export(root, index, target):
                 archive.writestr(name+"/"+key+".json", json.dumps(data, allow_nan=False, separators=(",",":")))
 
 
-def review(archive_path, index):
+def review(archive_path, index, revision=None):
     check(index["launch"]["batch"]=="web-check" and
           [r["case"] for r in index["rows"]]==list(CASES), "wrong case inventory")
     rows = []
@@ -54,9 +55,10 @@ def review(archive_path, index):
             # workstation copy can check image bytes and the original database.
             cameras = {k for k in files if k.endswith(".png")}
             row = verify_records(name, photos=cameras, **data)
-            check(row=={k:v for k,v in original.items() if k!="files"}, "changed case "+name)
             rows.append(row)
-    check_ids(rows)
+    rows = index_rows(rows, index["launch"], revision)
+    for row, original in zip(rows, index["rows"]):
+        check(row=={k:v for k,v in original.items() if k!="files"}, "changed case "+row["case"])
     return rows
 
 
@@ -64,12 +66,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path, default=INDEX)
     parser.add_argument("--archive", type=Path, default=INDEX.with_suffix(".zip"))
+    parser.add_argument("--revision", help="expected full Git commit of the recording")
     parser.add_argument("--export", type=Path, help="private web-check directory, creates a new archive")
     args = parser.parse_args()
     index = load(args.index)
     if args.export:
         export(args.export, index, args.archive)
-    results = review(args.archive, index)
+    results = review(args.archive, index, args.revision)
     print(index["launch"]["commit"], "SHA-256", sha256(args.archive.read_bytes()).hexdigest())
     for r in results:
         print(r["case"], r["task"][:8], r["trial"][:8], r["state"], r["stop"],

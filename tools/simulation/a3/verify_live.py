@@ -1,16 +1,55 @@
 """Reconcile web-check or observed web-joint runs without issuing a command."""
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 import json
 from math import dist
 from pathlib import Path
+import re
 import sqlite3
+import subprocess
 
 from a3.adapter.ipc import bounds, proof_time
 from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabilities
 from a3.core.assembly import capability_id
-from a3.core.guards import rest_error
+from a3.core.guards import rest_error, text_id
 from .verify_rest import check, load, speeds
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCES = (
+    "a3/adapter/rest.py", "tools/simulation/a3/rest_scene.py", "a3/core/guards.py",
+    "a3/core/runtime.py", "tools/simulation/a3/workstation.py", "a3/adapter/sleeve.py",
+    "a3/core/engine.py", "a3/core/assembly.py", "tools/simulation/a3/live_scene.py",
+    "tools/simulation/a3/live_web.py", "tests/a3_adapter/stalled_scorer.py",
+    "tests/a3_adapter/live_browser.cjs", "prototypes/a3/app.js",
+)
+# These predate per-case commit recording. Pin their complete source maps so
+# published evidence can also be checked from a source ZIP without Git history.
+LEGACY = {
+    "fc619e17282f638d59029caf12115db7b0c9c7f4": "78da1d9e37b475618e30709c5f0183e5a7a0622e8cea9c8c3c4bdb3c6a153bc8",
+    "1ad878d8eea573e05612b39270d22fa06ff2a264": "298bb4a606029eb14fa038d2850489a73d2b3a6c990bda25ff9b27ca09aa2089",
+    "52b8649c77ceadad9289c22ba4690a6850188dd9": "298bb4a606029eb14fa038d2850489a73d2b3a6c990bda25ff9b27ca09aa2089",
+    "c350396233158391ab0d7e24036bca8c87853295": "ae4b7d85824830c60f3fe7de4cf6da2349d8e46cc4619353f1f6485d94dd7983",
+    "0694d532d739e2ad909b850b7a822565328f5291": "ae4b7d85824830c60f3fe7de4cf6da2349d8e46cc4619353f1f6485d94dd7983",
+}
+
+
+@lru_cache(maxsize=8)
+def revision_sources(commit):
+    # Never resolve paths or revision expressions supplied by the record.
+    check(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit), "invalid commit")
+    result = {}
+    for path in SOURCES:
+        try:
+            blob = subprocess.check_output(["git", "cat-file", "blob", commit+"^{commit}:"+path],
+                                           cwd=ROOT, stderr=subprocess.PIPE)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ValueError("missing source revision "+commit+" for "+path) from exc
+        # The Windows checkout may use CRLF while Git stores LF.
+        lf = blob.replace(b"\r\n", b"\n")
+        result[path] = {sha256(raw).hexdigest() for raw in (lf, lf.replace(b"\n", b"\r\n"))}
+    return result
 
 
 def verify_stop(record, message, now, names, err):
@@ -51,6 +90,58 @@ def verify_case(folder, joint=False):
     return result
 
 
+def check_requests(name, browser, ledger, task):
+    """Bind the browser's actions to accepted requests and the terminal stop."""
+    intents = browser["intents"]
+    actions = ["START"]
+    if name == "pause":
+        actions += ["PAUSE", "RESUME"]
+    if name not in ("timeout", "disconnect"):
+        actions.append("TERMINATE")
+    check([i.get("action") for i in intents] == actions, "browser actions")
+    requests = [i.get("request_id") for i in intents]
+    check(all(map(text_id, requests)) and len(set(requests)) == len(requests), "request identity")
+    check(intents[0].get("task_id") is None and all(i.get("task_id") == task for i in intents[1:]),
+          "intent task")
+
+    events = ledger["events"]
+    accepted = [e for e in events if e["event"] in ("VALIDATION_ACCEPTED", "INTENT_ACCEPTED")]
+    check(len(accepted) == len(intents), "accepted request count")
+    for intent, event in zip(intents, accepted):
+        validation = intent["action"] in ("START", "RESUME")
+        check(event["event"] == ("VALIDATION_ACCEPTED" if validation else "INTENT_ACCEPTED")
+              and event["details"].get("origin" if validation else "action") == intent["action"]
+              and event.get("task_id") == task and event.get("request_id") == intent["request_id"],
+              "accepted request identity")
+
+    halts = [e for e in events if e["event"] == "HALT_REQUESTED"]
+    terminal = [e for e in halts if e["details"].get("reason") == "TERMINATED"]
+    if actions[-1] != "TERMINATE":
+        check(not terminal, "unexpected termination")
+        return requests
+    check(len(terminal) == 1 and terminal[0] is halts[-1], "termination HALT count")
+    halt = terminal[0]
+    request = requests[-1]
+    order = halt["details"]["order"]
+    generation = order["control_generation"]
+    # During recovery Runtime.preempt_motion fences the device before updating
+    # the task's current request. The trigger always identifies the new intent.
+    check(halt.get("task_id") == order.get("task_id") == task
+          and halt["details"].get("trigger_request_id") == request
+          and sum(h["details"].get("trigger_request_id") == request for h in halts) == 1
+          and halt.get("control_generation") == generation
+          and halt.get("request_id") == (requests[-2] if halt["state"] == "RECOVERING" and name == "interrupt"
+                                          else request)
+          and events.index(halt) < events.index(accepted[-1]), "termination HALT identity")
+    check(browser["views"] and all(
+        v.get("task_id") == task and v.get("request_id") == request
+        and v.get("control_generation") == generation and v.get("state") == "TERMINATED"
+        and v.get("reason_code") == "USER_TERMINATED"
+        for v in (accepted[-1], browser["views"][-1], browser["last"], ledger["view"])),
+        "terminal request identity")
+    return requests
+
+
 def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
     caps=profile["caps"]
     check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
@@ -69,8 +160,9 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
     def select(event):
         return [row for row in events if row["event"]==event]
-    accepted=select("VALIDATION_ACCEPTED")[0]
     task=device["task"]
+    requests = check_requests(name, browser, ledger, task)
+    accepted=select("VALIDATION_ACCEPTED")[0]
     check(task_id==task and terminal==browser["last"]["state"]
           and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
           and browser["replay"]["count"]==sum(e["task_id"]==task for e in events)
@@ -132,7 +224,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
           and len({r["authorization_id"] for r in sent})==len(sent),"authorization reuse")
     trace=device["trace"]
     check(sent==[r for r in wire if r["operation"] in ("NORMAL","RECOVERY")],"wire dispatch")
-    moves=[r for r in trace if "dispatch" in r]
+    moves=[dict(r) for r in trace if "dispatch" in r]
     check([r["command_id"] for r in sent]==device["dispatches"]==[r["command"] for r in moves],"dispatch")
     completed=[r["details"]["command_id"] for r in select("SEGMENT_FINISHED")]
     check(completed==[r["command_id"] for r in feedback if r["event"]=="SEGMENT_FINISHED"]
@@ -224,6 +316,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     if name in ("A","pause","B"):
         check(all(m["completed"] for m in moves),"incomplete motion")
     return dict(case=name,edge=browser["edge"],task=task,trial=device["trial"],request=accepted["request_id"],
+                request_ids=requests,source_sha256=profile.get("source_sha256"),commit=profile.get("commit"),
                 replay_events=browser["replay"]["count"],
                 session=caps["device_session"],capabilities_sha256=capability_id(caps),
                 sync_error_ms=round(err*1000,4),handshakes=len(sync),state=state["state"],stop=state["stop"],
@@ -235,7 +328,26 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
 CASES = ("A","C","B","timeout","interrupt","disconnect","pause","deadline")
 
 
-def check_ids(rows):
+def check_ids(rows, revision=None):
+    check(rows, "empty run")
+    sources = rows[0].get("source_sha256")
+    check(isinstance(sources, dict) and set(sources) == set(SOURCES)
+          and all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in sources.values()),
+          "source inventory")
+    check(all(r.get("source_sha256") == sources for r in rows), "mixed execution sources")
+    check(all(r.get("commit") == rows[0].get("commit") for r in rows), "mixed execution revisions")
+    if revision is not None:
+        check(isinstance(revision, str) and re.fullmatch("[0-9a-f]{40}", revision), "invalid commit")
+        if revision in LEGACY:
+            fingerprint = sha256(json.dumps(sources, sort_keys=True, separators=(",",":")).encode()).hexdigest()
+            check(rows[0]["commit"] is None and fingerprint == LEGACY[revision], "legacy source revision")
+        else:
+            check(rows[0]["commit"] == revision, "case revision")
+            expected = revision_sources(revision)
+            for path in SOURCES:
+                check(sources[path] in expected[path], "source revision "+path)
+    requests = [request for row in rows for request in row["request_ids"]]
+    check(len(requests) == len(set(requests)), "cross-task request reuse")
     for field in ("task","trial","session","request"):
         check(len({r[field] for r in rows})==len(rows),field)
     for field in ("command","decision_id","authorization_id","observation_id"):
@@ -243,13 +355,26 @@ def check_ids(rows):
         check(len(ids)==len(set(ids)), "cross-task reuse "+field)
 
 
-def verify(root):
+def index_rows(rows, launch, revision=None):
+    commit = launch.get("commit")
+    check(isinstance(commit, str) and (revision is None or commit == revision), "launch revision")
+    check_ids(rows, commit)
+    # Preserve the original indexes only after checking all newly derived fields.
+    if commit in LEGACY:
+        return [{k:v for k,v in r.items() if k not in ("request_ids","source_sha256","commit")} for r in rows]
+    return rows
+
+
+def verify(root, revision=None):
     check((root/"complete.json").is_file(),"batch incomplete")
     launch=load(root/"launch.json")
     check(launch["batch"] in ("web-check","web-joint"), "wrong batch")
     joint = launch["batch"] == "web-joint"
     rows = [verify_case(root/name, joint) for name in (CASES[:3] if joint else CASES)]
-    check_ids(rows)
+    rows = index_rows(rows, launch, revision)
+    check(load(root/"profile.json")["script_sha256"] ==
+          load(root/"A"/"profile.json")["source_sha256"]["tools/simulation/a3/workstation.py"],
+          "workstation source")
     return dict(scope="isolated left sleeve only",launch=launch,rows=rows,
                 root_sha256={k:sha256((root/k).read_bytes()).hexdigest()
                              for k in ("profile.json","complete.json","launch.json")})
@@ -260,13 +385,14 @@ if __name__=="__main__":
     parser.add_argument("path",type=Path)
     parser.add_argument("--out",type=Path)
     parser.add_argument("--compare",type=Path)
+    parser.add_argument("--revision", help="expected full Git commit of this run")
     args=parser.parse_args()
-    result=verify(args.path)
+    result=verify(args.path, args.revision)
+    if args.compare:
+        check(result==load(args.compare),"manifest")
     if args.out:
         with args.out.open("x", encoding="utf8",newline="\n") as f:
             json.dump(result,f,indent=2)
             f.write("\n")
-    if args.compare:
-        check(result==load(args.compare),"manifest")
     for r in result["rows"]:
         print(r["case"],r["state"],r["stop"],len(r["moves"]),r["reasons"])

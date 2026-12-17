@@ -52,7 +52,7 @@ try {
             ./tools/simulation/a3/run.ps1 -Root $Root -Out "$Out/web-check" -Batch web-check
         }
         Invoke-DeliveryCheck 'task and stop evidence' {
-            python -S -m tools.simulation.a3.verify_live "$Out/web-check" --out "$Out/index.json"
+            python -S -m tools.simulation.a3.verify_live "$Out/web-check" --revision $target --out "$Out/index.json"
         }
         $index = Get-Content -Raw -Encoding utf8 "$Out/index.json" | ConvertFrom-Json
         if ($index.launch.commit -ne $target -or $index.launch.batch -ne 'web-check' -or $index.rows.Count -ne 8) {
