@@ -12,6 +12,7 @@ start = now()
 here = Path(__file__).resolve()
 out = Path(sys.argv[1])
 batch = sys.argv[2]
+web_batch = batch in ("web", "web-check", "web-joint")
 plan = here.parents[3] / "docs/assignment-3/evidence/ma/p4-pilot-draft.json"
 
 
@@ -62,6 +63,9 @@ def run():
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")
     material = dict(particle_contact_offset=.012, fluid_rest_offset=.010, solid_rest_offset=.010)
     profile = {}
+    if web_batch:
+        material["solver_position_iteration_count"] = 6
+        profile["material"] = material
     if batch == "paired-pad":
         from pads import MATERIAL, MODEL, PICK
         material = MATERIAL
@@ -103,13 +107,17 @@ def run():
     save(out / "profile.json", dict(source="simulation", clock="process perf_counter seconds",
          init_s=now()-start, physics_dt_s=float(env.world.get_physics_dt()), asset=str(asset.as_posix()),
          vertices=len(vertices()), joints=[list(a.dof_names) for a in (left, right)],
-         target_source="pads.py scripted world m" if profile else "garment_fault_probe.py scripted world m",
-         pick_m=list(PICK) if profile else pick.tolist(), **profile,
+         target_source="pads.py scripted world m" if batch == "paired-pad" else "garment_fault_probe.py scripted world m",
+         pick_m=list(PICK) if batch == "paired-pad" else pick.tolist(), **profile,
          script_sha256=digest(here), hashes={str(p.as_posix()): digest(p) for p in
          [asset, Path("Env_Config/Robot/BimanualDex_Ur10e.py"), Path("Env_StandAlone/BaseEnv.py")]}))
     if batch in ("paired", "paired-pad"):
         from paired import collect
         collect(env, robot, cloth, cam, vertices, origin, zeros, out, plan, use_pads=bool(profile))
+        return
+    if web_batch:
+        from live_scene import run_live
+        run_live(env, robot, cloth, cam, vertices, origin, zeros, out, batch)
         return
     if batch in ("rest", "ipc"):
         from rest_scene import measure
@@ -252,7 +260,8 @@ def run():
 if __name__ == "__main__":
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
-    app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, extra_args=["--/app/vulkan=false",
+    render_options = dict(anti_aliasing=0) if web_batch else {}
+    app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, **render_options, extra_args=["--/app/vulkan=false",
         "--/plugins/carb.tasking.plugin/threadCount=4", "--/plugins/omni.tbb.globalcontrol/maxThreadCount=4",
         "--/persistent/physics/numThreads=4"]))
     try:

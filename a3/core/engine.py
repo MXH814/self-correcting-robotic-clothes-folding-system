@@ -76,7 +76,7 @@ class Engine:
             raise ValueError(issue)
         if source == "simulation":
             from .assembly import validate_simulation
-            validate_simulation(detector, caps, expected_capabilities)
+            validate_simulation(detector, caps, expected_capabilities, profile)
         if inline and (source != "synthetic" or isolate):
             raise ValueError("INLINE_FOR_FIXTURES_ONLY")
         selected = Registry(detector).select(detector.method, calibration=detector.calibration,

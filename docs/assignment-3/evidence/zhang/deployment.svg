@@ -1,44 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title">
-<title id="title">A3 单工作站部署与执行边界</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 840" width="1440" height="840" role="img" aria-labelledby="title desc">
+<title id="title">Left-sleeve simulation on one Windows workstation</title>
+<desc id="desc">The browser sends requests to the local gateway. The engine owns authorization. A private pipe connects to the sole Isaac Sim writer. Measured stop evidence returns to the engine. No hardware or full-garment control.</desc>
 <defs>
- <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#21465a"/></marker>
- <style>
- text {font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#142d41}
- .title{font-weight:700;font-size:32px}.section{font-size:21px;font-weight:700}.label{font-size:18px}.fine{font-size:16px;fill:#435565}
- .box{fill:#fff;stroke:#21465a;stroke-width:2}.wire{fill:none;stroke:#21465a;stroke-width:2.4;marker-end:url(#end)}
- .mock{stroke-dasharray:3 6}.plan{stroke-dasharray:10 6}
- </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1c4656"/></marker>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;font-size:20px;fill:#133448}
+    .meta{font-size:17px;font-weight:700;letter-spacing:1.6px;fill:#17645e}
+    .heading{font-size:37px;font-weight:700}
+    .title{font-size:25px;font-weight:700}
+    .note{font-size:18px;fill:#355469}
+    .card{fill:white;stroke:#94b0ba;stroke-width:1.5}
+    .line{fill:none;stroke:#1c4656;stroke-width:2.5;marker-end:url(#arrow)}
+    .both{marker-start:url(#arrow)}
+    .center{text-anchor:middle}
+  </style>
 </defs>
-<rect width="1280" height="720" fill="#fff"/>
-<text x="44" y="56" class="title">执行边界与证据来源</text>
-<text x="44" y="91" class="label">第三组  /  Assignment 3　　单工作站部署　　2026-12-14</text>
-<path d="M750 60h48" class="wire"/><text x="811" y="66" class="fine">已实测</text>
-<path d="M902 60h48" class="wire mock"/><text x="963" y="66" class="fine">合成端</text>
-<path d="M1054 60h48" class="wire plan"/><text x="1115" y="66" class="fine">待联调</text>
-<rect x="40" y="125" rx="16" width="1200" height="222" fill="#eef4f6"/>
-<text x="66" y="162" class="section">01　普通 Python 进程　/　无需 Isaac</text>
-<g class="box">
-<rect x="68" y="192" width="214" height="120" rx="8"/>
-<rect x="357" y="192" width="214" height="120" rx="8"/>
-<rect x="646" y="192" width="214" height="120" rx="8"/>
-<rect x="970" y="192" width="242" height="120" rx="8" class="mock"/>
+<rect width="1440" height="840" fill="#fff"/>
+<text x="48" y="43" class="meta">GROUP 3   /   DEPLOYMENT</text>
+<text x="1392" y="43" class="meta" text-anchor="end">17 DEC 2026</text>
+<text x="48" y="100" class="heading">One workstation controls the simulated left sleeve</text>
+<text x="48" y="139" class="note">Windows 11   ·   RTX 4060 Laptop GPU   ·   Isaac Sim 4.5   ·   TCLC_018   ·   fixed initial grasp</text>
+<rect x="48" y="178" width="358" height="306" rx="12" fill="#eff4f7"/>
+<rect x="467" y="178" width="462" height="306" rx="12" fill="#eff4f7"/>
+<rect x="990" y="178" width="402" height="306" rx="12" fill="#e6f4ef"/>
+<text x="72" y="217" class="meta">01   /   EDGE</text>
+<text x="491" y="217" class="meta">02   /   PYTHON APPLICATION</text>
+<text x="1014" y="217" class="meta">03   /   ISAAC SIM PROCESS</text>
+<g class="card">
+  <rect x="70" y="240" width="314" height="125" rx="6"/>
+  <rect x="489" y="240" width="418" height="125" rx="6"/>
+  <rect x="1012" y="240" width="358" height="125" rx="6"/>
 </g>
-<g text-anchor="middle" class="section"><text x="175" y="230">命令行驱动</text><text x="464" y="230">Engine</text><text x="753" y="230">适配器</text><text x="1091" y="230">软件执行替身</text></g>
-<g text-anchor="middle" class="fine"><text x="175" y="263">脚本模拟用户请求</text><text x="175" y="288">网页由胡另接</text>
-<text x="464" y="263">任务、授权与预算</text><text x="464" y="288">校验停稳证据</text>
-<text x="753" y="263">代次、去重、时效</text><text x="753" y="288">HALT 优先清队列</text>
-<text x="1091" y="263">合成帧、模拟动作与回执</text><text x="1091" y="288">自控时钟，禁止实控</text></g>
-<path d="M282 251h75" class="wire" marker-start="url(#end)"/><path d="M571 251h75" class="wire" marker-start="url(#end)"/>
-<path d="M860 251h110" class="wire mock" marker-start="url(#end)"/>
-<rect x="40" y="429" rx="16" width="1200" height="222" fill="#edf6f1"/>
-<text x="66" y="466" class="section">02　独立 Isaac 进程　/　RTX 4060 Laptop · Windows 11</text>
-<path d="M753 312V491" class="wire plan"/>
-<text x="778" y="378" class="label">在线通道锁定</text><text x="778" y="405" class="fine">同进程停稳通过，跨进程传输与时钟待验证</text>
-<g class="box"><rect x="68" y="493" width="300" height="122" rx="8"/><rect x="490" y="493" width="345" height="122" rx="8"/><rect x="950" y="493" width="262" height="122" rx="8"/></g>
-<path d="M368 555h122" class="wire"/><path d="M835 555h115" class="wire"/>
-<g text-anchor="middle" class="section"><text x="218" y="531">独立试验脚本</text><text x="662" y="531">双臂与衣物场景</text><text x="1081" y="531">只读评价与回放</text></g>
-<g text-anchor="middle" class="fine"><text x="218" y="565">固定抓点、注入条件、分块顺序</text><text x="218" y="591">单独保存条件与动作记录</text>
-<text x="662" y="565">CPU 双臂计时或 GPU 左袖诊断</text><text x="662" y="591">原始 RGB、关节与几何分开存储</text>
-<text x="1081" y="565">盲判图、样本清单与视频</text><text x="1081" y="591">无动作回路</text></g>
-<text x="44" y="691" class="label">合成任务与仿真试次使用独立编号。线下试验不接收网页控制，也不生成产品停稳许可。</text>
+<g class="center">
+  <text x="227" y="277" class="title">Household page</text>
+  <text x="227" y="311">Start, pause and terminate</text>
+  <text x="227" y="340">Inspect read-only replay</text>
+  <text x="698" y="277" class="title">Gateway and Engine</text>
+  <text x="698" y="311">Authenticate the local session</text>
+  <text x="698" y="340">Authorize orders and verify rest</text>
+  <text x="1191" y="277" class="title">Single physics writer</text>
+  <text x="1191" y="311">Check permit before first write</text>
+  <text x="1191" y="340">Apply and read back each step</text>
+  <text x="436" y="285" class="note">HTTP</text>
+  <text x="959" y="285" class="note">IPC</text>
+</g>
+<path d="M387 303H486" class="line both"/><path d="M910 303H1009" class="line both"/>
+<g class="note">
+  <text x="72" y="411">Loopback access only</text>
+  <text x="72" y="445">No direct actuator access</text>
+  <text x="491" y="411">Isolated scorer with a 2 s deadline</text>
+  <text x="491" y="445">SQLite stores requests, tasks and events</text>
+  <text x="1014" y="411">Authenticated local named pipe</text>
+  <text x="1014" y="445">Same-host clock probes on connect</text>
+</g>
+<path d="M1191 484V517H698V487" class="line"/>
+<text x="920" y="547" class="note center">Feedback includes the last dispatch, queue, barrier and measured speeds</text>
+<path d="M48 573H1392" stroke="#9fb5bc"/>
+<text x="48" y="616" class="title">Before the first write</text>
+<text x="48" y="655">After gain restoration, check the earliest expiry of the</text>
+<text x="48" y="685">order, image and applicable stop proof. Reserve 2 ms.</text>
+<text x="48" y="715">On expiry, brake, lock, reject and consume the grant.</text>
+<text x="755" y="616" class="title">Before confirming rest</text>
+<text x="755" y="655">Require an empty queue, no active segment and a barrier.</text>
+<text x="755" y="685">Check 60 joint speeds and 8 fingertip opening rates.</text>
+<text x="755" y="715">Without valid proof within 1 s, keep control locked.</text>
+<rect x="48" y="758" width="1344" height="57" rx="6" fill="#133448"/>
+<text x="720" y="794" class="center" style="fill:#fff;font-weight:600">Scope   /   Left-sleeve diagnostics only. Manual adjustment, full-garment control and hardware remain disabled.</text>
 </svg>

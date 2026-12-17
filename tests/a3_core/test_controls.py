@@ -167,6 +167,15 @@ class AuthorityTests(unittest.TestCase):
             self.assertEqual(x.view()["remaining"]["attempts"], 1)
             self.assertGreater(x.view()["elapsed_active_sim_s"], consumed)
 
+    def test_termination_cannot_leave_an_unfinished_recovery_pending(self):
+        with Lab("B") as x:
+            x.start()
+            x.until(lambda v: v["reason_code"] == "HOLD_CHECK_PENDING")
+            x.command("TERMINATE")
+            x.wait("TERMINATED", "CONFIRMED")
+            self.assertEqual(x.view()["result"]["local_recovery"], "UNCONFIRMED")
+            self.assertEqual(x.record()["view"]["result"]["local_recovery"], "UNCONFIRMED")
+
     def test_saved_recovery_rechecks_without_extra_retry_after_hold(self):
         with Lab("B") as x:
             x.start()

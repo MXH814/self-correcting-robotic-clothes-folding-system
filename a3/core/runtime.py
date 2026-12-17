@@ -57,6 +57,8 @@ class Runtime:
         if self.validation == "START":
             return ["CANCEL_START"]
         if not t.live:
+            if t.task_id and self.caps.get("adapter_version") == "isaac-sleeve/1":
+                return []  # a new trial requires a newly prepared scene and session
             return ["START"] if self.stop == "CONFIRMED" else []
         actions = ["TERMINATE"]
         if self.validation or self.finishing:
@@ -99,6 +101,8 @@ class Runtime:
     def _transition(self, state, reason=None, authority="NONE"):
         self.t.state, self.t.reason, self.t.authority = state, reason, authority
         if state in TERMINAL:
+            if self.t.recovery == "CHECK_PENDING":
+                self.t.recovery = "UNCONFIRMED"
             self.t.terminal_reason = reason
 
     def _order(self, operation, **extra):
@@ -516,6 +520,10 @@ class Runtime:
                 self.fatal("HALT_REJECTED", disconnected=True)
             elif self.validation:
                 self._validation_failure("ADAPTER_REJECTED")
+            elif (self.inflight and self.caps.get("adapter_version") == "isaac-sleeve/1"
+                  and msg.get("reason_code") == "DISPATCH_EXPIRED"):
+                # Do not infer rest or rewind last_command from a rejection.
+                self.fatal("DISPATCH_EXPIRED")
             elif (self.inflight and self.inflight["operation"] == "NORMAL" and self.inflight["proof_id"]
                   and msg.get("reason_code") == "REST_EXPIRED" and supports_cancellation_proof(self.caps)):
                 self._renew_normal_proof()
@@ -552,6 +560,8 @@ class Runtime:
                  stage_complete=msg.get("stage_complete") is True, queue_empty=True, segment_active=False,
                  stage=order["stage"], stages=list(self.t.stages), evidence_ref=msg["evidence_ref"],
                  device_sim_s=msg["device_sim_s"])
+        if self.caps["adapter_version"] == "isaac-sleeve/1" and self.t.stages == ["LEFT"]:
+            self._help("SLEEVE_ONLY")
 
     def _unusable(self, reason, decision_id):
         self.t.unusable += 1

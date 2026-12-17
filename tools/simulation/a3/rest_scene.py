@@ -24,7 +24,7 @@ def save(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",",":")), encoding="utf8")
 
 
-def measure(env, robot, out, ipc=False):
+def measure(env, robot, out, ipc=False, live=None):
     import numpy as np
     from pxr import UsdGeom
     from isaacsim.core.utils.types import ArticulationAction
@@ -93,6 +93,10 @@ def measure(env, robot, out, ipc=False):
                    targets={k:{s:v.tolist() for s,v in t.items()} for k,t in templates.items()},
                    caps=port.capabilities(),dt=world.get_physics_dt(),
                    source_sha256={k:hashlib.sha256((ROOT/k).read_bytes()).hexdigest() for k in files})
+    if live:
+        ledger.close()
+        live(port, profile, sample, step, expected, matches, arms, phys, templates)
+        return
     if ipc:
         from ipc_device import run_device
         for rel in ("a3/adapter/ipc.py", "tools/simulation/a3/ipc_device.py", "tools/simulation/a3/ipc_core.py"):

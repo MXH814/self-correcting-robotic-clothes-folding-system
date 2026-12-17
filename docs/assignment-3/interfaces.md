@@ -2,7 +2,7 @@
 
 [联调检查表与实测记录](integration-checklist.md) · [总计划](README.md) · [实验与验收](validation.md) · [任务清单](../../README.md#assignment-3-任务清单)
 
-**生效范围**　2026-12-14 由马祥珲按合入 #37、#39、#38 后的[主线代码 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6)整理。下表固定已验证的软件接口和下一轮验收条件。合成 A/B/C 有[新记录](evidence/ma/contract-v1.json)。Isaac 在线派发、跨进程停稳和组员现场验收仍待完成。
+**生效范围**　2026-12-14 由马祥珲按合入 #37、#39、#38 后的[主线代码 749ee2f](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/749ee2ffc3f6a7f22765309d30a3872e9934fee6)整理。合成 A/B/C 有[软件记录](evidence/ma/contract-v1.json)。12/17 新增[左袖隔离诊断与跨进程停稳](evidence/zhang/live-1217.md)，待组长独立审核和三人现场验收。
 
 | 从哪里看 | 本轮约定 | 复核位置 |
 |---|---|---|
@@ -10,6 +10,7 @@
 | 马祥珲 · 任务核心 | 消息 `schema_version=folding-a3/1`，配置 `profile_version=shirt-1`，衣物 `TCLC_018`，目标 `fold-tops/1`。仅 Engine 修改任务状态和权限 | [组合入口](../../a3/run.py) · [Engine](../../a3/core/engine.py) · [状态与命令](../../a3/core/runtime.py) |
 | 张茗博 · 软件执行端 | `--with-adapter` 选 `zhang-gate/2`，下接 `software-double/1`，`source=synthetic`。本组合最多一次固定诊断恢复，授权时计次，撤销不退 | [执行端](../../a3/adapter/__init__.py) · [软件替身](../../a3/core/fixtures.py) |
 | 张茗博 · Isaac 端 | 当前 `isaac-probe/1` 仅支持本地 HALT 回执，`scope=local_lock_only`。四项证明能力均缺，预期拒绝 `UNSUPPORTED_EVIDENCE` | [能力检查](../../a3/core/guards.py) · [隔离配置](../../a3/core/assembly.py) |
+| 张茗博 · 工作站左袖 | `isaac-sleeve/1` 仅限私有管道与单任务，OBSERVE、NORMAL、RECOVERY、HALT。固定 `left-aperture/1`，一次诊断恢复，无 ADJUST。左袖完成后 `SLEEVE_ONLY` 请求结束 | [适配器](../../a3/adapter/sleeve.py) · [逐任务记录](evidence/zhang/live-1217.json) |
 
 版本号各有用途。HTTP 路径、消息格式、场景配置、适配器实现可独立升级。PR 应写明受影响的字段和测试。新增可选字段先验证两端能读，严格白名单须同步更新。改变必填字段、单位或含义时升主版本并给出迁移与拒绝旧输入的测试。历史样例不回填新值。
 
@@ -60,7 +61,8 @@ python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 
 1. 核对版本表、`source, device_session, adapter_version, clock_domain`。`clock_comparable, can_measure_rest, queue_visible, generation_barrier` 必须有独立证据并全为 true。设备会话改变后重新装配和验证。心跳独立于图像，设备超过 1 秒无有效联系按失联处理。
 2. `channels` 列全受控通道及 rad/s 或 m/s。`stages` 有序且不重复，`phase_rules` 覆盖每个阶段，列出合法 phase 和 expected_hold。`operations` 至少有 HALT、OBSERVE、NORMAL。缺 RECOVERY 时不许重抓。ADJUST 与非空 `adjustments` 同时出现。
-3. 仿真必须显式选择 `source=simulation` 与 `mode=isolated_simulation`。先离线核对资产、设备和时钟，再用 `capability_id(caps)` 固定除 device_session 外的指纹。配置含 `adapter, profile, centroids, capabilities_sha256`。当前只允许非计费隔离诊断及已批准的 `phase-centroid-rms/1`。禁用脚本 case、自动切换来源或把软件证明改标签复用。
+3. 仿真必须显式选择 `source=simulation` 与 `mode=isolated_simulation`。先离线核对资产、设备和时钟，再用 `capability_id(caps)` 固定除 device_session 外的指纹。通用配置入口仍要求 `adapter, profile, centroids, capabilities_sha256` 和已批准的 `phase-centroid-rms/1`。禁用脚本 case、自动切换来源或把软件证明改标签复用。
+4. [工作站专用入口](../../tools/simulation/a3/live_web.py)由 Isaac 启动，使用同一 Gateway、Engine、隔离评分器与任务账本。仅接受匹配的能力指纹、左袖规则和单次恢复配置。几何诊断只用于复检，禁止计费、接管和计入正式评估。页面不传入故障、检测器、仿真地址或关节目标。该入口不授予通用配置新增权限。
 
 ### 消息及顺序
 
@@ -76,6 +78,8 @@ python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 | → HALT | 撤销原代次、阻断旧队列，带 `stop_request_id, last_command_id, accepted_at`。不可等普通动作或慢推理完成。末次命令可为空 |
 | ← HALT_ACK / REST_SAMPLES | ACK 仅证收到。用本次停止号、命令、代次、时钟、队列、屏障和逐通道样本核实静止，见下节 |
 | ← HEARTBEAT / REJECTED / FAULT | 分别用于存活、拒绝原因、故障。拒绝不能证明动作从未执行。断联后保留未证实状态，恢复连接不重放旧动作 |
+
+**左袖首步时限**　`isaac-sleeve/1` 在恢复控制参数、构造动作对象后，登记实派和首次写入前重新读钟。取命令到期时刻、图像采集开始后 1 秒、本次所用停稳证明末样本后 1 秒的最早值，再预留 2 ms 时钟误差。无需新证明的后续动作不沿用旧窗口。超过时限则锁定、制动、作废授权，不写运动目标、不计实派，返回 `REJECTED / DISPATCH_EXPIRED`。核心把任务置为失败并发出 HALT，停稳仍须独立验证。
 
 **合成端的撤销例外**　仅 `source=synthetic` 且 `can_attest_undispatched=true` 时，HALT 可另带 `previous_command_id`。若末次动作已排队但未派发，ACK 和样本必须给出相同的 `undispatched_command_id`，样本里的末次已执行命令等于前一条命令。普通动作可按规则重测一次。禁止把这个例外沿用到仿真，调整和重抓不自动重发。
 

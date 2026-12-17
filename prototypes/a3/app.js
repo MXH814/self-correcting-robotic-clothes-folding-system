@@ -10,10 +10,12 @@ const stages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"收尾"};
 const reasons = {
   PREPARATION_REQUIRED:"准备检查未通过。请重新确认衣物和台面。若已勾选仍无法启动，请刷新后重试。",
   REST_TIMEOUT:"停稳确认超时。所有调整已锁定，请联系维护人员检查设备。",
+  DISPATCH_EXPIRED:"动作执行前授权或测量已过期。本次任务已停止派发，请重新准备场景。",
   INSIDE_WORKSPACE_REQUIRED:"归还失败，衣物超出工作区。请重新接管，调整后再归还。",
   RETURN_CHECK_FAILED:"归还检查失败，请重新接管并核对衣物位置。",
   MODEL_OR_CALIBRATION_UNAVAILABLE:"模型或标定不可用，系统已请求协助。",
   CONFLICT_OR_HOLD_UNCONFIRMED:"无法确认衣袖是否夹稳，系统已请求协助。",
+  SLEEVE_ONLY:"左袖诊断动作已结束。整件尚未折完，请终止本次诊断。",
   RECHECK_REQUIRED:"检测到异常，正在复查当前状态。", RECOVERY_ACCEPTED:"恢复请求已获授权，等待执行。",
   EXECUTING_RECOVERY:"正在重新抓取，请等待复检。", HOLD_CHECK_PENDING:"正在检查衣袖是否重新夹稳。",
   LOCAL_HOLD_ONLY:"已重新夹稳，整件衣物仍需单独评估。", LOG_WRITE_FAILED:"记录失败，操作已锁定。",
@@ -77,7 +79,8 @@ function fields(id,rows) {
 
 function results(id,r) {
   const quality = {PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"};
-  fields(id,[["流程结局",states[r.outcome] || "尚无结局"],["局部恢复",r.local_recovery === "HELD" ? "重新夹稳" : r.local_recovery ?? "无结论"],
+  const recovery = {HELD:"重新夹稳",UNCONFIRMED:"未证实",CHECK_PENDING:"等待复检"};
+  fields(id,[["流程结局",states[r.outcome] || "尚无结局"],["局部恢复",recovery[r.local_recovery] ?? r.local_recovery ?? "无结论"],
     ["曾求助",r.help_requested],["人工参与",r.manual],["整件质量",quality[r.quality] || "待验证"],["自主成功",r.autonomous_success]]);
 }
 
@@ -89,6 +92,8 @@ function canAdjust(v) {
 
 function guidance(v) {
   const reason = reasons[v.reason_code] || "";
+  if (v.reason_code === "ADAPTER_DISCONNECTED" && v.stop === "CONFIRMED")
+    return "设备重连后已重新确认停稳。原任务已失败，未继续执行。";
   if (v.stop === "UNCONFIRMED") return reason || "停稳未证实。请联系维护人员，勿调整衣物。";
   if (v.validation_origin === "START" && ["REQUEST_ACCEPTED","STOPPING"].includes(v.stop))
     return "已收到启动请求，正在确认设备停稳。检查通过后会自动开始折叠，无需重复点击。";
@@ -96,6 +101,8 @@ function guidance(v) {
     return reason+" 仍在确认静止，暂不能接管或调整。";
   if (terminal(v)) return reason || "请分别查看流程、人工参与和整件质量。";
   if (!v.allowed.length && live(v)) return "当前只读。请核对任务号，原会话失联后需重新绑定。";
+  if (v.source === "simulation" && v.method === "left-aperture/1" && v.state === "PAUSED")
+    return "左袖诊断不支持人工调整。继续前将重新检查，动作中断后须终止并重新准备场景。";
   if (v.state === "ASSISTING" && !canAdjust(v)) {
     if (v.allowed.includes("RETURN")) return "当前设备未授权此操作，无法调整衣物位置。你可以归还控制权。";
     if (v.allowed.includes("ADJUST")) return "当前设备未授权此操作，无法调整衣物位置。";

@@ -1,0 +1,59 @@
+"""Replay the workstation measurements. None of these tests starts the simulator."""
+from copy import deepcopy
+import json
+import unittest
+from zipfile import ZipFile
+
+from tools.simulation.a3.review_live import INDEX, browser_excerpt, review
+from tools.simulation.a3.verify_live import CASES, verify_records
+from tools.simulation.a3.verify_rest import load
+
+
+class WorkstationReview(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.index = load(INDEX)
+        cls.zip = INDEX.with_suffix(".zip")
+        with ZipFile(cls.zip) as archive:
+            cls.a = {key:json.loads(archive.read("A/"+key+".json"))
+                     for key in ("device","profile","transport","ledger","browser")}
+        cls.frames = {f for f in cls.index["rows"][0]["files"] if f.endswith(".png")}
+
+    def test_recompute_entire_workstation_run(self):
+        rows = review(self.zip, self.index)
+        self.assertEqual(tuple(r["case"] for r in rows), CASES)
+        self.assertEqual([len(r["moves"]) for r in rows[:3]], [2,0,2])
+        self.assertEqual([s["stop"] for s in rows].count("UNCONFIRMED"), 1)
+        windows = [s for r in rows for s in r["stops"] if "samples" in s]
+        self.assertEqual(len(windows), 32)
+        self.assertEqual(sum(s["samples"] for s in windows), 505)
+
+    def test_changed_measurement_is_rejected_without_hash_check(self):
+        case = deepcopy(self.a)
+        case["device"]["stops"][0]["rows"][-1]["left"]["q_rad_s"][0] += .001
+        with self.assertRaisesRegex(ValueError, "measured speed"):
+            verify_records("A", **case, photos=self.frames)
+
+    def test_missing_camera_reference_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "camera age"):
+            verify_records("A", **deepcopy(self.a), photos=set())
+
+    def test_automatic_run_cannot_be_reported_as_joint(self):
+        with self.assertRaisesRegex(ValueError, "wrong browser run"):
+            verify_records("A", **deepcopy(self.a), photos=self.frames, joint=True)
+
+    def test_observer_needs_read_only_replay_and_explicit_return(self):
+        case = deepcopy(self.a)
+        case["browser"]["driver"] = "observer"
+        with self.assertRaisesRegex(ValueError, "missing joint interaction"):
+            verify_records("A", **case, photos=self.frames, joint=True)
+        case["browser"]["replay"]["returned"] = True
+        case["browser"]["replay"]["read_only"] = False
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verify_records("A", **case, photos=self.frames, joint=True)
+
+    def test_browser_export_excludes_request_payloads(self):
+        browser = deepcopy(self.a["browser"])
+        browser["intents"][0].update(payload={"secret":"private"}, idempotency_key="private")
+        browser["token"] = "private"
+        self.assertNotIn("private", json.dumps(browser_excerpt(browser)))

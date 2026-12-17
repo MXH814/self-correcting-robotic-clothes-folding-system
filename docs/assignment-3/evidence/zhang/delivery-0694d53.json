@@ -1,0 +1,129 @@
+{
+  "revision": "0694d532d739e2ad909b850b7a822565328f5291",
+  "started": "2026-12-17T05:43:05.4772074Z",
+  "passed": [
+    "empty checkout",
+    "pinned commit",
+    "a3_core",
+    "a3_adapter",
+    "a3_ui",
+    "recorded evidence",
+    "HTTP",
+    "Edge",
+    "offline videos",
+    "Isaac web-check",
+    "task and stop evidence"
+  ],
+  "status": "automated checks passed",
+  "finished": "2026-12-17T05:46:11.9750098Z",
+  "isaac_launch": {
+    "commit": "0694d532d739e2ad909b850b7a822565328f5291",
+    "utc": "2026-12-17T05:46:11.0197040Z",
+    "batch": "web-check",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6556 MiB",
+    "elapsed_s": 96.332609
+  },
+  "tasks": [
+    {
+      "case": "A",
+      "task": "94b16ff0c1934f59917519dd7d8c8164",
+      "trial": "e6b23fc898d34d11a3979f385a87696d",
+      "dispatches": 2,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "C",
+      "task": "84b231df9ef9444c9547cf84b1b92387",
+      "trial": "6c7556f2954a4b41a0f5374658f9f45c",
+      "dispatches": 0,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "B",
+      "task": "67cf9b4d1533484c89a38916d4a4e2cc",
+      "trial": "6ac9675ccb854cff9a04476f6710ec38",
+      "dispatches": 2,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "timeout",
+      "task": "d612204c2df446b1bd1e5aa74ef1ce3f",
+      "trial": "0ea5cc47723f46b0bfa5223bf86a9294",
+      "dispatches": 0,
+      "state": "FAILED",
+      "stop": "UNCONFIRMED"
+    },
+    {
+      "case": "interrupt",
+      "task": "4c6adaeefb3b4e37a2969fa4999a1251",
+      "trial": "d7163b32f4aa467f9650c6be6f45d2a1",
+      "dispatches": 1,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "disconnect",
+      "task": "8c56d1572391410792641bf3581a47c4",
+      "trial": "60604fe6ca7b4823966a4db7fe040e68",
+      "dispatches": 1,
+      "state": "FAILED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "pause",
+      "task": "dc4e1d2937fa40e7a3a2f63c40173809",
+      "trial": "c757c0d6e73c40f99f5c763d11c5ca3e",
+      "dispatches": 2,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    },
+    {
+      "case": "deadline",
+      "task": "b1ae827f66a949cf8bd054ffb3969e5f",
+      "trial": "0769f8661b5441b2ae8e82747317bb3d",
+      "dispatches": 0,
+      "state": "TERMINATED",
+      "stop": "CONFIRMED"
+    }
+  ],
+  "offline": {
+    "edge": "159.0.4402.55",
+    "headless": true,
+    "muted": true,
+    "rows": [
+      {
+        "file": "A3-ABC.mp4",
+        "sha256": "44bd914c1a9c658fa351947a88a00a7dce706af2bc476ac22bd1faca00088ebd",
+        "offline": true,
+        "ended": true,
+        "width": 1280,
+        "height": 720,
+        "seconds": 19.2,
+        "total": 192,
+        "dropped": 0
+      },
+      {
+        "file": "A3-P4-IPC.mp4",
+        "sha256": "07f501fe055e286cf126f5083d74421b28601180b9d6cbea426b54c4a93a77df",
+        "offline": true,
+        "ended": true,
+        "width": 1280,
+        "height": 720,
+        "seconds": 24,
+        "total": 240,
+        "dropped": 0
+      }
+    ]
+  },
+  "sha256": {
+    "browser.json": "881951aef18d68e2fed2aea3129cafd4aca27505fd0d43bb554527f964aaf558",
+    "checks.json": "eb65655901d3338333c73d141151aa877a8e829cfcca0963374d2cde2a78c801",
+    "contract.json": "fbb8baa56dbb10d052bab29a846a6ae62d7376a8c4e269210c584f0a75880970",
+    "index.json": "2b8c4cf961d77bb016fa621002460aba94cfc06f2bd1b5c21bee92b9629ecb91",
+    "offline.json": "4c6a55bcb6767007404aaf342b6d0874bbc9ede5b865c176fdbd76db2d2bfcad"
+  },
+  "scope": "Automated workstation checks only. No participant sign-off or classroom test."
+}

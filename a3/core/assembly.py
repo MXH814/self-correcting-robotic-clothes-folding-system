@@ -67,9 +67,15 @@ def capability_id(caps):
     return identity({k: v for k, v in caps.items() if k != "device_session"})
 
 
-def validate_simulation(detector, caps, expected):
+def validate_simulation(detector, caps, expected, profile):
     if caps.get("mode") != "isolated_simulation" or expected != capability_id(caps):
         raise ValueError("SIMULATION_CAPABILITIES_MISMATCH")
+    if caps.get("adapter_version") == "isaac-sleeve/1":
+        from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, capabilities, sleeve_detector
+        if (expected != CAPABILITIES_SHA256 or profile != PROFILE
+                or caps != capabilities(caps["device_session"]) or detector != sleeve_detector()):
+            raise ValueError("SLEEVE_PROFILE_MISMATCH")
+        return
     if detector.method != "phase-centroid-rms/1":
         raise ValueError("REPLAY_ONLY_OR_UNREGISTERED")
     approved(detector, "simulation")
