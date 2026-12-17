@@ -1,0 +1,203 @@
+{
+  "scope": "offline rendering of recorded results",
+  "revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+  "batch": "web-check",
+  "edge": "159.0.4402.55",
+  "app_sha256": "209ad1e23b86fff71cdf3943f94c7afc40be4a330b1d05d9756d66908148186c",
+  "index_sha256": "fa030539fd44117a038e9e7635f8519dcb48e9ffc1a284b90335fb6b1ff1e84a",
+  "archive_sha256": "58771be464fabcf95eef85679d0b83ffa8d5f9fd49ea06c9cb2e48eaf524b1f6",
+  "cases": [
+    {
+      "case": "A",
+      "task": "13df2e333bca4387980ba611289ef72a",
+      "events": 41,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "C",
+      "task": "3c5f1ebecb684b1d8e17c2d51a13bae7",
+      "events": 10,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "B",
+      "task": "2c6020130d3d4daa9d6450d8f0d0eca2",
+      "events": 53,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "重新夹稳",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "重新夹稳",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "timeout",
+      "task": "62b23852033e475393aa40ec7588a93c",
+      "events": 6,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务失败",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务失败",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "interrupt",
+      "task": "ae45a4a9982e4af28f6b6c4e3b817ed5",
+      "events": 20,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "未证实",
+        "否",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "未证实",
+        "否",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "disconnect",
+      "task": "343cca4ee4f9439986ff4262a1b03b1d",
+      "events": 21,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务失败",
+        "无结论",
+        "否",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务失败",
+        "无结论",
+        "否",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "pause",
+      "task": "6bc24956c81744429a06f01fabe0d574",
+      "events": 57,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    },
+    {
+      "case": "deadline",
+      "task": "e5e831ffbbd14063bae531858c49645c",
+      "events": 21,
+      "quality": "NOT_ASSESSED",
+      "reason": "NO_REVIEW",
+      "summary": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "replay": [
+        "任务已终止",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ],
+      "control_requests": 0
+    }
+  ]
+}
