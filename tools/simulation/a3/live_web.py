@@ -14,6 +14,7 @@ from a3.adapter import create_adapter
 from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, VERSION, read, sleeve_detector, write
 from a3.core.engine import Engine
 from a3.gateway.server import Gateway
+from tools.simulation.a3.live_media import TaskMedia
 
 
 def save(path, row):
@@ -54,7 +55,8 @@ def run(out, name):
                     source="simulation", detector=sleeve_detector(),
                     expected_capabilities=CAPABILITIES_SHA256) as engine:
             engine.start(.008)
-            with Gateway(engine) as server:
+            media = TaskMedia(out/"media", os.environ.get("A3_VIDEO_ENCODER"))
+            with Gateway(engine, media=media) as server:
                 thread = threading.Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
@@ -92,6 +94,14 @@ def run(out, name):
                     (out/"open-local.txt").unlink(missing_ok=True)
                     server.shutdown()
                     thread.join(3)
+                    # Keep a local replay even when the operator never opened it.
+                    view = engine.snapshot(dict(role="HOUSEHOLD", user_id="local-home",
+                                                session_id="supervisor"))["view"]
+                    if view["task_id"] and view["state"] in ("COMPLETED", "TERMINATED", "FAILED"):
+                        try:
+                            media.video(view["task_id"])
+                        except (OSError, RuntimeError):
+                            print("REPLAY_UNAVAILABLE", flush=True)
     finally:
         try:
             save(out/"transport.json", dict(pid=os.getpid(), trace=link.trace))

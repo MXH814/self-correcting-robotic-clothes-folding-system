@@ -52,21 +52,129 @@ const node = (tag,text) => Object.assign(document.createElement(tag),{textConten
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
 let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
-async function api(path, data) {
-  const abort = new AbortController(), timeout = setTimeout(()=>abort.abort(),1800);
+async function api(path, data, extra={}) {
+  const clip = path.endsWith("/video");
+  const abort = new AbortController(), timeout = setTimeout(()=>abort.abort(),clip ? 10000 : 1800);
   try {
-    const headers = {Authorization:"Bearer "+(token || "")};
+    const headers = {...extra,Authorization:"Bearer "+(token || "")};
     const options = {headers,signal:abort.signal,cache:"no-store"};
     if (data !== undefined) {
       headers["Content-Type"] = "application/json";
       Object.assign(options,{method:"POST",body:JSON.stringify(data)});
     }
     const response = await fetch("/api/v1/"+path,options);
+    if (response.status === 204) return null;
+    if (response.ok && (clip || path === "camera/latest"))
+      return {headers:response.headers, blob:await response.blob()};
     if (response.ok && path === "archive/z3") return await response.blob();
     const body = await response.json();
     if (!response.ok) throw Object.assign(new Error(body.reason_code),{status:response.status});
     return body;
   } finally { clearTimeout(timeout); }
+}
+
+// Media reads are independent of the control poll. Never resend an intent or
+// refresh the controller heartbeat on behalf of a viewer.
+let cameraSession;
+function stopCamera() {
+  clearTimeout(cameraSession?.timer);
+  cameraSession = null;
+  $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
+  $("cameraPanel").hidden = true;
+  $("control").classList.remove("withCamera");
+}
+
+function syncCamera(enabled) {
+  if (!enabled) {
+    if (cameraSession) stopCamera();
+    return;
+  }
+  const task = view.task_id || "preview";
+  if (cameraSession?.task === task) return;
+  stopCamera();
+  $("cameraPanel").hidden = false;
+  $("control").classList.add("withCamera");
+  $("cameraTask").textContent = view.task_id ? "任务 "+task.slice(0,8) : "工作区预览";
+  $("cameraFrame").textContent = "";
+  $("cameraState").textContent = "等待图像";
+  $("cameraState").dataset.live = "false";
+  $("cameraError").hidden = true;
+  cameraSession = {task, frame:"", updated:0};
+  readCamera(cameraSession);
+}
+
+async function readCamera(session) {
+  try {
+    const result = await api("camera/latest",undefined,{"X-Frame":session.frame});
+    if (session !== cameraSession) return;
+    if (result && result.headers.get("X-Task") === session.task) {
+      const image = await createImageBitmap(result.blob);
+      try {
+        if (session !== cameraSession) return;
+        const canvas = $("camera");
+        canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      } finally { image.close(); }
+      session.frame = result.headers.get("X-Frame");
+      session.updated = performance.now();
+      $("cameraFrame").textContent = "采集帧 "+session.frame;
+    }
+    const waiting = ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
+    const label = !session.frame ? "等待图像" : terminal(view) ? "末次采集" :
+      !view.task_id ? "准备画面" : waiting ? "保留画面" :
+      performance.now()-session.updated > 1000 ? "暂无新帧" : "实时";
+    $("cameraState").textContent = label;
+    $("cameraState").dataset.live = String(label === "实时");
+    $("cameraError").hidden = true;
+  } catch {
+    if (session !== cameraSession) return;
+    $("cameraState").textContent = "相机连接中断";
+    $("cameraState").dataset.live = "false";
+    $("cameraError").textContent = "正在重试，画面不能作为停稳依据";
+    $("cameraError").hidden = false;
+  }
+  if (session === cameraSession && !(terminal(view) && session.frame && $("cameraError").hidden))
+    session.timer = setTimeout(()=>readCamera(session),live(view) ? 75 : 350);
+}
+
+function clearClip() {
+  const player = $("taskVideo");
+  player.onerror = null;
+  player.pause();
+  if (player.src) {
+    URL.revokeObjectURL(player.src);
+    player.removeAttribute("src");
+    player.load();
+  }
+  $("saveVideo").removeAttribute("href");
+  $("taskClip").hidden = player.hidden = $("saveVideo").hidden = $("retryClip").hidden = true;
+}
+
+async function loadClip(id,stamp) {
+  clearClip();
+  $("taskClip").hidden = false;
+  $("clipNote").textContent = "正在生成本次任务录像…";
+  try {
+    const {headers,blob} = await api("tasks/"+encodeURIComponent(id)+"/video");
+    if (stamp !== epoch) return;
+    if (headers.get("X-Task") !== id || blob.type !== "video/mp4") throw new Error();
+    const player = $("taskVideo"), save = $("saveVideo");
+    player.onerror = ()=>{
+      if (stamp !== epoch) return;
+      $("clipNote").textContent = "浏览器无法播放该录像，请下载 MP4 后查看。";
+      $("retryClip").hidden = false;
+    };
+    player.src = save.href = URL.createObjectURL(blob);
+    save.download = "Isaac-"+id+".mp4";
+    player.hidden = save.hidden = false;
+    $("clipNote").textContent = "任务 "+id.slice(0,8)+" · "+headers.get("X-Frames")+" 帧 · "+
+      (headers.get("X-Motion") === "1" ? "按采集顺序以 10 帧/秒回放，省略等待，首尾停留。" :
+        "仅有观测画面，未采集到运动帧。");
+  } catch(e) {
+    if (stamp !== epoch) return;
+    $("clipNote").textContent = e.status === 409 ? "任务或停止检查尚未结束，请稍后重试。" :
+      e.status === 404 ? "本次任务没有可用录像。" : "录像加载失败，请检查连接或本机编码器。";
+    $("retryClip").hidden = false;
+  }
 }
 
 function fields(id,rows) {
@@ -187,6 +295,8 @@ function accept(packet) {
 }
 
 function freeze(message) {
+  stopCamera();
+  clearClip();
   mode = "offline";
   epoch++;
   clearTimeout(timer);
@@ -204,6 +314,7 @@ async function poll() {
     const packet = await api("snapshot?after="+cursor);
     if (stamp !== epoch) return;
     if (!accept(packet)) throw new Error("STALE_VIEW");
+    syncCamera(packet.camera && view.source === "simulation");
     lastOK = performance.now();
     $("sync").textContent = "末次同步 "+new Date().toLocaleTimeString("zh-CN");
     paint();
@@ -263,6 +374,8 @@ function showFrame() {
 
 async function lookup() {
   const id = $("task").value.trim(), stamp = ++epoch;
+  clearClip();
+  $("archive").open = false;
   $("record").hidden = true;
   $("notice").textContent = "";
   try {
@@ -277,12 +390,15 @@ async function lookup() {
     $("jump").replaceChildren(...data.events.map((e,i)=>new Option("#"+e.sequence_no+" "+eventLabel(e),i)));
     showFrame();
     $("record").hidden = false;
+    if (data.camera && data.view.source === "simulation") loadClip(id,stamp);
   } catch(e) {
     if (stamp === epoch) $("notice").textContent = reasons[e.message] || "无法读取该记录，请检查会话和任务号。";
   }
 }
 
 function switchTab(history) {
+  stopCamera();
+  clearClip();
   clearTimeout(timer);
   epoch++;
   mode = history ? "history" : "live";
@@ -335,6 +451,9 @@ $("archive").ontoggle = async ()=>{
   catch { $("videoError").textContent = "无法载入历史录像，请检查仓库文件或会话。"; }
 };
 $("query").onsubmit = e=>{ e.preventDefault(); lookup(); };
+$("retryClip").onclick = ()=>loadClip(recording.view.task_id,epoch);
+$("taskVideo").onplay = ()=>$("video").pause();
+$("video").onplay = ()=>$("taskVideo").pause();
 $("prepared").onchange = ()=>{ if (mode === "live") paint(); };
 $("seek").oninput = showFrame;
 $("jump").onchange = ()=>{ $("seek").value = $("jump").value; showFrame(); };
@@ -351,6 +470,8 @@ $("download").onclick = async ()=>{
 $("past").onclick = $("inspect").onclick = ()=>switchTab(true);
 $("live").onclick = ()=>{ if (mode === "history") switchTab(false); };
 $("leave").onclick = async ()=>{
+  stopCamera();
+  clearClip();
   epoch++;
   clearTimeout(timer);
   sessionStorage.removeItem("token");

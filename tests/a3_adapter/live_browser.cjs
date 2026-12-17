@@ -37,6 +37,15 @@ async function run() {
     await page.goto(url)
     await wait(v=>v.allowed.includes("START"))
     if (!joint) {
+      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
+      if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
+      const frames = new Set()
+      page.on("response", r=>{
+        if (r.url().endsWith("/camera/latest") && r.status()===200 && r.headers()["x-task"]!=="preview") {
+          frames.add(r.headers()["x-frame"])
+          audit.liveFrames = frames.size
+        }
+      })
       await page.check("#prepared")
       await page.click("#START")
     }
@@ -83,6 +92,26 @@ async function run() {
         current.source !== "simulation" || record.view.source !== current.source ||
         audit.intents[0].request_id !== record.events[0].request_id) throw Error("REPLAY_IDENTITY")
     audit.replay = {task_id:record.view.task_id, read_only:record.read_only, count:record.events.length}
+    if (!joint) {
+      const before = audit.intents.length
+      await page.waitForFunction(()=>document.querySelector("#taskVideo").readyState>=2)
+      audit.video = await page.locator("#taskVideo").evaluate(async video=>{
+        video.muted = true
+        await video.play()
+        return {width:video.videoWidth, height:video.videoHeight, duration:video.duration,
+          download:document.querySelector("#saveVideo").download}
+      })
+      await page.waitForFunction(()=>document.querySelector("#taskVideo").currentTime>.2)
+      await page.locator("#taskVideo").evaluate(video=>{ video.pause(); video.currentTime=video.duration/2 })
+      await page.waitForFunction(()=>{
+        const v = document.querySelector("#taskVideo")
+        return !v.seeking && Math.abs(v.currentTime-v.duration/2)<.1
+      })
+      if (name==="A") await page.locator("#taskClip").screenshot({path:path.join(dir,"media","player.png")})
+      if (audit.intents.length!==before || audit.video.download!=="Isaac-"+current.task_id+".mp4" ||
+          audit.video.width!==640 || audit.video.height!==480 || !(audit.video.duration>=2) ||
+          (["A","B"].includes(name) && !(audit.liveFrames>2))) throw Error("TASK_VIDEO")
+    }
     if (joint) {
       if (audit.intents.map(i=>i.action).join(",") !== "START,TERMINATE") throw Error("Unexpected intent")
       if (!audit.views.some(v=>v.state === "WAITING_ASSISTANCE" && v.stop === "CONFIRMED" &&

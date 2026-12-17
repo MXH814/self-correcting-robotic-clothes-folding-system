@@ -39,9 +39,9 @@ def measure(env, robot, out, ipc=False, live=None):
     if any(t != [0]*30 for t in kinds.values()) or UsdGeom.GetStageMetersPerUnit(world.stage)!=1:
         raise RuntimeError("UNSUPPORTED_CHANNEL_PROFILE")
 
-    def step():
+    def step(render=False):
         old = world.current_time_step_index
-        world.step(render=False)  # simulate + synchronous fetch_results, no image requirement
+        world.step(render=render)  # rest sampling always uses the default non-rendering step
         if world.current_time_step_index != old+1:
             raise RuntimeError("NO_NEW_PHYSICS_STEP")
 

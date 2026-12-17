@@ -20,6 +20,12 @@
 <div class="strip"><strong id="source"></strong><span id="sync"></span></div>
 <div id="banner" role="alert"></div>
 <div id="control" class="layout">
+<section id="cameraPanel" hidden>
+<div class="row"><h2>Isaac 仿真相机</h2><span id="cameraState">连接相机中</span></div>
+<div class="lens"><canvas id="camera" width="640" height="480" role="img" aria-label="当前 Isaac 仿真工作区"></canvas>
+<span id="cameraError" hidden></span></div>
+<div class="row caption"><span id="cameraTask"></span><span id="cameraFrame"></span></div>
+</section>
 <section class="focus">
 <p id="step" class="eyebrow"></p>
 <h1 id="state" aria-live="polite">正在连接…</h1>
@@ -54,6 +60,11 @@
 <form id="query"><input id="task" required maxlength="160" aria-label="任务号" placeholder="粘贴任务号"><button class="primary">查询</button></form>
 <p id="notice" role="status"></p>
 <div id="record" hidden>
+<div id="taskClip" hidden>
+<div class="row"><h2>本次任务录像</h2><a id="saveVideo" hidden>下载 MP4</a></div>
+<video id="taskVideo" controls playsinline preload="auto" aria-label="本次任务的 Isaac 仿真录像" hidden></video>
+<p id="clipNote" role="status"></p><button id="retryClip" hidden>重新加载录像</button>
+</div>
 <h2 id="original"></h2><dl id="scores" class="grid"></dl>
 <div class="row"><h2>事件时间轴</h2><button id="download">下载脱敏摘要</button></div>
 <input id="seek" type="range" min="0" value="0" aria-label="回放位置">
