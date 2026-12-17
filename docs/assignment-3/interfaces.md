@@ -79,6 +79,8 @@ python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 | ← HALT_ACK / REST_SAMPLES | ACK 仅证收到。用本次停止号、命令、代次、时钟、队列、屏障和逐通道样本核实静止，见下节 |
 | ← HEARTBEAT / REJECTED / FAULT | 分别用于存活、拒绝原因、故障。拒绝不能证明动作从未执行。断联后保留未证实状态，恢复连接不重放旧动作 |
 
+**左袖首步时限**　`isaac-sleeve/1` 在恢复控制参数、构造动作对象后，登记实派和首次写入前重新读钟。取命令到期时刻、图像采集开始后 1 秒、本次所用停稳证明末样本后 1 秒的最早值，再预留 2 ms 时钟误差。无需新证明的后续动作不沿用旧窗口。超过时限则锁定、制动、作废授权，不写运动目标、不计实派，返回 `REJECTED / DISPATCH_EXPIRED`。核心把任务置为失败并发出 HALT，停稳仍须独立验证。
+
 **合成端的撤销例外**　仅 `source=synthetic` 且 `can_attest_undispatched=true` 时，HALT 可另带 `previous_command_id`。若末次动作已排队但未派发，ACK 和样本必须给出相同的 `undispatched_command_id`，样本里的末次已执行命令等于前一条命令。普通动作可按规则重测一次。禁止把这个例外沿用到仿真，调整和重抓不自动重发。
 
 ## 跨端追踪与停稳

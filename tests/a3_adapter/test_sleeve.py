@@ -58,12 +58,13 @@ class SleeveProtocol(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_simulation(replace(detector,direction="above"),caps,capability_id(caps),PROFILE)
 
-    def run_first_step(self, *, capture=10.1, camera=10.1, rest=10.1, delay=.020, gains=True):
+    def run_first_step(self, *, capture=10.1, camera=10.1, rest=10.1, delay=.020, gains=True,
+                       action_delay=0.):
         clock = FakeClock()
         clock.now = 11.090
         p = self.port
         p.clock = clock
-        p.stop_drive = Mock()
+        p.stop_drive = Mock(return_value=None)
         p.window = [dict(wall_s=rest)]
         self.obs["capture_wall_monotonic_s"] = capture
         self.order.update(capture_wall_monotonic_s=capture, valid_until_wall_s=capture+1)
@@ -72,9 +73,14 @@ class SleeveProtocol(unittest.TestCase):
         scene = live_scene.Sleeve.__new__(live_scene.Sleeve)
         scene.p, scene.permit, scene.left = p, self.permit, arm
         scene.camera_stamp, scene.drive, scene.aborted = camera, (1, 2), False
-        scene.rows, scene.expected, scene.trace = [Mock(), Mock()], {}, []
+        scene.rows, scene.expected, scene.trace, scene.stops = [Mock(), Mock()], {}, [], []
         scene.matches, scene.step, scene.phys = Mock(return_value=True), Mock(), {"left": Mock()}
-        modules = {"isaacsim.core.utils.types": SimpleNamespace(ArticulationAction=SimpleNamespace),
+
+        def action(**kwargs):
+            clock.advance(action_delay)
+            return SimpleNamespace(**kwargs)
+
+        modules = {"isaacsim.core.utils.types": SimpleNamespace(ArticulationAction=action),
                    "numpy": SimpleNamespace(abs=lambda _: SimpleNamespace(max=lambda: 0.))}
         with patch.dict(sys.modules, modules), patch.object(live_scene, "clock", clock):
             scene.command(self.order)
@@ -125,6 +131,25 @@ class SleeveProtocol(unittest.TestCase):
 
     def test_rest_expires_in_set_gains(self):
         self.assert_expired(self.run_first_step(capture=10.2, camera=10.2))
+
+    def test_expiry_during_action_construction_also_blocks_first_write(self):
+        self.assert_expired(self.run_first_step(delay=.005, action_delay=.015))
+
+    def test_halt_after_first_step_blocks_replay_even_with_new_proof(self):
+        scene = self.run_first_step(delay=.005)
+        scene.command(dict(self.base, operation="HALT", control_generation=5, sequence_no=3,
+                           command_id="halt", stop_request_id="new", last_command_id="move"))
+        self.assertTrue(scene.aborted and self.port.locked)
+        self.assertIsNone(self.port.active)
+        self.assertIn(self.order["authorization_id"], self.permit.grants)
+        self.port.confirmed, self.port.window = "new", [dict(wall_s=11.2)]
+        retry = dict(self.order, control_generation=5, command_id="retry", sequence_no=4,
+                     capture_wall_monotonic_s=11.2, valid_until_wall_s=12.2, proof_id="new")
+        with self.assertRaisesRegex(ValueError, "REPREPARE_SCENE"):
+            scene.command(retry)
+        scene.left.apply_action.assert_called_once()
+        scene.step.assert_called_once()
+        self.assertEqual(self.port.dispatches, ["move"])
 
     def test_expired_before_gain_change(self):
         self.assert_expired(self.run_first_step(camera=10.0, gains=False))
