@@ -11,6 +11,47 @@
 - **复核包**　从原工作站记录重新导出两份压缩包，网页摘录的每条请求补回 `task_id`。设备、传输、场景配置与台账逐字节未变，原索引不变。[合并时的旧包](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/c60cb3a/docs/assignment-3/evidence/zhang)可作对照。
 - **回归测试**　[测试](../../../../tests/a3_adapter/test_joint_evidence.py)在内存副本上模拟观察与回放返回。两轮同版 A、C、B 分别通过。在 `c350396` 三场各做 36 种破坏，包括组长复现的 9 个错例、删掉事件后改小回放计数等，108 次均拒绝。逐一换入 `1ad878d` 的 A、C 或 B 也均拒绝，含任务 `297f5798`。这些负例不计作新实测。
 
+### 设备回执与终态复核
+
+按 [#46 的回执意见](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46#discussion_r4958439454)和[终态意见](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46#discussion_r4958439466)，从 `0acd56f` 起，首次生成索引与离线复核使用相同的逐条校验。三份原始包与索引未变。
+
+每条实际发出的 HALT，必须按顺序找到同一设备会话、任务、控制代次、命令号及停车请求号的唯一 `HALT_ACK`。发送和接收用网关时钟，跨进程接收时刻按本轮时钟探针误差核对。设备消息序号和台账序号分开计数。缺失、重复、错号、先确认后收到回执，均拒绝生成索引。断线时未送达设备的本地停车请求单列，重连后的显式验停仍须完整对账。
+
+以 [`bf17687` 的 A 场](live-1217-bf17687.zip)为例，任务 `2ffb5cba`、设备 `5c9f28c9`、代次 4、命令 `d948c218`、停车号 `95a836e3`。以下时间均从终止 HALT 受理时刻起算。表中缩写仅用于定位，程序比较完整编号。
+
+| 动作 | 传输记录 | 台账事件 |
+|---|---|---|
+| 请求停车 | 发出命令 13，0.097 ms | HALT_REQUESTED 38，0.127 ms |
+| 收到回执 | 收到消息 73，29.280 ms | HALT_ACK 40，29.396 ms，仍为 STOPPING |
+| 确认停稳 | 收到样本消息 76，154.442 ms | REST_CONFIRMED 41，154.676 ms |
+
+网页末帧 `browser.views[-1]`、网页终态 `browser.last` 与台账终态 `ledger.view` 必须逐项一致。三处来源都应为 `simulation`，评价资格必须是布尔值 `false`。比较完整的 `result`，并核实终止或失败、质量未评估、无人工操作和无自主成功。终态校验也覆盖故意扣留样本和失联重连的失败任务。
+
+| 采集版本 | 任务数 | 匹配的回执 | 有效窗口 | 68 路采样组数 |
+|---|---:|---:|---:|---:|
+| `1ad878d` | 8 | 33 | 32 | 539 |
+| `c350396` | 8 | 33 | 32 | 505 |
+| `bf17687` | 8 | 33 | 32 | 298 |
+| 合计 | 24 | 99 | 96 | 1,342 |
+
+每轮有一条回执刻意不提供停稳样本，因此每轮只有 32 个有效窗口。回归测试逐条删除、复制后重编号、改错停车号，共 297 次均拒绝。另在三批 A、C、B 上验证终止回执的各项身份及时间，并直接改动内存复核包的三处终态，覆盖单改来源、评价资格或自主成功。复算与负例都不需要启动 Isaac。
+
+```powershell
+python -S -m unittest tests.a3_adapter.test_joint_evidence.StopAndResultEvidence -v
+$e = 'docs/assignment-3/evidence/zhang'
+$revisions = @(
+    '1ad878d8eea573e05612b39270d22fa06ff2a264'
+    'c350396233158391ab0d7e24036bca8c87853295'
+    'bf176871c2dfb622d9dc071a2c4697bcc4e321cd'
+)
+foreach ($revision in $revisions) {
+    $run = $revision.Substring(0, 7)
+    $index = "$e/live-1217-$run.json"
+    python -S -m tools.simulation.a3.review_live --revision $revision --index $index --archive "$e/live-1217-$run.zip"
+    if ($LASTEXITCODE) { throw "复核未通过 $run" }
+}
+```
+
 ## 组长如何独立复核
 
 ### 补审修复后的复跑
