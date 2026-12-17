@@ -10,6 +10,8 @@ Only the fixed left-sleeve profile is enabled for this diagnostic. It starts fro
 
 ## 4. Evidence and limits
 
+Zhang operated the browser and Isaac workstation on [revision `66151f2`](joint-66151f2/README.md). After a pipe closed at the end of A, he restarted from A in a fresh directory. The complete A, C and B run recorded 104 replay events and 13 confirmed stop windows with 171 samples across 68 channels. The maximum time to confirm rest was 432.077 ms. C dispatched no motion. B recovered once and passed a local geometric check. All three tasks ended after a request for assistance. Both the result and replay screens showed whole-garment quality as unassessed.
+
 [Eight browser-driven tasks](live-1217-c350396.json) ran on revision `c350396`. The normal task lifted and released the sleeve. Missing input prevented dispatch. Early opening triggered one fixed recovery before the geometric check and release. Interrupting recovery stopped the motion after step 25 of 58. The system confirmed rest after 366.513 ms and kept the recovery unconfirmed. Disconnecting during a lift failed the task. Reconnecting permitted a new stop check only.
 
 Across 32 confirmed windows, 505 samples covered 60 joint speeds and eight changes in fingertip separation. The longest time from accepting a stop request to confirming rest was 457.312 ms. Withholding samples in a separate test produced a timeout and retained the lock. These checks establish behavior for this workload. All eight tasks kept whole-garment quality unassessed. [Review files](live-1217-c350396.zip) allow an independent numerical check with `python -S -m tools.simulation.a3.review_live`.

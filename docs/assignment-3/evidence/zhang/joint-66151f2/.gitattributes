@@ -1,0 +1,5 @@
+# Preserve the captured file hashes across Git checkouts.
+*.json -text whitespace=cr-at-eol
+*.csv -text whitespace=cr-at-eol
+*.zip binary
+SHA256SUMS.txt text eol=lf

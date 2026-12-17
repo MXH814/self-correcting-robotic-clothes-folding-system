@@ -148,6 +148,10 @@ python -S -m tools.simulation.a3.verify_live "$env:A3_RAW/auto-dry-run-only-bf17
 
 ## 工作站独立联调
 
+**12 月 17 日 19:29–19:32（上海时间）**　张茗博本人确认完成三场独立操作并逐场核对回放。[本轮验收记录](joint-66151f2/README.md) · [完整编号与起止时间](joint-66151f2/cases.csv) · [整轮索引](joint-66151f2/index.json) · [脱敏包](joint-66151f2/records.zip) · [SHA-256](joint-66151f2/SHA256SUMS.txt)。首轮 A 后管道关闭中断，已[单列首个偏差](joint-66151f2/first-attempt.json)。下表只采用第二轮。
+
+**同版预验**　[66151f2 八场自动实测及 T08 对照](precheck-66151f2/README.md)使用 `web-check`，包含三场的设备、台账、回放明细与停稳采样。下表仅填写另起的 `web-joint` 人工场次。
+
 **张茗博独立操作网页和 Isaac，马祥珲收到记录后离线复核。** 本轮限定 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4) 的隔离左袖诊断。无需等其他人上线。胡知鱼按需处理网页问题。课堂排练另行计时。
 
 在已配置 [Isaac、Edge 和 Node Playwright 的工作站](live-1217.md#从新目录复跑)使用指定提交的干净副本。先核对[接入前检查项](../../integration-checklist.md#进入在线仿真前)、电源、设备和停止条件，避免多个 Isaac 实例并行。设备能力以该版本 `a3/adapter/sleeve.py` 的 `CAPABILITIES_SHA256` 为准。来源、版本或能力不符立即停止。链接和终端仅在本机查看。
@@ -181,11 +185,13 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $index
 - 马核对索引哈希、版本、13 个文件指纹与三场任务、试次、授权、实派和停稳记录，检查终态和回放。需要核对原件时，在获授权的同轮目录运行 `python -S -m tools.simulation.a3.verify_live $run --revision $revision --compare $index`。只有摘要或索引时注明复核范围，不能据此确认未查看的原件。
 - 实操和复核分栏填写。只有完成本轮实测才可填入新任务号。自动排练、历史实录及独立软件场景另列。
 
+三场原件核验后，可在含[离线工具](../../../../tools/simulation/a3/review_live.py)的复核副本中按[导出说明](precheck-66151f2/README.md#人工轮如何交接)生成脱敏包。采集副本保持在指定提交。
+
 | 场景 | 本轮任务、试次和停止号 | 张核设备、网页及回放 | 马离线复核 | 结论 |
 |---|---|---|---|---|
-| A | 待采集 | | | 待实测 |
-| C | 待采集 | | | 待实测 |
-| B | 待采集 | | | 待实测 |
+| A | `60507980 / f55b0338 / bb084c88` | 抬升、释放，2 次实派完成，终止停稳 165.291 ms，41 条回放 | 待复核 | 张侧通过 |
+| C | `8e85ece9 / 95e46404 / 92309a1f` | 输入缺失，零实派，终止停稳 145.288 ms，10 条回放 | 待复核 | 张侧通过 |
+| B | `b71cf841 / a5916035 / c1dfc058` | 一次重抓、复检、释放，终止停稳 157.030 ms，53 条回放 | 待复核 | 张侧通过 |
 
 ## 指定提交复验
 

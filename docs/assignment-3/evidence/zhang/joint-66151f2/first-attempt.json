@@ -1,0 +1,75 @@
+{
+  "scope": "web-joint incomplete; excluded from all full-run totals",
+  "launch": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6800 MiB",
+    "batch": "web-joint",
+    "elapsed_s": 158.7533486,
+    "utc": "2026-12-17T11:29:20.3663348Z",
+    "commit": "66151f23330bb4c40be9beebc7828d160f9e78f4"
+  },
+  "sha256": {
+    "isaac.log": "31be2903ab22e09e45b18e17c152302cd4884dd30bf7c9c23a24ba381282f3ff",
+    "launch.json": "58e4c4032bb545e10dad7b5883ac675fde21f5b8dbc40eb4758e3e75097da5c9",
+    "profile.json": "65647c3df0c9aabd5c3a3202ee0dc00d221e5d798c28902ce891d61c4bed5555"
+  },
+  "first_deviation": "A verified through read-only replay and return. BrokenPipeError [WinError 232] in live_scene.py:415 sending feedback before C. No complete.json.",
+  "reproduction": "On pinned Windows workstation run web-joint, terminate A only after confirmed stop, inspect replay, return to current task; error observed once during teardown.",
+  "unrun": [
+    "C",
+    "B"
+  ],
+  "continued_in_fresh_run": true,
+  "failed_batch_verification": "batch incomplete",
+  "A": {
+    "task": "356eb28ec4054e5ea44416109b4435a7",
+    "session": "0d4fc60414ea45279274029301425703",
+    "trial": "1d6271280b864393b4ab0a98f567560c",
+    "request_ids": [
+      "460e23ef-4db4-4093-a3a0-67fdb4f90a67",
+      "27ae3b39-8163-40d5-8b90-73a8444b3ab5"
+    ],
+    "last_stop": {
+      "request": "08130a32463344978ec9701388fd5dca",
+      "command": "32087ec28f85458ba047223e27a4ce68",
+      "last": "54f71fd86a0442e4aa7fc6ee3b23691c",
+      "generation": 4,
+      "interrupted": null,
+      "ack_ms": 46.1,
+      "samples": 8,
+      "span_ms": 100.714,
+      "max_gap_ms": 15.733,
+      "confirmed_ms": 155.264
+    },
+    "replay": {
+      "task_id": "356eb28ec4054e5ea44416109b4435a7",
+      "read_only": true,
+      "count": 42,
+      "returned": true
+    },
+    "result": {
+      "outcome": "TERMINATED",
+      "terminal_reason": "USER_TERMINATED",
+      "local_recovery": null,
+      "help_requested": true,
+      "manual": false,
+      "quality": "NOT_ASSESSED",
+      "quality_reason": "NO_REVIEW",
+      "autonomous_success": false
+    },
+    "stop": "CONFIRMED",
+    "window_count": 4,
+    "dispatch_count": 2,
+    "files": {
+      "2ff8f2257e4e484a8b09a17d8575fe22.png": "46662d7a94e74b158f0d33904b4ae583b35e7b8e615988d4f3c1eca685e03b1a",
+      "browser.json": "5fdb8be59810a678fb3e68707348f18c593cb627ce8b02bcd63dc2ec760cccff",
+      "c39528fb54874789b8652b6f523fe7a7.png": "45a8f1656ddf2eacf866a61585768258252498406282a1cadad4f7f6e8cd2b04",
+      "c591f3ac43434168a56db9764527288b.png": "ada859a8c7ae581a69f5d51a631a8ad7470dc1b3c8f2b250a8e1294622bd6bd2",
+      "device.json": "5da32b51a814c92af7a49573eb98859265e3d95d534007d60d627fb76269c672",
+      "events.sqlite3": "d2f74cced76885f5116766088b037898458d62de665ddf0deda0bff0a0c7dd80",
+      "ffcfe10f800e4857a3bf0ff3af93b07a.png": "96f5ca5568954fa5fc6e722e2bb1e03de134bde9c8f154b33789386aa5445dd2",
+      "profile.json": "ac97e685bab4cf1dd07d0d28a0c78f09f0d1be8e19dea4e8395fd2af068feab6",
+      "transport.json": "d76b88667fcda68a9bb11bd656ed743843b1733e31b41fb15276526dc2ae68f0"
+    },
+    "last_event_utc": "2026-12-17T11:28:58.577485+00:00"
+  }
+}
