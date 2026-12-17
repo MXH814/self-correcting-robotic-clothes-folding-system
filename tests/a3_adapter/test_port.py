@@ -1,4 +1,5 @@
 import json
+import runpy
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -9,6 +10,35 @@ from tools.simulation.a3.exercise import CASES, Bench, billing, scenario, stops
 
 
 class Evidence(unittest.TestCase):
+    def test_pause_after_dispatch_requires_proof_and_fresh_resume(self):
+        audit = runpy.run_path(str(Path(__file__).resolve().parents[2] /
+                                   "docs/assignment-3/evidence/ma/check_web.py"))["interrupted_at_pause"]
+        with Bench("D") as x:
+            x.start()
+            x.until(lambda _: x.gate.active is not None)
+            x.help()
+            for attempt in range(2):
+                x.adjust()
+                x.command("RETURN")
+                if not attempt:
+                    x.wait("WAITING_ASSISTANCE", "CONFIRMED")
+            x.wait("COMPLETED", "CONFIRMED")
+            events = x.record()["events"]
+        sent = [e["details"]["order"] for e in events if e["event"] == "ORDER_SENT"]
+        done = [e["details"]["command_id"] for e in events if e["event"] == "SEGMENT_FINISHED"]
+        self.assertEqual(audit(events, sent, done), sent[0]["command_id"])
+        self.assertEqual([o["stage"] for o in sent if o["command_id"] in done
+                          and o["operation"] == "NORMAL"], ["LEFT", "RIGHT", "FINISH"])
+        stale = sent[3]["authorization_id"]
+        sent[3]["authorization_id"] = sent[0]["authorization_id"]
+        with self.assertRaisesRegex(ValueError, "stale retry"):
+            audit(events, sent, done)
+        sent[3]["authorization_id"] = stale
+        proof = next(e for e in events if e["event"] == "REST_CONFIRMED")
+        proof["details"]["evidence"]["last_command_id"] = None
+        with self.assertRaisesRegex(ValueError, "unproven interruption"):
+            audit(events, sent, done)
+
     def pending(self, case="A"):
         x = Bench(case)
         self.addCleanup(x.e.close)

@@ -155,6 +155,36 @@ def exercise(page, case):
     return task
 
 
+def interrupted_at_pause(journal, applied, completed):
+    """Only classify a dispatched, unfinished segment if the pause proves its identity."""
+    missing = [o for o in applied if o["command_id"] not in completed]
+    if not missing:
+        return None
+    check(len(missing) == 1 and missing[0]["operation"] == "NORMAL", "unexpected unfinished orders")
+    motion = missing[0]
+    pause, = [e for e in journal if e["event"] == "HALT_REQUESTED"
+              and e["details"]["reason"] == "USER_PAUSE"]
+    halt = pause["details"]["order"]
+    proof, = [e for e in journal if e["event"] == "REST_CONFIRMED"
+              and e["details"]["evidence"]["stop_request_id"] == halt["stop_request_id"]]
+    evidence = proof["details"]["evidence"]
+    check(halt["last_command_id"] == motion["command_id"] == evidence["last_command_id"]
+          and "undispatched_command_id" not in evidence
+          and halt["command_id"] == evidence["command_id"]
+          and motion["control_generation"] < halt["control_generation"]
+          and evidence["barrier_installed"] and evidence["queue_empty"] and not evidence["segment_active"],
+          "unproven interruption")
+    sent, = [e for e in journal if e["event"] == "ORDER_SENT" and e["details"]["order"] == motion]
+    check(journal.index(sent) < journal.index(pause) < journal.index(proof), "interruption order")
+    resumed = [e["details"]["order"] for e in journal[journal.index(proof)+1:]
+               if e["event"] == "ORDER_SENT" and e["details"]["order"]["operation"] == "NORMAL"]
+    check(resumed and resumed[0]["stage"] == motion["stage"]
+          and resumed[0]["control_generation"] > halt["control_generation"]
+          and all(resumed[0][key] != motion[key] for key in
+                  ("authorization_id", "decision_id", "observation_id", "command_id")), "stale retry")
+    return motion["command_id"]
+
+
 def audit(db, task, case):
     # Dedicated database for this run only. Never include credentials, household IDs or links.
     conn = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
@@ -180,12 +210,19 @@ def audit(db, task, case):
         check(stops.count("USER_PAUSE") == 1, "pause was not applied exactly once")
     if case == "A":
         check(stops[-1] == "TERMINATED", "termination missing")
+    interrupted = None
     if case in "BD":
         # A browser pause may arrive after one normal segment has already
-        # completed or while the transport is still holding that segment.
+        # completed, during execution, or while transport still holds it.
         cancelled = [e["details"]["evidence"]["undispatched_command_id"] for e in journal
                      if e["event"] == "REST_CONFIRMED" and "undispatched_command_id" in e["details"]["evidence"]]
         applied = [o for o in orders if o["command_id"] not in cancelled]
+        check(len({o["command_id"] for o in orders}) == len(orders), "duplicate order")
+        if case == "D":
+            interrupted = interrupted_at_pause(journal, applied, completed)
+            applied = [o for o in applied if o["command_id"] != interrupted]
+        check([o["stage"] for o in applied if o["operation"] == "NORMAL"] ==
+              ["LEFT", "RIGHT", "FINISH"], "normal stage order")
         ops = [o["operation"] for o in applied]
         if case == "B":
             check(ops == ["RECOVERY"] + ["NORMAL"] * 3, f"unexpected recovery sequence {ops}")
@@ -209,6 +246,7 @@ def audit(db, task, case):
             "adapter": caps["adapter_version"], "events": len(journal), "halt_reasons": stops,
             "attempts": v["attempts"], "attempts_left": v["remaining"]["attempts"],
             "sent": [o["operation"] for o in orders], "finished": len(completed),
+            "interrupted_after_dispatch": int(interrupted is not None),
             "cancelled_before_dispatch": sum(e["event"] == "REST_CONFIRMED"
                                              and "undispatched_command_id" in e["details"]["evidence"]
                                              for e in journal), "result": v["result"]}
