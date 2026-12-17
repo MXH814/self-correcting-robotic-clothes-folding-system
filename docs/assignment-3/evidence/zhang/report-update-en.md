@@ -18,6 +18,8 @@ Across 32 confirmed windows, 505 samples covered 60 joint speeds and eight chang
 
 A [clean checkout of `bf17687`](delivery-bf17687.json) repeated all eight checks. The 32 valid stop windows contained 298 samples. With 2,776 MiB of GPU memory free at startup, interrupting recovery after step 5 took 885.309 ms to confirm rest. The 1 s limit stayed in force. Both backup videos dropped frames in the default browser configuration. Edge software decoding played all 432 frames offline without drops. Classroom projection still requires a separate check.
 
+The [clean checkout of the selected revision `66151f2`](delivery-66151f2.json) passed all 11 automated checks. Its eight new simulator tasks yielded 33 acknowledgements and 32 confirmed windows with 415 samples. The longest confirmation took 473.975 ms. The remaining stop deliberately lacked samples and timed out with the lock held. Edge software decoding again played both offline videos without dropped frames. This run is separate from the three operator trials.
+
 ## 5. Production plan
 
 | Step | Owner and estimate | Evidence required to proceed |
@@ -32,6 +34,7 @@ A [clean checkout of `bf17687`](delivery-bf17687.json) repeated all eight checks
 
 | Risk | Control and residual uncertainty |
 |---|---|
+| The feedback pipe closes between cases | In the [first attempt](joint-66151f2/first-attempt.json), the feedback writer failed after A had stopped and the operator had returned from replay. A separate pipe test reproduced the write error when the reader closed before the last feedback arrived. The original message type is unknown. Preserve the incomplete run and repeat all three cases in a new directory. The selected runtime still has this risk. |
 | An order expires while the device restores gains | After constructing the action, read the clock again. Take the earliest expiry of the order, image and applicable stop proof, then reserve 2 ms. If late, lock, brake, consume the grant and report failure. Controlled-clock tests cover separate expiries and replay after interruption. One [automated rehearsal](aborted-rehearsal-bf17687.json) stopped at A after the rest evidence expired twice. The device dispatched no motion. Hardware needs its own enforceable deadline. |
 | Acknowledgement arrives while the arm is moving | Require the same stop identity, generation, last dispatch, empty queue, inactive segment, barrier and measured velocities. Keep the lock if evidence is absent after one second. |
 | A nearby sleeve is mistaken for a secure grasp | Of 45 expected-hold windows, the [reviewer](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92) classified 28 as held, 11 as not held and 6 as uncertain. The initial counts were 31, 11 and 3. Occlusion in all eight frames moved W008, W020 and W022 to uncertain. The reviewer knew the planned actions. Keep seven planned releases separate and use geometry only for diagnostics. |

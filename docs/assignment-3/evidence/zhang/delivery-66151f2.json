@@ -1,0 +1,202 @@
+{
+  "revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+  "started": "2026-12-17T11:48:08.8766584Z",
+  "passed": [
+    "empty checkout",
+    "pinned commit",
+    "a3_core",
+    "a3_adapter",
+    "a3_ui",
+    "recorded evidence",
+    "HTTP",
+    "Edge",
+    "offline videos",
+    "Isaac web-check",
+    "task and stop evidence"
+  ],
+  "status": "automated checks passed",
+  "finished": "2026-12-17T11:51:28.7551801Z",
+  "scope": "Separate clean checkout. Automated web-check only. No new operator trial, human review or classroom test.",
+  "software": {
+    "http_cases": 3,
+    "edge_cases": 4,
+    "transport_cases": 8,
+    "timing_offsets": 128
+  },
+  "isaac_launch": {
+    "commit": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+    "utc": "2026-12-17T11:51:27.3281132Z",
+    "batch": "web-check",
+    "elapsed_s": 106.9465967,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6742 MiB"
+  },
+  "tasks": [
+    {
+      "case": "A",
+      "task": "0b0cb235107d4495bda468a626af9019",
+      "trial": "2979dbb26e204be1a277443fb2c3ff5a",
+      "request_ids": [
+        "9dadecd7-51d4-4743-8bb9-b7c860cd95dc",
+        "7032b51f-4ea2-41d3-a8d2-7e8ded3762f2"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 42,
+      "dispatches": 2,
+      "completed": 2,
+      "last_stop": "c2aefe19434044e9966533964855b032"
+    },
+    {
+      "case": "C",
+      "task": "9aba3b08f8d242df831394a6e3df054f",
+      "trial": "57b814833ef0425aa76a244c682ad698",
+      "request_ids": [
+        "d212ef16-4892-4200-8dd3-44096f86699a",
+        "5de6a833-8736-4f65-ad43-2abaa9519be1"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 10,
+      "dispatches": 0,
+      "completed": 0,
+      "last_stop": "fa489f04ca484085bb33029363aaebfa"
+    },
+    {
+      "case": "B",
+      "task": "6efe17ae6111491bb991b760f2eec799",
+      "trial": "0775800662e640629e8d7d1e5a3d1a8b",
+      "request_ids": [
+        "2d8d3551-0bf8-4164-b358-a2ffec479415",
+        "36661b66-9450-4c32-9b1e-7bc0c535c339"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 53,
+      "dispatches": 2,
+      "completed": 2,
+      "last_stop": "9d3f8dd1f7d847e9bcd02a773fac4c1e"
+    },
+    {
+      "case": "timeout",
+      "task": "c5e2077da408467b9d76a5f2cff324a3",
+      "trial": "ea54faa29fa14e3eacf491bfaae7a9f3",
+      "request_ids": [
+        "965d3858-4e04-4cc4-bab9-b6ab9e6534d7"
+      ],
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "replay_events": 6,
+      "dispatches": 0,
+      "completed": 0,
+      "last_stop": "5fbc7fac0a3e4327a96dc64385ca4386"
+    },
+    {
+      "case": "interrupt",
+      "task": "c373eefdc30e4c15be8af6d0056d3475",
+      "trial": "82fc39d8bf284ca5909f154e3f19e9c0",
+      "request_ids": [
+        "c5ecac37-7f21-4402-bf2e-6f7e318fa78b",
+        "d16afe6a-cdaf-4d89-9042-589133fbd92f"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 20,
+      "dispatches": 1,
+      "completed": 0,
+      "last_stop": "dc640f49220d491186c544572e7014fb"
+    },
+    {
+      "case": "disconnect",
+      "task": "1198e1188f2e43ad9723fdb99322d2db",
+      "trial": "957a98b20e2d45e888fd55bbc072480c",
+      "request_ids": [
+        "e35949f6-580f-44cd-8a12-e409823804c6"
+      ],
+      "state": "FAILED",
+      "stop": "CONFIRMED",
+      "replay_events": 21,
+      "dispatches": 1,
+      "completed": 0,
+      "last_stop": "63fe76e917c84ff8a0f51030a136bb62"
+    },
+    {
+      "case": "pause",
+      "task": "7484ef1994fc4bfe82a73f21ea833c94",
+      "trial": "4b756cbb684846a9b68adce5f53e34a8",
+      "request_ids": [
+        "d398411f-7f86-4a21-a650-238140851ff7",
+        "1d6485dc-4751-42ed-bba0-748221e04f1a",
+        "30d56df3-31db-4b79-b694-1cc348559752",
+        "3358ce20-90ed-47bf-afde-55be5230ef75"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 57,
+      "dispatches": 2,
+      "completed": 2,
+      "last_stop": "a91b5b6d875045298a435d6957a29ee0"
+    },
+    {
+      "case": "deadline",
+      "task": "80fb094c616644459bf7d2a60d22f35e",
+      "trial": "79a57431d013418bac231f37ea6a0dbe",
+      "request_ids": [
+        "04b64170-6e88-45eb-aafe-f6c2a5474d51",
+        "ee001f21-a463-4076-902f-06f707f8532c"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "replay_events": 22,
+      "dispatches": 0,
+      "completed": 0,
+      "last_stop": "d6dac9b1b6174ae696e5c03642e2acc2"
+    }
+  ],
+  "rest": {
+    "matched_acks": 33,
+    "windows": 32,
+    "samples": 415,
+    "max_confirmation_ms": 473.975,
+    "max_gap_ms": 16.131,
+    "max_camera_age_ms": 295.078
+  },
+  "offline": {
+    "edge": "159.0.4402.55",
+    "headless": true,
+    "muted": true,
+    "mode": "software",
+    "rows": [
+      {
+        "file": "A3-ABC.mp4",
+        "sha256": "44bd914c1a9c658fa351947a88a00a7dce706af2bc476ac22bd1faca00088ebd",
+        "offline": true,
+        "ended": true,
+        "width": 1280,
+        "height": 720,
+        "seconds": 19.2,
+        "total": 192,
+        "dropped": 0
+      },
+      {
+        "file": "A3-P4-IPC.mp4",
+        "sha256": "07f501fe055e286cf126f5083d74421b28601180b9d6cbea426b54c4a93a77df",
+        "offline": true,
+        "ended": true,
+        "width": 1280,
+        "height": 720,
+        "seconds": 24,
+        "total": 240,
+        "dropped": 0
+      }
+    ]
+  },
+  "sha256": {
+    "browser.json": "e638ed3540ab0b66c522e30529a0dbc15948a14de19585e5a80c4bef2eaa5fd5",
+    "checks.json": "1bc881cf4f8f19318370d4854dca63f2840eca3920c4731f7f5a0ca517e23ca4",
+    "contract.json": "02863b6d3719212dfd9963a8d9a3f41e56999d0b73b47953ca49705d4ab88652",
+    "index.json": "8709a49e2ccc081c759f27b6c5f0f6bf1a542cea64178885aead703897eecdad",
+    "offline.json": "2aaa572c37ea144b3676f13580e9c214039b1c357033ef6582642fd11fcb4f4d",
+    "t08-edge.json": "30ad6b4dc1dbd369a91cf1ce718289e936a526553a6575d02fe0f2b7edfa91f9",
+    "records.zip": "1550f1ac0a21709bbd56017441f7f86d63bf42ebe3aa2b405ac38f7b106aedfe"
+  }
+}

@@ -169,6 +169,16 @@ class StopAndResultEvidence(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "terminal"):
                         verify_records(**dict(case, browser=browser))
 
+    def test_matching_terminal_help_flags_must_agree_with_events(self):
+        for name, case in recorded_cases(self.indexes[-1], joint=False).items():
+            with self.subTest(case=name):
+                verify_records(**case)
+                browser = case["browser"]
+                for view in (browser["views"][-1], browser["last"], case["ledger"]["view"]):
+                    view["result"]["help_requested"] = not view["result"]["help_requested"]
+                with self.assertRaisesRegex(ValueError, "terminal assistance"):
+                    verify_records(**case)
+
 
 class JointEvidence(unittest.TestCase):
     @classmethod
@@ -209,6 +219,48 @@ class JointEvidence(unittest.TestCase):
             "missing task": lambda b,l,a,h: b["intents"][-1].pop("task_id"),
             "duplicate terminate": lambda b,l,a,h: b["intents"].append(b["intents"][-1]),
         })
+
+    def test_joint_waiting_frame_must_match_a_confirmed_assistance_stop(self):
+        def waiting(browser):
+            return next(v for v in browser["views"]
+                        if v["state"] == "WAITING_ASSISTANCE" and v["stop"] == "CONFIRMED")
+
+        def change_rest(browser, ledger, accepted, halt):
+            event = next(e for e in ledger["events"]
+                         if e["state"] == "WAITING_ASSISTANCE" and e["event"] == "REST_CONFIRMED")
+            event["state"] = "RUNNING"
+
+        self.reject_changes({
+            "wrong waiting request": lambda b,l,a,h: waiting(b).update(request_id=a["request_id"]),
+            "wrong generation": lambda b,l,a,h: waiting(b).update(control_generation=a["control_generation"]),
+            "before rest": lambda b,l,a,h: waiting(b).update(sequence_no=waiting(b)["sequence_no"]-1),
+            "after termination": lambda b,l,a,h: waiting(b).update(sequence_no=b["last"]["sequence_no"]),
+            "wrong rest state": change_rest,
+            "denied help": lambda b,l,a,h: waiting(b)["result"].update(help_requested=False),
+            "wrong attempt count": lambda b,l,a,h: waiting(b).update(attempts=2),
+            "wrong terminal attempts": lambda b,l,a,h: l["view"].update(attempts=2),
+            "quality without review": lambda b,l,a,h: waiting(b)["result"].update(quality="PASS"),
+        })
+
+    def test_recorded_joint_results_and_repeated_waiting_frames(self):
+        root = INDEX.parent / "joint-66151f2"
+        index = load(root / "index.json")
+        self.assertEqual([r["case"] for r in index["rows"]], ["A", "C", "B"])
+        with ZipFile(root / "records.zip") as archive:
+            for row in index["rows"]:
+                name = row["case"]
+                data = {k: json.loads(archive.read(f"{name}/{k}.json"))
+                        for k in ("profile", "device", "transport", "ledger", "browser")}
+                with self.subTest(case=name):
+                    photos = {k for k in row["files"] if k.endswith(".png")}
+                    actual = verify_records(name, **data, photos=photos, joint=True)
+                    self.assertEqual(actual, {k: v for k, v in row.items() if k != "files"})
+                    # C legitimately observes the same waiting state twice. A second
+                    # matching frame must not conceal a contradictory first one.
+                    seen = [v for v in data["browser"]["views"] if v["state"] == "WAITING_ASSISTANCE"]
+                    seen[0]["result"]["quality"] = "PASS"
+                    with self.assertRaisesRegex(ValueError, "joint assistance result"):
+                        verify_records(name, **data, photos=photos, joint=True)
 
     def test_acceptance_and_stop_events(self):
         self.reject_changes({
