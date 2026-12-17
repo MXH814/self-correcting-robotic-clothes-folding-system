@@ -12,6 +12,7 @@ import subprocess
 from a3.adapter.ipc import bounds, proof_time
 from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabilities
 from a3.core.assembly import capability_id
+from a3.core.detectors import number
 from a3.core.guards import rest_error, text_id
 from .verify_rest import check, load, speeds
 
@@ -113,9 +114,7 @@ def check_requests(name, browser, ledger, task):
     check(count and browser["replay"].get("count") == count
           and all(e.get("task_id") == task and e.get("sequence_no") == i
                   for i, e in enumerate(task_events, 1)), "task replay sequence")
-    check(browser.get("views") and all(v.get("sequence_no") == count for v in
-          (browser["views"][-1], browser.get("last", {}), ledger.get("view", {}))),
-          "terminal sequence")
+    check(browser["last"]["sequence_no"] == count, "terminal sequence")
     accepted = [e for e in events if e["event"] in ("VALIDATION_ACCEPTED", "INTENT_ACCEPTED")]
     check(len(accepted) == len(intents), "accepted request count")
     for intent, event in zip(intents, accepted):
@@ -161,11 +160,101 @@ def check_requests(name, browser, ledger, task):
         v.get("task_id") == task and v.get("request_id") == request
         and v.get("control_generation") == generation and v.get("state") == "TERMINATED"
         and v.get("reason_code") == "USER_TERMINATED"
-        for v in (accepted[-1], *receipts, browser["views"][-1], browser.get("last", {}), ledger.get("view", {}))),
+        for v in (accepted[-1], *receipts, browser["last"])),
         "terminal request identity")
-    check(all(v.get("stop") == "CONFIRMED" for v in
-              (receipts[1], browser["views"][-1], browser["last"], ledger["view"])), "terminal stop")
+    check(receipts[1].get("stop") == browser["last"]["stop"] == "CONFIRMED", "terminal stop")
     return requests
+
+
+def check_terminal_views(browser, ledger, task):
+    """Compare the final frame, current browser view and persisted task independently."""
+    check(browser.get("views"), "missing terminal frame")
+    views = (browser["views"][-1], browser.get("last"), ledger.get("view"))
+    fields = ("task_id", "request_id", "control_generation", "sequence_no",
+              "state", "stop", "reason_code", "authority", "allowed", "pending_stop", "result")
+    result_fields = {"outcome", "terminal_reason", "local_recovery", "help_requested",
+                     "manual", "quality", "quality_reason", "autonomous_success"}
+    for view in views:
+        check(isinstance(view, dict) and view.get("source") == "simulation"
+              and view.get("evaluation_eligible") is False, "terminal source or eligibility")
+        check(all(k in view and view[k] == views[0][k] for k in fields)
+              and view["task_id"] == task and view["state"] == ledger.get("terminal")
+              and type(view["control_generation"]) is int and type(view["sequence_no"]) is int,
+              "terminal view mismatch")
+        result = view["result"]
+        # Dict equality alone treats 0 and False as equal.
+        check(isinstance(result, dict) and result.keys() == result_fields
+              and result["outcome"] == view["state"] and result["terminal_reason"] == view["reason_code"]
+              and result["quality"] == "NOT_ASSESSED" and result["quality_reason"] == "NO_REVIEW"
+              and type(result["help_requested"]) is bool and result["manual"] is False
+              and result["autonomous_success"] is False, "terminal result")
+
+
+def verify_stops(name, trace, device, events, profile, err):
+    """Consume the ordered HALT exchanges once, including startup and rechecks."""
+    # A disconnect logs a local HALT that never crossed the pipe. Its explicit
+    # recheck does cross it and must have an independent ACK and stop proof.
+    wire = (r for r in trace if r.get("order", {}).get("operation") == "HALT"
+            or r.get("message", {}).get("event") in ("HALT_ACK", "REST_SAMPLES"))
+    ledger = (e for e in events if e["event"] in ("HALT_ACK", "REST_CONFIRMED", "REST_TIMEOUT")
+              or (e["event"] == "HALT_REQUESTED" and e["details"]["reason"] != "ADAPTER_DISCONNECTED"))
+    received = [r for r in device["trace"] if r.get("order", {}).get("operation") == "HALT"]
+    check(len(received) == len(device["stops"]), "missing device HALT")
+    for field in ("command_id", "stop_request_id"):
+        ids = [r["order"].get(field) for r in received]
+        check(all(map(text_id, ids)) and len(set(ids)) == len(ids), "invalid or duplicate HALT "+field)
+
+    scope = ("schema_version", "source", "task_id", "control_generation")
+    identity = scope + ("device_session", "command_id", "stop_request_id")
+    stops, proof_by_generation = [], {}
+    for record, delivery in zip(device["stops"], received):
+        order = record["order"]
+        sent, receipt = next(wire, {}), next(wire, {})
+        request, ack = next(ledger, {}), next(ledger, {})
+        msg = receipt.get("message", {})
+        check(request.get("event") == "HALT_REQUESTED"
+              and request["details"].get("order") == sent.get("order") == delivery["order"] == order
+              and record["brake"]["stop_id"] == order["stop_request_id"], "stop order mismatch")
+        req = order["stop_request_id"]
+        check(msg.get("event") == ack.get("event") == "HALT_ACK"
+              and all(k in msg and msg[k] == order[k] for k in identity)
+              and all(k in e and e[k] == order[k] for e in (request, ack) for k in scope)
+              and all(type(e["control_generation"]) is int for e in (request, ack))
+              and ack["details"].get("command_id") == order["command_id"]
+              and ack["details"].get("undispatched_command_id") == msg.get("undispatched_command_id")
+              and ack.get("stop") == "STOPPING", "HALT_ACK identity")
+        accepted, arrival, logged = order.get("accepted_at"), receipt.get("received"), ack.get("wall_monotonic_s")
+        check(all(number(t) for t in (accepted, sent.get("sent"), delivery.get("received"), arrival,
+                                      request.get("wall_monotonic_s"), logged))
+              and accepted <= sent["sent"] <= arrival <= logged <= accepted+1
+              and accepted <= request["wall_monotonic_s"] <= arrival
+              and accepted-err <= delivery["received"] <= arrival+err, "HALT_ACK timing")
+        stop = dict(request=req, command=order["command_id"], last=order["last_command_id"],
+                    generation=order["control_generation"], interrupted=record["interrupted"],
+                    ack_ms=round((logged-accepted)*1000, 3))
+        row = next(ledger, {})
+        if row.get("event") == "REST_TIMEOUT":
+            check(name == "timeout" and number(row.get("wall_monotonic_s"))
+                  and logged <= row["wall_monotonic_s"] and row["wall_monotonic_s"] > accepted+1
+                  and any(r.get("withheld") == req for r in device["trace"]), "missing stop proof")
+        else:
+            packet = next(wire, {})
+            evidence = packet.get("message", {})
+            check(row.get("event") == "REST_CONFIRMED" and evidence.get("event") == "REST_SAMPLES"
+                  and evidence == row["details"].get("evidence")
+                  and all(k in evidence and evidence[k] == order[k] for k in identity)
+                  and all(k in row and row[k] == order[k] for k in scope), "stop evidence identity")
+            now = row.get("wall_monotonic_s")
+            # Link.poll can receive several messages before the engine logs them.
+            check(number(packet.get("received")) and number(now)
+                  and arrival <= packet["received"] <= now and logged <= now
+                  and not rest_error(evidence, order, profile["caps"], now)
+                  and proof_time(evidence["samples"], order, packet["received"], err), "unconfirmed")
+            stop.update(verify_stop(record, evidence, now, profile["joint_names"], err))
+            proof_by_generation[order["control_generation"]] = (req, evidence["samples"][-1]["wall_s"])
+        stops.append(stop)
+    check(next(wire, None) is None and next(ledger, None) is None, "unmatched stop or receipt")
+    return stops, proof_by_generation
 
 
 def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
@@ -176,6 +265,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
           "wrong browser run")
     task=device.get("task")
+    check_terminal_views(browser, ledger, task)
     if joint:
         check(name in ("A","C","B") and browser["replay"].get("returned") is True,
               "missing joint interaction")
@@ -183,61 +273,35 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
                   and v["task_id"]==task and v["reason_code"]==(
                       "MODEL_OR_CALIBRATION_UNAVAILABLE" if name=="C" else "SLEEVE_ONLY")
                   for v in browser["views"]), "joint assistance")
-    events, task_id, terminal, stored = (ledger[k] for k in ("events","task","terminal","view"))
+    events = ledger["events"]
     def select(event):
         return [row for row in events if row["event"]==event]
     requests = check_requests(name, browser, ledger, task)
     accepted=select("VALIDATION_ACCEPTED")[0]
-    check(task_id==task and terminal==browser["last"]["state"]
-          and all(stored[k]==browser["last"][k] for k in ("state","stop","result","control_generation"))
-          and accepted["details"]["capabilities"]==caps, "persisted result or replay mismatch")
-    check(task and task==accepted["task_id"]==browser["last"]["task_id"]==browser.get("replay",{}).get("task_id")
-          and browser["replay"]["read_only"] and browser["last"]["source"]=="simulation"
-          and accepted["request_id"]==browser["intents"][0]["request_id"]
-          and profile["trial_id"]==device["trial"],"identity")
-    sync=[r["sync"] for r in transport["trace"] if "sync" in r]
+    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
+          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
+          and profile["trial_id"] == device["trial"], "identity")
+    transport_trace = transport["trace"]
+    check(all(sum(k in r for k in ("sync", "order", "message")) == 1 for r in transport_trace), "transport record")
+    sync=[r["sync"] for r in transport_trace if "sync" in r]
     check(len(sync)==(2 if name=="disconnect" else 1)
           and all(len(s["probes"])==12 and s==bounds(s["probes"]) for s in sync),"probes")
     err=max(s["error_s"] for s in sync)
-    wire=[r["order"] for r in transport["trace"] if "order" in r]
-    feedback=[r["message"] for r in transport["trace"] if "message" in r]
+    wire=[r["order"] for r in transport_trace if "order" in r]
+    feedback=[r["message"] for r in transport_trace if "message" in r]
     check(wire==[r["order"] for r in device["trace"] if "order" in r] and
-          all(r["device_session"]==caps["device_session"] and r["task_id"] in (None,task)
-              and r["source"]=="simulation" for r in wire+feedback),"wire identity")
+          all(isinstance(r, dict) and r.get("schema_version") == caps["schema_version"]
+              and r.get("device_session")==caps["device_session"] and "task_id" in r
+              and r["task_id"] in (None, task) and r.get("source")=="simulation"
+              and type(r.get("control_generation")) is int for r in wire+feedback),"wire identity")
     for stream in (wire,feedback):
-        numbers=[r["sequence_no"] for r in stream]
-        check(numbers==sorted(set(numbers)), "out of order")
-    check([r for r in wire if r["operation"]=="HALT"]==[s["order"] for s in device["stops"]],
-          "missing HALT")
-    delivered=[r["details"]["order"] for r in select("HALT_REQUESTED")
-               if r["details"]["reason"]!="ADAPTER_DISCONNECTED"]
-    check(delivered==[s["order"] for s in device["stops"]], "stop order mismatch")
-    confirmations={r["details"]["evidence"]["stop_request_id"]:r for r in select("REST_CONFIRMED")}
-    stops=[]
-    proof_by_generation={}
-    for record in device["stops"]:
-        order=record["order"]
-        req=order["stop_request_id"]
-        ack,=[r for r in select("HALT_ACK") if r["details"]["command_id"]==order["command_id"]]
-        check(record["brake"]["stop_id"]==req and ack["stop"]=="STOPPING"
-              and ack["wall_monotonic_s"]>=order["accepted_at"], "ACK identity")
-        stop=dict(request=req, command=order["command_id"], last=order["last_command_id"],
-                  generation=order["control_generation"], interrupted=record["interrupted"],
-                  ack_ms=round((ack["wall_monotonic_s"]-order["accepted_at"])*1000,3))
-        if req in confirmations:
-            row=confirmations.pop(req)
-            msg=row["details"]["evidence"]
-            now=row["wall_monotonic_s"]
-            check(msg in feedback and ack["wall_monotonic_s"] <= now and
-                  all(msg[k]==order[k] for k in ("device_session","task_id","control_generation","command_id"))
-                  and not rest_error(msg,order,caps,now),"unconfirmed")
-            stop.update(verify_stop(record,msg,now,profile["joint_names"],err))
-            proof_by_generation[order["control_generation"]]=(req,msg["samples"][-1]["wall_s"])
-        else:
-            check(name=="timeout" and select("REST_TIMEOUT") and
-                  any(r.get("withheld")==req for r in device["trace"]),"missing stop proof")
-        stops.append(stop)
-    check(not confirmations, "unmatched stop")
+        numbers = [r.get("sequence_no") for r in stream]
+        check(all(type(n) is int and n > 0 for n in numbers) and numbers == sorted(set(numbers)),
+              "out of order")
+    times = [r.get("sent") if "order" in r else r.get("received")
+             for r in transport_trace if "order" in r or "message" in r]
+    check(all(map(number, times)) and times == sorted(times), "transport timing")
+    stops, proof_by_generation = verify_stops(name, transport_trace, device, events, profile, err)
     sent=[r["details"]["order"] for r in select("ORDER_SENT")]
     accepted_orders=[r["details"]["order"] for r in select("ORDER_ACCEPTED")]
     revoked={r["details"]["revoked_command"] for r in select("HALT_REQUESTED")
@@ -292,10 +356,8 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
         move["age_ms"]=round(1000*(move.pop("dispatch")-order["capture_wall_monotonic_s"]),3)
         move.update({k:order[k] for k in ("observation_id","decision_id","authorization_id")})
     state=browser["last"]
-    check(state["evaluation_eligible"] is False and state["result"]["quality"]=="NOT_ASSESSED"
-          and not state["result"]["autonomous_success"]
-          and state["state"]==("FAILED" if name in ("timeout","disconnect") else "TERMINATED")
-          and not state["allowed"] and not state["result"]["manual"],"terminal state")
+    check(state["state"] == ("FAILED" if name in ("timeout", "disconnect") else "TERMINATED")
+          and not state["allowed"], "terminal state")
     operations=[m["operation"] for m in moves]
     reasons=[v["reason_code"] for v in browser["views"] if v["reason_code"]]
     timeouts=[r["details"] for r in select("DECISION_TIMEOUT")]

@@ -1,5 +1,6 @@
-"""Mutation tests based on the two recorded runs. No simulator or participant required."""
+"""Mutation tests on recorded runs. No simulator or participant required."""
 from copy import deepcopy
+from io import BytesIO
 import json
 import unittest
 from unittest.mock import patch
@@ -10,18 +11,163 @@ from tools.simulation.a3.verify_live import CASES, check_ids, index_rows, verify
 from tools.simulation.a3.verify_rest import load
 
 
-def recorded_cases(index):
+def recorded_cases(index, joint=True):
     cases = {}
     with ZipFile(index.with_suffix(".zip")) as archive:
-        for row in load(index)["rows"][:3]:
+        rows = load(index)["rows"]
+        for row in (rows[:3] if joint else rows):
             name = row["case"]
             data = {k:json.loads(archive.read(name+"/"+k+".json"))
                     for k in ("profile","device","transport","ledger","browser")}
             # Exercise only the observer validation branch on an in-memory copy.
-            data["browser"]["driver"] = "observer"
-            data["browser"]["replay"]["returned"] = True
-            cases[name] = dict(data, name=name, joint=True, photos=set(row["files"]))
+            if joint:
+                data["browser"]["driver"] = "observer"
+                data["browser"]["replay"]["returned"] = True
+            cases[name] = dict(data, name=name, joint=joint, photos=set(row["files"]))
     return cases
+
+
+class StopAndResultEvidence(unittest.TestCase):
+    indexes = [INDEX.with_name("live-1217-"+rev+".json") for rev in ("1ad878d","c350396","bf17687")]
+
+    def test_every_delivered_halt_requires_one_real_receipt(self):
+        total = 0
+        for index in self.indexes:
+            for name, case in recorded_cases(index, joint=False).items():
+                baseline = verify_records(**case)
+                trace = case["transport"]["trace"]
+                positions = [i for i,r in enumerate(trace) if r.get("message", {}).get("event") == "HALT_ACK"]
+                self.assertEqual(len(positions), len(baseline["stops"]))
+                total += len(positions)
+                for i in positions:
+                    for change in ("missing", "duplicate", "wrong stop"):
+                        with self.subTest(run=index.stem, case=name, receipt=i, change=change):
+                            altered = deepcopy(trace)
+                            if change == "missing":
+                                altered.pop(i)
+                            elif change == "duplicate":
+                                # Preserve sequence order so uniqueness has to be checked
+                                # against HALT itself, not just the feedback sequence.
+                                altered.insert(i, deepcopy(altered[i]))
+                                for packet in altered[i+1:]:
+                                    if "message" in packet:
+                                        packet["message"]["sequence_no"] += 1
+                            else:
+                                altered[i]["message"]["stop_request_id"] = "wrong"
+                            copy = dict(case, transport=dict(case["transport"], trace=altered))
+                            with self.assertRaises(ValueError):
+                                verify_records(**copy)
+        self.assertEqual(total, 99)
+
+    def test_observed_termination_ack_identity_and_time(self):
+        for index in self.indexes:
+            for name, case in recorded_cases(index).items():
+                verify_records(**case)
+                trace = case["transport"]["trace"]
+                receipt = next(p for p in reversed(trace) if p.get("message", {}).get("event") == "HALT_ACK")
+                position = trace.index(receipt)
+                events = case["ledger"]["events"]
+                logged = next(e for e in reversed(events) if e["event"] == "HALT_ACK")
+                confirmed = next(e for e in reversed(events) if e["event"] == "REST_CONFIRMED")
+                halt = case["device"]["stops"][-1]["order"]
+                if index == self.indexes[-1] and name == "A":
+                    self.assertEqual((receipt["message"]["sequence_no"], logged["sequence_no"]), (73, 40))
+                mutations = {
+                    "session": lambda p: p["message"].update(device_session="other"),
+                    "task": lambda p: p["message"].update(task_id=None),
+                    "generation": lambda p: p["message"].update(control_generation=1),
+                    "command": lambda p: p["message"].update(command_id="other"),
+                    "stop": lambda p: p["message"].update(stop_request_id="other"),
+                    "missing stop": lambda p: p["message"].pop("stop_request_id"),
+                    "no timestamp": lambda p: p.pop("received"),
+                    "before HALT": lambda p: p.update(received=halt["accepted_at"]-.001),
+                    "after entry": lambda p: p.update(received=logged["wall_monotonic_s"]+.00001),
+                    "after rest": lambda p: p.update(received=confirmed["wall_monotonic_s"]+.001),
+                }
+                with self.subTest(run=index.stem, case=name, change="remove entire message"):
+                    without = [p for p in trace if p is not receipt]
+                    with self.assertRaisesRegex(ValueError, "HALT_ACK"):
+                        verify_records(**dict(case, transport=dict(case["transport"], trace=without)))
+                for change, edit in mutations.items():
+                    with self.subTest(run=index.stem, case=name, change=change):
+                        changed = list(trace)
+                        changed[position] = deepcopy(receipt)
+                        edit(changed[position])
+                        with self.assertRaises(ValueError):
+                            verify_records(**dict(case, transport=dict(case["transport"], trace=changed)))
+
+    def test_stop_receipts_keep_wire_order_even_in_one_poll(self):
+        case = recorded_cases(self.indexes[-1])["A"]
+        packets = [p for p in case["transport"]["trace"] if "message" in p]
+        ack = next(p for p in reversed(packets) if p["message"]["event"] == "HALT_ACK")
+        proof = next(p for p in reversed(packets) if p["message"]["event"] == "REST_SAMPLES")
+        logged = next(e for e in reversed(case["ledger"]["events"]) if e["event"] == "HALT_ACK")
+        # A single poll may collect both messages before the first log entry.
+        logged["wall_monotonic_s"] = proof["received"]
+        verify_records(**case)
+        # Keep timestamps and sequence numbers ordered, but swap the payloads.
+        ack["message"], proof["message"] = proof["message"], ack["message"]
+        for key in ("sequence_no", "device_sim_s"):
+            ack["message"][key], proof["message"][key] = proof["message"][key], ack["message"][key]
+        with self.assertRaisesRegex(ValueError, "HALT_ACK"):
+            verify_records(**case)
+
+    def test_three_views_cannot_jointly_claim_a_success_or_omit_a_result_field(self):
+        for field, edit in (
+            ("source", lambda v: v.update(source="synthetic")),
+            ("eligible", lambda v: v.update(evaluation_eligible=True)),
+            ("success", lambda v: v["result"].update(autonomous_success=True)),
+            ("incomplete", lambda v: v["result"].pop("local_recovery")),
+        ):
+            with self.subTest(field=field):
+                case = recorded_cases(self.indexes[-1])["A"]
+                browser = case["browser"]
+                for view in (browser["views"][-1], browser["last"], case["ledger"]["view"]):
+                    edit(view)
+                with self.assertRaisesRegex(ValueError, "terminal"):
+                    verify_records(**case)
+
+    def test_archive_rejects_each_contradictory_terminal_view(self):
+        index = self.indexes[-1]
+        for target, filename, view in (
+            ("frame", "A/browser.json", lambda data: data["views"][-1]),
+            ("last", "A/browser.json", lambda data: data["last"]),
+            ("ledger", "A/ledger.json", lambda data: data["view"]),
+        ):
+            for field, edit in (
+                ("source", lambda v: v.update(source="synthetic")),
+                ("eligible", lambda v: v.update(evaluation_eligible=True)),
+                ("success", lambda v: v["result"].update(autonomous_success=True)),
+            ):
+                with self.subTest(view=target, field=field):
+                    changed = BytesIO()
+                    with ZipFile(index.with_suffix(".zip")) as src, ZipFile(changed, "w") as dst:
+                        for path in src.namelist():
+                            raw = src.read(path)
+                            if path == filename:
+                                data = json.loads(raw)
+                                edit(view(data))
+                                raw = json.dumps(data).encode()
+                            dst.writestr(path, raw)
+                    changed.seek(0)
+                    with self.assertRaisesRegex(ValueError, "terminal (source|result|view)"):
+                        review(changed, load(index))
+
+    def test_full_result_and_strict_booleans_including_failed_tasks(self):
+        for name, case in recorded_cases(self.indexes[-1], joint=False).items():
+            for change, edit in (
+                ("recovery", lambda v: v["result"].update(local_recovery="other")),
+                ("help", lambda v: v["result"].update(help_requested=not v["result"]["help_requested"])),
+                ("omitted reason", lambda v: v["result"].pop("quality_reason")),
+                ("omitted eligibility", lambda v: v.pop("evaluation_eligible")),
+                ("numeric eligibility", lambda v: v.update(evaluation_eligible=0)),
+                ("numeric success", lambda v: v["result"].update(autonomous_success=0)),
+            ):
+                with self.subTest(case=name, change=change):
+                    browser = deepcopy(case["browser"])
+                    edit(browser["views"][-1])
+                    with self.assertRaisesRegex(ValueError, "terminal"):
+                        verify_records(**dict(case, browser=browser))
 
 
 class JointEvidence(unittest.TestCase):

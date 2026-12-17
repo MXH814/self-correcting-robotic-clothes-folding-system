@@ -78,5 +78,7 @@ if __name__ == "__main__":
         print(r["case"], r["task"][:8], r["trial"][:8], r["state"], r["stop"],
               "dispatched", len(r["moves"]), "completed", sum(m["completed"] for m in r["moves"]))
     windows = [s for r in results for s in r["stops"] if "samples" in s]
+    print(sum(len(r["stops"]) for r in results), "matched HALT_ACK messages,",
+          len(results), "tasks with matching terminal views")
     print(len(windows), "confirmed windows,", sum(s["samples"] for s in windows),
           "samples,", max(s["confirmed_ms"] for s in windows), "ms max")
