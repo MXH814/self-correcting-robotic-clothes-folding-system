@@ -13,6 +13,7 @@ import zipfile
 from .verify_rest import check, load
 
 REVIEW = "50550c4d9c35e822586ce66b80dd4a0ef60b268c"
+RECHECK = "8124e324a096ea13daf49a631e6acf72a30ff9d3"
 FILE = "docs/assignment-3/evidence/hu/review-1216/README.md"
 BASE = Path(__file__).resolve().parents[3]/"docs/assignment-3/evidence/zhang"
 
@@ -37,6 +38,32 @@ def expected_summary(rows):
     return dict(denominator=len(expected), body_counts=dict(Counter(r["first"] for r in expected)),
                 closing_uncertain=[r["window"] for r in uncertain],
                 body_held_closing_uncertain=[r["window"] for r in uncertain if r["first"]=="持有"])
+
+
+def recheck_summary(text, initial):
+    """Join Hu's separate revision table without rewriting the first reading."""
+    table = text.partition("### 逐窗复算")[2].partition("### 判读来源与限制")[0]
+    source = {r["window"]:r for r in initial["p3"]}
+    rows = {}
+    for code, action, first, final in re.findall(
+            r"^\| \[(W\d+)\]\(#[^)]+\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", table, re.M):
+        check(code in source and code not in rows, "unexpected recheck "+code)
+        old = source[code]
+        check(first == old["first"] and action == ("计划松手" if old["planned_release"] else "应当持有"),
+              "recheck baseline "+code)
+        check(final == "单列" if old["planned_release"] else final in ("持有","未持有","不确定"),
+              "recheck label "+code)
+        rows[code] = final
+    check(rows.keys()==source.keys() and len(rows)==52, "recheck coverage")
+    expected = {k:v for k,v in rows.items() if not source[k]["planned_release"]}
+    check(len(expected)==45, "recheck denominator")
+    return dict(initial_review=REVIEW, review=RECHECK,
+                scope="post-unblinding comparison, mixed provenance",
+                denominator=len(expected), planned_release=[k for k in rows if k not in expected],
+                initial_counts=dict(Counter(source[k]["first"] for k in expected)),
+                reviewed_counts=dict(Counter(expected.values())),
+                changed=[k for k in expected if source[k]["first"]!=expected[k]],
+                reviewed=expected)
 
 
 def reconcile(text, key, archive, direct, pad):
@@ -121,14 +148,23 @@ if __name__ == "__main__":
     parser.add_argument("pad",type=Path)
     parser.add_argument("--out",type=Path)
     parser.add_argument("--compare",type=Path)
+    parser.add_argument("--recheck", action="store_true", help="compare the follow-up P3 labels with the frozen join")
     args=parser.parse_args()
     blob=subprocess.check_output(["git","show",REVIEW+":"+FILE])
     result=reconcile(blob.decode("utf-8"),load(args.key),args.archive,args.direct,args.pad)
     result["review_sha256"]=hashlib.sha256(blob).hexdigest()
+    if args.recheck:
+        check(result == load(BASE/"reconciled-1217.json"), "changed initial comparison")
+        updated = subprocess.check_output(["git","show",RECHECK+":"+FILE])
+        result = recheck_summary(updated.decode("utf-8"), result)
+        result["review_sha256"] = hashlib.sha256(updated).hexdigest()
     if args.compare:
         check(result==load(args.compare), "changed reconciliation")
     if args.out:
         with args.out.open("x",encoding="utf8",newline="\n") as f:
             json.dump(result,f,ensure_ascii=False,indent=2)
             f.write("\n")
-    print(len(result["p3"]),len(result["p4"]),result["geometry_disagreements"],result["p4_disagreements"])
+    if args.recheck:
+        print(result["initial_counts"], result["reviewed_counts"], result["changed"])
+    else:
+        print(len(result["p3"]),len(result["p4"]),result["geometry_disagreements"],result["p4_disagreements"])
