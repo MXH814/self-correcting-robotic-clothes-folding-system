@@ -399,12 +399,12 @@ async function lookup() {
     recording = data;
     $("original").textContent = "原始来源 · "+sources[data.view.source]+"　"+(data.result.quality_reason || "");
     results("scores",data.result);
-    foldResults("foldReplay",data.view);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = 0;
     $("jump").replaceChildren(...data.events.map((e,i)=>new Option("#"+e.sequence_no+" "+eventLabel(e),i)));
     showFrame();
     $("record").hidden = false;
+    foldResults("foldReplay",data.view);
     if (data.camera && data.view.source === "simulation") loadClip(id,stamp);
   } catch(e) {
     if (stamp === epoch) $("notice").textContent = reasons[e.message] || "无法读取该记录，请检查会话和任务号。";
