@@ -205,6 +205,8 @@ function canAdjust(v) {
 }
 
 function guidance(v) {
+  const foldHint = foldGuidance(v);
+  if (foldHint) return foldHint;
   const reason = reasons[v.reason_code] || "";
   if (v.reason_code === "ADAPTER_DISCONNECTED" && v.stop === "CONFIRMED")
     return "设备重连后已重新确认停稳。原任务已失败，未继续执行。";
@@ -271,6 +273,7 @@ function paint() {
     b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE"));
     b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
+  paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
     li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span","#"+e.sequence_no+"　"+eventLabel(e)));
@@ -396,6 +399,7 @@ async function lookup() {
     recording = data;
     $("original").textContent = "原始来源 · "+sources[data.view.source]+"　"+(data.result.quality_reason || "");
     results("scores",data.result);
+    foldResults("foldReplay",data.view);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = 0;
     $("jump").replaceChildren(...data.events.map((e,i)=>new Option("#"+e.sequence_no+" "+eventLabel(e),i)));

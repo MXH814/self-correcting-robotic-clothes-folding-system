@@ -60,6 +60,8 @@ def read(pipe, timeout=3):
 
 class Link:
     """Engine side of a private authenticated, byte-only Windows pipe."""
+    expected_caps = staticmethod(capabilities)
+
     def __init__(self, pipe):
         self.trace = []
         self.caps = None
@@ -67,7 +69,7 @@ class Link:
 
     def connect(self, pipe):
         caps = read(pipe)["caps"]
-        require(text_id(caps.get("device_session")) and caps == capabilities(caps["device_session"])
+        require(text_id(caps.get("device_session")) and caps == self.expected_caps(caps["device_session"])
                 and (not self.caps or caps == self.caps), "WRONG_DEVICE")
         probes = []
         for _ in range(12):
@@ -158,7 +160,8 @@ class Permit:
         require(obs is not None and op in ("NORMAL", "RECOVERY") and self.task and
                 order["task_id"] == self.task, "NO_OFFER")
         proposal = obs["proposal"]
-        require(not observation_error(obs, p.caps, now) and not scene_error(obs, PROFILE)
+        require(obs.get("input_error") is None and not observation_error(obs, p.caps, now)
+                and not scene_error(obs, PROFILE)
                 and not proposal_error(proposal, op, obs, p.caps, PROFILE), "BAD_OBSERVATION")
         require(all(order.get(k) == obs[k] for k in
                     ("stage", "phase", "observation_id", "capture_wall_monotonic_s", "clock_domain"))

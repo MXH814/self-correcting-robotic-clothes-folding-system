@@ -57,6 +57,7 @@ class TaskMedia:
 
     def __init__(self, root, encoder):
         self.root, self.encoder = root, encoder
+        self.metrics = None
         self.lock = Lock()
 
     def latest(self, task):

@@ -37,11 +37,11 @@ LEGACY = {
 
 
 @lru_cache(maxsize=8)
-def revision_sources(commit):
+def revision_sources(commit, sources=SOURCES):
     # Never resolve paths or revision expressions supplied by the record.
     check(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit), "invalid commit")
     result = {}
-    for path in SOURCES:
+    for path in sources:
         try:
             blob = subprocess.check_output(["git", "cat-file", "blob", commit+"^{commit}:"+path],
                                            cwd=ROOT, stderr=subprocess.PIPE)
@@ -91,14 +91,14 @@ def verify_case(folder, joint=False):
     return result
 
 
-def check_requests(name, browser, ledger, task):
+def check_requests(name, browser, ledger, task, *, completes=False):
     """Bind the browser's actions to accepted requests and the terminal stop."""
     check(text_id(task), "invalid task")
     intents = browser.get("intents", [])
     actions = ["START"]
     if name == "pause":
         actions += ["PAUSE", "RESUME"]
-    if name not in ("timeout", "disconnect"):
+    if not completes and name not in ("timeout", "disconnect"):
         actions.append("TERMINATE")
     check([i.get("action") for i in intents] == actions, "browser actions")
     requests = [i.get("request_id") for i in intents]
@@ -296,28 +296,13 @@ def verify_stops(name, trace, device, events, profile, err):
     return stops, proof_by_generation
 
 
-def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
-    caps=profile["caps"]
-    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
-          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
-          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
-    check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
-          "wrong browser run")
-    task=device.get("task")
-    check_terminal_views(browser, ledger, task)
-    if joint:
-        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
-              "missing joint interaction")
-    events = ledger["events"]
+def check_transport(name, profile, device, transport, events, task):
+    """Common checks for both physically isolated Isaac exercises."""
+    caps = profile["caps"]
+
     def select(event):
-        return [row for row in events if row["event"]==event]
-    requests = check_requests(name, browser, ledger, task)
-    if joint:
-        check_joint_assistance(name, browser, events, task, requests[0])
-    accepted=select("VALIDATION_ACCEPTED")[0]
-    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
-          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
-          and profile["trial_id"] == device["trial"], "identity")
+        return [row for row in events if row["event"] == event]
+
     transport_trace = transport["trace"]
     check(all(sum(k in r for k in ("sync", "order", "message")) == 1 for r in transport_trace), "transport record")
     sync=[r["sync"] for r in transport_trace if "sync" in r]
@@ -354,6 +339,34 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     completed=[r["details"]["command_id"] for r in select("SEGMENT_FINISHED")]
     check(completed==[r["command_id"] for r in feedback if r["event"]=="SEGMENT_FINISHED"]
           and len(completed)==len(set(completed)), "completion mismatch")
+    return sync, err, stops, proof_by_generation, sent, accepted_orders, revoked, moves, completed, feedback
+
+
+def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
+    caps=profile["caps"]
+    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
+          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
+          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
+    check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
+          "wrong browser run")
+    task=device.get("task")
+    check_terminal_views(browser, ledger, task)
+    if joint:
+        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
+              "missing joint interaction")
+    events = ledger["events"]
+    def select(event):
+        return [row for row in events if row["event"]==event]
+    requests = check_requests(name, browser, ledger, task)
+    if joint:
+        check_joint_assistance(name, browser, events, task, requests[0])
+    accepted=select("VALIDATION_ACCEPTED")[0]
+    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
+          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
+          and profile["trial_id"] == device["trial"], "identity")
+    (sync, err, stops, proof_by_generation, sent, accepted_orders, revoked, moves, completed,
+     feedback) = check_transport(name, profile, device, transport, events, task)
+    trace = device["trace"]
     for order,move in zip(sent,moves):
         check(move["task"]==task and move["generation"]==order["control_generation"]
               and order["valid_until_wall_s"]==order["capture_wall_monotonic_s"]+1
@@ -451,10 +464,10 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
 CASES = ("A","C","B","timeout","interrupt","disconnect","pause","deadline")
 
 
-def check_ids(rows, revision=None):
+def check_ids(rows, revision=None, *, inventory=SOURCES):
     check(rows, "empty run")
     sources = rows[0].get("source_sha256")
-    check(isinstance(sources, dict) and set(sources) == set(SOURCES)
+    check(isinstance(sources, dict) and set(sources) == set(inventory)
           and all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in sources.values()),
           "source inventory")
     check(all(r.get("source_sha256") == sources for r in rows), "mixed execution sources")
@@ -466,8 +479,8 @@ def check_ids(rows, revision=None):
             check(rows[0]["commit"] is None and fingerprint == LEGACY[revision], "legacy source revision")
         else:
             check(rows[0]["commit"] == revision, "case revision")
-            expected = revision_sources(revision)
-            for path in SOURCES:
+            expected = revision_sources(revision, inventory)
+            for path in inventory:
                 check(sources[path] in expected[path], "source revision "+path)
     requests = [request for row in rows for request in row["request_ids"]]
     check(len(requests) == len(set(requests)), "cross-task request reuse")

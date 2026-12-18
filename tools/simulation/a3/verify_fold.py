@@ -1,0 +1,345 @@
+"""Rebuild Isaac whole-garment results from one run. Never send a command."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+
+from a3.adapter.fold import CAPABILITIES_SHA256, STAGES, capabilities
+from a3.adapter.sleeve import JOINTS, PROFILE, TIME_MARGIN_S
+from a3.core.assembly import capability_id
+from a3.core.guards import goal_matches, observation_error, proposal_error, scene_error
+from .fold_motion import SETTLE_TICKS, check_path, sequence
+from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, bind_evaluation, endpoint
+from .pads import MATERIAL, MODEL, PICK
+from .verify_live import (SOURCES, check_ids, check_joint_assistance, check_requests,
+                          check_terminal_views, check_transport, read_ledger)
+from .verify_rest import check, load
+from .whole_scene import EXTRA_FILES
+
+NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
+         "fold-retry": ("B",), "fold-smoke": ("A",),
+         "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def close(a, b):
+    return bool(np.allclose(a, b, atol=1e-7, rtol=0))
+
+
+def verify_pads(trace, moves, slip):
+    """Bind tool changes to authorised motion ticks, including the injected release."""
+    expected = []
+    for move in moves:
+        cmd, step, leg = move["command"], move["steps"], move["leg"]
+        if leg in ("grasp", "release"):
+            sides = {"LEFT": (0,), "RIGHT": (1,), "FINISH": (0, 1)}[move["stage"]]
+            tick, hand = (9, "close") if leg == "grasp" else (1, "open")
+            if step >= tick:
+                expected.extend((cmd, tick, side, hand, False) for side in sides)
+        elif slip and leg == "lift" and move["stage"] == "LEFT":
+            expected.append((cmd, step-23, 0, "open", True))
+        elif leg == "retry" and step >= 29:
+            expected.append((cmd, 29, 0, "close", False))
+    actual = [r for r in trace if "pad" in r]
+    check([(r["command"], r["step"], r["pad"]["side"], r["pad"]["command"], r["injected"])
+           for r in actual] == expected, "pad sequence")
+    ticks = {(r["command"], r["step"]):r for r in trace if "target" in r}
+    lifted = [r for r in trace if "before_slip" in r]
+    check(len(lifted) == int(slip), "missing or unexpected lift proof")
+    for row in actual:
+        pad = row["pad"]
+        tick = ticks[row["command"], row["step"]]
+        check(close(tick["sim_s"]-row["sim_s"], 1/60)
+              and pad["constraint"] == (pad["command"] == "close"), "pad timing or attachment")
+        if pad["constraint"]:
+            check(0 <= pad["distance_m"] < .04 and len(set(pad["indices"])) == len(pad["indices"]) == 12
+                  and all(0 <= i < 9844 for i in pad["indices"]), "invalid grasp region")
+        if row["injected"]:
+            proof, = lifted
+            point = np.array(proof["before_slip"])
+            check(proof["command"] == row["command"] and proof["sim_s"] == row["sim_s"]
+                  and proof["pad_m"] == pad["centre_m"] and point[2] >= .12
+                  and np.linalg.norm(point-proof["pad_m"]) <= .08, "not lifted before slip")
+
+
+def verify_dispatches(profile, device, sent, moves, completed, proofs, messages, events, task, folder):
+    trace = device["trace"]
+    caps = profile["caps"]
+    expected = np.array(profile["initial_targets"])
+    stops = {row["order"]["control_generation"]: row for row in device["stops"]}
+    by_command = {m["command"]: [] for m in moves}
+    for row in trace:
+        if "target" in row:
+            check(row["command"] in by_command, "unbound target")
+            by_command[row["command"]].append(row)
+    leg_order = []
+    for order, move in zip(sent, moves):
+        oid, op = order["observation_id"], order["operation"]
+        gen, cmd, when = move["generation"], move["command"], move["dispatch"]
+        check(move["task"] == task and gen == order["control_generation"]
+              and move["stage"] == order["stage"] and op == move["operation"], "motion identity")
+        proof = proofs.pop(gen, None)
+        if proof:
+            check(order["proof_id"] == proof[0] and proof[1] <= when <= proof[1]+1-TIME_MARGIN_S,
+                  "invalid or stale proof")
+            brake = stops[gen]["brake"]["targets"]
+            if brake:
+                expected = np.array([brake["left"], brake["right"]])
+        else:
+            check(order["proof_id"] is None and op == "NORMAL", "reused stop proof")
+        captured, = [r for r in trace if r.get("observation") == oid]
+        obs, = [m["observation"] for m in messages if m["event"] == "OBSERVATION"
+                and m["observation"]["observation_id"] == oid]
+        finding, = [e["details"] for e in events if e["event"] == "FINDING"
+                    and e["details"]["decision_id"] == order["decision_id"]]
+        check(not observation_error(obs, caps, when) and not scene_error(obs, PROFILE)
+              and not proposal_error(obs["proposal"], op, obs, caps, PROFILE)
+              and "input_error" not in obs and obs["joint_ref"] == finding["observation_id"] == oid
+              and all(order[k] == obs[k] for k in ("stage", "phase", "capture_wall_monotonic_s"))
+              and all(order[k] == obs["proposal"][k] for k in ("proposal_ref", "duration_sim_s", "max_wall_s")),
+              "observation or proposal mismatch")
+        check(order["valid_until_wall_s"] == order["capture_wall_monotonic_s"]+1
+              and captured["camera_start"] <= order["capture_wall_monotonic_s"] <= when
+              and when <= min(captured["camera_start"]+1, order["valid_until_wall_s"])-TIME_MARGIN_S
+              and captured["camera"] == obs["camera_ref"] == oid+".png"
+              and (folder/captured["camera"]).is_file(), "expired or missing camera")
+        if obs["expected_hold"]:
+            contacts, = [r["contacts"] for r in trace if r.get("geometry") == oid]
+            sides = {"LEFT": [0], "RIGHT": [1], "FINISH": [0, 1]}[move["stage"]]
+            check([r["side"] for r in contacts] == sides
+                  and finding["raw_score"] == obs["embedding"][0] == min(r["score"] for r in contacts),
+                  "contact score")
+            for c in contacts:
+                score = max(0., 1.-c["gap_m"]/.05) if c["delta_rad"] >= .20 else 0.
+                side = c["side"]
+                delta = np.abs(np.array(captured["q"][side][6:])-profile["baseline"][side][6:]).max()
+                check(0 <= c["gap_m"] and close(delta, c["delta_rad"])
+                      and score == c["score"] and c["held"] == (np.linalg.norm(
+                    np.array(c["pad_m"])-c["patch_m"]) <= .08 and
+                    (captured["leg"] not in ("transfer", "arc") or c["patch_m"][2] >= .12)), "hold geometry")
+            check((op == "RECOVERY") == (obs["hold"]["status"] == "NOT_HELD")
+                  == (not all(c["held"] for c in contacts))
+                  == (finding["status"] == "ANOMALY") == (finding["raw_score"] < .20), "hold status")
+        else:
+            check(op == "NORMAL" and finding["status"] == "NORMAL", "unexpected recovery")
+        check(op == "RECOVERY" or obs["deviation_clear"] is True, "unresolved deviation")
+        ticks = by_command[cmd]
+        planned = round(order["duration_sim_s"]*60)
+        check(ticks and [r["step"] for r in ticks] == list(range(1, len(ticks)+1))
+              and (len(ticks) == planned if cmd in completed else len(ticks) < planned)
+              and when <= ticks[0]["wall_s"] <= ticks[-1]["wall_s"] <= when+order["max_wall_s"],
+              "motion length or deadline")
+        check(all(b["wall_s"] > a["wall_s"] and close(b["sim_s"]-a["sim_s"], 1/60)
+                  for a, b in zip(ticks, ticks[1:])), "physics steps")
+        check(all(r["received"] >= ticks[-1]["wall_s"] for r in trace if
+                  r.get("order", {}).get("operation") == "HALT" and r["order"]["control_generation"] > gen),
+              "movement after HALT")
+        rows = np.array([r["target"] for r in ticks])
+        check_path(expected, rows, np.array(profile["limits"]))
+        expected = rows[-1]
+        if op == "NORMAL":
+            pair = move["stage"], move["leg"]
+            if not leg_order or leg_order[-1] != pair:
+                leg_order.append(pair)
+        move.update(observation_id=oid, decision_id=order["decision_id"],
+                    authorization_id=order["authorization_id"], steps=len(ticks))
+    return leg_order
+
+
+def verify_completion(folder, profile, browser, ledger, device, feedback, moves, finished, legs):
+    task, events, view = ledger["task"], ledger["events"], ledger["view"]
+    result = view["result"]
+    check(view["state"] == ledger["terminal"] == "COMPLETED" and view["stop"] == "CONFIRMED"
+          and not view["allowed"] and not view["pending_stop"] and view["evaluation_eligible"] is False
+          and result["terminal_reason"] == "DR03_AND_REST" and not result["manual"]
+          and not result["help_requested"] and result["autonomous_success"] is not True, "terminal")
+    for terminal in (browser["views"][-1], browser["last"]):
+        check(all(terminal[k] == view[k] for k in ("task_id", "request_id", "sequence_no", "stage",
+              "attempts", "control_generation", "state", "stop", "result", "reason_code", "source",
+              "pending_stop", "authority", "allowed", "method")), "browser terminal")
+    completions = [e["details"] for e in events if e["event"] == "SEGMENT_FINISHED"]
+    stages = [c["stage"] for c in completions if c["stage_complete"]]
+    check(legs == [(leg.stage, leg.name) for leg in sequence()] and stages == list(STAGES)
+          and finished == [m["command"] for m in moves]
+          and all(c["stage"] == m["stage"] and c["command_id"] == m["command"]
+                  and (not c["stage_complete"] or m["leg"] == "clear") for c, m in zip(completions, moves)),
+          "incomplete fold")
+    clear = {m["command"] for m in moves if m["stage"] == "FINISH" and m["leg"] == "clear"}
+    tail = [r["target"] for r in device["trace"] if "target" in r and r["command"] in clear]
+    check(len(tail) > SETTLE_TICKS and all(q == tail[-1] for q in tail[-SETTLE_TICKS-1:]),
+          "unstable final targets")
+    for key in ("flat", "faces"):
+        check(digest(folder/(key+".npy")) == profile[key+"_sha256"], "initial mesh changed")
+    contour = Contour(np.load(folder/"flat.npy"), np.load(folder/"faces.npy"))
+    check(json.loads(json.dumps(contour.ref)) == profile["reference"], "target changed")
+    samples = [m["observation"] for m in feedback if m["event"] == "OBSERVATION"
+               and m["observation"].get("goal_visible")][-11:]
+    frames = [e["details"] for e in events if e["event"] == "OBSERVATION"][-11:]
+    positions = {r["observation"]: r["q"] for r in device["trace"] if "observation" in r}
+    times = [o["sim_time_s"] for o in samples]
+    check(len(samples) == len(frames) == 11 and times[0] > completions[-1]["device_sim_s"]
+          and close(np.diff(times), .1) and close(times[-1]-times[0], 1.), "goal window")
+    for obs, frame in zip(samples, frames):
+        oid = obs["observation_id"]
+        check(frame["observation_id"] == oid and frame["released"] and frame["clear"]
+              and frame["visible_goal"] and goal_matches(obs, stages, list(STAGES))
+              and np.abs(np.array(positions[oid])[:, 6:]-np.array(profile["baseline"])[:, 6:]).max() < .20,
+              "unconfirmed release")
+        geometry = contour.compare(np.load(folder/(oid+".npy")))
+        check(all(close(v, obs[k]) and v == frame[k] for k, v in geometry.items()), "goal mismatch")
+    raw = (folder/"quality-input.json").read_bytes()
+    data = json.loads(raw)
+    rest = device["stops"][-1]
+    check(rest["order"]["last_command_id"] == finished[-1]
+          and rest["order"]["stop_request_id"] == data["stop_request_id"]
+          and data["rest_sim_s"] == rest["rows"][-1]["sim_s"] and data["rest_sim_s"] >= times[-1],
+          "final proof")
+    times = [r["sim_s"] for r in data["samples"]]
+    check(len(times) == SAMPLE_COUNT and close(times[0]-data["rest_sim_s"], 1/60)
+          and close(np.diff(times), STRIDE/60), "quality sampling")
+    meshes = np.load(folder/"endpoint.npy")
+    check(meshes.shape == (SAMPLE_COUNT, 9844, 3) and np.isfinite(meshes).all(), "endpoint mesh")
+    rebuilt = endpoint(task, rest["order"]["stop_request_id"], data["rest_sim_s"],
+                       ["left", "right", "hem"], contour.ref, times, meshes)
+    check(json.loads(json.dumps(rebuilt)) == data, "landmarks changed")
+    review, measured = bind_evaluation(raw, ledger)
+    evaluation, = [e for e in events if e["event"] == "EVALUATION"]
+    check(all(evaluation["details"][k] == v for k, v in review.items())
+          and result["quality"] == measured["quality"] and result["quality_reason"] == review["reason"]
+          and measured == load(folder/"quality.json") and measured["quality"] in ("PASS", "FAIL"),
+          "evaluation mismatch")
+    metrics = browser["last"]["fold_metrics"]
+    check(metrics == dict(worst=measured["worst"], reasons=measured["reasons"],
+                          thickness_mm=data["thickness_mm"], hem_skew_mm=data["hem_skew_mm"],
+                          iou=min(o["iou"] for o in samples),
+                          centroid_error_w0=max(o["centroid_error_w0"] for o in samples)), "browser metrics")
+    return metrics
+
+
+def verify_case(folder, joint=False):
+    name = folder.name
+    profile, device, transport, browser = [load(folder/(f+".json")) for f in
+                                          ("profile", "device", "transport", "browser")]
+    ledger = read_ledger(folder)
+    task, events, view = ledger["task"], ledger["events"], ledger["view"]
+    caps = profile["caps"]
+    check(caps == capabilities(caps["device_session"])
+          and capability_id(caps) == profile["capabilities_sha256"] == CAPABILITIES_SHA256
+          and profile["joint_names"] == [JOINTS, JOINTS] and profile["pid"] != transport["pid"]
+          and profile["trial_id"] == device["trial"] and profile["seed"] == PROFILE.seed
+          and browser["name"] == name and (browser.get("driver") == "observer") == joint
+          and (not joint or browser["replay"]["returned"] is True), "unexpected rig")
+    check(task == device["task"] == browser["replay"]["task_id"] and browser["replay"]["read_only"]
+          and all(e["details"]["capabilities"] == caps for e in events if e["event"] == "VALIDATION_ACCEPTED"),
+          "run identity")
+    success_path = name in ("A", "B", "pause")
+    requests = check_requests(name, browser, ledger, task, completes=success_path)
+    _, _, stops, proofs, sent, _, _, moves, finished, feedback = check_transport(
+        name, profile, device, transport, events, task)
+    legs = verify_dispatches(profile, device, sent, moves, finished, proofs, feedback,
+                             events, task, folder)
+    check(profile["early_open"] == (name in ("B", "interrupt")), "wrong fault setting")
+    verify_pads(device["trace"], moves, profile["early_open"])
+    recovery = [m for m in moves if m["operation"] == "RECOVERY"]
+    injected = [r for r in device["trace"] if r.get("injected")]
+    check(view["attempts"] == len(recovery) == len(injected) == int(name in ("B", "interrupt")),
+          "injection or retry count")
+    if recovery:
+        check(injected[0]["pad"]["command"] == "open" and injected[0]["pad"]["side"] == 0
+              and recovery[0]["leg"] == "retry" and recovery[0]["stage"] == "LEFT"
+              and any(s["last"] == injected[0]["command"] and s["generation"] == recovery[0]["generation"]
+                      for s in stops), "slip preflight")
+    metrics = None
+    if success_path:
+        metrics = verify_completion(folder, profile, browser, ledger, device, feedback, moves, finished, legs)
+        if name == "B":
+            verified, = [r for r in events if r["event"] == "RECOVERY_VERIFIED"]
+            check(view["result"]["local_recovery"] == "HELD" and verified["details"]["evidence"]["status"]
+                  == "HELD" and recovery[0]["steps"] <= 60, "retry verification")
+        if name == "pause":
+            names = [e["event"] for e in events]
+            check(names.index("UI_SESSION_LOST") < names.index("UI_REBOUND")
+                  < names.index("VALIDATION_ACCEPTED", names.index("UI_REBOUND")) < names.index("ORDER_SENT"),
+                  "automatic resume")
+    else:
+        check_terminal_views(browser, ledger, task)
+        check("fold_metrics" not in browser["last"] and not (folder/"quality.json").exists(), "stale grade")
+        if name == "C":
+            check_joint_assistance(name, browser, events, task, requests[0])
+            check(not moves and any(m.get("observation", {}).get("input_error") == "MISSING_SENSOR"
+                                     for m in feedback), "C moved")
+        elif name == "interrupt":
+            check(view["state"] == "TERMINATED" and view["stop"] == "CONFIRMED"
+                  and view["result"]["local_recovery"] == "UNCONFIRMED"
+                  and stops[-1]["interrupted"] == recovery[0]["command"] and moves[-1] == recovery[0]
+                  and recovery[0]["command"] not in finished, "interruption")
+        elif name == "timeout":
+            check(not moves and view["state"] == "FAILED" and view["reason_code"] == "REST_TIMEOUT"
+                  and view["stop"] == "UNCONFIRMED", "timeout")
+        elif name == "deadline":
+            timed = [e["details"] for e in events if e["event"] == "DECISION_TIMEOUT"]
+            check(legs == [("LEFT", name) for name in ("approach", "grasp", "lift")]
+                  and len(timed) == 3 and all(d["worker_exit_confirmed"] and d["worker_exit_s"] <= 2.
+                                             for d in timed)
+                  and any(v["reason_code"] == "THREE_UNUSABLE" for v in browser["views"])
+                  and view["stop"] == "CONFIRMED", "hard scorer deadline")
+        elif name == "disconnect":
+            check(len(moves) == 1 and not finished and moves[0]["steps"] == 30 and view["state"] == "FAILED"
+                  and view["stop"] == "CONFIRMED" and view["reason_code"] == "ADAPTER_DISCONNECTED"
+                  and any(e["event"] == "HALT_REQUESTED" and e["details"]["reason"] == "EXPLICIT_DEVICE_RECHECK"
+                          for e in events), "disconnect")
+    media = folder/"media"/task
+    frames = sorted(media.glob("????????-*.jpg"))
+    check(frames and all(f.name.startswith(f"{n:08d}-") for n, f in enumerate(frames, 1))
+          and bool(moves) == any("-motion" in f.name for f in frames), "camera capture")
+    clip = media/"replay.mp4"
+    check(clip.is_file() and clip.stat().st_size > 0, "missing replay")
+    if not joint:
+        video = browser["video"]
+        check(video["download"] == "Isaac-"+task+".mp4" and video["width"] == 640 and video["height"] == 480
+              and close(video["duration"], (len(frames)+20)/10), "browser video")
+    return dict(case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
+                request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
+                state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
+                recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
+                metrics=metrics, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
+                files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
+                       if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
+
+
+def verify(root, revision=None):
+    launch = load(root/"launch.json")
+    names = NAMES[launch["batch"]]
+    check((root/"complete.json").is_file() and (not revision or launch["commit"] == revision)
+          and {d.name for d in root.iterdir() if d.is_dir()} == set(names), "incomplete batch")
+    rows = [verify_case(root/name, launch["batch"] == "fold-joint") for name in names]
+    check_ids(rows, revision, inventory=SOURCES+EXTRA_FILES)
+    check(all(row["commit"] == launch["commit"] for row in rows), "launch revision")
+    rig = load(root/"profile.json")
+    sources = rows[0]["source_sha256"]
+    check(rig["source"] == "simulation" and rig["vertices"] == 9844 and rig["joints"] == [JOINTS, JOINTS]
+          and rig["target_source"] == "fold_motion.py table m"
+          and rig["model"] == MODEL and rig["material"] == dict(MATERIAL, solver_position_iteration_count=16)
+          and rig["pick_m"] == list(PICK) and close(rig["physics_dt_s"], 1/60)
+          and rig["script_sha256"] == sources["tools/simulation/a3/workstation.py"]
+          and rig["pad_sha256"] == sources["tools/simulation/a3/pads.py"], "workstation profile")
+    return dict(scope="isolated TCLC_018 whole garment", launch=launch, rows=rows,
+                root_sha256={k:digest(root/k) for k in ("profile.json", "complete.json", "launch.json")})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    report = verify(args.root, args.revision)
+    with args.out.open("x", encoding="utf8") as output:
+        json.dump(report, output, allow_nan=False, indent=2)
+    for row in report["rows"]:
+        print(row["case"], row["state"], row["stop"], row["quality"], row["frames"])

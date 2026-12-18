@@ -14,6 +14,8 @@ from a3.core.guards import SCHEMA, text_id
 ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT / "docs/research/zhangmingbo/pre-abc-evidence-20261109/Z3/Z3_ABC真实检测与恢复.mp4"
 STATIC = {
+    "/fold.js": ("fold.js", "text/javascript"),
+    "/fold.css": ("fold.css", "text/css"),
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
@@ -54,6 +56,17 @@ def export(record):
                                                    "autonomous_success")},
                 events=[{k: event[k] for k in ("sequence_no", "state", "stop", "authority")}
                         for event in record["events"]])
+
+
+def with_camera(packet, media):
+    view = packet["view"]
+    metrics = getattr(media, "metrics", None)
+    if (metrics and view.get("method") == "pad-contact/1" and view.get("source") == "simulation"
+            and metrics[0] == view["task_id"] and view["state"] == "COMPLETED"
+            and view["result"].get("quality_reason") == "SIMULATION_L01_L08"
+            and view["result"].get("quality") in ("PASS", "FAIL")):
+        view = dict(view, fold_metrics=metrics[1])
+    return dict(packet, view=view, camera=True)
 
 
 def status(receipt):
@@ -251,13 +264,13 @@ class Handler(BaseHTTPRequestHandler):
             after = int(args.get("after", ["0"])[0])
             packet = engine.snapshot(principal, task_id=args.get("task_id", [None])[0], after=after)
             if media:
-                packet = dict(packet, camera=True)
+                packet = with_camera(packet, media)
             return self.reply(200, project(packet))
         match = re.fullmatch(r"tasks/([A-Za-z0-9_.-]{1,160})/(record|export)", path)
         if match:
             packet = engine.record(principal, match[1])
             if media and match[2] == "record" and packet["view"]["source"] == "simulation":
-                packet = dict(packet, camera=True)
+                packet = with_camera(packet, media)
             return self.reply(200, project(packet) if match[2] == "record" else export(packet))
         return self.error(404, "NOT_FOUND")
 

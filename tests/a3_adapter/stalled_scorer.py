@@ -17,7 +17,7 @@ def slow_child(pipe, scorer):
 
 
 if __name__ == "__main__":
-    if sys.argv[2] != "deadline":
+    if sys.argv[2] not in ("deadline", "fold-deadline"):
         raise ValueError("test use only")
     with patch("a3.core.isolated._child",slow_child):
-        run(Path(sys.argv[1]),"deadline")
+        run(Path(sys.argv[1]),sys.argv[2])

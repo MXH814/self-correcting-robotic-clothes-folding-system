@@ -24,7 +24,7 @@ def save(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",",":")), encoding="utf8")
 
 
-def measure(env, robot, out, ipc=False, live=None):
+def measure(env, robot, out, ipc=False, live=None, before_step=None):
     import numpy as np
     from pxr import UsdGeom
     from isaacsim.core.utils.types import ArticulationAction
@@ -41,6 +41,8 @@ def measure(env, robot, out, ipc=False, live=None):
 
     def step(render=False):
         old = world.current_time_step_index
+        if before_step is not None:
+            before_step()
         world.step(render=render)  # rest sampling always uses the default non-rendering step
         if world.current_time_step_index != old+1:
             raise RuntimeError("NO_NEW_PHYSICS_STEP")

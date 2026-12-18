@@ -57,7 +57,7 @@ class Runtime:
         if self.validation == "START":
             return ["CANCEL_START"]
         if not t.live:
-            if t.task_id and self.caps.get("adapter_version") == "isaac-sleeve/1":
+            if t.task_id and self.caps.get("adapter_version") in ("isaac-sleeve/1", "isaac-fold/1"):
                 return []  # a new trial requires a newly prepared scene and session
             return ["START"] if self.stop == "CONFIRMED" else []
         actions = ["TERMINATE"]
@@ -520,7 +520,7 @@ class Runtime:
                 self.fatal("HALT_REJECTED", disconnected=True)
             elif self.validation:
                 self._validation_failure("ADAPTER_REJECTED")
-            elif (self.inflight and self.caps.get("adapter_version") == "isaac-sleeve/1"
+            elif (self.inflight and self.caps.get("adapter_version") in ("isaac-sleeve/1", "isaac-fold/1")
                   and msg.get("reason_code") == "DISPATCH_EXPIRED"):
                 # Do not infer rest or rewind last_command from a rejection.
                 self.fatal("DISPATCH_EXPIRED")
@@ -620,6 +620,10 @@ class Runtime:
             self._authorize("ADJUST", obs, decision)
             return
         if self.t.state not in ACTIVE:
+            return
+        if self.caps.get("adapter_version") == "isaac-fold/1" and obs.get("input_error") is not None:
+            # Missing contact input before approach must block the very first action.
+            self._help("MODEL_OR_CALIBRATION_UNAVAILABLE")
             return
         if (self.t.state == "RECOVERING" and obs.get("goal_visible") is True
                 and not obs["expected_hold"] and obs.get("deviation_clear") is True

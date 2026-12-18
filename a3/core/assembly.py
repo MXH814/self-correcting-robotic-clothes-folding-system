@@ -70,6 +70,12 @@ def capability_id(caps):
 def validate_simulation(detector, caps, expected, profile):
     if caps.get("mode") != "isolated_simulation" or expected != capability_id(caps):
         raise ValueError("SIMULATION_CAPABILITIES_MISMATCH")
+    if caps.get("adapter_version") == "isaac-fold/1":
+        from a3.adapter import fold, sleeve
+        if (expected != fold.CAPABILITIES_SHA256 or profile != sleeve.PROFILE
+                or caps != fold.capabilities(caps["device_session"]) or detector != fold.fold_detector()):
+            raise ValueError("FOLD_PROFILE_MISMATCH")
+        return
     if caps.get("adapter_version") == "isaac-sleeve/1":
         from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, capabilities, sleeve_detector
         if (expected != CAPABILITIES_SHA256 or profile != PROFILE

@@ -1,4 +1,4 @@
-"""Single physics owner for an isolated, one-sleeve HTTP exercise."""
+"""Single physics owner for the isolated sleeve and whole-garment exercises."""
 from hashlib import sha256
 import json
 from multiprocessing.connection import Listener
@@ -61,27 +61,42 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
     if viewport:
         viewport.updates_enabled = False  # only render the recording camera
     mesh = UsdGeom.Mesh(cloth.garment_mesh.prim)
-    assets = {k:sha256(Path(k).read_bytes()).hexdigest() for k in ASSETS}
-    require(assets == ASSETS and abs(world.get_physics_dt()-1/60) < 1e-7, "SCENE_CHANGED")
+    folding = batch.startswith("fold-")
+    pinned = ASSETS
+    if folding:
+        from a3.adapter.fold import RIG_FILES
+        from tools.simulation.a3.whole_scene import Whole, make_pads
+        pinned = RIG_FILES
+    assets = {k:sha256(Path(k).read_bytes()).hexdigest() for k in pinned}
+    require(assets == pinned and abs(world.get_physics_dt()-1/60) < 1e-7, "SCENE_CHANGED")
     # Restore the same authored cloth and articulation state before each new process.
     robot.set_both_hand_state("open", "open")
     for _ in range(60):
         world.step(render=False)
     arms = (robot.dexleft, robot.dexright)
-    gains = robot.dexleft._articulation_view.get_gains()
-    drive = tuple(x.copy() for x in gains)
+    drives = [tuple(x.copy() for x in arm._articulation_view.get_gains()) for arm in arms]
     home = [(a.get_joint_positions().copy(),
              a._articulation_view._physics_view.get_dof_position_targets().ravel().copy()) for a in arms]
     world.stop()
     points = np.asarray(mesh.GetPointsAttr().Get()).copy()
     velocity = np.asarray(mesh.GetVelocitiesAttr().Get()).copy()
     require(points.shape == (9844,3), "GARMENT")
+    pads = make_pads(world, arms, mesh) if folding else None
+    if folding:
+        offset = np.random.default_rng(PROFILE.seed).uniform(-.003, .003, size=2)
+        origin = origin + np.r_[offset, 0.]
+        velocity = np.zeros_like(points)
     failures = []
-    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B")}[batch]
+    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
+             "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
+             "fold-retry": ("B",),
+             "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
     for name in names:
         directory = out/name
         directory.mkdir()
         world.stop()
+        if pads:
+            pads.park()
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(velocity))
         env.reset()
@@ -92,20 +107,24 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
             arm.set_joint_positions(positions)
             arm.set_joint_velocities(np.zeros_like(positions))
             arm.apply_action(ArticulationAction(joint_positions=targets))
-        robot.dexleft._articulation_view.set_gains(*drive, save_to_usd=False)
+        for arm, drive in zip(arms if folding else arms[:1], drives):
+            arm._articulation_view.set_gains(*drive, save_to_usd=False)
         faults = CASES.get(name, ())
         print("PREPARING", name, flush=True)
 
         def start(*args):
-            scene = Sleeve(*args, camera, vertices, world, robot, directory)
+            args = (*args, camera, vertices, world, robot, directory)
+            scene = Whole(*args, pads=pads) if folding else Sleeve(*args)
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
-            scene.serve("joint-"+name if batch == "web-joint" else name, faults)
+            label = "fold-"+name if folding else name
+            scene.serve("joint-"+label if batch.endswith("-joint") else label, faults)
 
         try:
-            measure(env, robot, directory, live=start)
+            measure(env, robot, directory, live=start, before_step=pads.follow if pads else None)
         except (ValueError, BrokenPipeError, EOFError) as exc:
-            if batch != "web-check" or (isinstance(exc, ValueError) and str(exc)!="GATEWAY_FAILED"):
+            if batch not in ("web-check", "fold-check", "fold-stress") or (
+                    isinstance(exc, ValueError) and str(exc)!="GATEWAY_FAILED"):
                 raise
             failures.append(name)
     require(not failures,"Incomplete browser trials: "+str(failures))
@@ -398,9 +417,15 @@ class Sleeve:
                 return self.reject_expired(now, first_until)
             require(now >= self.camera_stamp, "STALE_CAMERA")
             self.permit.authorize(order, now)
-            self.left._articulation_view.set_gains(*self.drive, save_to_usd=False)
+            self.restore_drive()
             self.deadline, self.index = now+order["max_wall_s"], 0
             self.advance(first_until)
+
+    def restore_drive(self):
+        self.left._articulation_view.set_gains(*self.drive, save_to_usd=False)
+
+    def idle(self):
+        """Hook for passive measurements. No motor commands here."""
 
     def loop(self, pipe, faults):
         p = self.p
@@ -430,6 +455,8 @@ class Sleeve:
                 self.advance()
             elif settling:
                 p.observe(self.sample())
+            elif p.locked and p.confirmed:
+                self.idle()
             if p.order and clock()-heartbeat >= .10:
                 p.emit("HEARTBEAT")
                 heartbeat = clock()
@@ -446,7 +473,7 @@ class Sleeve:
         secret = secrets.token_bytes(32)
         # Pass the private connection details over inherited stdin. Never in a URL or log.
         with Listener(address, family="AF_PIPE", authkey=secret) as listener:
-            entry = (ROOT/"tests/a3_adapter/stalled_scorer.py" if name == "deadline" else
+            entry = (ROOT/"tests/a3_adapter/stalled_scorer.py" if name in ("deadline", "fold-deadline") else
                      Path(__file__).with_name("live_web.py"))
             proc = subprocess.Popen([os.environ["A3_CORE_PYTHON"], "-I", "-S",
                     str(entry), str(self.out), name],

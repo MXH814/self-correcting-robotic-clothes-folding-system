@@ -3,7 +3,8 @@ const {chromium} = require("playwright")
 const fs = require("node:fs"), path = require("node:path")
 const [scenario, dir] = process.argv.slice(2)
 const joint = scenario.startsWith("joint-")
-const name = joint ? scenario.slice(6) : scenario
+const folding = /^(joint-)?fold-/.test(scenario)
+const name = scenario.replace(/^joint-/, "").replace(/^fold-/, "")
 if (!(joint ? ["A","C","B"] : ["A","C","B","pause","deadline","timeout","interrupt","disconnect"]).includes(name))
   throw Error("Unknown scenario")
 const url = fs.readFileSync(0, "utf8")
@@ -14,7 +15,7 @@ async function run() {
   audit.edge = browser.version()
   const page = await browser.newPage()
   const deadline = Date.now()+300000
-  const remaining = () => joint ? Math.max(1, deadline-Date.now()) : 14000
+  const remaining = () => joint || folding ? Math.max(1, deadline-Date.now()) : 14000
   page.setDefaultTimeout(remaining())
   page.on("request", r => {
     if (r.url().endsWith("/intents")) audit.intents.push(r.postDataJSON())
@@ -80,12 +81,39 @@ async function run() {
       await wait(v=>v.state === "FAILED" && v.stop === "UNCONFIRMED")
     } else if (name === "disconnect") {
       await wait(v=>v.state === "FAILED" && v.stop === "CONFIRMED")
+    } else if (folding && !["C","deadline"].includes(name)) {
+      await wait(v=>v.state === "COMPLETED" || v.state === "FAILED" || v.state === "WAITING_ASSISTANCE")
+      const end = audit.views.at(-1)
+      if (end.state !== "COMPLETED") {
+        if (!joint && end.state==="WAITING_ASSISTANCE") {
+          await wait(v=>v.stop==="CONFIRMED" || v.state==="FAILED")
+          if (audit.views.at(-1).allowed.includes("TERMINATE")) {
+            await page.click("#TERMINATE")
+            await wait(v=>v.state==="TERMINATED" && v.stop==="CONFIRMED")
+          }
+        }
+        throw Error("Incomplete whole garment "+end.reason_code)
+      }
+      await page.waitForFunction(()=>view.result.quality_reason!=="NO_REVIEW", null, {timeout:12000})
+      await wait(v=>v.state==="COMPLETED" && v.stop==="CONFIRMED" && v.result.quality_reason!=="NO_REVIEW")
+      if (!joint) await page.screenshot({path:path.join(dir,"media","completed.png"),fullPage:true})
     } else {
       await wait(v=>v.state === "WAITING_ASSISTANCE" && v.stop === "CONFIRMED")
       if (!joint) await page.click("#TERMINATE")
       await wait(v=>v.state === "TERMINATED" && v.stop === "CONFIRMED")
     }
     const current = audit.views.at(-1)
+    if (folding && !joint) {
+      audit.measurements = await page.textContent("#foldSummary")
+      if (current.state === "COMPLETED") {
+        if (!current.fold_metrics || !audit.measurements.includes("25 次采样") ||
+            !audit.measurements.includes((current.fold_metrics.iou*100).toFixed(2)+"%") ||
+            (current.result.quality === "FAIL") !== audit.measurements.includes("未通过项目"))
+          throw Error("INCOMPLETE_MEASUREMENTS")
+      } else if (current.fold_metrics || !audit.measurements.includes("整件质量未评估")) {
+        throw Error("UNSUPPORTED_GRADE")
+      }
+    }
     if (name === "disconnect" && !(await page.textContent("#hint")).includes("重新确认停稳"))
       throw Error("Stale reconnect message")
     if (name === "interrupt" && !(await page.textContent("#summary")).includes("未证实"))
@@ -100,6 +128,14 @@ async function run() {
         current.source !== "simulation" || record.view.source !== current.source ||
         audit.intents[0].request_id !== record.events[0].request_id) throw Error("REPLAY_IDENTITY")
     audit.replay = {task_id:record.view.task_id, read_only:record.read_only, count:record.events.length}
+    if (folding) {
+      if (record.result.quality !== current.result.quality ||
+          record.result.local_recovery !== current.result.local_recovery ||
+          record.result.autonomous_success === true ||
+          (!joint && (await page.textContent("#foldReplay")) !== audit.measurements))
+        throw Error("REPLAY_GRADE")
+      audit.replay.quality = record.result.quality
+    }
     if (!joint) {
       const before = audit.intents.length
       await page.waitForFunction(()=>document.querySelector("#taskVideo").readyState>=2)
@@ -117,6 +153,12 @@ async function run() {
       })
       if (name==="A") {
         await page.locator("#taskClip").screenshot({path:path.join(dir,"media","player.png")})
+        if (folding) {
+          await page.setViewportSize({width:390,height:844})
+          if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))
+            throw Error("NARROW_MEASUREMENTS")
+          await page.setViewportSize({width:1280,height:720})
+        }
         const received = page.waitForEvent("download")
         await page.click("#saveVideo")
         const download = await received
@@ -139,7 +181,12 @@ async function run() {
           audit.video.width!==640 || audit.video.height!==480 || !(audit.video.duration>=2) ||
           (["A","B","pause"].includes(name) && !(audit.liveFrames>2))) throw Error("TASK_VIDEO")
     }
-    if (joint) {
+    if (joint && folding) {
+      if (audit.intents.map(i=>i.action).join(",") !== (name==="C" ? "START,TERMINATE" : "START") ||
+          current.attempts !== (name==="B" ? 1 : 0)) throw Error("Unexpected fold intents")
+      await page.waitForSelector("#control:visible", {timeout:remaining()})
+      audit.replay.returned = true
+    } else if (joint) {
       if (audit.intents.map(i=>i.action).join(",") !== "START,TERMINATE") throw Error("Unexpected intent")
       if (!audit.views.some(v=>v.state === "WAITING_ASSISTANCE" && v.stop === "CONFIRMED" &&
           v.reason_code === (name === "C" ? "MODEL_OR_CALIBRATION_UNAVAILABLE" : "SLEEVE_ONLY")) ||
