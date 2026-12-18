@@ -1,0 +1,29 @@
+{
+  "revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+  "checked_at": "2026-12-17T19:09:40.513668+08:00",
+  "scope": "pre-run static checks, not a live device session",
+  "source_sha256": {
+    "a3/adapter/rest.py": "c0b2d6ecbaf346059be09acaaed59da3b727d0b11971471273f587970b5966cb",
+    "tools/simulation/a3/rest_scene.py": "b98ca295061d9ba92025e6fdd968d768e4c3279c51848c91657929a6cef3d040",
+    "a3/core/guards.py": "71d75b8876ea7703f449b0f2b05648b953eeed6cc8274f95af7116386e144ddc",
+    "a3/core/runtime.py": "cfb5d35802948da8b3782300ec5f2e14b1d0c1bdf4f940f99a5dde577b9756bb",
+    "tools/simulation/a3/workstation.py": "9d7250c4166d07af923c15a0364609dd8964f723026a0afa9511386205136b2c",
+    "a3/adapter/sleeve.py": "b1510f467d34012fdd8dc5319d657109b09890ba2a2f865853dea33e74467cbf",
+    "a3/core/engine.py": "32562406410c463f3b15faa8f55441c3d998a0ef05c43a80e433cf7a98f4d449",
+    "a3/core/assembly.py": "f7cbc2339d1ed558fe3747398846fe223c0655462b0dce2c6f156600a9848f7a",
+    "tools/simulation/a3/live_scene.py": "5ed26202e1d1f845e8ec1970b5aae4546de957161bad8f05b1fa2454578766e4",
+    "tools/simulation/a3/live_web.py": "03db72ddcec235f03d69a0fd030086302d6c5359ffdcd3dbb9fd10326481a392",
+    "tests/a3_adapter/stalled_scorer.py": "5f02e6a62561ae2534882df0350ec54295d2f00960444a07bb3dde502f9a7376",
+    "tests/a3_adapter/live_browser.cjs": "afa13cdd4e14acacf38face16d000a575be066d685c1bd41a4a46e62e41bd617",
+    "prototypes/a3/app.js": "209ad1e23b86fff71cdf3943f94c7afc40be4a330b1d05d9756d66908148186c"
+  },
+  "asset_sha256": {
+    "Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd": "c2bd61a9f06f8766125caaf04cabac081b6c795fffed1b37073d2d172db931df",
+    "Env_Config/Robot/BimanualDex_Ur10e.py": "dbfc20cb34fa2a9113aae239a93c99a082a0b4131e55e7e27ef2ee5adb407524",
+    "Env_Config/Robot/DexLeft_Ur10e.py": "5dbb3132c11bb89bcfcdabbdb0325d15171398f8a5822bfa7196426fc25b379b",
+    "Env_StandAlone/BaseEnv.py": "04fc374d5a179d85f8c5e5559927f514d8fd503d484218e3ac460e2a9112e9d2"
+  },
+  "capability_sha256": "d4ea0856b98ec49e5c89dbd09f05a7d2bcdc9700e19e022943880783c131e548",
+  "transport": "isaac-sleeve/1",
+  "core_python": "3.14.4"
+}

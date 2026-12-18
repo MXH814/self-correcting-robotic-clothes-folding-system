@@ -1,0 +1,9 @@
+{
+  "start": "2026-12-17T19:11:30.5221349+08:00",
+  "power_code": 2,
+  "battery_pct": 100,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3082 MiB, 8188 MiB",
+  "isolated": true,
+  "batch": "web-check",
+  "commit": "66151f23330bb4c40be9beebc7828d160f9e78f4"
+}

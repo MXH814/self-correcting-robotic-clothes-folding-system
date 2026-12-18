@@ -170,7 +170,7 @@ def check_terminal_views(browser, ledger, task):
     """Compare the final frame, current browser view and persisted task independently."""
     check(browser.get("views"), "missing terminal frame")
     views = (browser["views"][-1], browser.get("last"), ledger.get("view"))
-    fields = ("task_id", "request_id", "control_generation", "sequence_no",
+    fields = ("task_id", "request_id", "control_generation", "sequence_no", "attempts",
               "state", "stop", "reason_code", "authority", "allowed", "pending_stop", "result")
     result_fields = {"outcome", "terminal_reason", "local_recovery", "help_requested",
                      "manual", "quality", "quality_reason", "autonomous_success"}
@@ -179,7 +179,8 @@ def check_terminal_views(browser, ledger, task):
               and view.get("evaluation_eligible") is False, "terminal source or eligibility")
         check(all(k in view and view[k] == views[0][k] for k in fields)
               and view["task_id"] == task and view["state"] == ledger.get("terminal")
-              and type(view["control_generation"]) is int and type(view["sequence_no"]) is int,
+              and type(view["control_generation"]) is int and type(view["sequence_no"]) is int
+              and type(view["attempts"]) is int,
               "terminal view mismatch")
         result = view["result"]
         # Dict equality alone treats 0 and False as equal.
@@ -188,6 +189,44 @@ def check_terminal_views(browser, ledger, task):
               and result["quality"] == "NOT_ASSESSED" and result["quality_reason"] == "NO_REVIEW"
               and type(result["help_requested"]) is bool and result["manual"] is False
               and result["autonomous_success"] is False, "terminal result")
+    # Three matching summaries can still contradict the event history. A stop
+    # timeout after asking for help counts, even if rest was never confirmed.
+    asked = any(e.get("task_id") == task and e.get("event") == "HALT_REQUESTED"
+                and e.get("state") == "WAITING_ASSISTANCE" for e in ledger["events"])
+    check(views[0]["result"]["help_requested"] is asked, "terminal assistance")
+
+
+def check_joint_assistance(name, browser, events, task, start):
+    """Tie each observed waiting frame to its stop, before the operator terminates."""
+    waiting = [v for v in browser["views"] if v.get("state") == "WAITING_ASSISTANCE"
+               and v.get("stop") == "CONFIRMED"]
+    task_events = {e["sequence_no"]: e for e in events if e.get("task_id") == task}
+    confirmed = [e for e in task_events.values() if e["event"] == "REST_CONFIRMED"
+                 and e["state"] == "WAITING_ASSISTANCE"]
+    check(waiting and len(confirmed) == 1, "joint assistance")
+    rest = confirmed[0]
+    end = max(i for i, e in task_events.items() if e["event"] == "HALT_REQUESTED")
+    reason = "MODEL_OR_CALIBRATION_UNAVAILABLE" if name == "C" else "SLEEVE_ONLY"
+    fields = ("task_id", "request_id", "control_generation", "state", "stop", "reason_code", "source")
+    for view in waiting:
+        # The browser may observe the same frame twice, or see later events
+        # while still waiting. Never bind a stale or post-termination frame.
+        seq = view.get("sequence_no")
+        check(type(seq) is int and rest["sequence_no"] <= seq < end
+              and type(view.get("control_generation")) is int
+              and view.get("reason_code") == reason and view.get("request_id") == start
+              and view.get("source") == "simulation" and view.get("evaluation_eligible") is False
+              and all(view.get(k) == rest.get(k) == task_events[seq].get(k) for k in fields),
+              "joint assistance frame")
+        result = view.get("result")
+        check(isinstance(result, dict) and result.get("help_requested") is True
+              and result.get("quality") == "NOT_ASSESSED" and result.get("quality_reason") == "NO_REVIEW"
+              and result.get("manual") is False and result.get("autonomous_success") is False
+              and "local_recovery" in result and result["local_recovery"] == ("HELD" if name == "B" else None)
+              and result["local_recovery"] == browser["last"]["result"]["local_recovery"]
+              and type(view.get("attempts")) is int
+              and view["attempts"] == browser["last"]["attempts"] == (1 if name == "B" else 0),
+              "joint assistance result")
 
 
 def verify_stops(name, trace, device, events, profile, err):
@@ -269,14 +308,12 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     if joint:
         check(name in ("A","C","B") and browser["replay"].get("returned") is True,
               "missing joint interaction")
-        check(any(v["state"]=="WAITING_ASSISTANCE" and v["stop"]=="CONFIRMED"
-                  and v["task_id"]==task and v["reason_code"]==(
-                      "MODEL_OR_CALIBRATION_UNAVAILABLE" if name=="C" else "SLEEVE_ONLY")
-                  for v in browser["views"]), "joint assistance")
     events = ledger["events"]
     def select(event):
         return [row for row in events if row["event"]==event]
     requests = check_requests(name, browser, ledger, task)
+    if joint:
+        check_joint_assistance(name, browser, events, task, requests[0])
     accepted=select("VALIDATION_ACCEPTED")[0]
     check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
           and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True

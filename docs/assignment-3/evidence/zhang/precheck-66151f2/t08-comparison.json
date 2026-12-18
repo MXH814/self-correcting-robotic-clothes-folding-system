@@ -1,0 +1,85 @@
+{
+  "scope": "Software UI cross-check against Hu’s published evidence; separate tasks, no claim of another human review",
+  "rerun_revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+  "published_path": "docs/assignment-3/evidence/hu/replay-1217.json",
+  "published_sha256": "67216ea6e19cfb24088c63d6b1fa03b9ed2e4128e8c09615d4d37049a775cb5d",
+  "rerun_sha256": "ef539e7cdd5bb9643f6a2b978d8a33f77277a27c994ec32b7a1c56f325adf279",
+  "cases": [
+    {
+      "case": "A",
+      "published_hu_task_prefix": "12befd2b",
+      "rerun_task_prefix": "2876c3d9",
+      "actions": [
+        "START"
+      ],
+      "events_per_run": 70,
+      "matching_result_fields": [
+        "折叠流程已完成",
+        "无结论",
+        "否",
+        "否",
+        "未评估",
+        "待验证"
+      ]
+    },
+    {
+      "case": "C",
+      "published_hu_task_prefix": "b5433a4c",
+      "rerun_task_prefix": "f0d018ed",
+      "actions": [
+        "START"
+      ],
+      "events_per_run": 7,
+      "matching_result_fields": [
+        "任务失败",
+        "无结论",
+        "是",
+        "否",
+        "未评估",
+        "否"
+      ]
+    },
+    {
+      "case": "B",
+      "published_hu_task_prefix": "0ce2a572",
+      "rerun_task_prefix": "786df97e",
+      "actions": [
+        "START"
+      ],
+      "events_per_run": 98,
+      "matching_result_fields": [
+        "折叠流程已完成",
+        "重新夹稳",
+        "否",
+        "否",
+        "未评估",
+        "待验证"
+      ]
+    },
+    {
+      "case": "D",
+      "published_hu_task_prefix": "610e2d0d",
+      "rerun_task_prefix": "4afa3e67",
+      "actions": [
+        "START",
+        "PAUSE",
+        "ASK_HELP",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN"
+      ],
+      "events_per_run": 119,
+      "matching_result_fields": [
+        "折叠流程已完成",
+        "无结论",
+        "是",
+        "是",
+        "未评估",
+        "否"
+      ]
+    }
+  ]
+}
