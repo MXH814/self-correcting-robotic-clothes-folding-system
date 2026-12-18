@@ -1,6 +1,10 @@
 # 张茗博｜仿真执行与停稳证据
 
-2026-12-17 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+2026-12-18 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+
+**[12 月 18 日新版家庭端交接 b6ec7f5](final-b6ec7f5/README.md)**　左袖自动八场和张茗博操作的三场分别导出，可从[自动包](final-b6ec7f5/web-check/records.zip)与[人工包](final-b6ec7f5/web-joint/records.zip)离线核验。含结果页与回放、下载、重启、软件交还和[课堂备份清单](final-b6ec7f5/media-packages.json)。实录不入仓。
+
+**[12 月 18 日整件折叠与实测质量](whole-1218/README.md)**　使用单件 TCLC_018 和双臂仿真接触垫。页面提供实时相机、本轮回放和八地标测量。[同版记录及录像哈希](whole-1218/b6ec7f5/results.json)可用[离线脚本](whole-1218/recheck.py)核对。自动测试与下方左袖人工联调分别记录。
 
 **[独立人工联调 66151f2](joint-66151f2/README.md)**　张茗博逐场操作 A → C → B 并核对回放。三场任务、停稳、回放和脱敏原件见[索引](joint-66151f2/index.json)与[交接包](joint-66151f2/records.zip)。首轮中断单独保留。
 

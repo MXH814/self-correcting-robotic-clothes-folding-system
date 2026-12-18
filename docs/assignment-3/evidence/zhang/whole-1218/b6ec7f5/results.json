@@ -1,0 +1,1389 @@
+{
+  "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "scope": "automated, fixed TCLC_018, kinematic-pad/1",
+  "review_sha256": "33c1df6e2f53809a0d9663181f9260ed4609853a3d632a37be6fe8de377bbe2e",
+  "delivery": {
+    "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+    "started": "2026-12-18T14:03:51.8490632Z",
+    "passed": [
+      "empty checkout",
+      "pinned commit",
+      "a3_core",
+      "a3_adapter",
+      "a3_ui",
+      "recorded evidence",
+      "HTTP",
+      "Edge",
+      "offline videos",
+      "Isaac web-check",
+      "task and stop evidence",
+      "whole garment geometry",
+      "Isaac fold-check",
+      "verify fold-check",
+      "Isaac fold-stress",
+      "verify fold-stress"
+    ],
+    "status": "automated checks passed",
+    "quality_A": "PASS",
+    "quality_C": "NOT_ASSESSED",
+    "quality_B": "PASS",
+    "quality_interrupt": "NOT_ASSESSED",
+    "quality_timeout": "NOT_ASSESSED",
+    "quality_disconnect": "NOT_ASSESSED",
+    "quality_pause": "PASS",
+    "quality_deadline": "NOT_ASSESSED",
+    "finished": "2026-12-18T14:12:47.3052487Z"
+  },
+  "batches": {
+    "abc": {
+      "batch": "fold-check",
+      "finished_utc": "2026-12-18T14:10:15.7909286Z",
+      "elapsed_s": 156.4533181,
+      "edge": "159.0.4402.55",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3276 MiB",
+      "local_index_sha256": "af281bc645a4c02555f8311000635ca21c90d778b8eda68e453d495e513725ef",
+      "root_sha256": {
+        "profile.json": "e96450c8b689ab507a048fa04a6c99981e2e2f3345a5d3eef57f73f6c6e10d54",
+        "complete.json": "60cecd33ca7cf6d8c0f9970c9091fdf5e9444c6cbcf4f8f4b31d2093f4092aef",
+        "launch.json": "8717a34be051eaedc1721f144b912d7ff9d4082cc3e246d9f1b75f26fa479d4a"
+      },
+      "source_count": 33,
+      "records": [
+        {
+          "case": "A",
+          "task": "f63b8f6d118d488798c811e0f40c98db",
+          "trial": "d9b12d908d6845568b73b45f014cb2e6",
+          "request_ids": [
+            "7ddcb8df-35e9-405c-9bfe-0a7edb83ab54"
+          ],
+          "state": "COMPLETED",
+          "stop": "CONFIRMED",
+          "reason": "DR03_AND_REST",
+          "local_recovery": null,
+          "quality": "PASS",
+          "autonomous_success": null,
+          "assistance": false,
+          "camera_frames": 353,
+          "rendered_frame_labels": 342,
+          "duration_s": 37.3,
+          "video_sha256": "dd84cf2395e5dec41260dbf7c4b3f5f989f7d969393cc64748e6acfa2ff5aea9",
+          "video_bytes": 2155002,
+          "replay_events": 401,
+          "commands": 30,
+          "steps": 1212,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "dda5fb0b5c9d4eb7ad909e29924df189",
+              "command": "738c1b677f01432b987be93c860e1a46",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.433,
+              "samples": 10,
+              "span_ms": 104.019,
+              "max_gap_ms": 14.584,
+              "confirmed_ms": 137.916
+            },
+            {
+              "request": "9545d2ccc31448b3b58bc994d59779dd",
+              "command": "0015f7fde6964b89a130108e8ed13f6b",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 29.474,
+              "samples": 10,
+              "span_ms": 112.856,
+              "max_gap_ms": 15.924,
+              "confirmed_ms": 155.633
+            },
+            {
+              "request": "1040b20f020545f2a250c6fe9e23ee5f",
+              "command": "151b7ad034e34a13b809b92334383aa8",
+              "last": "d2c0f26613224efba82df036040362eb",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 34.388,
+              "samples": 8,
+              "span_ms": 106.502,
+              "max_gap_ms": 16.276,
+              "confirmed_ms": 159.585
+            }
+          ],
+          "metrics": {
+            "worst": {
+              "mean": 0.03863667671468922,
+              "peak": 0.059779947107834464,
+              "sleeve": 0.059779947107834464,
+              "step": 0.0009493261770711732,
+              "span": 0.008450920127704929
+            },
+            "reasons": [],
+            "thickness_mm": 40.585976004890114,
+            "hem_skew_mm": 3.9873623630723998,
+            "iou": 0.9132056774795255,
+            "centroid_error_w0": 0.028544865294565173
+          },
+          "files_sha256": {
+            "profile.json": "4f41216c0b6155977db4175ed2757a316383c5aba2b908ecd431d83537bdbe66",
+            "browser.json": "610e6fdad0423ee67944fbff79434d348c58e03b1cc5fb6cbd5692e4307c97d4",
+            "device.json": "f0d6eab272fd48e4c2064b1aac8aa0c825924bf81654aadbab7bc1256a3c1c19",
+            "transport.json": "5712bbfcd0f705414653d2563a7cf75386aaa58e2fdde2660f645f341829b961",
+            "events.sqlite3": "9c30892cf0566229c8aa120bc1ebbb18beb4f69677ba998e57a5d9ab19624004",
+            "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "landmarks": "abc-A.json",
+          "landmarks_sha256": "8393130e335c47b4f832d8c87d174ad1d51864b629621ad272a743029368f91b",
+          "endpoint_sha256": "3421dbf690bc1b162c8064fee993e2cc2cbd0015328ea015ec4de150c242a592",
+          "release_samples": [
+            [
+              31.816668326035142,
+              0.9132056774795255,
+              0.028544865294565173
+            ],
+            [
+              31.91666833125055,
+              0.9132157948419058,
+              0.028497468520972603
+            ],
+            [
+              32.016668336465955,
+              0.9132334945515995,
+              0.02837289793924487
+            ],
+            [
+              32.11666834168136,
+              0.9132739239326694,
+              0.028324141913377593
+            ],
+            [
+              32.21666834689677,
+              0.9135169762972454,
+              0.028135075899908418
+            ],
+            [
+              32.316668352112174,
+              0.913254765022552,
+              0.028112689546991525
+            ],
+            [
+              32.41666835732758,
+              0.9132610023560894,
+              0.028038557463482928
+            ],
+            [
+              32.51666836254299,
+              0.9136998254799302,
+              0.02778849080758769
+            ],
+            [
+              32.61666836775839,
+              0.9136642531041903,
+              0.02777361216828597
+            ],
+            [
+              32.7166683729738,
+              0.9134327490479928,
+              0.027779901675706955
+            ],
+            [
+              32.816668378189206,
+              0.9136778468871708,
+              0.02763566019053974
+            ]
+          ]
+        },
+        {
+          "case": "C",
+          "task": "af3e57759d5d456a8f10433602f66d85",
+          "trial": "77d365ff56c74ce79878ab33601804b3",
+          "request_ids": [
+            "155b951a-6072-49ef-a609-2bd553c9c053",
+            "195ac570-4b9c-4118-b611-298e189cada3"
+          ],
+          "state": "TERMINATED",
+          "stop": "CONFIRMED",
+          "reason": "USER_TERMINATED",
+          "local_recovery": null,
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": true,
+          "camera_frames": 1,
+          "rendered_frame_labels": 1,
+          "duration_s": 2.1,
+          "video_sha256": "1d0b5aae02a4c08812f443a1e279521821417e53024ac8c35dd05edc2d62165a",
+          "video_bytes": 38539,
+          "replay_events": 11,
+          "commands": 0,
+          "steps": 0,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "4eb63325c110429c89d4b2ccc697496d",
+              "command": "2adb2e8d127a4e93ab64e03ae1ca022a",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 8.14,
+              "samples": 12,
+              "span_ms": 111.012,
+              "max_gap_ms": 12.063,
+              "confirmed_ms": 139.723
+            },
+            {
+              "request": "8b17af1bd03e408ea5dfee1ffec61b55",
+              "command": "5bac7fd0c9fd4328a8886b7574498b16",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 15.478,
+              "samples": 11,
+              "span_ms": 105.215,
+              "max_gap_ms": 12.784,
+              "confirmed_ms": 139.356
+            },
+            {
+              "request": "6e272fd3b0d04116a18b13b03e6566aa",
+              "command": "cfa787d2c91c4193a885d62bc6bd207d",
+              "last": null,
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 24.471,
+              "samples": 12,
+              "span_ms": 100.906,
+              "max_gap_ms": 11.393,
+              "confirmed_ms": 134.534
+            },
+            {
+              "request": "6dc1f2c158d34b4fb9ccce7641e31c38",
+              "command": "4cd3791419e64fb894cf1b7ede6138f8",
+              "last": null,
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 30.174,
+              "samples": 12,
+              "span_ms": 105.628,
+              "max_gap_ms": 11.294,
+              "confirmed_ms": 139.185
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "88b33ee0e98621f93269442ff2e171fe0c61f612e930e8e375d945dcd96eaf2c",
+            "browser.json": "7cbe68b06e767dc2236f05d7dac4c1fcb381571c2e193372124b0dfa4efce8e2",
+            "device.json": "2f9fcf9b87e83265330bcb21ed62d27756c15450e941aabf8c52964dbf20d738",
+            "transport.json": "4a31a32eafc4c79721b87d1c49e2e669c54eea4dddc43e8aa951a48283d0135a",
+            "events.sqlite3": "6e9ec912b5a899715791573d16df97237d1bef9208c1f19d436054699483749e",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          }
+        },
+        {
+          "case": "B",
+          "task": "985fbd9d1a6b480581d6d1d20ece0175",
+          "trial": "00c05ca803d746b0997dd339d6fe1a56",
+          "request_ids": [
+            "324158e6-4679-4e90-928d-c8697346bebd"
+          ],
+          "state": "COMPLETED",
+          "stop": "CONFIRMED",
+          "reason": "DR03_AND_REST",
+          "local_recovery": "HELD",
+          "quality": "PASS",
+          "autonomous_success": null,
+          "assistance": false,
+          "camera_frames": 369,
+          "rendered_frame_labels": 354,
+          "duration_s": 38.9,
+          "video_sha256": "7e0566a131e4304598941c7025c33a8dc995399c5dc60c5e5d7620a95d58fc82",
+          "video_bytes": 2245936,
+          "replay_events": 428,
+          "commands": 31,
+          "steps": 1272,
+          "recovery_commands": 1,
+          "rest": [
+            {
+              "request": "8a10d017603940759763ad1a9c7da7d5",
+              "command": "268d7d2987ac4593816bb3289f81db65",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.741,
+              "samples": 12,
+              "span_ms": 107.823,
+              "max_gap_ms": 12.002,
+              "confirmed_ms": 135.228
+            },
+            {
+              "request": "9ae547e432cb45bd930c6d9ba16d4462",
+              "command": "a7e50ed878154c0193070f2d9972aef8",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 31.295,
+              "samples": 12,
+              "span_ms": 105.876,
+              "max_gap_ms": 11.313,
+              "confirmed_ms": 146.992
+            },
+            {
+              "request": "917b9857078e47968b172e25630af0ab",
+              "command": "8706865d1f5d45bca2bcfc39ae368220",
+              "last": "77a2e79ed3fa49ad9c5bf844477ea552",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 22.028,
+              "samples": 8,
+              "span_ms": 107.112,
+              "max_gap_ms": 16.771,
+              "confirmed_ms": 162.579
+            },
+            {
+              "request": "02af95f01b6c4657b160a830fa924670",
+              "command": "629b86217db44d47b28e04608caf77f6",
+              "last": "9973c67932494cd8a5ddc089ab7e40b7",
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 33.629,
+              "samples": 8,
+              "span_ms": 105.585,
+              "max_gap_ms": 16.998,
+              "confirmed_ms": 158.969
+            }
+          ],
+          "metrics": {
+            "worst": {
+              "mean": 0.027268487933002915,
+              "peak": 0.04099467817148698,
+              "sleeve": 0.03859582689154623,
+              "step": 0.0015414821650415111,
+              "span": 0.0074392900860006305
+            },
+            "reasons": [],
+            "thickness_mm": 40.60756513026612,
+            "hem_skew_mm": 2.082736923235684,
+            "iou": 0.9206708449396471,
+            "centroid_error_w0": 0.023172270411031405
+          },
+          "files_sha256": {
+            "profile.json": "b15168b34db853c2204ef6564bdc945b3e51d0dda428dde26f20e03892b0ba08",
+            "browser.json": "ba01ee83f627594b698c836200cfae5bf3cf53ab9222822bb0e2f8f6d1cc8d64",
+            "device.json": "1bceb00bd04a8cc23e0b2cf3d15dfdc370f278084e0a84d64281cef6307d028f",
+            "transport.json": "de67b4cbcd29844de576bb25c0f2f8bd2dc08cd4375502caa77da7c7b3f1f039",
+            "events.sqlite3": "dc83331b4c8c80948775425fd6ef2a7ae61ab6aaecf2c6be48d2c3c093a6e12a",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "landmarks": "abc-B.json",
+          "landmarks_sha256": "9e5d3ac8ef5c91552f495e7e5703fd381273bc76548a61a77957e4ccb574ae8e",
+          "endpoint_sha256": "0391939106224e5478d4d7f2c21e1ecb5a336980cca19531d783d3d82db65daa",
+          "release_samples": [
+            [
+              33.38333507440984,
+              0.9220204841713222,
+              0.023172270411031405
+            ],
+            [
+              33.48333507962525,
+              0.9220004654951705,
+              0.023089455386226896
+            ],
+            [
+              33.583335084840655,
+              0.921797295332267,
+              0.023060358007727537
+            ],
+            [
+              33.68333509005606,
+              0.9216524216524217,
+              0.023022953895704412
+            ],
+            [
+              33.78333509527147,
+              0.9215634989828538,
+              0.022985032953400437
+            ],
+            [
+              33.883335100486875,
+              0.9212314841707813,
+              0.023012973799467595
+            ],
+            [
+              33.98333510570228,
+              0.9212070167286245,
+              0.022990540251190242
+            ],
+            [
+              34.08333511091769,
+              0.9212344675415166,
+              0.022889051187645205
+            ],
+            [
+              34.183335116133094,
+              0.9208754208754208,
+              0.02298422430445822
+            ],
+            [
+              34.2833351213485,
+              0.9206708449396471,
+              0.02304438743796969
+            ],
+            [
+              34.38333512656391,
+              0.9209052662120992,
+              0.02293758947786044
+            ]
+          ],
+          "raised_z_m": 0.19422019867480866,
+          "pinches_m": [
+            [
+              -0.46861194312179566,
+              0.6068178183192444,
+              0.021908797621726983
+            ],
+            [
+              -0.4671745771130371,
+              0.6318173772448731,
+              0.02460653364658355
+            ]
+          ],
+          "cuff_z_m": [
+            0.026162501402105364,
+            0.19258926800349277
+          ]
+        }
+      ]
+    },
+    "stress": {
+      "batch": "fold-stress",
+      "finished_utc": "2026-12-18T14:12:45.0115834Z",
+      "elapsed_s": 145.8640527,
+      "edge": "159.0.4402.55",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3368 MiB",
+      "local_index_sha256": "138e5953ea0f53fad5ffdba414ffd430ae61d506eccf9228bcf1e55cbbbe2688",
+      "root_sha256": {
+        "profile.json": "4ce0a2237c802a62ffd16b9504571d2b596b639822bb7cf3293b8ae33b158df5",
+        "complete.json": "a51fa47b859d0768cd18e90e1beef33124063eb770581c5106aeb64093d8c793",
+        "launch.json": "c7e58e98b5ca13124f18a9e0ae46a0a6f649799b303064e8f51bddc04025200e"
+      },
+      "source_count": 33,
+      "records": [
+        {
+          "case": "interrupt",
+          "task": "56ac69f28ae14cc7941738ff336ac9e3",
+          "trial": "ada75b7318a540a486768fb5ae0731bb",
+          "request_ids": [
+            "cbcb8692-7982-4b7c-83b7-6cd1ae0f7912",
+            "fe1c6e76-f9a5-4572-a64c-8d8fe61a64c2"
+          ],
+          "state": "TERMINATED",
+          "stop": "CONFIRMED",
+          "reason": "USER_TERMINATED",
+          "local_recovery": "UNCONFIRMED",
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": false,
+          "camera_frames": 37,
+          "rendered_frame_labels": 36,
+          "duration_s": 5.7,
+          "video_sha256": "c843487a1ada7f63590a364db3ad6c7826764abde988424cba5ecb02f5f54774",
+          "video_bytes": 245865,
+          "replay_events": 49,
+          "commands": 4,
+          "steps": 127,
+          "recovery_commands": 1,
+          "rest": [
+            {
+              "request": "b1277034bd6b463a9fabec95fdb0fe28",
+              "command": "dad290c67ba1494c81b8820d156deb3f",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.298,
+              "samples": 14,
+              "span_ms": 103.84,
+              "max_gap_ms": 10.12,
+              "confirmed_ms": 129.499
+            },
+            {
+              "request": "56854ba1ffe147f3b510703245202d62",
+              "command": "902ff7eb09384656b8c37672239feb75",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 16.832,
+              "samples": 13,
+              "span_ms": 102.285,
+              "max_gap_ms": 9.998,
+              "confirmed_ms": 124.573
+            },
+            {
+              "request": "f14fed08f80d4721a98db5ebb42607c2",
+              "command": "eae598e9d7cc44fa82211ec294cab92f",
+              "last": "515afb27c41742348d197caa18bbbb5b",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 20.523,
+              "samples": 8,
+              "span_ms": 106.382,
+              "max_gap_ms": 17.219,
+              "confirmed_ms": 161.274
+            },
+            {
+              "request": "d7d185d8806f47f89d88bc4bd398a515",
+              "command": "b6b7d44bd0ca48ecb87a52c4dac535d6",
+              "last": "af6b624e917e41c195594cc20ebdcf4a",
+              "generation": 4,
+              "interrupted": "af6b624e917e41c195594cc20ebdcf4a",
+              "ack_ms": 42.503,
+              "samples": 8,
+              "span_ms": 111.404,
+              "max_gap_ms": 17.087,
+              "confirmed_ms": 337.565
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "d68f43490cb87e491016a94b8a0450372e86a9b6feb03bea1f5006b60508a57f",
+            "browser.json": "27a088184604be268a0882564212d6ce73dd72c706d03448f9a2eedb50a03033",
+            "device.json": "c9dae88ccb7af71a786ad7bb1932c1502ff9be27b01de580c39136a7f0d6576d",
+            "transport.json": "ca92f7ba1f734b36ef5dbb1ad53285ffa552e974d3710a021e9d7cde25c3fdc6",
+            "events.sqlite3": "66f4e9c7d6849e955f2741d49b2c2edd56cf7a0177c24d860d1ebac35b85b5f4",
+            "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "raised_z_m": 0.19616298014928132,
+          "pinches_m": [
+            [
+              -0.4686118835171509,
+              0.606817937528534,
+              0.021908544301986688
+            ]
+          ]
+        },
+        {
+          "case": "timeout",
+          "task": "e156a51bbe21474e9d12611e53bb6cc1",
+          "trial": "226fd41f42544fc084fe72b049a8cc95",
+          "request_ids": [
+            "46964118-9757-4698-8aea-1218f4f519c8"
+          ],
+          "state": "FAILED",
+          "stop": "UNCONFIRMED",
+          "reason": "REST_TIMEOUT",
+          "local_recovery": null,
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": true,
+          "camera_frames": 1,
+          "rendered_frame_labels": 1,
+          "duration_s": 2.1,
+          "video_sha256": "7fe159a1cdaadf6e4f3a6e1f894f0c286983b0181cd4bfd99e5ad34adff0f151",
+          "video_bytes": 38313,
+          "replay_events": 7,
+          "commands": 0,
+          "steps": 0,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "3b421ed446c8401f83461caf32dca8b1",
+              "command": "dcda983866c44459a3a082592aabf6bf",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.982,
+              "samples": 9,
+              "span_ms": 110.122,
+              "max_gap_ms": 15.738,
+              "confirmed_ms": 151.555
+            },
+            {
+              "request": "e9b5eccb81bc416ba985d088df18451a",
+              "command": "85de58f01af0412db03c1d0a73d7f380",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 25.299,
+              "samples": 10,
+              "span_ms": 109.845,
+              "max_gap_ms": 13.809,
+              "confirmed_ms": 142.76
+            },
+            {
+              "request": "4694790674a347fa9424dcfe14535bb0",
+              "command": "43b27b305714423a90af5924075800b9",
+              "last": null,
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 25.116
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "52cb2491db3e3beb68174f80fc9d4f4f47f46cec3b6db61b12f904a6a30e67ba",
+            "browser.json": "41eab1ff50c52e4e812c2d968a9dbda65e42e15d49504e1326d43af38421f43e",
+            "device.json": "db737edc8f250278549646f25b87a42c22d50ac7f512872e06c6c9e9c6387b84",
+            "transport.json": "123724ff95c0b86d9f39d2547db2e89f5d3ebd97dcd4faf7de44926e1ff1fd64",
+            "events.sqlite3": "ee7adfeb94df2e8489b1be09427fed86a0bb83841741e56c446885ef18a4278c",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          }
+        },
+        {
+          "case": "disconnect",
+          "task": "cddfcc12d5164efc99f2a176e1a1a592",
+          "trial": "7d83549f931847be95c4a871107095c6",
+          "request_ids": [
+            "cf91b3f8-7b84-49b1-9bd4-6289e2750221"
+          ],
+          "state": "FAILED",
+          "stop": "CONFIRMED",
+          "reason": "ADAPTER_DISCONNECTED",
+          "local_recovery": null,
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": false,
+          "camera_frames": 9,
+          "rendered_frame_labels": 9,
+          "duration_s": 2.9,
+          "video_sha256": "352df90b0784d98d7f63dc06ace19f802f8a2d5eade18c736abae8512fb67b19",
+          "video_bytes": 92789,
+          "replay_events": 15,
+          "commands": 1,
+          "steps": 30,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "8e07f76b2b9640828e23d4298c0f8077",
+              "command": "94ef46d14b4042339cafd904b4321f0e",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.144,
+              "samples": 12,
+              "span_ms": 102.211,
+              "max_gap_ms": 11.989,
+              "confirmed_ms": 142.968
+            },
+            {
+              "request": "33f4612129004fe38c85fe258d656a56",
+              "command": "eda396de230c4af397773c1b3ce07e39",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 24.368,
+              "samples": 11,
+              "span_ms": 102.806,
+              "max_gap_ms": 14.425,
+              "confirmed_ms": 133.94
+            },
+            {
+              "request": "ca1d6f0c04f0440482070016aea1c893",
+              "command": "2993a14ac5f0471ebd93a05fed16e44e",
+              "last": "b041d49b9628471795373e9ec131f4d8",
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 33.604,
+              "samples": 9,
+              "span_ms": 109.739,
+              "max_gap_ms": 16.0,
+              "confirmed_ms": 515.007
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "8bbe19a644a670f446789fc10565c26c221a0c634255664f880678dc041c465f",
+            "browser.json": "0eaa0358f3f61b7168a94d8cafe1ebc396223097cc9cec825abcd14a93f022b0",
+            "device.json": "00296d24429380ce60da268843521558f69017d1e13b2d8dcd78f65f6245152e",
+            "transport.json": "b177eb9023109024d13584eb076851aa19982fd7610aa47bdbc0877a81bbd8f4",
+            "events.sqlite3": "7058ea661f7504220ea591a2aac668afea1a925d705446291525b112dfb88d3e",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          }
+        },
+        {
+          "case": "pause",
+          "task": "51fd0a5e91204e3292f9ba83b0adb8fc",
+          "trial": "399a4e48d410475a925a9bcd7aab379e",
+          "request_ids": [
+            "c20a3c4b-dbd6-4b47-bab2-8a4c50d7dbc3",
+            "f0850c66-098d-44d0-a57f-11d649805940",
+            "34fd87b4-ebe6-4a2b-b3f0-f6d94e50ba09"
+          ],
+          "state": "COMPLETED",
+          "stop": "CONFIRMED",
+          "reason": "DR03_AND_REST",
+          "local_recovery": null,
+          "quality": "PASS",
+          "autonomous_success": null,
+          "assistance": false,
+          "camera_frames": 355,
+          "rendered_frame_labels": 336,
+          "duration_s": 37.5,
+          "video_sha256": "cc974b50664a4b8d0984ab5e04461ae03c8a84f8e1cd2accbb5a4592afbd87ed",
+          "video_bytes": 2216565,
+          "replay_events": 414,
+          "commands": 30,
+          "steps": 1212,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "d3b97dd9f1684669bdda8d251328f5e7",
+              "command": "37f7b87cc76f4820b25695f09fb05659",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.306,
+              "samples": 12,
+              "span_ms": 109.377,
+              "max_gap_ms": 11.167,
+              "confirmed_ms": 144.104
+            },
+            {
+              "request": "b57c6eb04a8849228bc10a3dddbb2778",
+              "command": "bbf99b99b7024a1c962d2d97d6d01a5a",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 26.818,
+              "samples": 11,
+              "span_ms": 111.769,
+              "max_gap_ms": 13.796,
+              "confirmed_ms": 136.587
+            },
+            {
+              "request": "ceb6e64694f94d278c440568d5b9b025",
+              "command": "6489481825ed41eeb60e0bbb4a22e5a8",
+              "last": null,
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 41.355,
+              "samples": 11,
+              "span_ms": 107.615,
+              "max_gap_ms": 13.301,
+              "confirmed_ms": 135.671
+            },
+            {
+              "request": "c8de3230f9d1433a84da5873a3967cc1",
+              "command": "8fb64af0b23444f8a08e9147d7c1c031",
+              "last": null,
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 26.526,
+              "samples": 11,
+              "span_ms": 111.751,
+              "max_gap_ms": 15.555,
+              "confirmed_ms": 289.466
+            },
+            {
+              "request": "fb414802602543deb8a19bbec9407617",
+              "command": "67505a53ea324075a2967759bb790a83",
+              "last": "c51666896a744d559ddfa38c80bc2c4f",
+              "generation": 5,
+              "interrupted": null,
+              "ack_ms": 35.418,
+              "samples": 10,
+              "span_ms": 107.283,
+              "max_gap_ms": 18.45,
+              "confirmed_ms": 160.548
+            }
+          ],
+          "metrics": {
+            "worst": {
+              "mean": 0.031952633007458105,
+              "peak": 0.05212165284120551,
+              "sleeve": 0.05118163401887535,
+              "step": 0.0009978861651190334,
+              "span": 0.004142749378528516
+            },
+            "reasons": [],
+            "thickness_mm": 40.238464265347105,
+            "hem_skew_mm": 2.376296013591128,
+            "iou": 0.9195933188090051,
+            "centroid_error_w0": 0.022194284826780594
+          },
+          "files_sha256": {
+            "profile.json": "40071ac46ab4df366a530e68289c802dfd8ba3ef46439432380c3aea69bda888",
+            "browser.json": "c0c807845f4b54659e99f008d020dc8d9119004ac488894ed8af4bd5659493ae",
+            "device.json": "097275dde5e4816616164ad7f7a702b0e9823a6b9a26d870c38b726f9361cf80",
+            "transport.json": "58e28754cd56e02ff87ef0b8827bf5d00646b7d33fa03c6a1a9c27401d3061c2",
+            "events.sqlite3": "386d59b78a7b6d0cb349b2e2aafb5c3cc26da0d1b568270775929e9ba478ed1b",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "landmarks": "stress-pause.json",
+          "landmarks_sha256": "4d05729f30b2e9a0bf831865b40012927dbf8cc502a6b312c9864865186f2f67",
+          "endpoint_sha256": "6eafa6ffc71b62238fcc2b73ae2442965e853621ca6897917aaf93c510c414e4",
+          "release_samples": [
+            [
+              32.51666836254299,
+              0.9209077402627669,
+              0.02206399115828484
+            ],
+            [
+              32.61666836775839,
+              0.9209997378309884,
+              0.021933861132598962
+            ],
+            [
+              32.7166683729738,
+              0.9211009174311927,
+              0.02189298306689438
+            ],
+            [
+              32.816668378189206,
+              0.920995923121724,
+              0.02181055437084206
+            ],
+            [
+              32.91666838340461,
+              0.9211215932914046,
+              0.02176745397862062
+            ],
+            [
+              33.01666838862002,
+              0.9207309975555814,
+              0.021906103387618357
+            ],
+            [
+              33.116668393835425,
+              0.9205771972187473,
+              0.02191027822703952
+            ],
+            [
+              33.21666839905083,
+              0.9205887486183024,
+              0.021925542730865187
+            ],
+            [
+              33.31666840426624,
+              0.9203861475386003,
+              0.02196199139070698
+            ],
+            [
+              33.416668409481645,
+              0.9199453710699134,
+              0.022065953810461898
+            ],
+            [
+              33.51666841469705,
+              0.9195933188090051,
+              0.022194284826780594
+            ]
+          ]
+        },
+        {
+          "case": "deadline",
+          "task": "320fbe33a3734020a19c77a8a9ce967a",
+          "trial": "5f4e17fb7c6c4f14819c4d81e4ab10cc",
+          "request_ids": [
+            "d9f7dce2-fdf5-46cb-82f8-e0255fb1e7f5",
+            "7e4d8579-722c-4c23-952c-dea6d168150c"
+          ],
+          "state": "TERMINATED",
+          "stop": "CONFIRMED",
+          "reason": "USER_TERMINATED",
+          "local_recovery": null,
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": true,
+          "camera_frames": 38,
+          "rendered_frame_labels": 36,
+          "duration_s": 5.8,
+          "video_sha256": "654f4387e698ed154b82cc334520b179971c2d922d3243674f6fe64c93a26738",
+          "video_bytes": 270095,
+          "replay_events": 51,
+          "commands": 3,
+          "steps": 124,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "36c80c59f4394746a51f92294e6225c6",
+              "command": "eb7c4f125f0d4e6989ab8e545085b67b",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 9.115,
+              "samples": 16,
+              "span_ms": 107.584,
+              "max_gap_ms": 8.962,
+              "confirmed_ms": 129.996
+            },
+            {
+              "request": "d446e28ac5a344c08087cd175fe61888",
+              "command": "0b9d6fedd5d14d4a8c671d0c4edb081d",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 30.976,
+              "samples": 14,
+              "span_ms": 103.878,
+              "max_gap_ms": 11.369,
+              "confirmed_ms": 125.286
+            },
+            {
+              "request": "af4a78c7dcb74a59a6292b13d281c4a0",
+              "command": "9b087c8527d24747865c607b77f6f62e",
+              "last": "9166abe16e974bbb9f0d31c0e157ba2a",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 25.904,
+              "samples": 8,
+              "span_ms": 108.809,
+              "max_gap_ms": 16.783,
+              "confirmed_ms": 384.711
+            },
+            {
+              "request": "49f0c0ea50d847a3a6d33d225a4bae4b",
+              "command": "a352ae0309474bba8c8e88adf5f0279c",
+              "last": "9166abe16e974bbb9f0d31c0e157ba2a",
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 35.04,
+              "samples": 8,
+              "span_ms": 103.961,
+              "max_gap_ms": 16.137,
+              "confirmed_ms": 160.02
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "c35b61eda26cedca26db2bfad1eeda5b9a12daee00b7e8a2635ffe49ad6e77c2",
+            "browser.json": "007227b8580539eec199a61759d05e20b329042060b9f2a16acad3ed14305f6f",
+            "device.json": "f3fe26d53a76bef2d7867e29d1ae8fda6de39d405641e451ca93c885f185350b",
+            "transport.json": "033dd5e5943b45f5187d1f5b8eb0b274e05de5c786cf1238589b2bfd58213fdf",
+            "events.sqlite3": "57852a2714496f5637f6d4c436ca96a8ab50fb996588d4afd0a7e244ee7f6998",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "cancel_s": [
+            1.9101076999795623,
+            1.9136604000232182,
+            1.9057749999919906
+          ]
+        }
+      ]
+    },
+    "repeat2": {
+      "batch": "fold-check",
+      "finished_utc": "2026-12-18T14:16:42.0917119Z",
+      "elapsed_s": 159.925479,
+      "edge": "159.0.4402.55",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3349 MiB",
+      "local_index_sha256": "4a97ff05bcbf28e325371473887bc55be2dbbc29dea03d82242021608bcc1e9e",
+      "root_sha256": {
+        "profile.json": "9b2ff2d3b537719307cacba5634587a345a0489fba15653bb99fd794ce629c67",
+        "complete.json": "61b752e29ea34b22f5c55e7980323895de78329e9b9c3e97d50d624c69980110",
+        "launch.json": "5a91fc8bfd8c3f6bb8fdc4f801ef27bcdb06600f85ee5acc8a4b25c5fdbbdfd1"
+      },
+      "source_count": 33,
+      "records": [
+        {
+          "case": "A",
+          "task": "d70f0dca30b34c77a196ded8faa8895b",
+          "trial": "63b63580a08844cd8873bad78e192673",
+          "request_ids": [
+            "0d90c340-753a-4970-862e-8e74fb210ae3"
+          ],
+          "state": "COMPLETED",
+          "stop": "CONFIRMED",
+          "reason": "DR03_AND_REST",
+          "local_recovery": null,
+          "quality": "PASS",
+          "autonomous_success": null,
+          "assistance": false,
+          "camera_frames": 353,
+          "rendered_frame_labels": 344,
+          "duration_s": 37.3,
+          "video_sha256": "62b943a394e6a21bee23db494ee301f06a70b408d5ae8ca5b4f8159e75374e54",
+          "video_bytes": 2139956,
+          "replay_events": 401,
+          "commands": 30,
+          "steps": 1212,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "7ac5c598389641dfb7a46bbbcea48046",
+              "command": "329c1b2c93804fa8a8086b60b9867e5c",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 8.071,
+              "samples": 13,
+              "span_ms": 103.214,
+              "max_gap_ms": 9.651,
+              "confirmed_ms": 128.133
+            },
+            {
+              "request": "f9e21d590b044f41b6a5d8ea5a1b51af",
+              "command": "ecedac20ad3542bba5f59e8482657ae1",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 16.562,
+              "samples": 14,
+              "span_ms": 104.53,
+              "max_gap_ms": 10.161,
+              "confirmed_ms": 126.215
+            },
+            {
+              "request": "13164961a8f94130b687351e1950873e",
+              "command": "6c8122478530417e9f02816729415b10",
+              "last": "0c24ab05d974423d970e88382bf6ea12",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 33.601,
+              "samples": 7,
+              "span_ms": 104.633,
+              "max_gap_ms": 18.668,
+              "confirmed_ms": 174.068
+            }
+          ],
+          "metrics": {
+            "worst": {
+              "mean": 0.03660995041670028,
+              "peak": 0.06320562350219289,
+              "sleeve": 0.06320562350219289,
+              "step": 0.0037761602204867107,
+              "span": 0.012544648964776882
+            },
+            "reasons": [],
+            "thickness_mm": 40.62856027148279,
+            "hem_skew_mm": 9.865878959220309,
+            "iou": 0.9235438309793393,
+            "centroid_error_w0": 0.024068030951891736
+          },
+          "files_sha256": {
+            "profile.json": "317ce1d5110f2fea4e14a2e5b248df92753b9d201d87a2b715f31dece724c5dc",
+            "browser.json": "69ce0d0ac617b5a348758c615b1df54a11b9597ed8f9cebdf7a2f4d483639a07",
+            "device.json": "c47b12f2a5b7ee1c34fb8f530a2576c62d64363c710366456681e22cb7aace7d",
+            "transport.json": "e57774e8940643e205a8117aa762c3a92a81bfb1df2c99e257ab0e3eca2d9aad",
+            "events.sqlite3": "fc55d310981cafab0f603ff09a76ba13041244a8b2593f20c15e1de860156c4c",
+            "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "landmarks": "repeat2-A.json",
+          "landmarks_sha256": "38ca2efdfc8dcb07a297cbb0e35f0ba3d177455b2aab008b67d251f5f042619c",
+          "endpoint_sha256": "93cf3c93f6d567e198a45b5935763d177059c36a3a2f3d7b52ec18c7c899f100",
+          "release_samples": [
+            [
+              31.93333499878645,
+              0.9240232605709944,
+              0.024068030951891736
+            ],
+            [
+              32.033335004001856,
+              0.9241401478624237,
+              0.023999137984105433
+            ],
+            [
+              32.13333500921726,
+              0.9241512300590194,
+              0.02393144495112287
+            ],
+            [
+              32.23333501443267,
+              0.9239711423313959,
+              0.023964040230153444
+            ],
+            [
+              32.333335019648075,
+              0.9241463913310162,
+              0.023843353654807678
+            ],
+            [
+              32.43333502486348,
+              0.9242158752409322,
+              0.02378324115262195
+            ],
+            [
+              32.53333503007889,
+              0.9240247605699603,
+              0.02387859219262252
+            ],
+            [
+              32.633335035294294,
+              0.923680831193089,
+              0.02394868074245242
+            ],
+            [
+              32.7333350405097,
+              0.9235438309793393,
+              0.023937705287790607
+            ],
+            [
+              32.83333504572511,
+              0.9235549849735943,
+              0.023901498788168142
+            ],
+            [
+              32.933335050940514,
+              0.9235572153819221,
+              0.02393351769881516
+            ]
+          ]
+        },
+        {
+          "case": "C",
+          "task": "1ce853a96dc84f678826739ba6d9410e",
+          "trial": "8184136cb30c43d58b9b3fc4729a3f51",
+          "request_ids": [
+            "c962d5fe-5125-4a48-bbc1-0740394405c8",
+            "c75b1f1b-98ea-47c5-9169-6eda6cb3feb5"
+          ],
+          "state": "TERMINATED",
+          "stop": "CONFIRMED",
+          "reason": "USER_TERMINATED",
+          "local_recovery": null,
+          "quality": "NOT_ASSESSED",
+          "autonomous_success": false,
+          "assistance": true,
+          "camera_frames": 1,
+          "rendered_frame_labels": 1,
+          "duration_s": 2.1,
+          "video_sha256": "b931778ae32991052825127e772d1c9b179a02bb1d5fc8e0dba8a431399cca79",
+          "video_bytes": 38633,
+          "replay_events": 10,
+          "commands": 0,
+          "steps": 0,
+          "recovery_commands": 0,
+          "rest": [
+            {
+              "request": "28a7347d29f3453ab5752b34a3c3637b",
+              "command": "006d32142da643b18aefbd95895b0c24",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 8.038,
+              "samples": 10,
+              "span_ms": 100.35,
+              "max_gap_ms": 12.971,
+              "confirmed_ms": 125.218
+            },
+            {
+              "request": "5757224c8a5349b79de28acfa83930e6",
+              "command": "ddf9b7e432e54b1992ab840e6cbbbac3",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 30.406,
+              "samples": 9,
+              "span_ms": 101.43,
+              "max_gap_ms": 14.176,
+              "confirmed_ms": 139.952
+            },
+            {
+              "request": "68a4c338a2f346b2bc7a64c7ebd5eae8",
+              "command": "e393829d898545aa92368ea8a0ce1b34",
+              "last": null,
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 23.63,
+              "samples": 9,
+              "span_ms": 108.48,
+              "max_gap_ms": 17.052,
+              "confirmed_ms": 147.85
+            },
+            {
+              "request": "0616be3d8e6a4f87aade47be465b826d",
+              "command": "8a7c3c659d7d464faa225ff653a6f17f",
+              "last": null,
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 25.185,
+              "samples": 11,
+              "span_ms": 108.493,
+              "max_gap_ms": 14.374,
+              "confirmed_ms": 148.263
+            }
+          ],
+          "metrics": null,
+          "files_sha256": {
+            "profile.json": "d8b40a134bfb27a8a0959ed88a3f5238769a4983570b076a66dbedda93387fd0",
+            "browser.json": "415903a244e46b931d0e64d9e5a83f0a4eecf2567de39af2edbf1ea8526aa532",
+            "device.json": "fa611c9b0b8e338363e6a71e5e7216ee64620ea7f523ffa1ed26b3aa483eb71e",
+            "transport.json": "f6600b44142069fdbed8f7646a1143c277aea44aa77205319151e784ac0bc4da",
+            "events.sqlite3": "9b552d5ba9dba1e9b56e7ee22256aab93a8a94d822095c74f15c54234430acb1",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          }
+        },
+        {
+          "case": "B",
+          "task": "0fbdd774c1c74792917f55e568164c38",
+          "trial": "581ea12ab2eb424d9ddd1954c2bfbfd2",
+          "request_ids": [
+            "b78a8d61-8f63-419d-ae3d-101b0079f00b"
+          ],
+          "state": "COMPLETED",
+          "stop": "CONFIRMED",
+          "reason": "DR03_AND_REST",
+          "local_recovery": "HELD",
+          "quality": "PASS",
+          "autonomous_success": null,
+          "assistance": false,
+          "camera_frames": 369,
+          "rendered_frame_labels": 359,
+          "duration_s": 38.9,
+          "video_sha256": "c811ad0f0037aafc24870b2228ed25a96c1e97c8699e72c007581428283ac5e7",
+          "video_bytes": 2245389,
+          "replay_events": 429,
+          "commands": 31,
+          "steps": 1274,
+          "recovery_commands": 1,
+          "rest": [
+            {
+              "request": "30c491e382984968b4eb8cba46df946e",
+              "command": "a8224ae540074de7baf6b6b695a60381",
+              "last": null,
+              "generation": 1,
+              "interrupted": null,
+              "ack_ms": 7.795,
+              "samples": 11,
+              "span_ms": 108.006,
+              "max_gap_ms": 12.19,
+              "confirmed_ms": 135.407
+            },
+            {
+              "request": "7d011278a9ab42ac84e0f194877551ba",
+              "command": "e7e0971d6843466daf17ba643f811de9",
+              "last": null,
+              "generation": 2,
+              "interrupted": null,
+              "ack_ms": 29.88,
+              "samples": 10,
+              "span_ms": 106.46,
+              "max_gap_ms": 13.787,
+              "confirmed_ms": 139.519
+            },
+            {
+              "request": "8c8002f8982342c7bdcaf24c4e3c8d72",
+              "command": "cd003f14a0174261b7ce3a767b98c410",
+              "last": "854d0690cb574f96a4f252c805a31abe",
+              "generation": 3,
+              "interrupted": null,
+              "ack_ms": 27.765,
+              "samples": 8,
+              "span_ms": 105.163,
+              "max_gap_ms": 16.579,
+              "confirmed_ms": 162.034
+            },
+            {
+              "request": "53a0eb775e5e4a59aa0240747daf17b2",
+              "command": "691f7b3bfd0c49c5bc99038420403d99",
+              "last": "dc09471bbe4b429f9849ea8597bf930a",
+              "generation": 4,
+              "interrupted": null,
+              "ack_ms": 35.521,
+              "samples": 8,
+              "span_ms": 102.135,
+              "max_gap_ms": 16.32,
+              "confirmed_ms": 161.343
+            }
+          ],
+          "metrics": {
+            "worst": {
+              "mean": 0.034013735569412604,
+              "peak": 0.05593188115865094,
+              "sleeve": 0.05593188115865094,
+              "step": 0.001324635807165081,
+              "span": 0.0060697401771290386
+            },
+            "reasons": [],
+            "thickness_mm": 40.96774417477496,
+            "hem_skew_mm": 4.89709642320868,
+            "iou": 0.9177795842527,
+            "centroid_error_w0": 0.02208890544017958
+          },
+          "files_sha256": {
+            "profile.json": "8f40dd2bc563a54d1b36bdc2dfe876e59d73cd908de76f206e1087627de37d7e",
+            "browser.json": "9abc94f17358850e2c5bf7153771e7f71478da026b152511503a4f7d4d82ce33",
+            "device.json": "58565e48cc1bdffd6e37c69b67ff1d5d29e41e926f3738c356a6727ded5e7c3c",
+            "transport.json": "3d6ccb9f99ea7d5f2999585024ad70c7f4374d44e9daddf85dba8984057a4a1e",
+            "events.sqlite3": "5deec06c6a509520158b7c5377196689bb3d812bdb8056ee6ad250e7c5e289e2",
+            "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+            "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+          },
+          "landmarks": "repeat2-B.json",
+          "landmarks_sha256": "aa899337ae425850d5f50b22e12237b5cde6d771ec4846921ae5a177a888eb07",
+          "endpoint_sha256": "9e96584ecb9a608b50e28a87eff6079cee80e40f322b141be3a94c482c7f0629",
+          "release_samples": [
+            [
+              33.36666840687394,
+              0.9191249199976727,
+              0.02208890544017958
+            ],
+            [
+              33.46666841208935,
+              0.9186218927169647,
+              0.02207124089916922
+            ],
+            [
+              33.566668417304754,
+              0.9185999185999186,
+              0.02200915838834415
+            ],
+            [
+              33.66666842252016,
+              0.9187625388887274,
+              0.021921033947945822
+            ],
+            [
+              33.76666842773557,
+              0.9188324902610617,
+              0.02184312709045314
+            ],
+            [
+              33.86666843295097,
+              0.9184367281708558,
+              0.02187715614039479
+            ],
+            [
+              33.96666843816638,
+              0.9182232809458792,
+              0.021920512495456637
+            ],
+            [
+              34.066668443381786,
+              0.9182327824091556,
+              0.021953716106818358
+            ],
+            [
+              34.16666844859719,
+              0.9182594550630337,
+              0.02196818065332901
+            ],
+            [
+              34.2666684538126,
+              0.9178666821507374,
+              0.021972275486599253
+            ],
+            [
+              34.366668459028006,
+              0.9177795842527,
+              0.021983090365528913
+            ]
+          ],
+          "raised_z_m": 0.1941977322524604,
+          "pinches_m": [
+            [
+              -0.46861194312179566,
+              0.6068178183192444,
+              0.021908797621726983
+            ],
+            [
+              -0.45327566802108765,
+              0.6062321728820038,
+              0.024272688031196588
+            ]
+          ],
+          "cuff_z_m": [
+            0.01726107507010922,
+            0.19423984142629833
+          ]
+        }
+      ]
+    }
+  }
+}

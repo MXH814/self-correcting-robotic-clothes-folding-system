@@ -1,0 +1,2037 @@
+{
+  "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "rows": [
+    {
+      "batch": "web-check",
+      "case": "A",
+      "task": "276c536605474828ad51efb87e5600aa",
+      "browser_sha256": "16b5f0b1457ace44f87b657140a4e73a7f07411834ac21921c937c7e073db177",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "276c536605474828ad51efb87e5600aa"
+        ],
+        "video": {
+          "task": "276c536605474828ad51efb87e5600aa",
+          "frames": 34,
+          "motion": true
+        }
+      },
+      "live_labels": 29,
+      "downloads": [
+        {
+          "task": "276c536605474828ad51efb87e5600aa",
+          "bytes": 225200,
+          "sha256": "cb4a2f3a84261153f0484a8a558e827cc266b5b6e0c4ed4ae87790d5bf4e991c"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          473
+        ],
+        [
+          "START",
+          756
+        ],
+        [
+          "TERMINATE",
+          4874
+        ],
+        [
+          "inspect",
+          5203
+        ],
+        [
+          "saveVideo",
+          6479
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          5848,
+          0
+        ],
+        [
+          "playing",
+          6053,
+          1
+        ],
+        [
+          "seeked",
+          6283,
+          2700
+        ],
+        [
+          "canplay",
+          6283,
+          2700
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          1157,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          1345,
+          "采集帧 2",
+          "RUNNING",
+          true
+        ],
+        [
+          1609,
+          "采集帧 3",
+          "RUNNING",
+          true
+        ],
+        [
+          1700,
+          "采集帧 5",
+          "RUNNING",
+          true
+        ],
+        [
+          1795,
+          "采集帧 6",
+          "RUNNING",
+          true
+        ],
+        [
+          1880,
+          "采集帧 7",
+          "RUNNING",
+          true
+        ],
+        [
+          1963,
+          "采集帧 8",
+          "RUNNING",
+          true
+        ],
+        [
+          2056,
+          "采集帧 9",
+          "RUNNING",
+          true
+        ],
+        [
+          2138,
+          "采集帧 10",
+          "RUNNING",
+          true
+        ],
+        [
+          2226,
+          "采集帧 11",
+          "RUNNING",
+          true
+        ],
+        [
+          2319,
+          "采集帧 12",
+          "RUNNING",
+          true
+        ],
+        [
+          2400,
+          "采集帧 13",
+          "RUNNING",
+          true
+        ],
+        [
+          2491,
+          "采集帧 15",
+          "RUNNING",
+          true
+        ],
+        [
+          2584,
+          "采集帧 16",
+          "RUNNING",
+          true
+        ],
+        [
+          2668,
+          "采集帧 17",
+          "RUNNING",
+          true
+        ],
+        [
+          2754,
+          "采集帧 18",
+          "RUNNING",
+          true
+        ],
+        [
+          3047,
+          "采集帧 19",
+          "RUNNING",
+          true
+        ],
+        [
+          3129,
+          "采集帧 20",
+          "RUNNING",
+          true
+        ],
+        [
+          3222,
+          "采集帧 21",
+          "RUNNING",
+          true
+        ],
+        [
+          3316,
+          "采集帧 22",
+          "RUNNING",
+          true
+        ],
+        [
+          3503,
+          "采集帧 23",
+          "RUNNING",
+          true
+        ],
+        [
+          3595,
+          "采集帧 26",
+          "RUNNING",
+          true
+        ],
+        [
+          3689,
+          "采集帧 27",
+          "RUNNING",
+          true
+        ],
+        [
+          3770,
+          "采集帧 28",
+          "RUNNING",
+          true
+        ],
+        [
+          3860,
+          "采集帧 29",
+          "RUNNING",
+          true
+        ],
+        [
+          3953,
+          "采集帧 31",
+          "RUNNING",
+          true
+        ],
+        [
+          4035,
+          "采集帧 32",
+          "RUNNING",
+          true
+        ],
+        [
+          4125,
+          "采集帧 33",
+          "RUNNING",
+          true
+        ],
+        [
+          4218,
+          "采集帧 34",
+          "RUNNING",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "C",
+      "task": "ce498a96801c4ebba55e9b0c01f3d2bd",
+      "browser_sha256": "57f7a344527e47a617d805555e86d8411b9ed6bedf71f3b28e6246d4c6467e7e",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "ce498a96801c4ebba55e9b0c01f3d2bd"
+        ],
+        "video": {
+          "task": "ce498a96801c4ebba55e9b0c01f3d2bd",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 1,
+      "downloads": [
+        {
+          "task": "ce498a96801c4ebba55e9b0c01f3d2bd",
+          "bytes": 38373,
+          "sha256": "57142df05f704b279ade48df7a57ecf2033094735f8c366e01fafc2b5ccbe0f9"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          560
+        ],
+        [
+          "START",
+          702
+        ],
+        [
+          "TERMINATE",
+          1326
+        ],
+        [
+          "inspect",
+          1726
+        ],
+        [
+          "saveVideo",
+          2496
+        ],
+        [
+          "backToList",
+          2675
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2054,
+          0
+        ],
+        [
+          "playing",
+          2251,
+          1
+        ],
+        [
+          "seeked",
+          2475,
+          1050
+        ],
+        [
+          "canplay",
+          2475,
+          1050
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          1159,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "B",
+      "task": "e8525c935a054c2aa1870e1973948ce2",
+      "browser_sha256": "e1ed6ea9a9cebcc14bf49af52d32da969b6fee9efd871595ff825003f70250fa",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "e8525c935a054c2aa1870e1973948ce2"
+        ],
+        "video": {
+          "task": "e8525c935a054c2aa1870e1973948ce2",
+          "frames": 36,
+          "motion": true
+        }
+      },
+      "live_labels": 30,
+      "downloads": [
+        {
+          "task": "e8525c935a054c2aa1870e1973948ce2",
+          "bytes": 235598,
+          "sha256": "ca698159d510dc7a6624ac4c5339de2d237e997a4087d435fb398fdad3826ccd"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          568
+        ],
+        [
+          "START",
+          702
+        ],
+        [
+          "TERMINATE",
+          5005
+        ],
+        [
+          "inspect",
+          5346
+        ],
+        [
+          "saveVideo",
+          6060
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          5643,
+          0
+        ],
+        [
+          "playing",
+          5812,
+          1
+        ],
+        [
+          "seeked",
+          6045,
+          2800
+        ],
+        [
+          "canplay",
+          6045,
+          2800
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          1083,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          1280,
+          "采集帧 2",
+          "RECOVERING",
+          true
+        ],
+        [
+          1376,
+          "采集帧 3",
+          "RECOVERING",
+          true
+        ],
+        [
+          1467,
+          "采集帧 4",
+          "RECOVERING",
+          true
+        ],
+        [
+          1561,
+          "采集帧 5",
+          "RECOVERING",
+          true
+        ],
+        [
+          1653,
+          "采集帧 6",
+          "RECOVERING",
+          true
+        ],
+        [
+          1746,
+          "采集帧 8",
+          "RECOVERING",
+          true
+        ],
+        [
+          1831,
+          "采集帧 9",
+          "RECOVERING",
+          true
+        ],
+        [
+          1917,
+          "采集帧 10",
+          "RECOVERING",
+          true
+        ],
+        [
+          2009,
+          "采集帧 11",
+          "RECOVERING",
+          true
+        ],
+        [
+          2102,
+          "采集帧 12",
+          "RECOVERING",
+          true
+        ],
+        [
+          2201,
+          "采集帧 14",
+          "RECOVERING",
+          true
+        ],
+        [
+          2288,
+          "采集帧 15",
+          "RECOVERING",
+          true
+        ],
+        [
+          2381,
+          "采集帧 17",
+          "RECOVERING",
+          true
+        ],
+        [
+          2475,
+          "采集帧 18",
+          "RECOVERING",
+          true
+        ],
+        [
+          2661,
+          "采集帧 19",
+          "RECOVERING",
+          true
+        ],
+        [
+          2767,
+          "采集帧 20",
+          "RECOVERING",
+          true
+        ],
+        [
+          3036,
+          "采集帧 21",
+          "RUNNING",
+          true
+        ],
+        [
+          3300,
+          "采集帧 22",
+          "RUNNING",
+          true
+        ],
+        [
+          3395,
+          "采集帧 23",
+          "RUNNING",
+          true
+        ],
+        [
+          3487,
+          "采集帧 24",
+          "RUNNING",
+          true
+        ],
+        [
+          3584,
+          "采集帧 26",
+          "RUNNING",
+          true
+        ],
+        [
+          3666,
+          "采集帧 27",
+          "RUNNING",
+          true
+        ],
+        [
+          3753,
+          "采集帧 28",
+          "RUNNING",
+          true
+        ],
+        [
+          3846,
+          "采集帧 29",
+          "RUNNING",
+          true
+        ],
+        [
+          3939,
+          "采集帧 30",
+          "RUNNING",
+          true
+        ],
+        [
+          4033,
+          "采集帧 32",
+          "RUNNING",
+          true
+        ],
+        [
+          4127,
+          "采集帧 33",
+          "RUNNING",
+          true
+        ],
+        [
+          4219,
+          "采集帧 34",
+          "RUNNING",
+          true
+        ],
+        [
+          4325,
+          "采集帧 36",
+          "RUNNING",
+          true
+        ]
+      ],
+      "verification": {
+        "decision_id": "d931e8c6d8f447198daab286d61284f8",
+        "evidence": {
+          "evidence_ref": "73bdde4fdfc8435bb11c46da9dbb3cb3",
+          "observation_id": "73bdde4fdfc8435bb11c46da9dbb3cb3",
+          "source": "geometry_diagnostic",
+          "status": "HELD"
+        }
+      },
+      "tip_to_patch_mm": 62.976
+    },
+    {
+      "batch": "web-check",
+      "case": "timeout",
+      "task": "879c969a6bb04a42ac10376a8d37a81b",
+      "browser_sha256": "f0b767a6c3b656be9a908e625dc91a5c41c0b0683188370a182eb9464bf331cd",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "879c969a6bb04a42ac10376a8d37a81b"
+        ],
+        "video": {
+          "task": "879c969a6bb04a42ac10376a8d37a81b",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 1,
+      "downloads": [
+        {
+          "task": "879c969a6bb04a42ac10376a8d37a81b",
+          "bytes": 38327,
+          "sha256": "42d1eca85c7ab55f45ecae1a59a4d4303e63242bc40779118446f08e07d9b469"
+        }
+      ],
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          506
+        ],
+        [
+          "START",
+          628
+        ],
+        [
+          "inspect",
+          2311
+        ],
+        [
+          "saveVideo",
+          2958
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2548,
+          0
+        ],
+        [
+          "playing",
+          2727,
+          1
+        ],
+        [
+          "seeked",
+          2943,
+          1050
+        ],
+        [
+          "canplay",
+          2943,
+          1050
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          1071,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "interrupt",
+      "task": "5ba1187957c147478c85a88a841fe49f",
+      "browser_sha256": "a8f9c726bd23c315f7a4506a09c6706fd3c0764fc326b49adcc1917e8ba3380a",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "5ba1187957c147478c85a88a841fe49f"
+        ],
+        "video": {
+          "task": "5ba1187957c147478c85a88a841fe49f",
+          "frames": 7,
+          "motion": true
+        }
+      },
+      "live_labels": 4,
+      "downloads": [
+        {
+          "task": "5ba1187957c147478c85a88a841fe49f",
+          "bytes": 76558,
+          "sha256": "fe2c030c984649be8ea17d013151e1e2c59bd592c4a1f2b0acfcca4fc0444255"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          315
+        ],
+        [
+          "START",
+          407
+        ],
+        [
+          "TERMINATE",
+          1278
+        ],
+        [
+          "inspect",
+          1877
+        ],
+        [
+          "saveVideo",
+          2407
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2067,
+          0
+        ],
+        [
+          "playing",
+          2175,
+          0
+        ],
+        [
+          "seeked",
+          2395,
+          1350
+        ],
+        [
+          "canplay",
+          2395,
+          1350
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          803,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          1067,
+          "采集帧 2",
+          "RECOVERING",
+          true
+        ],
+        [
+          1170,
+          "采集帧 4",
+          "RECOVERING",
+          true
+        ],
+        [
+          1267,
+          "采集帧 6",
+          "RECOVERING",
+          true
+        ],
+        [
+          1359,
+          "采集帧 7",
+          "TERMINATED",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "disconnect",
+      "task": "e65893b61a4446b7bfbb5b0cee3a571f",
+      "browser_sha256": "6aec65c4d4a82214a92bf08661e8e10db3e9357bd081def962eeffca14415e72",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "e65893b61a4446b7bfbb5b0cee3a571f"
+        ],
+        "video": {
+          "task": "e65893b61a4446b7bfbb5b0cee3a571f",
+          "frames": 9,
+          "motion": true
+        }
+      },
+      "live_labels": 6,
+      "downloads": [
+        {
+          "task": "e65893b61a4446b7bfbb5b0cee3a571f",
+          "bytes": 87615,
+          "sha256": "3aa8d397201c29a2350f279c4e8ab8ba4921694c40315dba175f52deb2fe762a"
+        }
+      ],
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          312
+        ],
+        [
+          "START",
+          403
+        ],
+        [
+          "inspect",
+          1953
+        ],
+        [
+          "saveVideo",
+          2482
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2138,
+          0
+        ],
+        [
+          "playing",
+          2252,
+          0
+        ],
+        [
+          "seeked",
+          2468,
+          1450
+        ],
+        [
+          "canplay",
+          2468,
+          1450
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          855,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          946,
+          "采集帧 2",
+          "RUNNING",
+          true
+        ],
+        [
+          1211,
+          "采集帧 3",
+          "RUNNING",
+          true
+        ],
+        [
+          1302,
+          "采集帧 5",
+          "RUNNING",
+          true
+        ],
+        [
+          1396,
+          "采集帧 7",
+          "RUNNING",
+          true
+        ],
+        [
+          1489,
+          "采集帧 9",
+          "RUNNING",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "pause",
+      "task": "74f2a6935eb04fda8c6492686d57d30f",
+      "browser_sha256": "51883d83e4d61beaf88ca93c69480868f39cc012f6ef0a55bcb6d8e22e41ebce",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "74f2a6935eb04fda8c6492686d57d30f"
+        ],
+        "video": {
+          "task": "74f2a6935eb04fda8c6492686d57d30f",
+          "frames": 35,
+          "motion": true
+        }
+      },
+      "live_labels": 23,
+      "downloads": [
+        {
+          "task": "74f2a6935eb04fda8c6492686d57d30f",
+          "bytes": 229589,
+          "sha256": "072c4abf98a41c1a6f9f937bfa4d24e1578352c21fb0357e5f82aa1baf1b3040"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "bind",
+          66
+        ],
+        [
+          "RESUME",
+          123
+        ],
+        [
+          "TERMINATE",
+          3565
+        ],
+        [
+          "inspect",
+          3918
+        ],
+        [
+          "saveVideo",
+          4607
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          4349,
+          0
+        ],
+        [
+          "playing",
+          4363,
+          1
+        ],
+        [
+          "seeked",
+          4593,
+          2750
+        ],
+        [
+          "canplay",
+          4593,
+          2750
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          44,
+          "采集帧 1",
+          "PAUSED",
+          false
+        ],
+        [
+          494,
+          "采集帧 2",
+          "VALIDATING",
+          false
+        ],
+        [
+          674,
+          "采集帧 3",
+          "RUNNING",
+          false
+        ],
+        [
+          932,
+          "采集帧 5",
+          "RUNNING",
+          false
+        ],
+        [
+          1023,
+          "采集帧 6",
+          "RUNNING",
+          false
+        ],
+        [
+          1115,
+          "采集帧 8",
+          "RUNNING",
+          false
+        ],
+        [
+          1197,
+          "采集帧 9",
+          "RUNNING",
+          false
+        ],
+        [
+          1287,
+          "采集帧 11",
+          "RUNNING",
+          false
+        ],
+        [
+          1380,
+          "采集帧 12",
+          "RUNNING",
+          false
+        ],
+        [
+          1472,
+          "采集帧 14",
+          "RUNNING",
+          false
+        ],
+        [
+          1566,
+          "采集帧 15",
+          "RUNNING",
+          false
+        ],
+        [
+          1663,
+          "采集帧 17",
+          "RUNNING",
+          false
+        ],
+        [
+          1753,
+          "采集帧 18",
+          "RUNNING",
+          false
+        ],
+        [
+          1845,
+          "采集帧 19",
+          "RUNNING",
+          false
+        ],
+        [
+          2029,
+          "采集帧 20",
+          "RUNNING",
+          false
+        ],
+        [
+          2207,
+          "采集帧 22",
+          "RUNNING",
+          false
+        ],
+        [
+          2289,
+          "采集帧 23",
+          "RUNNING",
+          false
+        ],
+        [
+          2376,
+          "采集帧 25",
+          "RUNNING",
+          false
+        ],
+        [
+          2469,
+          "采集帧 26",
+          "RUNNING",
+          false
+        ],
+        [
+          2561,
+          "采集帧 28",
+          "RUNNING",
+          false
+        ],
+        [
+          2656,
+          "采集帧 29",
+          "RUNNING",
+          false
+        ],
+        [
+          2748,
+          "采集帧 31",
+          "RUNNING",
+          false
+        ],
+        [
+          2842,
+          "采集帧 32",
+          "RUNNING",
+          false
+        ],
+        [
+          2936,
+          "采集帧 34",
+          "RUNNING",
+          false
+        ],
+        [
+          3018,
+          "采集帧 35",
+          "WAITING_ASSISTANCE",
+          false
+        ]
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "deadline",
+      "task": "cffdcda4d91b4c759e30eae1d3975bd2",
+      "browser_sha256": "d573855154ee42b775ad5fdc2155d5b10b08145d9cce7f3649773c1e536767e0",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "cffdcda4d91b4c759e30eae1d3975bd2"
+        ],
+        "video": {
+          "task": "cffdcda4d91b4c759e30eae1d3975bd2",
+          "frames": 3,
+          "motion": false
+        }
+      },
+      "live_labels": 3,
+      "downloads": [
+        {
+          "task": "cffdcda4d91b4c759e30eae1d3975bd2",
+          "bytes": 53791,
+          "sha256": "d540d3f4f9a42371d70b9d0a916ee16853bbe8ff513c1ec1c7999a40282e671d"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          549
+        ],
+        [
+          "START",
+          722
+        ],
+        [
+          "TERMINATE",
+          7413
+        ],
+        [
+          "inspect",
+          7792
+        ],
+        [
+          "saveVideo",
+          8426
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          8026,
+          0
+        ],
+        [
+          "playing",
+          8190,
+          0
+        ],
+        [
+          "seeked",
+          8414,
+          1150
+        ],
+        [
+          "canplay",
+          8414,
+          1150
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1
+      ],
+      "same_document_frames": [
+        [
+          1152,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          3170,
+          "采集帧 2",
+          "RUNNING",
+          true
+        ],
+        [
+          5276,
+          "采集帧 3",
+          "RUNNING",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "A",
+      "task": "c39e90b8fbe74831a730a66da5c3393e",
+      "browser_sha256": "3226fb50842fa569370029432ebd3412cf7432ff07805319caf62abb8a8e2bf6",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "c39e90b8fbe74831a730a66da5c3393e"
+        ],
+        "video": {
+          "task": "c39e90b8fbe74831a730a66da5c3393e",
+          "frames": 34,
+          "motion": true
+        }
+      },
+      "live_labels": 31,
+      "downloads": [
+        {
+          "task": "c39e90b8fbe74831a730a66da5c3393e",
+          "bytes": 226563,
+          "sha256": "cae9b669fdd0496975df6e95332fbda0a073b245e5c6f744839fc5064485fc12"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          3648
+        ],
+        [
+          "START",
+          6509
+        ],
+        [
+          "TERMINATE",
+          14877
+        ],
+        [
+          "inspect",
+          27661
+        ],
+        [
+          "download",
+          36718
+        ],
+        [
+          "saveVideo",
+          50701
+        ],
+        [
+          "live",
+          61785
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          28632,
+          0
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1.0000000298023224
+      ],
+      "same_document_frames": [
+        [
+          7092,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          7190,
+          "采集帧 2",
+          "RUNNING",
+          true
+        ],
+        [
+          7553,
+          "采集帧 3",
+          "RUNNING",
+          true
+        ],
+        [
+          7651,
+          "采集帧 5",
+          "RUNNING",
+          true
+        ],
+        [
+          7739,
+          "采集帧 6",
+          "RUNNING",
+          true
+        ],
+        [
+          7832,
+          "采集帧 7",
+          "RUNNING",
+          true
+        ],
+        [
+          7915,
+          "采集帧 8",
+          "RUNNING",
+          true
+        ],
+        [
+          8002,
+          "采集帧 9",
+          "RUNNING",
+          true
+        ],
+        [
+          8094,
+          "采集帧 10",
+          "RUNNING",
+          true
+        ],
+        [
+          8177,
+          "采集帧 11",
+          "RUNNING",
+          true
+        ],
+        [
+          8266,
+          "采集帧 12",
+          "RUNNING",
+          true
+        ],
+        [
+          8359,
+          "采集帧 13",
+          "RUNNING",
+          true
+        ],
+        [
+          8441,
+          "采集帧 14",
+          "RUNNING",
+          true
+        ],
+        [
+          8533,
+          "采集帧 15",
+          "RUNNING",
+          true
+        ],
+        [
+          8632,
+          "采集帧 16",
+          "RUNNING",
+          true
+        ],
+        [
+          8718,
+          "采集帧 17",
+          "RUNNING",
+          true
+        ],
+        [
+          8808,
+          "采集帧 18",
+          "RUNNING",
+          true
+        ],
+        [
+          9098,
+          "采集帧 19",
+          "RUNNING",
+          true
+        ],
+        [
+          9181,
+          "采集帧 20",
+          "RUNNING",
+          true
+        ],
+        [
+          9275,
+          "采集帧 21",
+          "RUNNING",
+          true
+        ],
+        [
+          9368,
+          "采集帧 22",
+          "RUNNING",
+          true
+        ],
+        [
+          9463,
+          "采集帧 23",
+          "RUNNING",
+          true
+        ],
+        [
+          9546,
+          "采集帧 24",
+          "RUNNING",
+          true
+        ],
+        [
+          9634,
+          "采集帧 26",
+          "RUNNING",
+          true
+        ],
+        [
+          9725,
+          "采集帧 27",
+          "RUNNING",
+          true
+        ],
+        [
+          9809,
+          "采集帧 28",
+          "RUNNING",
+          true
+        ],
+        [
+          9898,
+          "采集帧 29",
+          "RUNNING",
+          true
+        ],
+        [
+          9980,
+          "采集帧 30",
+          "RUNNING",
+          true
+        ],
+        [
+          10070,
+          "采集帧 32",
+          "RUNNING",
+          true
+        ],
+        [
+          10165,
+          "采集帧 33",
+          "RUNNING",
+          true
+        ],
+        [
+          10256,
+          "采集帧 34",
+          "RUNNING",
+          true
+        ],
+        [
+          61808,
+          "采集帧 34",
+          "TERMINATED",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "C",
+      "task": "3938c6107822426ab2055171c368167c",
+      "browser_sha256": "9100bf24bd290d486c9ea6614af898ada272c1ec4cc8dd1f2db56e41e43d6b0a",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "3938c6107822426ab2055171c368167c"
+        ],
+        "video": {
+          "task": "3938c6107822426ab2055171c368167c",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 1,
+      "downloads": [
+        {
+          "task": "3938c6107822426ab2055171c368167c",
+          "bytes": 38188,
+          "sha256": "7f1f2daee04983e98a0e64edcbbed8adb541a777b1228d16435bbf258979275c"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          1778
+        ],
+        [
+          "START",
+          3523
+        ],
+        [
+          "TERMINATE",
+          5248
+        ],
+        [
+          "inspect",
+          6454
+        ],
+        [
+          "saveVideo",
+          8950
+        ],
+        [
+          "live",
+          66115
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          7015,
+          0
+        ],
+        [
+          "playing",
+          63476,
+          0
+        ],
+        [
+          "ended",
+          65588,
+          2100
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1.0000000298023224
+      ],
+      "same_document_frames": [
+        [
+          3824,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          66124,
+          "采集帧 1",
+          "TERMINATED",
+          true
+        ]
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "B",
+      "task": "a20ff42988394b84b336eeeecc81f96a",
+      "browser_sha256": "e39d7a7a8c0cdcef0aba18914d0403d03558b9964b8f26d0730f2e75d6a559dd",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "a20ff42988394b84b336eeeecc81f96a"
+        ],
+        "video": {
+          "task": "a20ff42988394b84b336eeeecc81f96a",
+          "frames": 36,
+          "motion": true
+        }
+      },
+      "live_labels": 29,
+      "downloads": [
+        {
+          "task": "a20ff42988394b84b336eeeecc81f96a",
+          "bytes": 233318,
+          "sha256": "6a5ced9a869a27935efda52af84f6aac8d92e8eb80b02a06e983863ce65ce3a9"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          2125
+        ],
+        [
+          "START",
+          3899
+        ],
+        [
+          "TERMINATE",
+          8923
+        ],
+        [
+          "inspect",
+          9805
+        ],
+        [
+          "saveVideo",
+          14210
+        ],
+        [
+          "live",
+          15478
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          10353,
+          0
+        ]
+      ],
+      "viewport": [
+        1366,
+        768,
+        1.0000000298023224
+      ],
+      "same_document_frames": [
+        [
+          4302,
+          "采集帧 1",
+          "RUNNING",
+          true
+        ],
+        [
+          4576,
+          "采集帧 2",
+          "RECOVERING",
+          true
+        ],
+        [
+          4671,
+          "采集帧 3",
+          "RECOVERING",
+          true
+        ],
+        [
+          4765,
+          "采集帧 4",
+          "RECOVERING",
+          true
+        ],
+        [
+          4858,
+          "采集帧 5",
+          "RECOVERING",
+          true
+        ],
+        [
+          4953,
+          "采集帧 6",
+          "RECOVERING",
+          true
+        ],
+        [
+          5050,
+          "采集帧 8",
+          "RECOVERING",
+          true
+        ],
+        [
+          5138,
+          "采集帧 9",
+          "RECOVERING",
+          true
+        ],
+        [
+          5233,
+          "采集帧 10",
+          "RECOVERING",
+          true
+        ],
+        [
+          5325,
+          "采集帧 11",
+          "RECOVERING",
+          true
+        ],
+        [
+          5417,
+          "采集帧 12",
+          "RECOVERING",
+          true
+        ],
+        [
+          5497,
+          "采集帧 13",
+          "RECOVERING",
+          true
+        ],
+        [
+          5593,
+          "采集帧 15",
+          "RECOVERING",
+          true
+        ],
+        [
+          5686,
+          "采集帧 16",
+          "RECOVERING",
+          true
+        ],
+        [
+          5785,
+          "采集帧 18",
+          "RECOVERING",
+          true
+        ],
+        [
+          5962,
+          "采集帧 19",
+          "RECOVERING",
+          true
+        ],
+        [
+          6135,
+          "采集帧 20",
+          "RECOVERING",
+          true
+        ],
+        [
+          6398,
+          "采集帧 21",
+          "RUNNING",
+          true
+        ],
+        [
+          6679,
+          "采集帧 23",
+          "RUNNING",
+          true
+        ],
+        [
+          6772,
+          "采集帧 24",
+          "RUNNING",
+          true
+        ],
+        [
+          6865,
+          "采集帧 25",
+          "RUNNING",
+          true
+        ],
+        [
+          6959,
+          "采集帧 27",
+          "RUNNING",
+          true
+        ],
+        [
+          7054,
+          "采集帧 28",
+          "RUNNING",
+          true
+        ],
+        [
+          7134,
+          "采集帧 29",
+          "RUNNING",
+          true
+        ],
+        [
+          7225,
+          "采集帧 30",
+          "RUNNING",
+          true
+        ],
+        [
+          7318,
+          "采集帧 31",
+          "RUNNING",
+          true
+        ],
+        [
+          7411,
+          "采集帧 33",
+          "RUNNING",
+          true
+        ],
+        [
+          7504,
+          "采集帧 34",
+          "RUNNING",
+          true
+        ],
+        [
+          7589,
+          "采集帧 35",
+          "RUNNING",
+          true
+        ],
+        [
+          7678,
+          "采集帧 36",
+          "WAITING_ASSISTANCE",
+          true
+        ],
+        [
+          15490,
+          "采集帧 36",
+          "TERMINATED",
+          true
+        ]
+      ],
+      "verification": {
+        "decision_id": "dcdc20580ae249a286b05ec1c5d01531",
+        "evidence": {
+          "evidence_ref": "72ac4feaa51e4aadbb37de3f98fd2073",
+          "observation_id": "72ac4feaa51e4aadbb37de3f98fd2073",
+          "source": "geometry_diagnostic",
+          "status": "HELD"
+        }
+      },
+      "tip_to_patch_mm": 50.395
+    }
+  ]
+}

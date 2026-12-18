@@ -1,0 +1,4 @@
+﻿case,task,preview,frame_count,motion_frames,live_labels,visible_labels,first_visible_ms,longest_gap_active_ms,open_to_canplay_ms,mp4_size,mp4_duration_s,mp4_sha256,same_download_sha256,downloads,played,seeked,fullscreen_seen,fullscreen_exit_seen,examined,viewport,document_ms
+A,c39e90b8fbe74831a730a66da5c3393e,True,34,30,31,31,583,363,971,226563,5.4,cae9b669fdd0496975df6e95332fbda0a073b245e5c6f744839fc5064485fc12,True,1,False,False,False,False,outcomeDetails,1366x768,61785
+C,3938c6107822426ab2055171c368167c,True,1,0,1,1,301,,561,38188,2.1,7f1f2daee04983e98a0e64edcbbed8adb541a777b1228d16435bbf258979275c,True,1,True,False,False,False,reviewDetails eventDetails reviewDetails archive,1366x768,66115
+B,a20ff42988394b84b336eeeecc81f96a,True,36,30,29,30,403,281,548,233318,5.6,6a5ced9a869a27935efda52af84f6aac8d92e8eb80b02a06e983863ce65ce3a9,True,1,False,False,False,False,reviewDetails,1366x768,15478

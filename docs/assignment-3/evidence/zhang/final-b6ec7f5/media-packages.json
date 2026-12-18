@@ -1,0 +1,139 @@
+{
+  "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "left": {
+    "archive": {
+      "name": "叠好-课堂离线演示-b6ec7f5.zip",
+      "bytes": 3524926,
+      "sha256": "ca876f68d6446d6a2e12a9557f7e9489358a9595b515eb36e110370eeeb932db"
+    },
+    "manifest_sha256": "92ea447f321a3f4128dad6091530ae92b05d50bc14cb8ea1e46bfa56b87e65bb",
+    "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+    "source": "Isaac Sim 4.5.0 · 左袖诊断 · 工作站人工操作",
+    "files": [
+      {
+        "case": "A",
+        "task": "c39e90b8fbe74831a730a66da5c3393e",
+        "kind": "网页实录",
+        "file": "A-网页实录.mp4",
+        "bytes": 1509356,
+        "sha256": "066b8afc27367a383b50d3201c124d4ca84e7a1c895b2b200f1a773f461a5431",
+        "duration_s": 32.0,
+        "playback_rate": 1,
+        "original_sha256": "b8c2bd9b615db76902d7e4033927db1f14ef4c795dccaf5ae93064a881d0c772",
+        "edit": "自首页起连续前 32 秒，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "A",
+        "task": "c39e90b8fbe74831a730a66da5c3393e",
+        "kind": "相机原片",
+        "file": "A-相机原片.mp4",
+        "bytes": 226563,
+        "sha256": "cae9b669fdd0496975df6e95332fbda0a073b245e5c6f744839fc5064485fc12",
+        "duration_s": 5.4,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      },
+      {
+        "case": "C",
+        "task": "3938c6107822426ab2055171c368167c",
+        "kind": "网页实录",
+        "file": "C-网页实录.mp4",
+        "bytes": 403677,
+        "sha256": "e2919fb1771ccb2011b2e5c126d8b55a5fc9621f912ddaa9671d130473cb279b",
+        "duration_s": 12.0,
+        "playback_rate": 1,
+        "original_sha256": "56a78db6479e43201b940f380e9e02915de0dc43137d4bfd2d3d3b28810e83fc",
+        "edit": "自首页起连续前 12 秒，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "C",
+        "task": "3938c6107822426ab2055171c368167c",
+        "kind": "相机原片",
+        "file": "C-相机原片.mp4",
+        "bytes": 38188,
+        "sha256": "7f1f2daee04983e98a0e64edcbbed8adb541a777b1228d16435bbf258979275c",
+        "duration_s": 2.1,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      },
+      {
+        "case": "B",
+        "task": "a20ff42988394b84b336eeeecc81f96a",
+        "kind": "网页实录",
+        "file": "B-网页实录.mp4",
+        "bytes": 896125,
+        "sha256": "816d97d693966c6f8dff0ce1c60fa831d5920661468af5ac21da2af84f4a95cd",
+        "duration_s": 16.8,
+        "playback_rate": 1,
+        "original_sha256": "29806eaaeac7616d2465d81791da9b9cd3004a0f964f1de3211d31dc6c230084",
+        "edit": "连续全段，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "B",
+        "task": "a20ff42988394b84b336eeeecc81f96a",
+        "kind": "相机原片",
+        "file": "B-相机原片.mp4",
+        "bytes": 233318,
+        "sha256": "6a5ced9a869a27935efda52af84f6aac8d92e8eb80b02a06e983863ce65ce3a9",
+        "duration_s": 5.6,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      }
+    ]
+  },
+  "whole": {
+    "archive": {
+      "name": "整件实测-b6ec7f5.zip",
+      "bytes": 4946634,
+      "sha256": "53ea76d8298b4205927df6bdfa53e4e34ef0d63a4ca37ba8e56c2685c8490387"
+    },
+    "manifest_sha256": "4ee8fa517dd2bfad018033f5618a71e837418baad81e4364b301a632541cb105",
+    "source": "automated fold-check; no operator clicks",
+    "videos": [
+      {
+        "task": "f63b8f6d118d488798c811e0f40c98db",
+        "name": "A.mp4",
+        "bytes": 2155002,
+        "sha256": "dd84cf2395e5dec41260dbf7c4b3f5f989f7d969393cc64748e6acfa2ff5aea9"
+      },
+      {
+        "task": "af3e57759d5d456a8f10433602f66d85",
+        "name": "C.mp4",
+        "bytes": 38539,
+        "sha256": "1d0b5aae02a4c08812f443a1e279521821417e53024ac8c35dd05edc2d62165a"
+      },
+      {
+        "task": "985fbd9d1a6b480581d6d1d20ece0175",
+        "name": "B.mp4",
+        "bytes": 2245936,
+        "sha256": "7e0566a131e4304598941c7025c33a8dc995399c5dc60c5e5d7620a95d58fc82"
+      }
+    ],
+    "playback": {
+      "rows": [
+        {
+          "ended": true,
+          "total": 373,
+          "dropped": 0,
+          "src": "A.mp4",
+          "duration": 37.3
+        },
+        {
+          "ended": true,
+          "total": 21,
+          "dropped": 0,
+          "src": "C.mp4",
+          "duration": 2.1
+        },
+        {
+          "ended": true,
+          "total": 389,
+          "dropped": 0,
+          "src": "B.mp4",
+          "duration": 38.9
+        }
+      ],
+      "issues": []
+    }
+  }
+}
