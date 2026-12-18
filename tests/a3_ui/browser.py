@@ -6,12 +6,13 @@ import platform
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
 
 from a3.core.fixtures import REVIEWER
 from a3.gateway.__main__ import FakeEngine
-from a3.gateway.server import Gateway
+from a3.gateway.server import Gateway, ROOT
 
 
 
@@ -53,7 +54,12 @@ def station(browser, case):
         keys = list(server.keys)
         try:
             page.goto(server.origin+"/#"+keys[0])
+            page.wait_for_selector("#enter")
+            assert page.is_hidden("#START") and page.is_visible("#cover")
+            page.click("#enter")
             button(page, "START")
+            assert page.is_hidden("#cover") and not page.is_checked("#prepared")
+            assert not any(url.endswith("/intents") for _, url in traffic)
             yield page, adapter, engine, traffic, server, keys
             assert not errors, errors
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -135,10 +141,57 @@ def test_adjustment_permissions(browser):
                 await act('ADJUST');
             }""")
             click(p, "RETURN")
-            state(p, "折叠流程已完成")
+            state(p, "折叠步骤已完成")
             assert sum(url.endswith("/intents") for _, url in traffic[before:]) == 1, label
             assert adapter.adjustments == 0, label
         print("adjustment", label, "OK")
+
+
+def assert_task_controls(page):
+    for width, height in ((667, 375), (844, 390), (375, 667), (390, 844), (320, 568)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("scrollTo(0,0)")
+        for name in ("PAUSE", "TERMINATE"):
+            control = page.locator("#"+name)
+            assert control.is_enabled() and control.is_visible()
+            assert control.evaluate("""el=>{
+                const r=el.getBoundingClientRect();
+                return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
+                  el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            }"""), (name, width, height, control.bounding_box())
+            control.click(trial=True)
+            assert page.evaluate("scrollY===0")
+
+
+def test_camera_and_home(browser):
+    # Exercise archived snapshots through the UI, without connecting to a device.
+    path = ROOT/"docs/assignment-3/evidence/zhang/joint-66151f2/records.zip"
+    with ZipFile(path) as files:
+        views = json.loads(files.read("A/browser.json"))["views"]
+    running = views[1]
+    assert running["state"] == "RUNNING" and running["stop"] == "CONFIRMED"
+    with station(browser, "D") as (p, _, _, traffic, _, _):
+        snapshot = dict(view=running, events=[], cursor=0, reset=True, camera=True)
+        p.route("**/api/v1/camera/latest", lambda route: route.fulfill(status=204))
+        p.route("**/api/v1/snapshot*", lambda route: route.fulfill(json=snapshot))
+        p.route("**/api/v1/heartbeat", lambda route: route.fulfill(json={"ok": True}))
+        p.wait_for_selector("#cameraPanel:visible")
+        assert "等待" in p.inner_text("#hint") and "设备已停稳" not in p.inner_text(".focus")
+        assert p.is_hidden("#cameraStop") and p.is_hidden("#examplePanel")
+        assert_task_controls(p)
+        snapshot["view"] = dict(views[-1], stop="REQUEST_ACCEPTED", allowed=[])
+        p.wait_for_selector("#cameraStop:text('已请求停止')")
+        click(p, "home")
+        for stop, text in (("REQUEST_ACCEPTED","已请求停止"), ("STOPPING","已收到停止请求"),
+                           ("UNCONFIRMED","尚未确认停稳")):
+            snapshot["view"]["stop"] = stop
+            p.wait_for_selector(f"#homeTask #cameraStop:text('{text}')")
+            assert "请勿触碰衣物" in p.inner_text("#homeTask")
+            assert p.is_hidden("#START") and p.is_hidden("#TAKE_CONTROL")
+        snapshot["view"] = views[-1]
+        p.wait_for_selector("#homeTask", state="hidden")
+        assert not any(url.endswith("/intents") for _, url in traffic)
+    print("camera, landscape and stop warnings OK")
 
 
 def test_browser(browser, folder):
@@ -146,11 +199,24 @@ def test_browser(browser, folder):
         with station(browser, case) as (p, a, engine, traffic, server, keys):
             if case == "A":
                 p.set_viewport_size({"width":390,"height":844})
+                p.wait_for_function("()=>!document.querySelector('#example').paused")
+                assert p.is_visible("#examplePanel") and p.is_hidden("#cameraPanel")
+                click(p, "toggleExample")
+                assert p.evaluate("document.querySelector('#example').paused")
+                click(p, "toggleExample")
+                assert not any(url.endswith("/intents") for _, url in traffic)
                 assert p.evaluate("""()=>{
                   const packet={view,events:[],cursor,reset:false};
                   return !accept({...packet,cursor:cursor-1}) &&
                     accept({...packet,reset:true}) && events.length===0;
                 }""")
+                click(p, "home")
+                assert "软件模拟" in p.inner_text("#homeSource")
+                click(p, "showGuide")
+                assert p.is_visible("#placement")
+                click(p, "guideEnter")
+                assert not p.is_checked("#prepared")
+                assert not any(url.endswith("/intents") for _, url in traffic)
                 click(p, "START")
                 p.wait_for_selector("#hint:text('准备检查未通过')")
                 p.wait_for_selector("#prepError:visible")
@@ -171,6 +237,7 @@ def test_browser(browser, folder):
             if case == "A":
                 click(p, "PAUSE")
                 button(p, "RESUME")
+                assert p.evaluate("document.querySelector('#example').paused")
                 assert p.evaluate("""()=>{
                   const old={...view,sequence_no:view.sequence_no-1};
                   return !accept({view:old,events:[],cursor,reset:false});
@@ -187,21 +254,39 @@ def test_browser(browser, folder):
                 print("browser A OK")
                 continue
             if case == "B":
-                state(p, "正在尝试恢复")
+                state(p, "正在重新抓取衣袖")
                 if folder:
                     p.screenshot(path=str(folder/"recover.png"))
-                state(p, "折叠流程已完成")
+                state(p, "折叠步骤已完成")
+                detail = "衣袖已重新夹稳，整件效果还未检查"
+                assert detail in p.inner_text("#resultNote")
+                click(p, "inspect")
+                p.wait_for_selector("#record:visible")
+                assert detail in p.inner_text("#recordNote")
+                click(p, "backToList")
+                assert detail in p.inner_text(".pastTask")
+                click(p, "live")
+                button(p, "inspect")
+                assert "未评估" not in p.inner_text("#control")
+                assert p.is_hidden("#summary") and p.is_hidden("#events")
+                p.click("#outcomeDetails summary")
                 assert "重新夹稳" in p.inner_text("#summary") and "未评估" in p.inner_text("#summary")
                 quality = "FAIL"
             if case == "C":
-                state(p, "等待协助")
+                state(p, "等待帮助")
                 assert p.is_disabled("#TAKE_CONTROL")
                 if folder:
                     p.screenshot(path=str(folder/"lock.png"))
-                state(p, "任务失败")
-                assert "超时" in p.inner_text("#hint") and not a.executed
+                click(p, "home")
+                state(p, "未能完成折叠")
+                assert p.is_visible("#homeTask #hint")
+                assert "超时" in p.inner_text("#hint") and "请勿触碰衣物" in p.inner_text("#hint")
+                assert not a.executed and p.is_hidden("#START") and p.is_hidden("#placement")
+                click(p, "enter")
                 quality = "PASS"
             if case == "D":
+                button(p, "PAUSE")
+                assert_task_controls(p)
                 p.set_viewport_size({"width":1366,"height":768})
                 click(p, "PAUSE")
                 click(p, "ASK_HELP")
@@ -217,7 +302,7 @@ def test_browser(browser, folder):
                         assert "重新接管" in p.inner_text("#hint")
                         if folder:
                             p.screenshot(path=str(folder/"return.png"),full_page=True)
-                state(p, "折叠流程已完成")
+                state(p, "折叠步骤已完成")
                 assert a.adjustments == 2
                 quality = "PASS"
             task = p.evaluate("view.task_id")
@@ -225,21 +310,33 @@ def test_browser(browser, folder):
             engine.append_evaluation(REVIEWER, task, quality=quality, reason="FIXTURE", evidence_ref="test")
             click(p, "inspect")
             p.wait_for_selector("#record:visible")
+            assert p.is_hidden("#scores") and p.is_hidden("#detail")
+            assert p.is_hidden("#examplePanel") and p.evaluate("document.querySelector('#example').paused")
+            assert ("不合格" if case == "B" else "合格") in p.inner_text("#recordNote")
+            if case == "C":
+                assert p.inner_text("#recordNote").startswith("等待设备停稳超时")
+                assert "请勿触碰衣物" in p.inner_text("#banner")
+                click(p, "home")
+                assert "请勿触碰衣物" in p.inner_text("#homeTask")
+                assert "返回叠衣记录" in p.inner_text("#enter")
+                click(p, "enter")
+                assert p.is_visible("#record")
+            p.click("#reviewDetails summary")
             scores = p.inner_text("#scores")
             assert ("不合格" if case == "B" else "合格") in scores
             assert "否" == p.locator("#scores dd").last.inner_text()
-            assert ("任务失败" if case == "C" else "折叠流程已完成") in scores
+            assert ("未能完成折叠" if case == "C" else "折叠步骤已完成") in scores
             before = len(traffic), len(a.sent)
             if case == "D":
                 labels = p.locator("#jump option").all_text_contents()
-                for text, expected in (("已接管控制", 2), ("已接受衣物调整请求", 2),
-                                       ("已归还控制，正在检查", 2), ("归还检查未通过", 1),
-                                       ("归还检查通过，恢复自动控制", 1)):
+                for text, expected in (("你已接管", 2), ("已收到调整请求", 2),
+                                       ("已交还控制，正在检查", 2), ("交还检查未通过", 1),
+                                       ("交还检查通过，已恢复自动折叠", 1)):
                     matches = [i for i, label in enumerate(labels) if label.endswith(text)]
                     assert len(matches) == expected, labels
                     p.select_option("#jump", str(matches[-1]))
                     assert text in p.inner_text("#frame")
-                assert p.evaluate("eventLabel({event:'INTENT_ACCEPTED'})") == "接受操作"
+                assert p.evaluate("eventLabel({event:'INTENT_ACCEPTED'})") == "已收到操作请求"
                 p.set_viewport_size({"width":390,"height":844})
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
             p.locator("#seek").press("End")
@@ -277,6 +374,34 @@ def test_browser(browser, folder):
                 state(p,"任务已暂停")
                 click(p,"TERMINATE")
                 state(p,"任务已终止")
+                latest = p.evaluate("view.task_id")
+                click(p, "past")
+                p.wait_for_selector(".pastTask")
+                rows = p.locator(".pastTask")
+                assert rows.count() == 2
+                assert "已终止" in rows.first.inner_text()
+                assert "已完成" in rows.last.inner_text() and "有人接管" in rows.last.inner_text()
+                before = len(traffic)
+                p.click('[data-outcome="COMPLETED"]')
+                p.wait_for_selector(".pastTask")
+                assert rows.count() == 1
+                rows.first.click()
+                p.wait_for_selector("#record:visible")
+                assert p.evaluate("recording.view.task_id") == task
+                p.select_option("#jump", "5")
+                click(p, "backToList")
+                assert p.get_attribute('[data-outcome="COMPLETED"]', "aria-pressed") == "true"
+                rows.first.click()
+                p.wait_for_selector("#record:visible")
+                assert p.input_value("#seek") == "5"
+                click(p, "backToList")
+                p.click('[data-outcome="FAILED"]')
+                p.wait_for_selector("#emptyHistory:visible")
+                p.fill("#task", latest)
+                p.click("#query button")
+                p.wait_for_selector("#record:visible")
+                assert p.evaluate("recording.view.task_id") == latest
+                assert not any(method == "POST" for method, _ in traffic[before:])
         print("browser",case,"OK")
 
 
@@ -295,7 +420,7 @@ def timings(browser, n):
         rows = p.evaluate("samples")
         assert len(rows) == 5*n == len({x["id"] for x in rows})
         expected = {"START":{"正在检查","正在折叠"}, "PAUSE":{"任务已暂停"},
-                    "ASK_HELP":{"等待协助"}, "TAKE_CONTROL":{"人工接管中"}, "TERMINATE":{"任务已终止"}}
+                    "ASK_HELP":{"等待帮助"}, "TAKE_CONTROL":{"你已接管"}, "TERMINATE":{"任务已终止"}}
         data = []
         for action, row in zip(labels,rows):
             assert row["state"] in expected[action], row
@@ -318,6 +443,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel)
         test_browser(browser,args.out)
+        test_camera_and_home(browser)
         test_adjustment_permissions(browser)
         if args.trials:
             results = timings(browser,args.trials)

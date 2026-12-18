@@ -27,6 +27,8 @@ def run(out):
             page.on("request",lambda r: attempts.append(r.post_data_json)
                     if r.url.endswith("/intents") else None)
             page.goto(link)
+            page.click("#enter")
+            assert not attempts
             for first in (True,False):
                 if not first:
                     page.check("#prepared")
@@ -36,7 +38,7 @@ def run(out):
                     denied = page.evaluate("view")
                     assert not denied["task_id"] and denied["request_id"] == attempts[0]["request_id"]
                 else:
-                    page.wait_for_selector("#state:text('折叠流程已完成')")
+                    page.wait_for_selector("#state:text('折叠步骤已完成')")
             current = page.evaluate("view")
             page.click("#inspect")
             page.wait_for_selector("#record:visible")

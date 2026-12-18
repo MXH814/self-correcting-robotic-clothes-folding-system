@@ -55,6 +55,62 @@ class Boundary(unittest.TestCase):
         self.lab.step()
         return request
 
+    def test_task_history_access_and_filters(self):
+        self.api("tasks", code=401, token="")
+        self.api("tasks", code=403, token=self.login(self.admin))
+        for query in ("outcome=READY", "outcome=", "owner=local-home", "before=-1",
+                      "before=0", "before=9223372036854775808", "before=1&before=2"):
+            self.api("tasks?"+query, code=422)
+        self.lab.start()
+        self.assertEqual(self.api("tasks")["items"], [])
+        self.lab.command("TERMINATE")
+        first = self.lab.wait("TERMINATED", "CONFIRMED")["task_id"]
+        self.lab.a.scenario = "B"
+        self.lab.start()
+        last = self.lab.wait("COMPLETED")["task_id"]
+        page = self.api("tasks")
+        self.assertTrue(page["read_only"])
+        self.assertEqual([row["task_id"] for row in page["items"]], [last, first])
+        self.assertEqual(self.api("tasks?outcome=TERMINATED")["items"], page["items"][1:])
+        self.assertEqual(self.api("tasks?outcome=COMPLETED")["items"], page["items"][:1])
+        self.assertEqual(page["items"][0]["recovery"], "HELD")
+        self.assertGreater(page["items"][0]["duration_s"], 0)
+        self.assertNotIn("session", json.dumps(page))
+        self.assertNotIn("request_id", json.dumps(page))
+        other = dict(self.lab.user, user_id="different-home")
+        self.assertEqual(self.lab.e.history(other)["items"], [])
+        self.api("disconnect", {})
+        self.api("tasks", code=401)
+
+    def test_task_history_paging_and_restart(self):
+        import sqlite3
+        from contextlib import closing
+        import tempfile
+        from a3.core.fixtures import REVIEWER
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "history.sqlite3"
+            with Lab("A") as x:
+                ids = []
+                for _ in range(13):
+                    x.start()
+                    ids.append(x.wait("COMPLETED", "CONFIRMED")["task_id"])
+                first = x.e.history(x.user)
+                self.assertEqual([r["task_id"] for r in first["items"]], ids[:0:-1])
+                last = x.e.history(x.user, before=first["next_before"])
+                self.assertEqual([r["task_id"] for r in last["items"]], ids[:1])
+                self.assertIsNone(last["next_before"])
+                x.clock.advance(.1)
+                x.e.append_evaluation(REVIEWER, ids[-1], quality="PASS", reason="FIXTURE", evidence_ref="test")
+                x.start()
+                # Preserve a snapshot mid-task, before Engine.close marks it closed.
+                with closing(sqlite3.connect(path)) as saved_db:
+                    x.e._ledger.db.backup(saved_db)
+            with Lab("A", db=path) as y:
+                saved = y.e.history(y.user)
+                self.assertTrue(saved["items"][0]["interrupted"])
+                self.assertIsNone(saved["items"][0]["duration_s"])
+                self.assertEqual(saved["items"][1], dict(first["items"][0], quality="PASS"))
+
     def test_local_auth_and_invalid_requests(self):
         with self.assertRaises(ValueError):
             Gateway(None, "0.0.0.0")
