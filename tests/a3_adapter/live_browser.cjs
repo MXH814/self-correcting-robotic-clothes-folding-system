@@ -1,5 +1,6 @@
 // Regression driver for the actual household page. No direct access to Engine or device.
 const {chromium} = require("playwright")
+const {createHash} = require("node:crypto")
 const fs = require("node:fs"), path = require("node:path")
 const [scenario, dir] = process.argv.slice(2)
 const joint = scenario.startsWith("joint-")
@@ -9,11 +10,71 @@ if (!(joint ? ["A","C","B"] : ["A","C","B","pause","deadline","timeout","interru
   throw Error("Unknown scenario")
 const url = fs.readFileSync(0, "utf8")
 const audit = {name, intents: [], views: []}
+const capture = process.env.A3_CAPTURE_TRIAL === "1" && ["A","C","B"].includes(name)
+const digest = bytes => createHash("sha256").update(bytes).digest("hex")
+
+// Observation only. Never click, play, seek or submit on the operator's behalf.
+function observePage() {
+  const now = () => Math.round(performance.now())
+  const trace = window.trialTrace = {clicks:[],frames:[],player:[],details:[]}
+  document.addEventListener("click",e=>{
+    const id = e.target.closest("button,a")?.id
+    if (id) trace.clicks.push([id,now()])
+  },true)
+  document.addEventListener("toggle",e=>{
+    if (e.target.open && e.target.id) trace.details.push([e.target.id,now()])
+  },true)
+  document.addEventListener("DOMContentLoaded",()=>{
+    trace.viewport = [innerWidth,innerHeight,devicePixelRatio]
+    const player = document.getElementById("taskVideo")
+    const frame = document.getElementById("cameraFrame")
+    if (!player || !frame) return
+    const mark = type => trace.player.push([type,now(),Math.round(player.currentTime*1000)])
+    for (const type of ["canplay","playing","seeked","ended"]) player.addEventListener(type,()=>mark(type))
+    document.addEventListener("fullscreenchange",()=>mark(document.fullscreenElement ? "full" : "exit"))
+    new MutationObserver(()=>{
+      if (!frame.textContent || typeof view==="undefined" || !view?.task_id) return
+      const rect = document.getElementById("camera").getBoundingClientRect()
+      const visible = document.visibilityState==="visible" && !document.getElementById("landing").open &&
+        rect.width>0 && rect.top>=0 && rect.bottom<=innerHeight
+      trace.frames.push([now(),frame.textContent,view.state,visible])
+    }).observe(frame,{childList:true})
+  })
+}
+
+async function verifyDownload(download) {
+  const match = /^Isaac-([a-f0-9]{32})\.mp4$/.exec(download.suggestedFilename())
+  if (!match) return null
+  const saved = fs.readFileSync(await download.path())
+  const original = fs.readFileSync(path.join(dir,"media",match[1],"replay.mp4"))
+  if (!saved.length || !saved.equals(original)) return null
+  return {task:match[1],bytes:saved.length,sha256:digest(saved)}
+}
+
 async function run() {
   const browser = await chromium.launch({channel:"msedge", headless:!joint})
   if (joint) audit.driver = "observer"
   audit.edge = browser.version()
-  const page = await browser.newPage()
+  const viewport = {width:1366,height:768}
+  const page = await browser.newPage({viewport,acceptDownloads:true,
+    recordVideo:capture ? {dir:path.join(dir,"private-screen"),size:viewport} : undefined})
+  await page.addInitScript(observePage)
+  const downloads = []
+  page.on("download", d=>{
+    if (d.suggestedFilename().endsWith(".mp4")) downloads.push(verifyDownload(d).catch(()=>null))
+  })
+  const camera = audit.camera = {preview:false,tasks:[],video:null}
+  page.on("response", response=>{
+    if (response.status()!==200) return
+    const route = new URL(response.url()).pathname
+    const h = response.headers(), task = h["x-task"]
+    if (route==="/api/v1/camera/latest") {
+      if (task==="preview") camera.preview = true
+      else if (!camera.tasks.includes(task)) camera.tasks.push(task)
+    } else if (route.endsWith("/video")) {
+      camera.video = {task,frames:Number(h["x-frames"]),motion:h["x-motion"]==="1"}
+    }
+  })
   const deadline = Date.now()+300000
   const remaining = () => joint || folding ? Math.max(1, deadline-Date.now()) : 14000
   page.setDefaultTimeout(remaining())
@@ -36,7 +97,7 @@ async function run() {
   }
   try {
     // Install on each document, including the page opened after offline rebind.
-    if (!joint) await page.addInitScript(()=>{
+    await page.addInitScript(()=>{
       window.renderedFrames = new Set()
       window.staleRestShown = false
       document.addEventListener("DOMContentLoaded",()=>{
@@ -113,6 +174,8 @@ async function run() {
       await wait(v=>v.state === "TERMINATED" && v.stop === "CONFIRMED")
     }
     const current = audit.views.at(-1)
+    const summary = await page.locator("#summary dd").allTextContents()
+    audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
     if (folding && !joint) {
       if (await page.evaluate(()=>window.staleRestShown)) throw Error("STALE_REST_DISPLAY")
       audit.measurements = await page.textContent("#foldSummary")
@@ -130,16 +193,17 @@ async function run() {
       throw Error("Stale reconnect message")
     if (name === "interrupt" && !(await page.textContent("#summary")).includes("未证实"))
       throw Error("Pending recovery after termination")
-    if (!joint) {
-      audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
-      await page.click("#inspect")
-    }
+    if (!joint) await page.click("#inspect")
     await page.waitForSelector("#record:visible", {timeout:remaining()})
     const record = await page.evaluate("recording")
     if (record.view.task_id !== current.task_id || !record.read_only ||
         current.source !== "simulation" || record.view.source !== current.source ||
         audit.intents[0].request_id !== record.events[0].request_id) throw Error("REPLAY_IDENTITY")
     audit.replay = {task_id:record.view.task_id, read_only:record.read_only, count:record.events.length}
+    const scores = await page.locator("#scores dd").allTextContents()
+    if (summary.length!==6 || scores.some((s,i)=>s!==summary[i]) || scores.length!==6)
+      throw Error("RESULT_MISMATCH")
+    audit.display = {summary,scores}
     if (folding) {
       if (record.result.quality !== current.result.quality ||
           record.result.local_recovery !== current.result.local_recovery ||
@@ -171,14 +235,10 @@ async function run() {
             throw Error("NARROW_MEASUREMENTS")
           await page.setViewportSize({width:1280,height:720})
         }
-        const received = page.waitForEvent("download")
-        await page.click("#saveVideo")
-        const download = await received
-        const saved = fs.readFileSync(await download.path())
-        if (download.suggestedFilename()!==audit.video.download ||
-            !saved.equals(fs.readFileSync(path.join(dir,"media",current.task_id,"replay.mp4"))))
-          throw Error("WRONG_DOWNLOAD")
       }
+      const received = page.waitForEvent("download")
+      await page.click("#saveVideo")
+      await received
       if (name==="C") {
         if (!(await page.textContent("#clipNote")).includes("静止画面")) throw Error("STATIC_CAPTURE")
         await page.setViewportSize({width:390,height:844})
@@ -208,9 +268,17 @@ async function run() {
       await page.waitForSelector("#control:visible", {timeout:remaining()})
       audit.replay.returned = true
     }
+    audit.downloads = await Promise.all(downloads)
+    if (((!joint || capture) && !audit.downloads.length) ||
+        audit.downloads.some(item=>item?.task!==current.task_id)) throw Error("WRONG_DOWNLOAD")
+    if ((!joint || capture) && (!camera.preview || camera.tasks.length!==1 ||
+        camera.tasks[0]!==current.task_id || camera.video?.task!==current.task_id ||
+        !(camera.video.frames>0) || (name==="C" && camera.video.motion))) throw Error("MEDIA_IDENTITY")
   } finally {
     audit.last = await page.evaluate("typeof view !== 'undefined' && view").catch(()=>null)
+    audit.trace = await page.evaluate("window.trialTrace").catch(()=>null)
     fs.writeFileSync(path.join(dir, "browser.json"), JSON.stringify(audit,null,2))
+    await page.context().close()
     await browser.close()
   }
 }
