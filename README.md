@@ -6,7 +6,9 @@
 
 > **12/21（周一）13:30 开课 · 第 2 组 → 第 3 组（我们第二个汇报）**。全员课前就位。组内计划 12/19 排练封版，12/20 上传幻灯和视频。
 
-**12/17 · 张茗博已按指定版 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4) 独立完成[工作站人工联调](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)。** A、C、B 三场共 104 条回放事件、13 个有效停稳窗口。马祥珲待离线复核，胡知鱼待核对 T08。三人计时排练另行记录。
+**12/18 · [工作站人工联调 #47](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/47) 和 [Isaac 实时相机与本次任务录像 #48](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/48) 已合入 [`476003f`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/476003f7aa5adf9c69b3ab399ecc9ac15bd8e58d)，合并后本地 451 项自动测试通过。** [新版工作站操作说明](prototypes/a3/README.md) · [家庭端源码](prototypes/a3/)
+
+张茗博在 `66151f2` 上完成[人工联调](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)，三场脱敏记录已通过离线校验。新版相机另有工作站自动测试记录。下一步核对 T08 和演示范围，在最终演示版上复跑并完成两轮计时。
 
 [判读复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/42)、[用户复测与汇报材料](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/45)、[工作站回执与终态校验](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46)已合入 [`66151f2`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/66151f23330bb4c40be9beebc7828d160f9e78f4)，该版 434 项自动测试通过。
 
@@ -14,9 +16,9 @@
 
 | 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
-| [马祥珲](#马祥珲) · 核心与集成 | 更新英文合稿和演示包，收到新记录后离线核对台账 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
-| [张茗博](#张茗博) · 仿真与工作站 | 已交 A、C、B 人工记录，配合 T08 和演示版复跑 | [任务书](docs/assignment-3/zhang.md) · [本轮交接](docs/assignment-3/evidence/zhang/joint-66151f2/README.md) |
-| [胡知鱼](#胡知鱼) · 交互与答辩 | 组织两轮计时和上传复核，按需排查网页异常 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
+| [马祥珲](#马祥珲) · 核心与集成 | 确认左袖演示范围，更新英文合稿和演示包 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
+| [张茗博](#张茗博) · 仿真与工作站 | 在演示版复跑相机、任务录像与离线备份 | [任务书](docs/assignment-3/zhang.md) · [本轮交接](docs/assignment-3/evidence/zhang/joint-66151f2/README.md) |
+| [胡知鱼](#胡知鱼) · 交互与答辩 | 复核 T08，独立重设计家庭端，组织两轮计时和上传复核 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · **[12/17 联调检查表](docs/assignment-3/integration-checklist.md)** · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
@@ -34,7 +36,8 @@
 - [x] M6 分别复算[直接接触和简化接触垫](docs/assignment-3/evidence/ma/p4-pilots.json)各 12 次试验，逐条核对预检结果，保留未判和求助项。完成 [P1–P4 与 T01–T18 证据清单](docs/assignment-3/evidence/ma/evaluation.md)。
 - [x] M6 固定软件候选并完成[空目录回归](docs/assignment-3/evidence/ma/regression-rc.json)、[网页 A–D 复跑](docs/assignment-3/evidence/ma/joint-rc.json)与[备用录像核验](docs/assignment-3/evidence/ma/software-cd.json)。已[打包排练材料](docs/assignment-3/evidence/ma/run.md#课堂排练包)并在本机[解压试播](docs/assignment-3/evidence/ma/classroom-check.json)。
 - [x] M6–M7 合并第 1–4、6 项[英文稿](docs/assignment-3/evidence/ma/Group3_A3_Ma_Integration_Draft.docx)，第 9 页为个人实验记录。更新[四幅图源](docs/assignment-3/evidence/ma/figures.py)、A2 变更、三人 AI 迭代、[讲稿与九项索引](docs/assignment-3/evidence/ma/defense.md)。
-- [ ] M5 收到张的同轮索引后，离线核对版本、任务与试次、授权、末次实派、回执、停稳和回放。记录复核范围与结论，再确定可演示范围。
+- [x] M5 用[离线校验程序](tools/simulation/a3/review_live.py)复算 `66151f2` 的[同轮脱敏包](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)。A、C、B 分别派发并完成 2、0、2 次动作，三场共 [104 条回放事件](docs/assignment-3/evidence/zhang/joint-66151f2/cases.csv)。13 条回执对应 [13 个停稳窗口](docs/assignment-3/evidence/zhang/joint-66151f2/stops.csv)，共 171 个样本，最长确认耗时 432.077 ms。三场均为已终止、已停稳，整件质量未评估。
+- [ ] M5 确认最终演示版本和范围。上述记录仅覆盖指定版左袖诊断，原始图像和数据库留在工作站，新版实时相机与录像另行核验。
 - [x] M5 完成[三批工作站记录离线复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46#pullrequestreview-6386815527)，核对 24 个任务、99 条回执与 96 个有效停稳窗口。
 - [ ] M6 将[判读复核](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)、[用户首测与复测](docs/assignment-3/evidence/hu/feedback-1216/follow-up.md)和[工作站实测](docs/assignment-3/evidence/zhang/review-1217.md)写入英文合稿、P3/P4、T13 与答辩材料。区分辅助判读与独立盲评，缺同轮停稳证据的试次不计自主成功。
 - [ ] M6–M7 按联调复核和三人排练结果确认展示版，有改动则重跑。核对课前上传回执，展示后据问答修订并收齐九项成果。
@@ -50,6 +53,7 @@
 - [x] Z6 完成两批整件先导，各 6 对。两批逐次核对质量结果，分别为 0/12 与 9/12，保留失败与求助样本。[第一批记录](docs/assignment-3/evidence/zhang/workstation-1216.md) · [第二批记录](docs/assignment-3/evidence/zhang/pad/README.md)（均含结果，个人判读后再看）
 - [x] Z5 网页通过 Gateway 和 Engine 驱动 Isaac 左袖。[修复后原始证据及复核](docs/assignment-3/evidence/zhang/review-1217.md)覆盖 A、C、B、仅回执、恢复中终止、设备失联重连、网页暂停重绑和判决硬超时。[指定版 66151f2 自动预验](docs/assignment-3/evidence/zhang/precheck-66151f2/README.md)另有八场实测，含 A、C、B 的 104 条回放事件。
 - [x] Z5 张茗博按指定版独立操作网页和 Isaac，完成[同轮 A → C → B 及回放核对](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)。[脱敏记录](docs/assignment-3/evidence/zhang/joint-66151f2/records.zip) · [索引](docs/assignment-3/evidence/zhang/joint-66151f2/index.json) · [哈希](docs/assignment-3/evidence/zhang/joint-66151f2/SHA256SUMS.txt) · [首轮中断记录](docs/assignment-3/evidence/zhang/joint-66151f2/first-attempt.json)
+- [x] Z5 接入 [Isaac 实时相机和本次任务 MP4 回放](prototypes/a3/README.md)，支持播放、拖动、全屏和下载。张茗博在 `f77e221` 上完成[八场工作站自动测试](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/48)，含重绑后恢复画面。缺输入时仅显示静态观测。
 - [x] Z6 完成[解盲与逐窗核对](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)。按[胡知鱼的复核表](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92)单列 7 个计划松手窗。45 个预期持有窗从初判的持有 31、未持有 11、不确定 3，调整为[持有 28、未持有 11、不确定 6](docs/assignment-3/evidence/zhang/rechecked-1217.json)。复核时已知动作和交叉统计，不计作独立盲评。
 - [x] Z6 工作站预热并完成[两段离线试播](docs/assignment-3/evidence/zhang/offline-1217.json)。课堂设备与投影另按 12/21 现场检查。
 - [x] Z7 更新[部署图](docs/assignment-3/evidence/zhang/deployment.svg)和[第 5、7 项生产计划与风险](docs/assignment-3/evidence/zhang/report.md)，从[空目录复跑候选版](docs/assignment-3/evidence/zhang/review-1217.md#指定提交复验)。
@@ -68,6 +72,8 @@
 - [x] H6 提交 [P3、P4 审核与复核记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/42)。45 个预期持有窗复核后为持有 28、未持有 11、不确定 6，另列 7 个计划松手窗。P4 两批分别为 0/12、9/12。[手填记录和辅助判读](docs/assignment-3/evidence/hu/evaluation.md)分列，全表未在解盲前冻结，不能算独立盲评。
 - [x] H6 按工作站实测、P3 复核、P4 质量和用户复测更新[九页幻灯与讲稿](docs/assignment-3/evidence/hu/presentation.md)，本机离线试播两段实录。
 - [x] H7 更新[第 8、9 项](docs/assignment-3/evidence/hu/report.md#8-ai-tools-reflection)，列出工具使用、失误、复验和三人分工。
+- [ ] H6 复核 [`66151f2` 人工三场结果和回放](docs/assignment-3/evidence/zhang/joint-66151f2/t08-edge.json)，确认质量缺测时显示“未评估”。
+- [ ] H1–H6 独立完成[家庭端](prototypes/a3/)重设计与体验验证，保留实时画面、任务回放、停稳和接管权限提示。
 - [ ] H6–H7 完成[主、备用两轮计时](docs/assignment-3/evidence/hu/presentation.md#两轮排练与问答)，请三人核对贡献。上传后复核文件和回执，展示后记录问答、修改与复测。
 
 ### 共同交接与截止时间
@@ -75,9 +81,11 @@
 以下均为上海时间。组内倒排按 12/21 13:30 开课计算，上台时间随前一组进度。
 
 - [x] **12/16 18:00 前 · 已提前交付**　三份独立版本已合入主线，含启动命令、测试记录和异常样例。[核心](docs/assignment-3/evidence/ma/run.md) · [执行端](docs/assignment-3/evidence/zhang/run.md) · [控制台](docs/assignment-3/evidence/hu/run.md)
-- [ ] **12/17 工作站联调**　张已独立实操并交付[同轮记录和验收表](docs/assignment-3/evidence/zhang/review-1217.md#工作站独立联调)。马待异步复核，核对后确定可演示范围。
+- [x] **12/17 工作站联调**　张完成指定版 A → C → B 实操及回放核对，[同轮脱敏记录](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)通过离线校验。
+- [x] **12/18 主线回归**　合并 #47、#48 后运行 `python -m unittest discover -s tests`，451 项通过。最终演示版工作站复跑和计时排练单列。
 - [ ] **12/18 13:30 前**　各自核对一页实验记录、可编辑图源和 AI 开发迭代的交付位置。
-- [ ] **12/18**　胡、张[复核 T08](docs/assignment-3/evidence/zhang/joint-66151f2/README.md#t08-质量缺测)。张已核对人工三场结果页和回放页，质量缺测均显示未评估。待胡复核本轮记录。
+- [x] **12/18 T08 · 张茗博**　核对[三场结果页和回放页](docs/assignment-3/evidence/zhang/joint-66151f2/README.md#t08-质量缺测)，质量缺测均显示“未评估”。
+- [ ] **12/18 T08 · 胡知鱼**　独立复核上述记录，登记版本与结论。
 - [ ] **三人贡献确认**　胡汇总[第 8、9 项](docs/assignment-3/evidence/hu/report.md)，三人分别确认工具使用、个人贡献、版本和日期。
 - [ ] **12/19 13:30 前**　马锁定演示版本并回归，张复跑并验证离线备份，胡组织[主流程和备用流程各一次计时](docs/assignment-3/evidence/hu/presentation.md#问答及验收记录)，每轮 12 分钟含问答。
 - [ ] **12/20 13:30 前（组内目标）**　马上传幻灯和视频到 Canvas，胡[下载并核对文件、权限和回执](docs/assignment-3/evidence/hu/verification-1217.md)。
