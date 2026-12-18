@@ -2,6 +2,8 @@
 
 **[我的本阶段清单](../../README.md#胡知鱼)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
+> **12/18 更新**　[家庭端 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 已合入。张茗博独立负责[新版工作站联调和修复](zhang-final-integration.md)。保留软件示例。胡知鱼登记旧记录的 T08 复核结果，依据新一轮交接材料更新讲解、组织计时和核对上传。
+
 **独立交付浏览器、轻量请求网关、只读结果与用户验证。** 你决定怎样表达系统事实，核心决定当前允许做什么。页面不可自行宣布设备停稳、授权或成功。
 
 ## 独立开工

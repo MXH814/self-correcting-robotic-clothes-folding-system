@@ -2,6 +2,8 @@
 
 **[我的本阶段清单](../../README.md#张茗博)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
+> **当前优先项**　请直接按[最终联调任务书](zhang-final-integration.md)从新版首页完成自动八场、人工三场、单独重启、软件 D 和离线试播，交回同版证据。接入中的界面、网关及工作站问题由你跟进修复。下文为前期计划。
+
 **独立交付仿真执行适配器、观测证据和可复跑的对照脚本。** 使用[已确认的工作站](../research/shared-simulation-workflow.md)。你负责设备执行事实，不重复编写产品任务状态机，不等新模型或网页完成。
 
 ## 独立开工
