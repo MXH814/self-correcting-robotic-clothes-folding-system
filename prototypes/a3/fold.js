@@ -12,10 +12,10 @@ function measuring(v) {
   return performance.now()-checkingSince < 10000;
 }
 
-function missingFoldInput(v,history) {
-  if (v.state !== "TERMINATED" || !v.result.help_requested) return false;
-  const before = history.findLast(e=>e.task_id === v.task_id && e.state !== "TERMINATED");
-  return before?.state === "WAITING_ASSISTANCE" && before.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE";
+function missingFoldInput(v,before) {
+  return v.state === "TERMINATED" && v.result.help_requested && !!v.task_id &&
+    before?.task_id === v.task_id && before.state === "WAITING_ASSISTANCE" &&
+    before.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE";
 }
 
 function foldResults(id,v) {
@@ -38,9 +38,9 @@ function foldResults(id,v) {
   panel.replaceChildren();
   panel.hidden = false;
   if (!m || v.result.quality === "NOT_ASSESSED") {
-    const history = id === "foldReplay" ? recording.events : events;
+    const prior = id === "foldReplay" ? priorEvent(v,recording.events) : beforeTermination;
     const note = measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
-      : missingFoldInput(v,history) ? "缺少抓持检测输入，系统已阻止动作。整件质量未评估。"
+      : missingFoldInput(v,prior) ? "缺少抓持检测输入，系统已阻止动作。整件质量未评估。"
       : "未取得完整的停稳后测量，整件质量未评估。";
     panel.append(node("p",note));
     return;
@@ -71,7 +71,7 @@ function foldGuidance(v) {
   const reason = reasons[v.reason_code] || "";
   if (v.state === "READY") return reason || "机器人将依次折入左袖、右袖，再用双臂提起下摆对折。画面右侧是机器人的左臂。";
   if (!v.allowed.length && live(v)) return "";
-  if (missingFoldInput(v,events)) return "缺少抓持检测输入，本次已停止。相机保留静态画面，整件质量未评估。";
+  if (missingFoldInput(v,beforeTermination)) return "缺少抓持检测输入，本次已停止。相机保留静态画面，整件质量未评估。";
   if (v.state === "RECOVERING") return (reason || "正在复查抓持状态。")+"请等待复检结果，勿触碰衣物。";
   if (v.state === "RUNNING") {
     const held = v.result?.local_recovery === "HELD" ? "衣袖已重新夹稳。" : "";
@@ -96,12 +96,6 @@ function paintFold(v) {
     steps.setAttribute("aria-label","整件折叠进度");
     for (const label of [...Object.values(foldStages),"质量检查"]) steps.append(node("span",label));
     $("state").after(steps);
-  }
-  $("source").textContent = "实时仿真 · 整件折叠 · 仿真接触垫 · 不计入正式验收";
-  // A stop check from before the next motion is not the device's current state.
-  if (["RUNNING","RECOVERING","VALIDATING"].includes(v.state) && v.stop === "CONFIRMED") {
-    $("facts").querySelector("dt").textContent = "上次停稳检查";
-    if (!$("cameraStop").hidden) $("cameraStop").textContent = "设备可能动作，请勿触碰衣物。";
   }
   const index = v.state === "COMPLETED" ? 3 : Object.keys(foldStages).indexOf(v.stage);
   Array.from($("foldSteps").children).forEach((el,i)=>{

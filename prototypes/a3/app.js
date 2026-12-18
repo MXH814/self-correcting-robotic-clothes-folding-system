@@ -60,6 +60,7 @@ const awaitingRest = v => ["REQUEST_ACCEPTED","STOPPING","UNCONFIRMED"].includes
 const value = x => x === true ? "是" : x === false ? "否" : x ?? "待确认";
 const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
+let beforeTermination;
 let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
 async function api(path, data, extra={}) {
@@ -277,8 +278,9 @@ function replayReason(r,record) {
   })[cause] || "折叠未完成，具体原因见叠衣过程";
   if (r.outcome !== "TERMINATED") return "";
   // Only attribute termination to the final help request if it was not resolved.
-  const previous = record.events.findLast(e=>e.state !== "TERMINATED");
+  const previous = priorEvent(record.view,record.events);
   if (previous?.state !== "WAITING_ASSISTANCE") return "";
+  if (whole(record.view) && missingFoldInput(record.view,previous)) return "缺少抓持检测输入，已阻止动作。整件质量未评估";
   if (previous.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE") return "当时无法判断衣物位置，任务在等待帮助时结束";
   if (previous.reason_code === "SLEEVE_ONLY") return "本次只折了左袖，整件上衣还没折完";
   return "";
@@ -386,11 +388,12 @@ function present(v) {
     $("cameraStop").dataset.warn = String(waiting);
   }
 
-  const source = sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
+  const source = whole(v) ? "实时仿真 · 整件折叠" : sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
   setText("source",source);
   setText("homeSource",source);
   $("context").textContent = v.source === "synthetic" ? "模拟操作，不会启动真实设备。" :
-    sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" : "正在使用仿真设备。";
+    sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" :
+    whole(v) ? "使用仿真接触垫，不计入正式验收。" : "正在使用仿真设备。";
 
   const sleeveDone = sleeveOnly(v) && v.state === "WAITING_ASSISTANCE" && v.reason_code === "SLEEVE_ONLY";
   setText("state",sleeveDone ? "左袖动作已结束" : states[v.state] || "正在获取状态");
@@ -448,7 +451,7 @@ function paint() {
     const bind = b.id === "bind" && !v.allowed.length && ["PAUSED","WAITING_ASSISTANCE"].includes(v.state);
     const offered = v.allowed.includes(b.id);
     const allowed = b.id === "ADJUST" ? canAdjust(v) : offered;
-    b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE" && !sleeveOnly(v)));
+    b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE" && !sleeveOnly(v) && !whole(v)));
     b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
   paintFold(v);
@@ -461,13 +464,20 @@ function paint() {
   fields("ids",metadata.filter(([,val])=>val != null && val !== ""));
 }
 
+function priorEvent(v,history) {
+  return history.findLast(e=>e.task_id === v.task_id && e.state !== "TERMINATED");
+}
+
 function accept(packet) {
   const v = packet.view;
   if (v.schema_version !== "folding-a3/1" || !["synthetic","simulation"].includes(v.source)
       || !Array.isArray(v.allowed) || !Object.hasOwn(states,v.state)) throw new Error("INVALID_VIEW");
   if (!packet.reset && (packet.cursor < cursor || (v.task_id && v.task_id === view?.task_id &&
       (v.sequence_no < view.sequence_no || v.control_generation < view.control_generation)))) return false;
-  if (packet.reset || v.task_id !== view?.task_id) events = [];
+  if (packet.reset || v.task_id !== view?.task_id) {
+    events = [];
+    beforeTermination = undefined;
+  }
   if (packet.reset) cursor = 0;
   const seen = new Set(events.map(e=>e.event_cursor));
   for (const event of packet.events) {
@@ -476,7 +486,11 @@ function accept(packet) {
       seen.add(event.event_cursor);
     }
   }
-  events = events.sort((a,b)=>a.event_cursor-b.event_cursor).slice(-5);
+  events.sort((a,b)=>a.event_cursor-b.event_cursor);
+  // A late acknowledgement can leave only terminal events in the five displayed rows.
+  const prior = v.state === "TERMINATED" ? priorEvent(v,events) : v;
+  if (prior) beforeTermination = {task_id:prior.task_id, state:prior.state, reason_code:prior.reason_code};
+  events = events.slice(-5);
   view = v;
   cursor = packet.cursor;
   if (pending && (v.request_id === pending.id || performance.now()-pending.start > 2500)) {

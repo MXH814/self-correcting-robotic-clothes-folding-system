@@ -107,6 +107,31 @@ def restart_from_completed(p, previous_task):
     assert p.evaluate("view.task_id") != previous_task
 
 
+def test_fold_stop_reason(browser):
+    """The last five rows can all be terminal. Preserve the cause, never across tasks."""
+    with station(browser, "A") as (p, adapter, _, traffic, *rest):
+        assert p.evaluate("""() => {
+          const task_id = "a".repeat(32);
+          const waiting = {...view, task_id, source:"simulation", method:"pad-contact/1",
+            state:"WAITING_ASSISTANCE", reason_code:"MODEL_OR_CALIBRATION_UNAVAILABLE", sequence_no:1};
+          const end = {...waiting,state:"TERMINATED",reason_code:"USER_TERMINATED",sequence_no:6,
+            result:{help_requested:true,quality:"NOT_ASSESSED",outcome:"TERMINATED"}};
+          const rows = [waiting,end,end,end,end,end].map((v,i)=>({...v,event_cursor:i+1}));
+          const packet = {view:end,events:rows,cursor:6,reset:true};
+          const missing = () => missingFoldInput(view,beforeTermination);
+          if (!accept(packet) || events.length!==5 || !missing() ||
+              !accept({...packet,reset:false,events:[]}) || !missing()) return false;
+          const resolved = [...rows,{...waiting,state:"RUNNING",event_cursor:7}];
+          if (missingFoldInput(end,priorEvent(end,resolved))) return false;
+          if (!accept({...packet,events:[]}) || missing()) return false;
+          if (!accept({view:waiting,events:rows.slice(0,1),cursor:1,reset:true}) ||
+              !accept({...packet,reset:false,events:rows.slice(1)}) || !missing()) return false;
+          return accept({...packet,view:{...end,task_id:"b".repeat(32)},reset:false}) && !missing()
+            && missingFoldInput(end,priorEvent(end,rows));
+        }""")
+        assert not adapter.executed and not any(url.endswith("/intents") for _, url in traffic)
+
+
 def test_adjustment_permissions(browser):
     """Vary only the advertised capabilities. The real controller still accepts realign."""
     for label, adjustments in (("missing", None), ("empty", []), ("other", ["rotate"]),
@@ -443,6 +468,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel)
         test_browser(browser,args.out)
+        test_fold_stop_reason(browser)
         test_camera_and_home(browser)
         test_adjustment_permissions(browser)
         if args.trials:
