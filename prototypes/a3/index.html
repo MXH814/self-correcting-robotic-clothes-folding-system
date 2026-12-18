@@ -9,17 +9,44 @@
 </head>
 <body>
 <dialog id="landing" open aria-labelledby="landingTitle">
-  <div class="brand"><svg width="46" height="44" viewBox="0 0 48 46" aria-hidden="true"><g transform="rotate(-6 24 23)"><rect x="3" y="29" width="41" height="12" rx="6" fill="var(--aqua)"/><rect x="7" y="16" width="39" height="12" rx="6" fill="var(--apricot)"/><rect x="2" y="3" width="40" height="12" rx="6" fill="var(--coral)"/><path d="M41 9H29M8 22h12m24 13H28" stroke="#fff9ed" stroke-width="2.5" stroke-linecap="round"/></g></svg>叠好</div>
+  <div class="homeBar"><div class="brand"><svg width="46" height="44" viewBox="0 0 48 46" aria-hidden="true"><g transform="rotate(-6 24 23)"><rect x="3" y="29" width="41" height="12" rx="6" fill="var(--aqua)"/><rect x="7" y="16" width="39" height="12" rx="6" fill="var(--apricot)"/><rect x="2" y="3" width="40" height="12" rx="6" fill="var(--coral)"/><path d="M41 9H29M8 22h12m24 13H28" stroke="#fff9ed" stroke-width="2.5" stroke-linecap="round"/></g></svg>叠好</div><span id="homeSource"></span></div>
   <div class="welcome">
     <img id="cover" src="/shirt.png" alt="平铺在台面的薄荷绿条纹上衣">
     <div class="entry">
-      <h1 id="landingTitle">家庭叠衣</h1>
+      <div class="intro">
+        <p>这是一个面向家庭的智能叠衣体验平台。</p>
+        <h1 id="landingTitle">把叠衣交给「叠好」，<br>把时间留给自己。</h1>
+      </div>
       <div id="homeTask" hidden></div>
-      <form method="dialog">
+      <form id="entryForm" method="dialog">
         <button id="enter" class="primary"><span id="entryLabel">进入叠衣</span> <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       </form>
     </div>
   </div>
+  <button id="showGuide" type="button" aria-controls="placement">衣物怎么摆放
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
+  </button>
+  <section id="placement" tabindex="-1" aria-labelledby="placementTitle">
+    <div>
+      <h2 id="placementTitle">平铺一件上衣</h2>
+      <ol>
+        <li>清空台面，把上衣放在中央。</li>
+        <li>展开两侧衣袖，理平衣身，避免打结。</li>
+        <li>衣物不超出台面，双手离开后再启动。</li>
+      </ol>
+      <button type="submit" form="entryForm" class="primary" id="guideEnter">进入叠衣</button>
+    </div>
+    <svg viewBox="0 0 460 330" role="img" aria-label="摆放示意图，上衣和两侧衣袖在台面中央完全展开">
+      <rect x="2" y="2" width="456" height="326" rx="12" fill="#f4f1e8"/>
+      <rect x="24" y="24" width="412" height="282" rx="5" fill="none" stroke="#a6a798" stroke-dasharray="5 6"/>
+      <g stroke="#31494d" stroke-linejoin="round" stroke-width="2">
+        <path d="M196 55 Q230 72 264 55 L323 74 391 128 350 180 309 151 309 268H151V151L110 180 69 128 137 74Z" fill="var(--aqua)"/>
+        <path d="M196 55Q230 120 264 55Q230 72 196 55Z" fill="var(--paper)"/>
+        <path d="M150 151Q156 110 137 74M310 151Q304 110 323 74M151 256H309M79 120L120 172M381 120L340 172" fill="none" opacity=".48"/>
+        <path d="M118 205H67l13-13m-13 13 13 13m262-13h51l-13-13m13 13-13 13" fill="none" stroke-linecap="round" stroke-width="3"/>
+      </g>
+    </svg>
+  </section>
 </dialog>
 <header><button type="button" id="home" class="brand" aria-label="叠好，返回主页" title="返回主页" disabled><svg width="46" height="44" viewBox="0 0 48 46" aria-hidden="true"><g transform="rotate(-6 24 23)"><rect x="3" y="29" width="41" height="12" rx="6" fill="var(--aqua)"/><rect x="7" y="16" width="39" height="12" rx="6" fill="var(--apricot)"/><rect x="2" y="3" width="40" height="12" rx="6" fill="var(--coral)"/><path d="M41 9H29M8 22h12m24 13H28" stroke="#fff9ed" stroke-width="2.5" stroke-linecap="round"/></g></svg>叠好</button>
 <nav id="tabs" hidden><button id="live"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg>当前任务</button><button id="past"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v6l3 2"/></svg>叠衣记录</button></nav>

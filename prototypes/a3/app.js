@@ -56,6 +56,7 @@ function eventLabel(e) {
 }
 const terminal = v => ["COMPLETED","TERMINATED","FAILED"].includes(v?.state);
 const live = v => v && !terminal(v) && v.state !== "READY";
+const awaitingRest = v => ["REQUEST_ACCEPTED","STOPPING","UNCONFIRMED"].includes(v?.stop);
 const value = x => x === true ? "是" : x === false ? "否" : x ?? "待确认";
 const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
@@ -257,17 +258,44 @@ function fields(id,rows) {
 }
 
 const quality = {PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"};
-function results(id,r) {
+function recoverySummary(recovery,assessment) {
+  if (recovery === "HELD") return assessment === "NOT_ASSESSED" ?
+    "衣袖已重新夹稳，整件效果还未检查" : "衣袖已重新夹稳";
+  if (recovery === "UNCONFIRMED") return "未能确认衣袖是否夹稳";
+  if (recovery === "CHECK_PENDING") return "衣袖还需复查";
+  return "";
+}
+
+function replayReason(r,record) {
+  const cause = r.terminal_reason || record.view.reason_code;
+  if (cause === "REST_TIMEOUT") return "等待设备停稳超时，未能确认设备已停稳";
+  if (cause === "PROCESS_INTERRUPTED") return "运行中断，叠衣未完成";
+  if (cause === "ADAPTER_DISCONNECTED") return "折叠时设备连接中断";
+  if (r.outcome === "FAILED") return ({
+    TIME_EXHAUSTED:"折叠超时", BUDGET_EXHAUSTED:"已达到本次任务的使用上限",
+    LOG_WRITE_FAILED:"未能保存叠衣记录", EXECUTION_UNCERTAIN:"未能确认设备动作是否完成"
+  })[cause] || "折叠未完成，具体原因见叠衣过程";
+  if (r.outcome !== "TERMINATED") return "";
+  // Only attribute termination to the final help request if it was not resolved.
+  const previous = record.events.findLast(e=>e.state !== "TERMINATED");
+  if (previous?.state !== "WAITING_ASSISTANCE") return "";
+  if (previous.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE") return "当时无法判断衣物位置，任务在等待帮助时结束";
+  if (previous.reason_code === "SLEEVE_ONLY") return "本次只折了左袖，整件上衣还没折完";
+  return "";
+}
+
+function results(id,r,record=null) {
   const recovery = {HELD:"已重新夹稳",UNCONFIRMED:"未证实已夹稳",CHECK_PENDING:"等待复检"};
   // Completion describes the sequence, not the quality of the fold.
   const notes = [];
+  const reason = record && replayReason(r,record);
+  if (reason) notes.push(reason);
   if (r.quality === "PASS") notes.push("折叠效果合格");
   if (r.quality === "FAIL") notes.push("折叠效果不合格");
-  if (r.local_recovery === "HELD") notes.push("衣袖已重新夹稳");
-  if (r.local_recovery === "UNCONFIRMED") notes.push("未能确认衣袖是否夹稳");
-  if (r.local_recovery === "CHECK_PENDING") notes.push("衣袖还需复查");
+  const recovered = recoverySummary(r.local_recovery,r.quality);
+  if (recovered) notes.push(recovered);
   if (r.manual) notes.push("中途有人接管");
-  else if (r.help_requested) notes.push("中途请求过帮助");
+  else if (r.help_requested && !reason) notes.push("中途请求过帮助");
   else if (r.autonomous_success === true) notes.push("设备独立完成");
   setText(id === "summary" ? "resultNote" : "recordNote",notes.join(" · "));
   fields(id,[["叠衣结果",states[r.outcome] || "尚未结束"],["折叠效果",quality[r.quality] || "待确认"],
@@ -292,18 +320,22 @@ function guidance(v) {
   if (v.stop === "UNCONFIRMED")
     return v.reason_code === "REST_TIMEOUT" ? reason : "无法确认设备是否停稳。请勿触碰衣物，请联系维护人员。";
   if (["REQUEST_ACCEPTED","STOPPING"].includes(v.stop)) {
-    if (v.validation_origin === "START") return "已收到启动请求，确认停稳并检查通过后会自动开始。";
+    if (v.validation_origin === "START") return "已收到启动请求，检查通过后会自动开始。请勿触碰衣物。";
     if (v.validation_origin === "RETURN") return "已交还控制，仍在确认停稳。请勿触碰衣物。";
     if (cameraSession) return "停稳前请勿触碰衣物。";
     return (v.stop === "STOPPING" ? "设备已收到停止请求。" : "已请求停止。")+"还未确认停稳，请勿触碰衣物。";
   }
-  if (terminal(v) && v.reason_code === "LOCAL_HOLD_ONLY" && v.result?.local_recovery === "HELD") return "请检查整件上衣的折叠效果。";
+  if (terminal(v) && v.reason_code === "LOCAL_HOLD_ONLY" && v.result?.local_recovery === "HELD") return "";
   if (terminal(v)) return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   if (!v.allowed.length && live(v)) return "当前只能查看。请先在详情中核对任务号，确认原页面已断开。";
   if (v.validation_origin === "RETURN") return "你已交还控制。检查通过前请勿碰衣物。";
   if (sleeveOnly(v) && v.state === "PAUSED")
     return v.reason_code === "SLEEVE_ONLY" ? reason : v.allowed.includes("RESUME") ?
       "本次只能折左袖，无法手动调整衣物。" : "无法继续时，请终止任务后重新准备。";
+  if (cameraSession && v.state === "RUNNING") {
+    if (reason) return reason;
+    return (stages[v.stage] ? "正在处理"+stages[v.stage]+"，" : "")+"请等待，勿触碰衣物。";
+  }
   if (v.state === "ASSISTING") {
     if (canAdjust(v)) return "调整完成后，请将双手移出台面，再交还控制。";
     if (v.allowed.includes("RETURN")) return "当前无法调整衣物，可以交还控制。";
@@ -332,7 +364,7 @@ function setText(id,text) {
 
 function present(v) {
   const done = terminal(v), ready = v.state === "READY";
-  const waiting = ["REQUEST_ACCEPTED","STOPPING","UNCONFIRMED"].includes(v.stop);
+  const waiting = awaitingRest(v);
   const warn = waiting || ["WAITING_ASSISTANCE","FAILED"].includes(v.state);
   const active = ["RUNNING","RECOVERING"].includes(v.state);
   const mark = warn ? "caution" : active || v.state === "VALIDATING" ? "working" :
@@ -342,21 +374,26 @@ function present(v) {
   $("control").classList.toggle("withCamera",!!cameraSession || showingExample);
   $("device").hidden = done || !!cameraSession || showingExample;
   $("safety").hidden = done || !!cameraSession;
-  // The camera may hold a still frame even when the device has not stopped.
-  $("cameraStop").hidden = !cameraSession || v.stop === "NOT_REQUESTED";
+  // A stop confirmation can belong to the last checkpoint of a running task.
+  const inMotion = active || v.state === "VALIDATING" ||
+    (v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !canAdjust(v));
+  $("cameraStop").hidden = !cameraSession || (!waiting && (inMotion || v.stop !== "CONFIRMED"));
   if (cameraSession) {
-    setText("cameraStop",v.stop === "CONFIRMED" ? "设备已停稳" : stops[v.stop] || "设备状态待确认");
+    setText("cameraStop",$("cameraStop").hidden ? "" :
+      v.stop === "CONFIRMED" ? "设备已停稳" : stops[v.stop]);
     $("cameraStop").dataset.warn = String(waiting);
   }
 
-  $("source").textContent = sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
+  const source = sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
+  setText("source",source);
+  setText("homeSource",source);
   $("context").textContent = v.source === "synthetic" ? "模拟操作，不会启动真实设备。" :
     sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" : "正在使用仿真设备。";
 
   const sleeveDone = sleeveOnly(v) && v.state === "WAITING_ASSISTANCE" && v.reason_code === "SLEEVE_ONLY";
   setText("state",sleeveDone ? "左袖动作已结束" : states[v.state] || "正在获取状态");
   $("state").parentElement.dataset.warn = String(warn);
-  $("motion").textContent = active && !waiting ? (stages[v.stage] || "折叠中") :
+  $("motion").textContent = inMotion && !waiting ? (active ? stages[v.stage] || "折叠中" : "处理中") :
     ready && v.stop === "CONFIRMED" ? "设备已停稳" : stops[v.stop] || "状态待确认";
   $("controlBy").textContent = ready ? "" :
     v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !v.allowed.includes("ADJUST") ?
@@ -375,7 +412,7 @@ function present(v) {
 
 function paint() {
   if (!view) return;
-  const v = view, ready = v.state === "READY" || terminal(v) && v.allowed.includes("START");
+  const v = view, ready = (v.state === "READY" || terminal(v)) && v.allowed.includes("START");
   // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
   // when this tab submitted an unchecked START and the matching request failed.
   const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
@@ -388,7 +425,8 @@ function paint() {
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
   present(v);
-  fields("facts",[["停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",stages[v.stage] ?? "未开始"],
+  const previousRest = v.stop === "CONFIRMED" && ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
+  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",stages[v.stage] ?? "未开始"],
     ["重新抓取",(v.attempts ?? "—")+" 次"+(v.remaining ? "，剩余 "+v.remaining.attempts+" 次" : "")],
     ["模拟剩余时间",v.remaining ? v.remaining.active_sim_s.toFixed(1)+" 秒" : "待确认"]]);
   const metadata = [
@@ -564,8 +602,8 @@ function historyRow(item) {
   const notes = [];
   if (["PASS","FAIL"].includes(item.quality)) notes.push("折叠效果"+quality[item.quality]);
   if (item.interrupted) notes.push("运行中断");
-  if (item.recovery === "HELD") notes.push("已重新夹稳");
-  else if (item.recovery === "UNCONFIRMED") notes.push("未确认夹稳");
+  const recovered = recoverySummary(item.recovery,item.quality);
+  if (recovered) notes.push(recovered);
   else if (item.attempts) notes.push("重抓 "+item.attempts+" 次");
   if (item.help_requested && !item.manual) notes.push("请求过帮助");
   if (item.manual) notes.push("有人接管");
@@ -679,7 +717,7 @@ async function lookup(id,selection=null) {
     $("reviewDetails").open = $("eventDetails").open = false;
     $("original").textContent = [localTime(data.events[0]?.utc),sleeveOnly(data.view) ? "实时仿真 · 仅左袖" : sources[data.view.source]].filter(Boolean).join(" · ");
     $("qualityNote").textContent = "任务号　"+id+(data.result.quality_reason ? "\n评估代码　"+data.result.quality_reason : "");
-    results("scores",data.result);
+    results("scores",data.result,data);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = replayPositions.get(id) || 0;
     $("jump").replaceChildren(...data.events.map((e,i)=>new Option((i+1)+". "+new Date(e.utc).toLocaleTimeString("zh-CN")+"　"+eventLabel(e),i)));
@@ -707,6 +745,7 @@ function switchTab(history,inspect=false) {
   clearTimeout(timer);
   epoch++;
   mode = history ? "history" : "live";
+  setText("banner",history && awaitingRest(view) ? "离开当前任务时还未确认停稳。请勿触碰衣物，请返回当前任务查看。" : "");
   if (history) example.pause();
   $("control").hidden = history;
   $("history").hidden = !history;
@@ -783,13 +822,23 @@ $("download").onclick = async ()=>{
 // Keep the same session and controls, including pause and stop, while on the home page.
 const focusPanel = document.querySelector(".work .focus");
 function updateHome() {
-  const active = mode === "live" && live(view);
-  if (active && $("homeTask").hidden) $("homeTask").append(focusPanel);
+  const active = (mode === "live" && live(view)) || awaitingRest(view);
+  if (active && $("homeTask").hidden) {
+    $("homeTask").append(focusPanel);
+    window.scrollTo(0,0);
+  }
   if (!active && !$("homeTask").hidden) document.querySelector(".work").prepend(focusPanel);
   $("homeTask").hidden = !active;
-  setText("entryLabel",active ? "返回当前任务" : mode === "history" ? "返回叠衣记录" : "进入叠衣");
+  $("landing").setAttribute("aria-labelledby",active ? "state" : "landingTitle");
+  const label = mode === "history" ? "返回叠衣记录" : active ? "返回当前任务" : "进入叠衣";
+  setText("entryLabel",label);
+  setText("guideEnter",label);
 }
 
+$("showGuide").onclick = ()=>{
+  $("placement").focus({preventScroll:true});
+  $("placement").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+};
 $("home").onclick = ()=>{
   example.pause();
   $("video").pause();
@@ -810,6 +859,7 @@ $("landing").onclose = ()=>{
   if ($("landing").open) return;
   restorePanel();
   updateExamplePlayback();
+  window.scrollTo(0,0);
   $("home").focus({preventScroll:true});
 };
 

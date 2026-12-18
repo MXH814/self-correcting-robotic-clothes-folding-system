@@ -6,12 +6,13 @@ import platform
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
 
 from a3.core.fixtures import REVIEWER
 from a3.gateway.__main__ import FakeEngine
-from a3.gateway.server import Gateway
+from a3.gateway.server import Gateway, ROOT
 
 
 
@@ -146,6 +147,53 @@ def test_adjustment_permissions(browser):
         print("adjustment", label, "OK")
 
 
+def assert_task_controls(page):
+    for width, height in ((667, 375), (844, 390), (375, 667), (390, 844), (320, 568)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("scrollTo(0,0)")
+        for name in ("PAUSE", "TERMINATE"):
+            control = page.locator("#"+name)
+            assert control.is_enabled() and control.is_visible()
+            assert control.evaluate("""el=>{
+                const r=el.getBoundingClientRect();
+                return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
+                  el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            }"""), (name, width, height, control.bounding_box())
+            control.click(trial=True)
+            assert page.evaluate("scrollY===0")
+
+
+def test_camera_and_home(browser):
+    # Exercise archived snapshots through the UI, without connecting to a device.
+    path = ROOT/"docs/assignment-3/evidence/zhang/joint-66151f2/records.zip"
+    with ZipFile(path) as files:
+        views = json.loads(files.read("A/browser.json"))["views"]
+    running = views[1]
+    assert running["state"] == "RUNNING" and running["stop"] == "CONFIRMED"
+    with station(browser, "D") as (p, _, _, traffic, _, _):
+        snapshot = dict(view=running, events=[], cursor=0, reset=True, camera=True)
+        p.route("**/api/v1/camera/latest", lambda route: route.fulfill(status=204))
+        p.route("**/api/v1/snapshot*", lambda route: route.fulfill(json=snapshot))
+        p.route("**/api/v1/heartbeat", lambda route: route.fulfill(json={"ok": True}))
+        p.wait_for_selector("#cameraPanel:visible")
+        assert "等待" in p.inner_text("#hint") and "设备已停稳" not in p.inner_text(".focus")
+        assert p.is_hidden("#cameraStop") and p.is_hidden("#examplePanel")
+        assert_task_controls(p)
+        snapshot["view"] = dict(views[-1], stop="REQUEST_ACCEPTED", allowed=[])
+        p.wait_for_selector("#cameraStop:text('已请求停止')")
+        click(p, "home")
+        for stop, text in (("REQUEST_ACCEPTED","已请求停止"), ("STOPPING","已收到停止请求"),
+                           ("UNCONFIRMED","尚未确认停稳")):
+            snapshot["view"]["stop"] = stop
+            p.wait_for_selector(f"#homeTask #cameraStop:text('{text}')")
+            assert "请勿触碰衣物" in p.inner_text("#homeTask")
+            assert p.is_hidden("#START") and p.is_hidden("#TAKE_CONTROL")
+        snapshot["view"] = views[-1]
+        p.wait_for_selector("#homeTask", state="hidden")
+        assert not any(url.endswith("/intents") for _, url in traffic)
+    print("camera, landscape and stop warnings OK")
+
+
 def test_browser(browser, folder):
     for case in "ABCD":
         with station(browser, case) as (p, a, engine, traffic, server, keys):
@@ -162,6 +210,13 @@ def test_browser(browser, folder):
                   return !accept({...packet,cursor:cursor-1}) &&
                     accept({...packet,reset:true}) && events.length===0;
                 }""")
+                click(p, "home")
+                assert "软件模拟" in p.inner_text("#homeSource")
+                click(p, "showGuide")
+                assert p.is_visible("#placement")
+                click(p, "guideEnter")
+                assert not p.is_checked("#prepared")
+                assert not any(url.endswith("/intents") for _, url in traffic)
                 click(p, "START")
                 p.wait_for_selector("#hint:text('准备检查未通过')")
                 p.wait_for_selector("#prepError:visible")
@@ -203,7 +258,15 @@ def test_browser(browser, folder):
                 if folder:
                     p.screenshot(path=str(folder/"recover.png"))
                 state(p, "折叠步骤已完成")
-                assert "重新夹稳" in p.inner_text("#resultNote")
+                detail = "衣袖已重新夹稳，整件效果还未检查"
+                assert detail in p.inner_text("#resultNote")
+                click(p, "inspect")
+                p.wait_for_selector("#record:visible")
+                assert detail in p.inner_text("#recordNote")
+                click(p, "backToList")
+                assert detail in p.inner_text(".pastTask")
+                click(p, "live")
+                button(p, "inspect")
                 assert "未评估" not in p.inner_text("#control")
                 assert p.is_hidden("#summary") and p.is_hidden("#events")
                 p.click("#outcomeDetails summary")
@@ -214,10 +277,16 @@ def test_browser(browser, folder):
                 assert p.is_disabled("#TAKE_CONTROL")
                 if folder:
                     p.screenshot(path=str(folder/"lock.png"))
+                click(p, "home")
                 state(p, "未能完成折叠")
-                assert "超时" in p.inner_text("#hint") and not a.executed
+                assert p.is_visible("#homeTask #hint")
+                assert "超时" in p.inner_text("#hint") and "请勿触碰衣物" in p.inner_text("#hint")
+                assert not a.executed and p.is_hidden("#START") and p.is_hidden("#placement")
+                click(p, "enter")
                 quality = "PASS"
             if case == "D":
+                button(p, "PAUSE")
+                assert_task_controls(p)
                 p.set_viewport_size({"width":1366,"height":768})
                 click(p, "PAUSE")
                 click(p, "ASK_HELP")
@@ -244,6 +313,14 @@ def test_browser(browser, folder):
             assert p.is_hidden("#scores") and p.is_hidden("#detail")
             assert p.is_hidden("#examplePanel") and p.evaluate("document.querySelector('#example').paused")
             assert ("不合格" if case == "B" else "合格") in p.inner_text("#recordNote")
+            if case == "C":
+                assert p.inner_text("#recordNote").startswith("等待设备停稳超时")
+                assert "请勿触碰衣物" in p.inner_text("#banner")
+                click(p, "home")
+                assert "请勿触碰衣物" in p.inner_text("#homeTask")
+                assert "返回叠衣记录" in p.inner_text("#enter")
+                click(p, "enter")
+                assert p.is_visible("#record")
             p.click("#reviewDetails summary")
             scores = p.inner_text("#scores")
             assert ("不合格" if case == "B" else "合格") in scores
@@ -366,6 +443,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel)
         test_browser(browser,args.out)
+        test_camera_and_home(browser)
         test_adjustment_permissions(browser)
         if args.trials:
             results = timings(browser,args.trials)
