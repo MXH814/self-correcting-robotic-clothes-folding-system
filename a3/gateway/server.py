@@ -73,10 +73,12 @@ class Gateway(ThreadingHTTPServer):
     request_queue_size = 32
     allow_reuse_address = False
 
-    def __init__(self, engine, host="127.0.0.1", port=0):
+    def __init__(self, engine, host="127.0.0.1", port=0, *, media=None):
         if host != "127.0.0.1":
             raise ValueError("LOOPBACK_REQUIRED")
         self.engine = engine
+        self.media = media
+        self.media_cursor = 0
         self.keys = {secrets.token_urlsafe(32): (role, uid) for role, uid in (
             ("HOUSEHOLD", "local-home"), ("MAINTAINER", "local-maintenance"))}
         self.sessions = {}
@@ -116,11 +118,14 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(4)
 
-    def reply(self, code, body, mime="application/json"):
+    def reply(self, code, body, mime="application/json", headers=None):
         if not isinstance(body, bytes):
             body = json.dumps(body, allow_nan=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith(("image/", "video/"))
+                         else mime + "; charset=utf-8")
+        for key, value in (headers or {}).items():
+            self.send_header(key, str(value))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -208,6 +213,35 @@ class Handler(BaseHTTPRequestHandler):
             if not ARCHIVE.is_file():
                 return self.error(404, "ARCHIVE_UNAVAILABLE")
             return self.reply(200, ARCHIVE.read_bytes(), "video/mp4")
+        media = server.media if server.source == "simulation" else None
+        if path == "camera/latest" and media:
+            packet = engine.snapshot(principal, after=server.media_cursor)
+            server.media_cursor = packet["cursor"]
+            view = packet["view"]
+            if view["source"] != "simulation" or view.get("reason_code") == "DEVICE_BUSY":
+                return self.error(403, "TASK_NOT_VISIBLE")
+            frame = media.latest(view["task_id"])
+            if not frame:
+                return self.reply(204, b"")
+            index, photo = frame
+            if self.headers.get("X-Frame") == str(index):
+                return self.reply(204, b"")
+            return self.reply(200, photo.read_bytes(), "image/jpeg",
+                              {"X-Frame": index, "X-Task": view["task_id"] or "preview"})
+        video = re.fullmatch(r"tasks/([0-9a-f]{32})/video", path)
+        if video and media:
+            task = video[1]
+            view = engine.record(principal, task)["view"]
+            if view["source"] != "simulation" or view["task_id"] != task:
+                return self.error(403, "TASK_NOT_VISIBLE")
+            if view["state"] not in ("COMPLETED", "TERMINATED", "FAILED") or view.get("pending_stop"):
+                return self.error(409, "VIDEO_PENDING")
+            clip = media.video(task)
+            if not clip:
+                return self.error(404, "NO_TASK_VIDEO")
+            file, count, motion = clip
+            return self.reply(200, file.read_bytes(), "video/mp4", {
+                "X-Task": task, "X-Frames": count, "X-Motion": int(motion)})
         if path == "snapshot":
             # Python 3.9 treats an empty string as a malformed field in strict mode.
             args = parse_qs(url.query, keep_blank_values=True, strict_parsing=True,
@@ -216,10 +250,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             after = int(args.get("after", ["0"])[0])
             packet = engine.snapshot(principal, task_id=args.get("task_id", [None])[0], after=after)
+            if media:
+                packet = dict(packet, camera=True)
             return self.reply(200, project(packet))
         match = re.fullmatch(r"tasks/([A-Za-z0-9_.-]{1,160})/(record|export)", path)
         if match:
             packet = engine.record(principal, match[1])
+            if media and match[2] == "record" and packet["view"]["source"] == "simulation":
+                packet = dict(packet, camera=True)
             return self.reply(200, project(packet) if match[2] == "record" else export(packet))
         return self.error(404, "NOT_FOUND")
 

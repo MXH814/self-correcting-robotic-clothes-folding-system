@@ -20,6 +20,7 @@ from a3.adapter.rest import SIDES
 from a3.adapter.sleeve import (ASSETS, JOINTS, PROFILE, TIME_MARGIN_S, Permit, capabilities, read, write,
                                sleeve_detector)
 from a3.core.assembly import capability_id
+from tools.simulation.a3.live_media import FrameWriter, RESOLUTION, encoder_path
 
 # Faults belong to the rig. The device receives measurements, never case labels.
 CASES = {
@@ -118,6 +119,8 @@ class Sleeve:
         self.world, self.robot, self.left = world, robot, arms["left"]
         self.camera, self.vertices, self.phys, self.out = camera, vertices, phys, out
         self.permit = Permit(port)
+        self.video = FrameWriter(out/"media")
+        self.recorded = False
         self.trace, self.stops = [], []
         self.at_pick = True
         self.camera_stamp = None
@@ -206,6 +209,7 @@ class Sleeve:
         save(self.out/"profile.json", self.profile)
         for _ in range(6):
             original_step(render=True)
+        self.video.capture(self.camera.get_rgb_graph())
 
     def path(self, recovery):
         import numpy as np
@@ -234,7 +238,7 @@ class Sleeve:
 
     def observe(self, order):
         import numpy as np
-        import imageio.v2 as imageio
+        from PIL import Image
         p = self.p
         next_frame = p.order["operation"] == "OBSERVE"
         p.order = order
@@ -248,13 +252,24 @@ class Sleeve:
         if fresh_rgb:
             self.camera_stamp = clock()
             self.world.step(render=True)
+            rendered = clock()
             frame = self.camera.get_rgb_graph()
-            self.valid_rgb = bool(frame is not None and frame.shape == (180,240,3) and np.std(frame)>1)
+            self.valid_rgb = bool(frame is not None and frame.shape == (*RESOLUTION[::-1],3)
+                                  and np.std(frame)>1)
             self.picture = key+".png"
+            readback = clock()
             if self.valid_rgb:
-                imageio.imwrite(self.out/self.picture, frame)
+                # Preserve the exact RGB while keeping PNG compression off the control path.
+                Image.fromarray(frame).save(self.out/self.picture, compress_level=0)
+                self.last_rgb = frame.copy()
+            self.trace.append(dict(rgb=key, render_s=rendered-self.camera_stamp,
+                                   readback_s=readback-rendered, save_s=clock()-readback))
         else:
             self.step()
+        # The first MONITOR can reuse START's RGB. Bind it only once a task exists.
+        if self.valid_rgb and self.permit.task and (fresh_rgb or not self.recorded):
+            self.video.capture(self.last_rgb, self.permit.task)
+            self.recorded = True
         self.previous_rgb = fresh_rgb
         sim = p.sim_clock()
         captured = clock()
@@ -345,9 +360,12 @@ class Sleeve:
         if first_until is not None:
             self.trace.append(dict(dispatch=now, command=p.last, task=self.permit.task,
                                    operation=p.order["operation"], generation=p.generation))
-        self.step()
+        render = (self.index+1) % 4 == 0 or self.index+1 == len(self.rows)
+        self.step(render=render)
         require(self.matches(self.expected), "TARGET_READBACK")
         self.index += 1
+        if render:
+            self.video.capture(self.camera.get_rgb_graph(), self.permit.task, moving=True)
         self.trace.append(dict(step=self.index, command=p.active, wall_s=clock(), sim_s=p.sim_clock(),
                                target=target.tolist(), peak_rad_s=float(np.abs(
                                    self.phys["left"].get_dof_velocities()).max())))
@@ -396,7 +414,14 @@ class Sleeve:
                         and clock()-p.order["accepted_at"] < 1.)
             if pipe.poll(0 if settling or p.active else .008):
                 order = read(pipe)
-                if order.get("close"):
+                if "close" in order:
+                    session = p.caps["device_session"]
+                    require(order.get("close") is True and set(order) == {"close", "device_session"}
+                            and order.get("device_session") == session, "INVALID_CLOSE")
+                    if p.active or not p.locked:
+                        self.emergency()
+                    # Transport teardown only. Never publish this as HALT_ACK or rest.
+                    write(pipe, dict(closed=session))
                     return
                 self.command(order)
             elif p.active:
@@ -425,7 +450,7 @@ class Sleeve:
                      Path(__file__).with_name("live_web.py"))
             proc = subprocess.Popen([os.environ["A3_CORE_PYTHON"], "-I", "-S",
                     str(entry), str(self.out), name],
-                    cwd=ROOT, stdin=subprocess.PIPE)
+                    cwd=ROOT, stdin=subprocess.PIPE, env=dict(os.environ, A3_VIDEO_ENCODER=encoder_path()))
             proc.stdin.write((json.dumps([address,secret.hex()])+"\n").encode())
             proc.stdin.close()
             try:

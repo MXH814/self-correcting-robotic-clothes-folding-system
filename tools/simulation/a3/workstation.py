@@ -74,8 +74,12 @@ def run():
                              contact_offset=.012, rest_offset=.010, **material)
     robot = Bimanual_Ur10e(env.world, np.array([-.8, 0, .5]), zeros, np.array([.8, 0, .5]), zeros)
     left, right = robot.dexleft, robot.dexright
+    resolution = (240, 180)
+    if web_batch:
+        from live_media import RESOLUTION
+        resolution = RESOLUTION
     cam = Recording_Camera(camera_position=np.array([0, 4., 6.]),
-                           camera_orientation=np.array([0, 60, -90.]), resolution=(240, 180), frequency=30)
+                           camera_orientation=np.array([0, 60, -90.]), resolution=resolution, frequency=30)
     mesh = cloth.garment_mesh
     tips = [env.world.stage.GetPrimAtPath("/World/DexLeft/" + n) for n in ("fftip", "thtip")]
     pick = np.array([-.4600427, .6103945, .02])

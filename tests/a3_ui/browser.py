@@ -253,10 +253,11 @@ def test_browser(browser, folder):
                 print("autonomous controller after C", extra)
             if case == "B":
                 p.click("#archive summary")
-                p.wait_for_selector("video[src^='blob:']")
-                p.evaluate("async ()=>{const v=document.querySelector('video'); v.muted=true; await v.play(); v.currentTime=15.25;}")
-                p.wait_for_function("()=>document.querySelector('video').currentTime>15.5")
-                assert abs(p.evaluate("document.querySelector('video').duration")-50.7)<0.1
+                assert p.is_hidden("#cameraPanel") and p.is_hidden("#taskClip")
+                p.wait_for_selector("#video[src^='blob:']")
+                p.evaluate("async ()=>{const v=document.querySelector('#video'); v.muted=true; await v.play(); v.currentTime=15.25;}")
+                p.wait_for_function("()=>document.querySelector('#video').currentTime>15.5")
+                assert abs(p.evaluate("document.querySelector('#video').duration")-50.7)<0.1
                 assert not any(m=="POST" for m,_ in traffic[before[0]:])
             with p.expect_download() as handle:
                 click(p,"download")

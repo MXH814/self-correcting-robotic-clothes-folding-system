@@ -34,9 +34,23 @@ async function run() {
     throw Error("Missing page state " + condition.toString())
   }
   try {
+    // Install on each document, including the page opened after offline rebind.
+    if (!joint) await page.addInitScript(()=>{
+      window.renderedFrames = new Set()
+      document.addEventListener("DOMContentLoaded",()=>{
+        const frame = document.querySelector("#cameraFrame")
+        if (!frame) return
+        new MutationObserver(()=>{
+          if (document.querySelector("#cameraState").dataset.live==="true")
+            window.renderedFrames.add(frame.textContent)
+        }).observe(frame, {childList:true})
+      })
+    })
     await page.goto(url)
     await wait(v=>v.allowed.includes("START"))
     if (!joint) {
+      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
+      if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
       await page.check("#prepared")
       await page.click("#START")
     }
@@ -76,13 +90,55 @@ async function run() {
       throw Error("Stale reconnect message")
     if (name === "interrupt" && !(await page.textContent("#summary")).includes("未证实"))
       throw Error("Pending recovery after termination")
-    if (!joint) await page.click("#inspect")
+    if (!joint) {
+      audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
+      await page.click("#inspect")
+    }
     await page.waitForSelector("#record:visible", {timeout:remaining()})
     const record = await page.evaluate("recording")
     if (record.view.task_id !== current.task_id || !record.read_only ||
         current.source !== "simulation" || record.view.source !== current.source ||
         audit.intents[0].request_id !== record.events[0].request_id) throw Error("REPLAY_IDENTITY")
     audit.replay = {task_id:record.view.task_id, read_only:record.read_only, count:record.events.length}
+    if (!joint) {
+      const before = audit.intents.length
+      await page.waitForFunction(()=>document.querySelector("#taskVideo").readyState>=2)
+      audit.video = await page.locator("#taskVideo").evaluate(async video=>{
+        video.muted = true
+        await video.play()
+        return {width:video.videoWidth, height:video.videoHeight, duration:video.duration,
+          download:document.querySelector("#saveVideo").download}
+      })
+      await page.waitForFunction(()=>document.querySelector("#taskVideo").currentTime>.2)
+      await page.locator("#taskVideo").evaluate(video=>{ video.pause(); video.currentTime=video.duration/2 })
+      await page.waitForFunction(()=>{
+        const v = document.querySelector("#taskVideo")
+        return !v.seeking && Math.abs(v.currentTime-v.duration/2)<.1
+      })
+      if (name==="A") {
+        await page.locator("#taskClip").screenshot({path:path.join(dir,"media","player.png")})
+        const received = page.waitForEvent("download")
+        await page.click("#saveVideo")
+        const download = await received
+        const saved = fs.readFileSync(await download.path())
+        if (download.suggestedFilename()!==audit.video.download ||
+            !saved.equals(fs.readFileSync(path.join(dir,"media",current.task_id,"replay.mp4"))))
+          throw Error("WRONG_DOWNLOAD")
+      }
+      if (name==="C") {
+        if (!(await page.textContent("#clipNote")).includes("未采集到运动帧")) throw Error("STATIC_CAPTURE")
+        await page.setViewportSize({width:390,height:844})
+        if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error("NARROW_LAYOUT")
+        await page.fill("#task","0".repeat(32))
+        await page.press("#task","Enter")
+        await page.waitForSelector("#notice:not(:empty)")
+        if (await page.getAttribute("#taskVideo","src") || await page.getAttribute("#saveVideo","href"))
+          throw Error("STALE_VIDEO")
+      }
+      if (audit.intents.length!==before || audit.video.download!=="Isaac-"+current.task_id+".mp4" ||
+          audit.video.width!==640 || audit.video.height!==480 || !(audit.video.duration>=2) ||
+          (["A","B","pause"].includes(name) && !(audit.liveFrames>2))) throw Error("TASK_VIDEO")
+    }
     if (joint) {
       if (audit.intents.map(i=>i.action).join(",") !== "START,TERMINATE") throw Error("Unexpected intent")
       if (!audit.views.some(v=>v.state === "WAITING_ASSISTANCE" && v.stop === "CONFIRMED" &&

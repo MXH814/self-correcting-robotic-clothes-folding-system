@@ -20,10 +20,17 @@
 <div class="strip"><strong id="source"></strong><span id="sync"></span></div>
 <div id="banner" role="alert"></div>
 <div id="control" class="layout">
+<section id="cameraPanel" hidden>
+<div class="row"><h2>Isaac 仿真相机</h2><span id="cameraState">连接相机中</span></div>
+<div class="lens"><canvas id="camera" width="640" height="480" role="img" aria-label="当前 Isaac 仿真工作区"></canvas>
+<span id="cameraError" hidden></span></div>
+<div class="row caption"><span id="cameraTask"></span><span id="cameraFrame"></span></div>
+</section>
 <section class="focus">
 <p id="step" class="eyebrow"></p>
 <h1 id="state" aria-live="polite">正在连接…</h1>
 <p id="hint"></p>
+<p id="cameraStop" hidden></p>
 <div id="prep" hidden>
 <p>固定桌面 · 双臂 · 单件上衣</p>
 <label><input id="prepared" type="checkbox" aria-describedby="prepError">我已阅读说明，确认上衣已展开、无打结，台面无杂物。</label>
@@ -42,10 +49,11 @@
 <button id="bind">重新绑定原任务</button>
 </div>
 <p id="receipt" role="status"></p>
+<div id="replayAction" hidden></div>
 </section>
 <section class="status"><h2>设备与权限</h2><dl id="facts"></dl></section>
 <section class="wide" id="results" hidden><h2>本次结果</h2><dl id="summary" class="grid"></dl></section>
-<section class="wide"><div class="row"><h2>最近事件</h2><button id="inspect">查看本次回放 →</button></div>
+<section class="wide"><div class="row" id="eventHead"><h2>最近事件</h2><button id="inspect">查看本次回放 →</button></div>
 <ol id="events"></ol><details><summary>核对任务和请求</summary><p id="ids"></p></details></section>
 </div>
 <section id="history" hidden>
@@ -54,6 +62,11 @@
 <form id="query"><input id="task" required maxlength="160" aria-label="任务号" placeholder="粘贴任务号"><button class="primary">查询</button></form>
 <p id="notice" role="status"></p>
 <div id="record" hidden>
+<div id="taskClip" hidden>
+<div class="row"><h2>本次任务录像</h2><a id="saveVideo" hidden>下载 MP4</a></div>
+<video id="taskVideo" controls playsinline preload="auto" aria-label="本次任务的 Isaac 仿真录像" hidden></video>
+<p id="clipNote" role="status"></p><button id="retryClip" hidden>重新加载录像</button>
+</div>
 <h2 id="original"></h2><dl id="scores" class="grid"></dl>
 <div class="row"><h2>事件时间轴</h2><button id="download">下载脱敏摘要</button></div>
 <input id="seek" type="range" min="0" value="0" aria-label="回放位置">
