@@ -106,6 +106,24 @@ Edge 内容区 1366 × 768，浏览器比例 100%，本轮 A、C、B 开启网�
 - [实际调用路径](../deployment.svg)为家庭页 → 回环 HTTP → Gateway → Engine → 受限适配器 → 认证管道 → Isaac 单一物理写入进程。事件存入 SQLite。相机和逐任务录像走本机只读媒体接口。沿用原控制意图、设备时限和停止协议。整件入口增加独立能力校验、EVALUATION 结果和绑定任务的可选只读 `fold_metrics`。不开放硬件、通用探针或工作站人工调整。
 - 页面与测量见 [app.js](../../../../../prototypes/a3/app.js)、[fold.js](../../../../../prototypes/a3/fold.js)、[Gateway](../../../../../a3/gateway/server.py)。执行和判据见 [fold.py](../../../../../a3/adapter/fold.py)、[whole_scene.py](../../../../../tools/simulation/a3/whole_scene.py)、[fold_quality.py](../../../../../tools/simulation/a3/fold_quality.py)。[浏览器记录器](../../../../../tests/a3_adapter/live_browser.cjs)增加下载字节、两页六项、逐帧和播放时间记录。[第 3、4、5、7 项报告材料](../report-update-en.md)保留现有局限和实机迁移条件。
 
+### 全仓测试解释器
+
+上面的两条证据复核命令只用标准库。全仓测试还包含早期检测模型。系统 Python 3.14.4 未安装 PyTorch、imageio，直接运行会有三个模块导入失败。已在相同的干净检出上改用 Isaac 环境的 Python 3.10.15、PyTorch 2.5.1+cu118、NumPy 1.26.0 和 imageio 2.38.0，473 项全部通过。以下命令单独在一个 PowerShell 7 窗口执行，避免把 Isaac 的依赖目录带到外部 Python。
+
+```powershell
+$root = (Resolve-Path -LiteralPath $env:ROBOTICS_ROOT).Path
+$env:PYTHONPATH = Join-Path $root 'python-deps'
+$env:PYTHONUTF8 = '1'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:MKL_CBWR = 'COMPATIBLE'
+$env:MKL_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+& "$root/isaacsim-4.5.0/python.bat" -B -m unittest discover -s tests -p 'test_*.py' -q
+if ($LASTEXITCODE) { throw 'Tests failed' }
+```
+
+这些线程与数值兼容选项沿用[早期测试环境](../live-1217.md)。未删减用例，也没有改动浮点断言。
+
 ## 课堂演示
 
 本机受控交接目录 `A3_1218交接` 保留 `叠好-课堂离线演示-b6ec7f5.zip`，完整解压后打开“打开离线演示.html”。[素材清单与 SHA-256](media-packages.json)列每段来源、时长、截取方式和校验值。网页片只含内容区，无地址栏。B 连续全段 16.8 秒，C、A 从开头连续截取 12、32 秒，均为原速。另附同任务相机原片。独立整件扩展放在本机 `Isaac整件折叠` 目录，打开 `整件实测-b6ec7f5/回看本轮.html`。
