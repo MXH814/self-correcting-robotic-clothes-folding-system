@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from a3.adapter import fold, sleeve
 from a3.core.assembly import capability_id, validate_simulation
@@ -131,7 +131,9 @@ class Review(unittest.TestCase):
             ref = dict(targets_m=self.data["targets_m"], required_stages=STAGES)
             path = out/"profile.json"
             path.write_text(json.dumps(dict(reference=dict(ref, targets_m=[]))), encoding="utf8")
-            self.assertTrue(publish(engine, out, media))
+            with patch("builtins.print") as log:
+                self.assertTrue(publish(engine, out, media))
+                log.assert_called_once_with("QUALITY_UNAVAILABLE", "ValueError", flush=True)
             engine.append_evaluation.assert_not_called()
             self.assertIsNone(media.metrics)
             path.write_text(json.dumps(dict(reference=ref)), encoding="utf8")

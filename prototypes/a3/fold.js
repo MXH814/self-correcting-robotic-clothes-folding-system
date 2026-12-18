@@ -12,6 +12,12 @@ function measuring(v) {
   return performance.now()-checkingSince < 10000;
 }
 
+function missingFoldInput(v,history) {
+  if (v.state !== "TERMINATED" || !v.result.help_requested) return false;
+  const before = history.findLast(e=>e.task_id === v.task_id && e.state !== "TERMINATED");
+  return before?.state === "WAITING_ASSISTANCE" && before.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE";
+}
+
 function foldResults(id,v) {
   let panel = $(id);
   if (!whole(v) || !terminal(v)) {
@@ -32,7 +38,9 @@ function foldResults(id,v) {
   panel.replaceChildren();
   panel.hidden = false;
   if (!m || v.result.quality === "NOT_ASSESSED") {
+    const history = id === "foldReplay" ? recording.events : events;
     const note = measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
+      : missingFoldInput(v,history) ? "缺少抓持检测输入，系统已阻止动作。整件质量未评估。"
       : "未取得完整的停稳后测量，整件质量未评估。";
     panel.append(node("p",note));
     return;
@@ -63,7 +71,12 @@ function foldGuidance(v) {
   const reason = reasons[v.reason_code] || "";
   if (v.state === "READY") return reason || "机器人将依次折入左袖、右袖，再用双臂提起下摆对折。画面右侧是机器人的左臂。";
   if (!v.allowed.length && live(v)) return "";
-  if (v.state === "RUNNING") return "正在处理"+(foldStages[v.stage] || "衣物")+"。结束后先核实轮廓和停稳，再检查整件质量。";
+  if (missingFoldInput(v,events)) return "缺少抓持检测输入，本次已停止。相机保留静态画面，整件质量未评估。";
+  if (v.state === "RECOVERING") return (reason || "正在复查抓持状态。")+"请等待复检结果，勿触碰衣物。";
+  if (v.state === "RUNNING") {
+    const held = v.result?.local_recovery === "HELD" ? "衣袖已重新夹稳。" : "";
+    return held+"正在处理"+(foldStages[v.stage] || "衣物")+"。结束后先核实轮廓和停稳，再检查整件质量。";
+  }
   if (v.state === "COMPLETED") return measuring(v) ? "双臂已停稳，正在测量整件质量。"
     : "整件质量"+({PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"}[v.result.quality] || "待核实")+"。可查看测量结果或回放本次录像。";
   if (v.state === "WAITING_ASSISTANCE") {
@@ -85,6 +98,11 @@ function paintFold(v) {
     $("state").after(steps);
   }
   $("source").textContent = "实时仿真 · 整件折叠 · 仿真接触垫 · 不计入正式验收";
+  // A stop check from before the next motion is not the device's current state.
+  if (["RUNNING","RECOVERING","VALIDATING"].includes(v.state) && v.stop === "CONFIRMED") {
+    $("facts").querySelector("dt").textContent = "上次停稳检查";
+    if (!$("cameraStop").hidden) $("cameraStop").textContent = "设备可能动作，请勿触碰衣物。";
+  }
   const index = v.state === "COMPLETED" ? 3 : Object.keys(foldStages).indexOf(v.stage);
   Array.from($("foldSteps").children).forEach((el,i)=>{
     const current = (i===index && !terminal(v)) || (i===3 && measuring(v));

@@ -38,9 +38,17 @@ async function run() {
     // Install on each document, including the page opened after offline rebind.
     if (!joint) await page.addInitScript(()=>{
       window.renderedFrames = new Set()
+      window.staleRestShown = false
       document.addEventListener("DOMContentLoaded",()=>{
         const frame = document.querySelector("#cameraFrame")
         if (!frame) return
+        const stop = document.querySelector("#cameraStop")
+        new MutationObserver(()=>{
+          if (view?.method !== "pad-contact/1" || view.stop !== "CONFIRMED" ||
+              !["RUNNING","VALIDATING","RECOVERING"].includes(view.state)) return
+          if ((!stop.hidden && stop.textContent.includes("停稳")) ||
+              document.querySelector("#facts dt")?.textContent !== "上次停稳检查") window.staleRestShown = true
+        }).observe(document.querySelector("#facts"),{childList:true,subtree:true})
         new MutationObserver(()=>{
           if (document.querySelector("#cameraState").dataset.live==="true")
             window.renderedFrames.add(frame.textContent)
@@ -104,6 +112,7 @@ async function run() {
     }
     const current = audit.views.at(-1)
     if (folding && !joint) {
+      if (await page.evaluate(()=>window.staleRestShown)) throw Error("STALE_REST_DISPLAY")
       audit.measurements = await page.textContent("#foldSummary")
       if (current.state === "COMPLETED") {
         if (!current.fold_metrics || !audit.measurements.includes("25 次采样") ||
@@ -113,6 +122,7 @@ async function run() {
       } else if (current.fold_metrics || !audit.measurements.includes("整件质量未评估")) {
         throw Error("UNSUPPORTED_GRADE")
       }
+      if (name==="C" && !audit.measurements.includes("缺少抓持检测输入")) throw Error("MISSING_STOP_REASON")
     }
     if (name === "disconnect" && !(await page.textContent("#hint")).includes("重新确认停稳"))
       throw Error("Stale reconnect message")
