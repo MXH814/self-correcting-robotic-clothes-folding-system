@@ -4,9 +4,11 @@
 
 ## 选择演示范围
 
-- [左袖诊断](../../docs/assignment-3/evidence/zhang/final-b6ec7f5/README.md)用于本轮人工联调。普通 `web` 只打开正常场，`web-joint` 按 A → C → B 启动。左袖局部复检无法给出整件质量。
-- [整件折叠与核验](../../docs/assignment-3/evidence/zhang/whole-1218/README.md)另用 `fold-joint`，搭配 `verify_fold` 和 NumPy。A、B 等左袖、右袖和下摆全部完成，再看释放、停稳与八地标结果。C 缺输入不派发，确认停稳后终止。使用仿真接触垫和已知网格。
+- [左袖诊断](../../docs/assignment-3/evidence/zhang/final-f7de19c/README.md)用于本轮人工联调。普通 `web` 只打开正常场，`web-joint` 按 A → C → B 启动。左袖局部复检无法给出整件质量。
+- [整件折叠与核验](../../docs/assignment-3/evidence/zhang/final-f7de19c/README.md)另用 `fold-joint`，搭配 `verify_fold` 和 NumPy。A、B 等左袖、右袖和下摆全部完成，再看释放、停稳与八地标结果。C 缺输入不派发，确认停稳后终止。使用仿真接触垫和已知网格。
 - 两种入口均只连接工作站仿真。软件示例仍独立运行，手动调整仅在软件 D 进行。每个工作站任务用独立场景和数据库。
+
+整件仿真初次抓取后持续追踪原袖口。只有同一袖口的材料点被抬起且复检通过，系统才继续搬运。最终折叠质量另用停稳后的 25 组样本判定。基准缺失时保留未评估，重开已评任务时以台账为准。明细缺失不改变原结论。
 
 ## 启动左袖诊断
 

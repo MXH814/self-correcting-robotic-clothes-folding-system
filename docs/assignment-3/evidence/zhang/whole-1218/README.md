@@ -1,6 +1,8 @@
 # 从网页运行双袖和下摆折叠
 
-2026 年 12 月 18 日 · [当前程序 `b6ec7f5`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/b6ec7f535e1a756b5c4182f9305a9be06dbc5c81) · [本版测量](b6ec7f5/results.json) · [早期三轮测量](results.json) · [文件哈希](SHA256SUMS.txt) · [部署图](../deployment.svg)
+后续复审见 [f7de19c 的原袖口与回放核验](../final-f7de19c/README.md)。以下为旧版实测，缺少首次材料点的逐帧复核，保留当时的结果。
+
+2026 年 12 月 18 日 · [历史程序 `b6ec7f5`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/b6ec7f535e1a756b5c4182f9305a9be06dbc5c81) · [本版测量](b6ec7f5/results.json) · [早期三轮测量](results.json) · [文件哈希](SHA256SUMS.txt) · [部署图](../deployment.svg)
 
 在一件平铺的 TCLC_018 上衣上，Edge 通过 Gateway 和 Engine 驱动 Isaac Sim 4.5 的两个 UR10e。左袖、右袖依次向内折，双臂再一起抬起下摆、翻折、松开并退出。网页显示本任务相机、阶段、停稳状态和质量结果。回放读取同一任务的 MP4 和测量。
 

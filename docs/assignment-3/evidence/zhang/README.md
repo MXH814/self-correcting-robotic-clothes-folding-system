@@ -1,6 +1,8 @@
 # 张茗博｜仿真执行与停稳证据
 
-2026-12-18 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+2026-12-19 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+
+**[12 月 19 日复审版 f7de19c](final-f7de19c/README.md)**　新版左袖自动八场、人工 A → C → B 与整件三场、五项异常各自留档。两轮整件 B 均记录原袖口抬升，末态分别为合格和不合格。可对照[袖口轨迹](final-f7de19c/fold-check/B-cuff.csv)、[重开对照](final-f7de19c/reopened.json)和[复核脚本](final-f7de19c/check.py)。
 
 **[12 月 18 日新版家庭端交接 b6ec7f5](final-b6ec7f5/README.md)**　左袖自动八场和张茗博操作的三场分别导出，可从[自动包](final-b6ec7f5/web-check/records.zip)与[人工包](final-b6ec7f5/web-joint/records.zip)离线核验。含结果页与回放、下载、重启、软件交还和[课堂备份清单](final-b6ec7f5/media-packages.json)。实录不入仓。
 

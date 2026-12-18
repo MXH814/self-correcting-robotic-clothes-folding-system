@@ -1,0 +1,1281 @@
+{
+  "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "rows": [
+    {
+      "batch": "web-check",
+      "case": "A",
+      "task": "2977da00892642df8bfdcf0f302fd56a",
+      "browser_sha256": "18879fbc7e437697c01d26d87d20e6047826cabe22c549b7a7dec5c7cd2a872b",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "2977da00892642df8bfdcf0f302fd56a"
+        ],
+        "video": {
+          "task": "2977da00892642df8bfdcf0f302fd56a",
+          "frames": 34,
+          "motion": true
+        }
+      },
+      "live_labels": 21,
+      "downloads": [
+        {
+          "task": "2977da00892642df8bfdcf0f302fd56a",
+          "bytes": 246578,
+          "sha256": "cf3d48ba2c43ed69956ba6f4192ca4cfbc08e735caf7b94a401e34e82e42754b"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          219
+        ],
+        [
+          "START",
+          449
+        ],
+        [
+          "TERMINATE",
+          3654
+        ],
+        [
+          "inspect",
+          3977
+        ],
+        [
+          "saveVideo",
+          4952
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          4525,
+          0
+        ],
+        [
+          "playing",
+          4541,
+          0
+        ],
+        [
+          "seeked",
+          4772,
+          2700
+        ],
+        [
+          "canplay",
+          4772,
+          2700
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "C",
+      "task": "56ab58d0d4174d898d672a4642e45879",
+      "browser_sha256": "3b9223d84b2627eaf2fcdf2439d25b78fe19b6cdc489b9ef4bb2f542e3cd9786",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "56ab58d0d4174d898d672a4642e45879"
+        ],
+        "video": {
+          "task": "56ab58d0d4174d898d672a4642e45879",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 0,
+      "downloads": [
+        {
+          "task": "56ab58d0d4174d898d672a4642e45879",
+          "bytes": 40198,
+          "sha256": "475346c54d2fe9762f65d2dc44c9875aa73a9b5c41e7a3a4ad67d732117fd466"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          406
+        ],
+        [
+          "START",
+          518
+        ],
+        [
+          "TERMINATE",
+          1084
+        ],
+        [
+          "inspect",
+          1426
+        ],
+        [
+          "saveVideo",
+          2089
+        ],
+        [
+          "backToList",
+          2213
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          1680,
+          0
+        ],
+        [
+          "playing",
+          1857,
+          0
+        ],
+        [
+          "seeked",
+          2073,
+          1050
+        ],
+        [
+          "canplay",
+          2073,
+          1050
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "B",
+      "task": "f03eda7be4444097a7f62b47e8446149",
+      "browser_sha256": "72afb1505b448d1fe367ce413a50bd910b14dcf3e330084fd6b9867254d6a669",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "f03eda7be4444097a7f62b47e8446149"
+        ],
+        "video": {
+          "task": "f03eda7be4444097a7f62b47e8446149",
+          "frames": 36,
+          "motion": true
+        }
+      },
+      "live_labels": 27,
+      "downloads": [
+        {
+          "task": "f03eda7be4444097a7f62b47e8446149",
+          "bytes": 255111,
+          "sha256": "a243184b148f38585ce02b548488a28c49e88501496bd8f9e5e21c9ecd9a4e64"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          672
+        ],
+        [
+          "START",
+          836
+        ],
+        [
+          "TERMINATE",
+          4941
+        ],
+        [
+          "inspect",
+          5278
+        ],
+        [
+          "saveVideo",
+          6176
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          5829,
+          0
+        ],
+        [
+          "playing",
+          5845,
+          1
+        ],
+        [
+          "seeked",
+          6151,
+          2800
+        ],
+        [
+          "canplay",
+          6151,
+          2800
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "timeout",
+      "task": "4c2ce34479084fd2a688b1f7ba95abd8",
+      "browser_sha256": "646dce7cfe02ae4f2070468bc4fe3b96b326fb3a93e9b7b230bde4dbac6d8fff",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "4c2ce34479084fd2a688b1f7ba95abd8"
+        ],
+        "video": {
+          "task": "4c2ce34479084fd2a688b1f7ba95abd8",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 1,
+      "downloads": [
+        {
+          "task": "4c2ce34479084fd2a688b1f7ba95abd8",
+          "bytes": 39952,
+          "sha256": "a9e0b7fa32bfe51f95f3509b6d46e23b8bfde2e25aa8c70ebfd383790d23ae05"
+        }
+      ],
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          581
+        ],
+        [
+          "START",
+          707
+        ],
+        [
+          "inspect",
+          2092
+        ],
+        [
+          "saveVideo",
+          2836
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2586,
+          0
+        ],
+        [
+          "playing",
+          2601,
+          1
+        ],
+        [
+          "seeked",
+          2823,
+          1050
+        ],
+        [
+          "canplay",
+          2823,
+          1050
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "interrupt",
+      "task": "387a9d70598c408d9ded239f975d163b",
+      "browser_sha256": "aa2395456aa5b543033bbae5955ce60b9e67a5d0c333d7ef40d2f5e49bd108cd",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "387a9d70598c408d9ded239f975d163b"
+        ],
+        "video": {
+          "task": "387a9d70598c408d9ded239f975d163b",
+          "frames": 3,
+          "motion": true
+        }
+      },
+      "live_labels": 2,
+      "downloads": [
+        {
+          "task": "387a9d70598c408d9ded239f975d163b",
+          "bytes": 59104,
+          "sha256": "0acde4b88f871156f94b63de3229926552c44a906556d3aedc5aa5c384cc24ab"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          529
+        ],
+        [
+          "START",
+          677
+        ],
+        [
+          "TERMINATE",
+          1310
+        ],
+        [
+          "inspect",
+          2168
+        ],
+        [
+          "saveVideo",
+          3209
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2728,
+          0
+        ],
+        [
+          "playing",
+          2978,
+          1
+        ],
+        [
+          "seeked",
+          3197,
+          1150
+        ],
+        [
+          "canplay",
+          3197,
+          1150
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "disconnect",
+      "task": "60fcc50ff75c4cccbee534b04dc19f85",
+      "browser_sha256": "80574851b546c5eb9aace31b3f87b4606886dc3383df3abc1b8a92d3fa9414b1",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "60fcc50ff75c4cccbee534b04dc19f85"
+        ],
+        "video": {
+          "task": "60fcc50ff75c4cccbee534b04dc19f85",
+          "frames": 9,
+          "motion": true
+        }
+      },
+      "live_labels": 7,
+      "downloads": [
+        {
+          "task": "60fcc50ff75c4cccbee534b04dc19f85",
+          "bytes": 94544,
+          "sha256": "dc60012b36c16baee6509da1f6f9fdc0db34c31ebc3220fc56b829b5c8531a24"
+        }
+      ],
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          587
+        ],
+        [
+          "START",
+          747
+        ],
+        [
+          "inspect",
+          2430
+        ],
+        [
+          "saveVideo",
+          3368
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          2977,
+          0
+        ],
+        [
+          "playing",
+          3136,
+          0
+        ],
+        [
+          "seeked",
+          3353,
+          1450
+        ],
+        [
+          "canplay",
+          3353,
+          1450
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "pause",
+      "task": "d4bf95f20e764e969d461fd7b8de9616",
+      "browser_sha256": "4921ef716c1d1f78eb32612543e05017b3f8e177fe4a59e7f1cecab50625602b",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "d4bf95f20e764e969d461fd7b8de9616"
+        ],
+        "video": {
+          "task": "d4bf95f20e764e969d461fd7b8de9616",
+          "frames": 35,
+          "motion": true
+        }
+      },
+      "live_labels": 20,
+      "downloads": [
+        {
+          "task": "d4bf95f20e764e969d461fd7b8de9616",
+          "bytes": 249673,
+          "sha256": "432bbb2eec44c22ac49355b73b44c26de3d309083b13203c7736dbc433de9c07"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "bind",
+          62
+        ],
+        [
+          "RESUME",
+          116
+        ],
+        [
+          "TERMINATE",
+          3098
+        ],
+        [
+          "inspect",
+          3451
+        ],
+        [
+          "saveVideo",
+          4239
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          4001,
+          0
+        ],
+        [
+          "playing",
+          4007,
+          0
+        ],
+        [
+          "seeked",
+          4225,
+          2750
+        ],
+        [
+          "canplay",
+          4225,
+          2750
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "PAUSE",
+        "RESUME",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-check",
+      "case": "deadline",
+      "task": "5ccbbf1e91b04ae4b239fb79dbb5113a",
+      "browser_sha256": "4c08fe7689a8c5ee6cf01e8ffee476b0f04f8db6fde724fc03ed1f4d1d0344ff",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "5ccbbf1e91b04ae4b239fb79dbb5113a"
+        ],
+        "video": {
+          "task": "5ccbbf1e91b04ae4b239fb79dbb5113a",
+          "frames": 3,
+          "motion": false
+        }
+      },
+      "live_labels": 3,
+      "downloads": [
+        {
+          "task": "5ccbbf1e91b04ae4b239fb79dbb5113a",
+          "bytes": 58694,
+          "sha256": "ada145fe0c2a78960167ace8596446d5e073453da9743c5be4fe137688317c68"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          359
+        ],
+        [
+          "START",
+          454
+        ],
+        [
+          "TERMINATE",
+          7233
+        ],
+        [
+          "inspect",
+          7574
+        ],
+        [
+          "saveVideo",
+          8204
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          7966,
+          0
+        ],
+        [
+          "playing",
+          7977,
+          0
+        ],
+        [
+          "seeked",
+          8192,
+          1150
+        ],
+        [
+          "canplay",
+          8192,
+          1150
+        ]
+      ],
+      "details_ms": [],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "automated"
+    },
+    {
+      "batch": "web-joint",
+      "case": "A",
+      "task": "3230da9822134dd0b1c416a5bcece121",
+      "browser_sha256": "4072411fd99d3dcba306ff0bbac01b6a55c7f1b023fccb0271e42a5711ff9c6f",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "3230da9822134dd0b1c416a5bcece121"
+        ],
+        "video": {
+          "task": "3230da9822134dd0b1c416a5bcece121",
+          "frames": 34,
+          "motion": true
+        }
+      },
+      "live_labels": 19,
+      "downloads": [
+        {
+          "task": "3230da9822134dd0b1c416a5bcece121",
+          "bytes": 248617,
+          "sha256": "83b0778534d73f93024a91c71cab1343d607adb49ef6b00bdcf3226901b44a5f"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          2586
+        ],
+        [
+          "START",
+          5491
+        ],
+        [
+          "TERMINATE",
+          10954
+        ],
+        [
+          "inspect",
+          15147
+        ],
+        [
+          "saveVideo",
+          38540
+        ],
+        [
+          "live",
+          41243
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          15698,
+          0
+        ],
+        [
+          "seeked",
+          18042,
+          2108
+        ],
+        [
+          "canplay",
+          18042,
+          2108
+        ],
+        [
+          "playing",
+          19041,
+          2112
+        ],
+        [
+          "ended",
+          22332,
+          5400
+        ],
+        [
+          "full",
+          22997,
+          5400
+        ],
+        [
+          "seeked",
+          24451,
+          0
+        ],
+        [
+          "canplay",
+          24451,
+          0
+        ],
+        [
+          "playing",
+          24451,
+          0
+        ],
+        [
+          "ended",
+          29853,
+          5400
+        ],
+        [
+          "exit",
+          30463,
+          5400
+        ]
+      ],
+      "details_ms": [
+        [
+          "outcomeDetails",
+          12119
+        ],
+        [
+          "activity",
+          13350
+        ],
+        [
+          "technical",
+          14199
+        ],
+        [
+          "eventDetails",
+          31978
+        ],
+        [
+          "reviewDetails",
+          32351
+        ],
+        [
+          "archive",
+          34610
+        ]
+      ],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "observer"
+    },
+    {
+      "batch": "web-joint",
+      "case": "C",
+      "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+      "browser_sha256": "47291552618162de1d2672471e2b5d6a62dffd1a4ffb0ec6dfdddae5623cf0a4",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "7c1eaeb86b20403ea9ed6c5a09f27dcf"
+        ],
+        "video": {
+          "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+          "frames": 1,
+          "motion": false
+        }
+      },
+      "live_labels": 0,
+      "downloads": [
+        {
+          "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+          "bytes": 40406,
+          "sha256": "4bdf030424050f539cfe2f9adcf6ce672a120f99e440653732e2fbd0250da173"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          1460
+        ],
+        [
+          "START",
+          2911
+        ],
+        [
+          "TERMINATE",
+          6258
+        ],
+        [
+          "inspect",
+          10384
+        ],
+        [
+          "saveVideo",
+          27371
+        ],
+        [
+          "live",
+          36319
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          10699,
+          0
+        ],
+        [
+          "seeked",
+          16480,
+          875
+        ],
+        [
+          "canplay",
+          16480,
+          875
+        ],
+        [
+          "playing",
+          17646,
+          880
+        ],
+        [
+          "ended",
+          18868,
+          2100
+        ],
+        [
+          "full",
+          20142,
+          2100
+        ],
+        [
+          "seeked",
+          21133,
+          0
+        ],
+        [
+          "canplay",
+          21133,
+          0
+        ],
+        [
+          "playing",
+          21133,
+          0
+        ],
+        [
+          "ended",
+          23235,
+          2100
+        ],
+        [
+          "exit",
+          25866,
+          2100
+        ]
+      ],
+      "details_ms": [
+        [
+          "activity",
+          5138
+        ],
+        [
+          "outcomeDetails",
+          7257
+        ],
+        [
+          "activity",
+          8144
+        ],
+        [
+          "technical",
+          9054
+        ],
+        [
+          "eventDetails",
+          30116
+        ],
+        [
+          "reviewDetails",
+          30492
+        ],
+        [
+          "archive",
+          32712
+        ]
+      ],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "observer"
+    },
+    {
+      "batch": "web-joint",
+      "case": "B",
+      "task": "0e23299d27b042c39b4324b8cc750a60",
+      "browser_sha256": "cc15e7793f829a42417beb81794533cc60a0114d783daeba521560746ef7a788",
+      "response": {
+        "preview": true,
+        "tasks": [
+          "0e23299d27b042c39b4324b8cc750a60"
+        ],
+        "video": {
+          "task": "0e23299d27b042c39b4324b8cc750a60",
+          "frames": 36,
+          "motion": true
+        }
+      },
+      "live_labels": 22,
+      "downloads": [
+        {
+          "task": "0e23299d27b042c39b4324b8cc750a60",
+          "bytes": 254018,
+          "sha256": "889d966848abc7aac25479a86151f81b98f2b114fe9f3af0942cd6e322e0c0bb"
+        }
+      ],
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "read_only": true,
+      "clicks_ms": [
+        [
+          "enter",
+          1379
+        ],
+        [
+          "START",
+          2791
+        ],
+        [
+          "TERMINATE",
+          6526
+        ],
+        [
+          "inspect",
+          12047
+        ],
+        [
+          "saveVideo",
+          33639
+        ],
+        [
+          "live",
+          35083
+        ]
+      ],
+      "player_ms": [
+        [
+          "canplay",
+          12451,
+          0
+        ],
+        [
+          "playing",
+          14872,
+          0
+        ],
+        [
+          "seeked",
+          16792,
+          1980
+        ],
+        [
+          "canplay",
+          16792,
+          1980
+        ],
+        [
+          "seeked",
+          16908,
+          1987
+        ],
+        [
+          "canplay",
+          16908,
+          1987
+        ],
+        [
+          "seeked",
+          16928,
+          1995
+        ],
+        [
+          "canplay",
+          16928,
+          1995
+        ],
+        [
+          "playing",
+          16928,
+          1995
+        ],
+        [
+          "seeked",
+          17367,
+          2105
+        ],
+        [
+          "canplay",
+          17367,
+          2105
+        ],
+        [
+          "seeked",
+          17523,
+          3415
+        ],
+        [
+          "canplay",
+          17523,
+          3415
+        ],
+        [
+          "playing",
+          17713,
+          3416
+        ],
+        [
+          "ended",
+          19899,
+          5600
+        ],
+        [
+          "full",
+          24789,
+          5600
+        ],
+        [
+          "seeked",
+          25883,
+          2
+        ],
+        [
+          "canplay",
+          25883,
+          2
+        ],
+        [
+          "playing",
+          25883,
+          2
+        ],
+        [
+          "ended",
+          31483,
+          5600
+        ],
+        [
+          "exit",
+          32295,
+          5600
+        ]
+      ],
+      "details_ms": [
+        [
+          "outcomeDetails",
+          9464
+        ],
+        [
+          "activity",
+          10505
+        ],
+        [
+          "technical",
+          11156
+        ],
+        [
+          "reviewDetails",
+          21790
+        ],
+        [
+          "eventDetails",
+          22567
+        ],
+        [
+          "archive",
+          23425
+        ]
+      ],
+      "controls": [
+        "START",
+        "TERMINATE"
+      ],
+      "driver": "observer"
+    }
+  ]
+}

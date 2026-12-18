@@ -1,0 +1,177 @@
+{
+  "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "left": {
+    "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+    "source": "Isaac Sim 4.5.0 · 左袖诊断 · 工作站人工操作",
+    "files": [
+      {
+        "case": "A",
+        "task": "3230da9822134dd0b1c416a5bcece121",
+        "kind": "网页实录",
+        "file": "A-网页实录.mp4",
+        "bytes": 2485651,
+        "sha256": "684847dd4d88ea8e395b7869f34467794971d7d5ec9c114fd5673239320e23d9",
+        "duration_s": 42.88,
+        "playback_rate": 1,
+        "original_sha256": "798f273a535bc9485f24d12467e0c3e890a2cb0d39afe278af869a46153066f7",
+        "edit": "连续全段，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "A",
+        "task": "3230da9822134dd0b1c416a5bcece121",
+        "kind": "相机原片",
+        "file": "A-相机原片.mp4",
+        "bytes": 248617,
+        "sha256": "83b0778534d73f93024a91c71cab1343d607adb49ef6b00bdcf3226901b44a5f",
+        "duration_s": 5.4,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      },
+      {
+        "case": "C",
+        "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+        "kind": "网页实录",
+        "file": "C-网页实录.mp4",
+        "bytes": 1656612,
+        "sha256": "885d468545db7e5c8081ddaa44a348820fa327e87c2e41040b5784216459baf5",
+        "duration_s": 36.56,
+        "playback_rate": 1,
+        "original_sha256": "1640f2e7a58dd39d1e2ebccd2159125c20026bf9c452522d9088c16d43978533",
+        "edit": "连续全段，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "C",
+        "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+        "kind": "相机原片",
+        "file": "C-相机原片.mp4",
+        "bytes": 40406,
+        "sha256": "4bdf030424050f539cfe2f9adcf6ce672a120f99e440653732e2fbd0250da173",
+        "duration_s": 2.1,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      },
+      {
+        "case": "B",
+        "task": "0e23299d27b042c39b4324b8cc750a60",
+        "kind": "网页实录",
+        "file": "B-网页实录.mp4",
+        "bytes": 2095512,
+        "sha256": "55c48596645355857b9cd497df7b8da4b35e1271ab8924bf8c5e1cd0ba29999b",
+        "duration_s": 36.52,
+        "playback_rate": 1,
+        "original_sha256": "3299c3ac275451d16b3cddb8c4be8a21e9bfebab438332f2b15653fdbe0dc8d5",
+        "edit": "连续全段，内容区转码，无浏览器外框"
+      },
+      {
+        "case": "B",
+        "task": "0e23299d27b042c39b4324b8cc750a60",
+        "kind": "相机原片",
+        "file": "B-相机原片.mp4",
+        "bytes": 254018,
+        "sha256": "889d966848abc7aac25479a86151f81b98f2b114fe9f3af0942cd6e322e0c0bb",
+        "duration_s": 5.6,
+        "playback_rate": 1,
+        "edit": "与同任务下载文件逐字节一致"
+      }
+    ],
+    "file": "叠好-课堂离线演示-f7de19c.zip",
+    "sha256": "d4017c331a1ac469fadce32b439d5d053f173ddc277cee7ab1e502080acfde2a"
+  },
+  "whole": {
+    "file": "整件实测-f7de19c.zip",
+    "sha256": "24f579e311ac4257bacee9e642da616587aacd73161888f53113c20522919b05",
+    "videos": [
+      {
+        "file": "A.mp4",
+        "sha256": "9c6b1cede38829f319a9b3d7e25265e15871a24ae51354b852a288e452efdef2",
+        "task": "ed14d36834f64e9588c7f8a822dc11f8"
+      },
+      {
+        "file": "C.mp4",
+        "sha256": "06460827a47b49abe4216b161d68f10db6b5c94f44ca0b79bb503b5a4cc7ba82",
+        "task": "0926f1096226478eb05e021a64030bd7"
+      },
+      {
+        "file": "B.mp4",
+        "sha256": "1f11ce73002671e37090c8400b47c96ac9fba6874817a17d923ed92a3ec396ea",
+        "task": "d652e8094f4c42ab943418c8d2d3eb28"
+      }
+    ],
+    "playback": {
+      "rows": [
+        {
+          "ended": true,
+          "total": 373,
+          "dropped": 0,
+          "src": "A.mp4",
+          "duration": 37.3
+        },
+        {
+          "ended": true,
+          "total": 21,
+          "dropped": 0,
+          "src": "C.mp4",
+          "duration": 2.1
+        },
+        {
+          "ended": true,
+          "total": 389,
+          "dropped": 0,
+          "src": "B.mp4",
+          "duration": 38.9
+        }
+      ],
+      "issues": []
+    }
+  },
+  "repeat": {
+    "file": "整件复测-含B不合格-f7de19c.zip",
+    "sha256": "8c1a9c4eef721a672e5372473e58f1fc5d5e02f8e3a9c066f1422b35f59c2d45",
+    "videos": [
+      {
+        "file": "A.mp4",
+        "task": "4be964d0ec3e4be7b7071af6b9738f4a",
+        "sha256": "8a5b013171ead12d788eb3943b1d39ed29400874a10b78c5035217877d1d1529",
+        "quality": "PASS"
+      },
+      {
+        "file": "C.mp4",
+        "task": "9fcaf96abbd8489e9f83c849d90da75f",
+        "sha256": "f58041154c5ca24e9440dabba803f741072a1ed1f096c2c8faf0bae27ec8a601",
+        "quality": "NOT_ASSESSED"
+      },
+      {
+        "file": "B.mp4",
+        "task": "87300950d288483b8e6f879ea9a4a8cd",
+        "sha256": "9cbe2bd985bc21bf6492b11adbf1135d6061bb6046bd4107acc0276cbf889de7",
+        "quality": "FAIL"
+      }
+    ],
+    "playback": {
+      "rows": [
+        {
+          "ended": true,
+          "total": 373,
+          "dropped": 0,
+          "src": "A.mp4",
+          "duration": 37.3
+        },
+        {
+          "ended": true,
+          "total": 21,
+          "dropped": 0,
+          "src": "C.mp4",
+          "duration": 2.1
+        },
+        {
+          "ended": true,
+          "total": 389,
+          "dropped": 0,
+          "src": "B.mp4",
+          "duration": 38.9
+        }
+      ],
+      "issues": []
+    }
+  }
+}

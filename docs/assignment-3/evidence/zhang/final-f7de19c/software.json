@@ -1,0 +1,151 @@
+{
+  "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "driver": "automated Edge, new software database per case",
+  "browser": "159.0.4402.55",
+  "source": "synthetic",
+  "rows": [
+    {
+      "case": "D",
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "reason": "DR03_AND_REST",
+      "adapter": "zhang-gate/2",
+      "events": 118,
+      "halt_reasons": [
+        "USER_PAUSE",
+        "USER_HELP",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "RENEW_MANUAL_PROOF",
+        "RETURN",
+        "VERIFY_COMPLETION"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [
+        "ADJUST",
+        "ADJUST",
+        "NORMAL",
+        "NORMAL",
+        "NORMAL"
+      ],
+      "finished": 5,
+      "interrupted_after_dispatch": 0,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": true,
+        "outcome": "COMPLETED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "DR03_AND_REST"
+      },
+      "task": "4920f30747724b5db0f06334423a2079",
+      "operations": [
+        "START",
+        "PAUSE",
+        "ASK_HELP",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN"
+      ],
+      "read_only_actions": 0,
+      "six_fields": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "是",
+        "是",
+        "否"
+      ],
+      "history_matches": true,
+      "return_events": [
+        {
+          "seq": 1,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        },
+        {
+          "seq": 29,
+          "state": "VALIDATING",
+          "reason": "REST_PENDING",
+          "event": "VALIDATION_STARTED"
+        },
+        {
+          "seq": 33,
+          "state": "WAITING_ASSISTANCE",
+          "reason": "INSIDE_WORKSPACE_REQUIRED",
+          "event": "VALIDATION_REJECTED"
+        },
+        {
+          "seq": 46,
+          "state": "VALIDATING",
+          "reason": "REST_PENDING",
+          "event": "VALIDATION_STARTED"
+        },
+        {
+          "seq": 50,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        }
+      ]
+    },
+    {
+      "case": "C",
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "reason": "REST_TIMEOUT",
+      "adapter": "zhang-gate/2",
+      "events": 7,
+      "halt_reasons": [
+        "MODEL_OR_CALIBRATION_UNAVAILABLE"
+      ],
+      "attempts": 0,
+      "attempts_left": 1,
+      "sent": [],
+      "finished": 0,
+      "interrupted_after_dispatch": 0,
+      "cancelled_before_dispatch": 0,
+      "result": {
+        "autonomous_success": false,
+        "help_requested": true,
+        "local_recovery": null,
+        "manual": false,
+        "outcome": "FAILED",
+        "quality": "NOT_ASSESSED",
+        "quality_reason": "NO_REVIEW",
+        "terminal_reason": "REST_TIMEOUT"
+      },
+      "task": "1ecce90235d64a168be0658be296dd06",
+      "operations": [
+        "START"
+      ],
+      "read_only_actions": 0,
+      "six_fields": [
+        "未能完成折叠",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "history_matches": true,
+      "return_events": [
+        {
+          "seq": 1,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        }
+      ]
+    }
+  ],
+  "end": "2026-12-18T16:52:04.276304+00:00"
+}

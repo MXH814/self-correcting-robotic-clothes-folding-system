@@ -1,0 +1,111 @@
+{
+  "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "edge": "159.0.4402.55",
+  "headless": true,
+  "software_decode": true,
+  "context_offline": true,
+  "local_only": true,
+  "viewport": [
+    1366,
+    768
+  ],
+  "rows": [
+    {
+      "file": "B-网页实录.mp4",
+      "task": "0e23299d27b042c39b4324b8cc750a60",
+      "sha256": "55c48596645355857b9cd497df7b8da4b35e1271ab8924bf8c5e1cd0ba29999b",
+      "switch_ms": 103,
+      "dims": [
+        1366,
+        768
+      ],
+      "fullscreen": true,
+      "duration_s": 36.52,
+      "ended": true,
+      "total": 913,
+      "dropped": 0,
+      "seek_s": 18.26
+    },
+    {
+      "file": "B-相机原片.mp4",
+      "task": "0e23299d27b042c39b4324b8cc750a60",
+      "sha256": "889d966848abc7aac25479a86151f81b98f2b114fe9f3af0942cd6e322e0c0bb",
+      "switch_ms": 56,
+      "dims": [
+        640,
+        480
+      ],
+      "fullscreen": true,
+      "duration_s": 5.6,
+      "ended": true,
+      "total": 56,
+      "dropped": 0,
+      "seek_s": 2.8
+    },
+    {
+      "file": "C-网页实录.mp4",
+      "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+      "sha256": "885d468545db7e5c8081ddaa44a348820fa327e87c2e41040b5784216459baf5",
+      "switch_ms": 94,
+      "dims": [
+        1366,
+        768
+      ],
+      "fullscreen": true,
+      "duration_s": 36.56,
+      "ended": true,
+      "total": 914,
+      "dropped": 0,
+      "seek_s": 18.28
+    },
+    {
+      "file": "C-相机原片.mp4",
+      "task": "7c1eaeb86b20403ea9ed6c5a09f27dcf",
+      "sha256": "4bdf030424050f539cfe2f9adcf6ce672a120f99e440653732e2fbd0250da173",
+      "switch_ms": 68,
+      "dims": [
+        640,
+        480
+      ],
+      "fullscreen": true,
+      "duration_s": 2.1,
+      "ended": true,
+      "total": 21,
+      "dropped": 0,
+      "seek_s": 1.05
+    },
+    {
+      "file": "A-网页实录.mp4",
+      "task": "3230da9822134dd0b1c416a5bcece121",
+      "sha256": "684847dd4d88ea8e395b7869f34467794971d7d5ec9c114fd5673239320e23d9",
+      "switch_ms": 90,
+      "dims": [
+        1366,
+        768
+      ],
+      "fullscreen": true,
+      "duration_s": 42.88,
+      "ended": true,
+      "total": 1072,
+      "dropped": 0,
+      "seek_s": 21.44
+    },
+    {
+      "file": "A-相机原片.mp4",
+      "task": "3230da9822134dd0b1c416a5bcece121",
+      "sha256": "83b0778534d73f93024a91c71cab1343d607adb49ef6b00bdcf3226901b44a5f",
+      "switch_ms": 62,
+      "dims": [
+        640,
+        480
+      ],
+      "fullscreen": true,
+      "duration_s": 5.4,
+      "ended": true,
+      "total": 54,
+      "dropped": 0,
+      "seek_s": 2.7
+    }
+  ],
+  "issues": []
+}
