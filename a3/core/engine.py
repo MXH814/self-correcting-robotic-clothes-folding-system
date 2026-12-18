@@ -348,6 +348,11 @@ class Engine:
             except sqlite3.Error:
                 self._rt.storage_failed()
 
+    def history(self, principal, *, outcome=None, before=None):
+        with self._lock:
+            user, _ = self._principal(principal)
+            return self._ledger.history(user, outcome, before)
+
     def record(self, principal, task_id):
         with self._lock:
             user, _ = self._principal(principal)

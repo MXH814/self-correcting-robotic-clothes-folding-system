@@ -53,7 +53,12 @@ def station(browser, case):
         keys = list(server.keys)
         try:
             page.goto(server.origin+"/#"+keys[0])
+            page.wait_for_selector("#enter")
+            assert page.is_hidden("#START") and page.is_visible("#cover")
+            page.click("#enter")
             button(page, "START")
+            assert page.is_hidden("#cover") and not page.is_checked("#prepared")
+            assert not any(url.endswith("/intents") for _, url in traffic)
             yield page, adapter, engine, traffic, server, keys
             assert not errors, errors
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -135,7 +140,7 @@ def test_adjustment_permissions(browser):
                 await act('ADJUST');
             }""")
             click(p, "RETURN")
-            state(p, "折叠流程已完成")
+            state(p, "折叠步骤已完成")
             assert sum(url.endswith("/intents") for _, url in traffic[before:]) == 1, label
             assert adapter.adjustments == 0, label
         print("adjustment", label, "OK")
@@ -146,6 +151,12 @@ def test_browser(browser, folder):
         with station(browser, case) as (p, a, engine, traffic, server, keys):
             if case == "A":
                 p.set_viewport_size({"width":390,"height":844})
+                p.wait_for_function("()=>!document.querySelector('#example').paused")
+                assert p.is_visible("#examplePanel") and p.is_hidden("#cameraPanel")
+                click(p, "toggleExample")
+                assert p.evaluate("document.querySelector('#example').paused")
+                click(p, "toggleExample")
+                assert not any(url.endswith("/intents") for _, url in traffic)
                 assert p.evaluate("""()=>{
                   const packet={view,events:[],cursor,reset:false};
                   return !accept({...packet,cursor:cursor-1}) &&
@@ -171,6 +182,7 @@ def test_browser(browser, folder):
             if case == "A":
                 click(p, "PAUSE")
                 button(p, "RESUME")
+                assert p.evaluate("document.querySelector('#example').paused")
                 assert p.evaluate("""()=>{
                   const old={...view,sequence_no:view.sequence_no-1};
                   return !accept({view:old,events:[],cursor,reset:false});
@@ -187,18 +199,22 @@ def test_browser(browser, folder):
                 print("browser A OK")
                 continue
             if case == "B":
-                state(p, "正在尝试恢复")
+                state(p, "正在重新抓取衣袖")
                 if folder:
                     p.screenshot(path=str(folder/"recover.png"))
-                state(p, "折叠流程已完成")
+                state(p, "折叠步骤已完成")
+                assert "重新夹稳" in p.inner_text("#resultNote")
+                assert "未评估" not in p.inner_text("#control")
+                assert p.is_hidden("#summary") and p.is_hidden("#events")
+                p.click("#outcomeDetails summary")
                 assert "重新夹稳" in p.inner_text("#summary") and "未评估" in p.inner_text("#summary")
                 quality = "FAIL"
             if case == "C":
-                state(p, "等待协助")
+                state(p, "等待帮助")
                 assert p.is_disabled("#TAKE_CONTROL")
                 if folder:
                     p.screenshot(path=str(folder/"lock.png"))
-                state(p, "任务失败")
+                state(p, "未能完成折叠")
                 assert "超时" in p.inner_text("#hint") and not a.executed
                 quality = "PASS"
             if case == "D":
@@ -217,7 +233,7 @@ def test_browser(browser, folder):
                         assert "重新接管" in p.inner_text("#hint")
                         if folder:
                             p.screenshot(path=str(folder/"return.png"),full_page=True)
-                state(p, "折叠流程已完成")
+                state(p, "折叠步骤已完成")
                 assert a.adjustments == 2
                 quality = "PASS"
             task = p.evaluate("view.task_id")
@@ -225,21 +241,25 @@ def test_browser(browser, folder):
             engine.append_evaluation(REVIEWER, task, quality=quality, reason="FIXTURE", evidence_ref="test")
             click(p, "inspect")
             p.wait_for_selector("#record:visible")
+            assert p.is_hidden("#scores") and p.is_hidden("#detail")
+            assert p.is_hidden("#examplePanel") and p.evaluate("document.querySelector('#example').paused")
+            assert ("不合格" if case == "B" else "合格") in p.inner_text("#recordNote")
+            p.click("#reviewDetails summary")
             scores = p.inner_text("#scores")
             assert ("不合格" if case == "B" else "合格") in scores
             assert "否" == p.locator("#scores dd").last.inner_text()
-            assert ("任务失败" if case == "C" else "折叠流程已完成") in scores
+            assert ("未能完成折叠" if case == "C" else "折叠步骤已完成") in scores
             before = len(traffic), len(a.sent)
             if case == "D":
                 labels = p.locator("#jump option").all_text_contents()
-                for text, expected in (("已接管控制", 2), ("已接受衣物调整请求", 2),
-                                       ("已归还控制，正在检查", 2), ("归还检查未通过", 1),
-                                       ("归还检查通过，恢复自动控制", 1)):
+                for text, expected in (("你已接管", 2), ("已收到调整请求", 2),
+                                       ("已交还控制，正在检查", 2), ("交还检查未通过", 1),
+                                       ("交还检查通过，已恢复自动折叠", 1)):
                     matches = [i for i, label in enumerate(labels) if label.endswith(text)]
                     assert len(matches) == expected, labels
                     p.select_option("#jump", str(matches[-1]))
                     assert text in p.inner_text("#frame")
-                assert p.evaluate("eventLabel({event:'INTENT_ACCEPTED'})") == "接受操作"
+                assert p.evaluate("eventLabel({event:'INTENT_ACCEPTED'})") == "已收到操作请求"
                 p.set_viewport_size({"width":390,"height":844})
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
             p.locator("#seek").press("End")
@@ -277,6 +297,34 @@ def test_browser(browser, folder):
                 state(p,"任务已暂停")
                 click(p,"TERMINATE")
                 state(p,"任务已终止")
+                latest = p.evaluate("view.task_id")
+                click(p, "past")
+                p.wait_for_selector(".pastTask")
+                rows = p.locator(".pastTask")
+                assert rows.count() == 2
+                assert "已终止" in rows.first.inner_text()
+                assert "已完成" in rows.last.inner_text() and "有人接管" in rows.last.inner_text()
+                before = len(traffic)
+                p.click('[data-outcome="COMPLETED"]')
+                p.wait_for_selector(".pastTask")
+                assert rows.count() == 1
+                rows.first.click()
+                p.wait_for_selector("#record:visible")
+                assert p.evaluate("recording.view.task_id") == task
+                p.select_option("#jump", "5")
+                click(p, "backToList")
+                assert p.get_attribute('[data-outcome="COMPLETED"]', "aria-pressed") == "true"
+                rows.first.click()
+                p.wait_for_selector("#record:visible")
+                assert p.input_value("#seek") == "5"
+                click(p, "backToList")
+                p.click('[data-outcome="FAILED"]')
+                p.wait_for_selector("#emptyHistory:visible")
+                p.fill("#task", latest)
+                p.click("#query button")
+                p.wait_for_selector("#record:visible")
+                assert p.evaluate("recording.view.task_id") == latest
+                assert not any(method == "POST" for method, _ in traffic[before:])
         print("browser",case,"OK")
 
 
@@ -295,7 +343,7 @@ def timings(browser, n):
         rows = p.evaluate("samples")
         assert len(rows) == 5*n == len({x["id"] for x in rows})
         expected = {"START":{"正在检查","正在折叠"}, "PAUSE":{"任务已暂停"},
-                    "ASK_HELP":{"等待协助"}, "TAKE_CONTROL":{"人工接管中"}, "TERMINATE":{"任务已终止"}}
+                    "ASK_HELP":{"等待帮助"}, "TAKE_CONTROL":{"你已接管"}, "TERMINATE":{"任务已终止"}}
         data = []
         for action, row in zip(labels,rows):
             assert row["state"] in expected[action], row

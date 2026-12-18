@@ -49,6 +49,8 @@ async function run() {
     await page.goto(url)
     await wait(v=>v.allowed.includes("START"))
     if (!joint) {
+      await page.click("#enter")
+      if (audit.intents.length) throw Error("Unexpected intent on entry")
       await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
       if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
       await page.check("#prepared")
@@ -126,9 +128,10 @@ async function run() {
           throw Error("WRONG_DOWNLOAD")
       }
       if (name==="C") {
-        if (!(await page.textContent("#clipNote")).includes("未采集到运动帧")) throw Error("STATIC_CAPTURE")
+        if (!(await page.textContent("#clipNote")).includes("静止画面")) throw Error("STATIC_CAPTURE")
         await page.setViewportSize({width:390,height:844})
         if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw Error("NARROW_LAYOUT")
+        await page.click("#backToList")
         await page.fill("#task","0".repeat(32))
         await page.press("#task","Enter")
         await page.waitForSelector("#notice:not(:empty)")
