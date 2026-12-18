@@ -105,7 +105,7 @@ async function run() {
         if (!frame) return
         const stop = document.querySelector("#cameraStop")
         new MutationObserver(()=>{
-          if (view?.method !== "pad-contact/1" || view.stop !== "CONFIRMED" ||
+          if (view?.task_scope !== "whole_garment" || view.stop !== "CONFIRMED" ||
               !["RUNNING","VALIDATING","RECOVERING"].includes(view.state)) return
           if ((!stop.hidden && stop.textContent.includes("停稳")) ||
               document.querySelector("#facts dt")?.textContent !== "上次停稳检查") window.staleRestShown = true
@@ -140,6 +140,7 @@ async function run() {
       await page.goto("about:blank")
       await page.goto(url)
       await wait(v=>v.state==="PAUSED" && !v.allowed.length)
+      if (await page.isVisible("#enter")) await page.click("#enter")
       await page.click("#bind")
       await wait(v=>v.state==="PAUSED" && v.allowed.includes("RESUME"))
       await page.click("#RESUME")

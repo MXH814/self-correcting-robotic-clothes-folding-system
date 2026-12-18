@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -10,9 +11,12 @@ from a3.adapter.fold import CAPABILITIES_SHA256, STAGES, capabilities
 from a3.adapter.sleeve import JOINTS, PROFILE, TIME_MARGIN_S
 from a3.core.assembly import capability_id
 from a3.core.guards import goal_matches, observation_error, proposal_error, scene_error
+from . import cuff
+from .landmarks import landmarks
 from .fold_motion import SETTLE_TICKS, check_path, sequence
-from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, bind_evaluation, endpoint
+from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, bind_evaluation, endpoint, sane
 from .pads import MATERIAL, MODEL, PICK
+from .review_fold import check_motion
 from .verify_live import (SOURCES, check_ids, check_joint_assistance, check_requests,
                           check_terminal_views, check_transport, read_ledger)
 from .verify_rest import check, load
@@ -67,6 +71,116 @@ def verify_pads(trace, moves, slip):
                   and np.linalg.norm(point-proof["pad_m"]) <= .08, "not lifted before slip")
 
 
+def verify_material(folder, trace, feedback, events, moves, profile):
+    """Rebuild both pinches and every hold, including frames that authorised no order."""
+    flat = np.load(folder/"flat.npy", allow_pickle=False)
+    check(sane(flat) and digest(folder/"flat.npy") == profile["flat_sha256"], "flat mesh")
+    landmark = landmarks(flat)[6]
+    check(landmark == profile["reference"]["initial_m"][6], "cuff landmark")
+    holds = [r["observation"] for r in feedback if r["event"] == "OBSERVATION"
+             and r["observation"]["expected_hold"]]
+    keys = [v["observation_id"] for v in holds]
+    check(keys == [r["geometry"] for r in trace if "geometry" in r]
+          and len(keys) == len(set(keys)), "missing, repeated or reordered contact")
+    observations = {v["observation_id"]: v for v in holds}
+    frames = {r["observation"]: r for r in trace if "observation" in r}
+    commands = {m["command"]: m for m in moves}
+    original, patches, recovery = None, {}, []
+    pinches, samples = [], []
+    slip = None
+
+    def mesh(key, suffix=""):
+        check(re.fullmatch("[a-f0-9]{32}", key), "invalid mesh id")
+        values = np.load(folder/(key+suffix+".npy"), allow_pickle=False)
+        check(sane(values), "invalid material mesh")
+        return values
+
+    for row in trace:
+        if "pad" in row and row["pad"]["constraint"]:
+            pad, cmd = row["pad"], row["command"]
+            picked = pad["indices"]
+            patches[pad["side"]] = picked
+            check(cuff.indices(picked) and cuff.region(pad["positions_m"]), "bad pinch")
+            if commands[cmd]["stage"] != "LEFT":
+                continue
+            x = mesh(cmd, "-close")
+            distances = np.linalg.norm(x-pad["centre_m"], axis=1)
+            check(picked == np.argsort(distances, kind="stable")[:cuff.COUNT].tolist()
+                  and close(distances.min(), pad["distance_m"]) and pad["positions_m"] == x[picked].tolist(),
+                  "pinch changed")
+            if original is None:
+                check(commands[cmd]["leg"] == "grasp", "missing first pinch")
+                original = picked
+            else:
+                check(commands[cmd]["operation"] == "RECOVERY" and slip, "unrequested regrasp")
+            check(pad["original_indices"] == original and pad["same_cuff"] is True
+                  and cuff.same_cuff(flat[original].tolist(), flat[picked].tolist(), landmark), "foreign cuff")
+            pinches.append(dict(command=cmd, sim_s=row["sim_s"], pad_m=pad["centre_m"],
+                                indices=picked, flat_m=flat[picked].tolist(), positions_m=pad["positions_m"]))
+        elif "before_slip" in row:
+            pts = row["original_positions_m"]
+            check(original and row["original_indices"] == original
+                  and pts == mesh(row["command"], "-before-slip")[original].tolist()
+                  and close(cuff.centre(pts), row["before_slip"])
+                  and cuff.track(pts, pts, row["pad_m"], raised=True)[1], "wrong pre-slip material")
+            slip = row
+        elif "geometry" in row:
+            key = row["geometry"]
+            obs, frame = observations[key], frames[key]
+            contacts = row["contacts"]
+            sides = {"LEFT": [0], "RIGHT": [1], "FINISH": [0, 1]}[obs["stage"]]
+            check([c["side"] for c in contacts] == sides and obs["phase"] == obs["stage"]+"_HOLD",
+                  "hold sides or phase")
+            for c in contacts:
+                side = c["side"]
+                picked = patches[side]
+                first = original if obs["stage"] == "LEFT" else picked
+                initial, actual = c["original_positions_m"], c["positions_m"]
+                check(c["original_indices"] == first and c["indices"] == picked
+                      and c["local"] is True, "material identity")
+                if obs["stage"] == "LEFT":
+                    x = mesh(key)
+                    check(initial == x[first].tolist() and actual == x[picked].tolist(), "material displaced")
+                    if frame["leg"] == "transfer":
+                        samples.append(dict(observation=key, purpose=frame["purpose"], sim_s=obs["sim_time_s"],
+                                            **c))
+                        if frame["purpose"] == "VERIFY":
+                            recovery.append(samples[-1])
+                gap, follows = cuff.track(initial, actual, c["pad_m"], raised=frame["leg"] in ("transfer", "arc"))
+                delta = np.abs(np.array(frame["q"][side][6:])-profile["baseline"][side][6:]).max()
+                score = max(0., 1.-gap/.05) if delta >= .20 else 0.
+                check(close(c["original_m"], cuff.centre(initial)) and close(c["patch_m"], cuff.centre(actual))
+                      and close(c["gap_m"], gap) and close(c["delta_rad"], delta)
+                      and close(score, c["score"]) and c["held"] is bool(follows and score >= .20),
+                      "hold geometry")
+            held = all(c["held"] for c in contacts)
+            check(obs["hold"] == dict(status="HELD" if held else "NOT_HELD", source="geometry_diagnostic",
+                                      observation_id=key, evidence_ref=key)
+                  and obs["deviation_clear"] is held and obs["embedding"] == [min(c["score"] for c in contacts)],
+                  "hold observation")
+    verified = [e for e in events if e["event"] == "RECOVERY_VERIFIED"]
+    if not verified:
+        check(not recovery, "unverified regrasp")
+        return None
+    event, = verified
+    retry, = [m for m in moves if m["operation"] == "RECOVERY"]
+    done, = [e for e in events if e["event"] == "SEGMENT_FINISHED"
+             and e["details"]["command_id"] == retry["command"]]
+    check(len(pinches) == 2 and pinches[-1]["command"] == retry["command"] and slip
+          and len(recovery) >= 3 and close(np.diff([r["sim_s"] for r in recovery[-3:]]), .1)
+          and done["details"]["device_sim_s"] < recovery[0]["sim_s"]
+          and all(r["held"] for r in recovery)
+          and event["details"]["evidence"] == observations[recovery[-1]["observation"]]["hold"],
+          "recovery proof")
+    window = events[events.index(done)+1:events.index(event)]
+    check([e["details"]["observation_id"] for e in window if e["event"] == "OBSERVATION"]
+          == [r["observation"] for r in recovery] and not any(e["event"] == "ORDER_SENT" for e in window),
+          "motion before verification")
+    return dict(landmark_m=landmark, pinches=pinches, before_slip=slip,
+                preflight=retry["observation_id"], verified=event["details"]["evidence"]["observation_id"],
+                finish_sim_s=done["details"]["device_sim_s"], observations=samples)
+
+
 def verify_dispatches(profile, device, sent, moves, completed, proofs, messages, events, task, folder):
     trace = device["trace"]
     caps = profile["caps"]
@@ -114,14 +228,6 @@ def verify_dispatches(profile, device, sent, moves, completed, proofs, messages,
             check([r["side"] for r in contacts] == sides
                   and finding["raw_score"] == obs["embedding"][0] == min(r["score"] for r in contacts),
                   "contact score")
-            for c in contacts:
-                score = max(0., 1.-c["gap_m"]/.05) if c["delta_rad"] >= .20 else 0.
-                side = c["side"]
-                delta = np.abs(np.array(captured["q"][side][6:])-profile["baseline"][side][6:]).max()
-                check(0 <= c["gap_m"] and close(delta, c["delta_rad"])
-                      and score == c["score"] and c["held"] == (np.linalg.norm(
-                    np.array(c["pad_m"])-c["patch_m"]) <= .08 and
-                    (captured["leg"] not in ("transfer", "arc") or c["patch_m"][2] >= .12)), "hold geometry")
             check((op == "RECOVERY") == (obs["hold"]["status"] == "NOT_HELD")
                   == (not all(c["held"] for c in contacts))
                   == (finding["status"] == "ANOMALY") == (finding["raw_score"] < .20), "hold status")
@@ -207,7 +313,7 @@ def verify_completion(folder, profile, browser, ledger, device, feedback, moves,
     rebuilt = endpoint(task, rest["order"]["stop_request_id"], data["rest_sim_s"],
                        ["left", "right", "hem"], contour.ref, times, meshes)
     check(json.loads(json.dumps(rebuilt)) == data, "landmarks changed")
-    review, measured = bind_evaluation(raw, ledger)
+    review, measured = bind_evaluation(raw, ledger, profile["reference"])
     evaluation, = [e for e in events if e["event"] == "EVALUATION"]
     check(all(evaluation["details"][k] == v for k, v in review.items())
           and result["quality"] == measured["quality"] and result["quality_reason"] == review["reason"]
@@ -245,6 +351,8 @@ def verify_case(folder, joint=False):
                              events, task, folder)
     check(profile["early_open"] == (name in ("B", "interrupt")), "wrong fault setting")
     verify_pads(device["trace"], moves, profile["early_open"])
+    material = verify_material(folder, device["trace"], feedback, events, moves, profile)
+    check((material is not None) == (name == "B"), "unexpected cuff proof")
     recovery = [m for m in moves if m["operation"] == "RECOVERY"]
     injected = [r for r in device["trace"] if r.get("injected")]
     check(view["attempts"] == len(recovery) == len(injected) == int(name in ("B", "interrupt")),
@@ -293,6 +401,9 @@ def verify_case(folder, joint=False):
                   and view["stop"] == "CONFIRMED" and view["reason_code"] == "ADAPTER_DISCONNECTED"
                   and any(e["event"] == "HALT_REQUESTED" and e["details"]["reason"] == "EXPLICIT_DEVICE_RECHECK"
                           for e in events), "disconnect")
+    check_motion(dict(case=name, task=task, commands=len(moves), steps=sum(m["steps"] for m in moves),
+                      recovery_commands=len(recovery), local_recovery=view["result"]["local_recovery"],
+                      moves=moves, rest=stops, state=view["state"], cuff=material))
     media = folder/"media"/task
     frames = sorted(media.glob("????????-*.jpg"))
     check(frames and all(f.name.startswith(f"{n:08d}-") for n, f in enumerate(frames, 1))
@@ -307,7 +418,7 @@ def verify_case(folder, joint=False):
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
-                metrics=metrics, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
+                metrics=metrics, cuff=material, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
                 files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
                        if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
 

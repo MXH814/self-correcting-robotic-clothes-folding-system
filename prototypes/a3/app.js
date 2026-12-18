@@ -300,9 +300,12 @@ function results(id,r,record=null) {
   else if (r.help_requested && !reason) notes.push("中途请求过帮助");
   else if (r.autonomous_success === true) notes.push("设备独立完成");
   setText(id === "summary" ? "resultNote" : "recordNote",notes.join(" · "));
+  const task = record?.view ?? view;
+  const autonomous = task.source === "simulation" && task.evaluation_eligible === false &&
+    r.autonomous_success == null ? "本次不评价" : r.autonomous_success;
   fields(id,[["叠衣结果",states[r.outcome] || "尚未结束"],["折叠效果",quality[r.quality] || "待确认"],
     ["重新抓取结果",recovery[r.local_recovery] ?? "暂无结论"],["是否请求帮助",r.help_requested],
-    ["是否有人接管",r.manual],["是否自主叠好",r.autonomous_success]]);
+    ["是否有人接管",r.manual],["是否自主叠好",autonomous]]);
 }
 
 const adjustmentId = "realign";
@@ -312,7 +315,7 @@ function canAdjust(v) {
 }
 
 function sleeveOnly(v) {
-  return v.source === "simulation" && v.method === "left-aperture/1";
+  return v.source === "simulation" && v.task_scope === "left_sleeve";
 }
 
 function guidance(v) {
@@ -393,7 +396,7 @@ function present(v) {
   setText("homeSource",source);
   $("context").textContent = v.source === "synthetic" ? "模拟操作，不会启动真实设备。" :
     sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" :
-    whole(v) ? "使用仿真接触垫，不计入正式验收。" : "正在使用仿真设备。";
+    whole(v) ? "本次在虚拟环境中折叠一件平铺的上衣。真实衣物的抓取效果还没有验证。" : "正在使用仿真设备。";
 
   const sleeveDone = sleeveOnly(v) && v.state === "WAITING_ASSISTANCE" && v.reason_code === "SLEEVE_ONLY";
   setText("state",sleeveDone ? "左袖动作已结束" : states[v.state] || "正在获取状态");
@@ -440,7 +443,7 @@ function paint() {
     ["阶段代码",v.stage],["接口版本",v.schema_version],["配置版本",v.profile_version],
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
     ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
-     v.evaluation_eligible ? "" : "不计入正式验收"].filter(Boolean).join(" · ")]
+     whole(v) ? "已知网格 · 仿真接触垫" : v.evaluation_eligible ? "" : "本次仅供演示"].filter(Boolean).join(" · ")]
   ];
   const awaitingUpdate = busy || !!pending;
   $("home").disabled = awaitingUpdate && !live(v);
@@ -612,12 +615,13 @@ function historyRow(item) {
   if (item.started_at) time.dateTime = item.started_at;
   const date = node("span","");
   date.className = "date";
-  const source = item.sleeve_only ? "仅左袖" : sources[item.source];
+  const source = item.sleeve_only ? "仅左袖" : whole(item) ? "整件折叠仿真" : sources[item.source];
   date.append(time,node("small",[source,duration(item.duration_s)].filter(Boolean).join(" · ")));
   const result = node("span",outcomeNames[item.outcome] || "未知");
   result.className = "outcome";
   const notes = [];
-  if (["PASS","FAIL"].includes(item.quality)) notes.push("折叠效果"+quality[item.quality]);
+  if (["PASS","FAIL"].includes(item.quality) || (whole(item) && item.quality === "NOT_ASSESSED"))
+    notes.push("折叠效果"+quality[item.quality]);
   if (item.interrupted) notes.push("运行中断");
   const recovered = recoverySummary(item.recovery,item.quality);
   if (recovered) notes.push(recovered);

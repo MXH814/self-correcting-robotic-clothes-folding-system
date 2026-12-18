@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from contextlib import closing
 from pathlib import Path
 
+from .assembly import SLEEVE, task_scope
 from .guards import TERMINAL
 
 
@@ -194,7 +195,7 @@ class Ledger:
                               manual=result["manual"], help_requested=result["help_requested"],
                               recovery=result["local_recovery"], attempts=view.get("attempts", 0),
                               interrupted=result.get("terminal_reason") == "PROCESS_INTERRUPTED",
-                              sleeve_only=view.get("method") == "left-aperture/1"))
+                              sleeve_only=task_scope(view) == SLEEVE.scope, task_scope=task_scope(view)))
         return dict(read_only=True, items=items,
                     next_before=rows[size - 1][0] if len(rows) > size else None)
 

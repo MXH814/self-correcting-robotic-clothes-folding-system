@@ -1,4 +1,4 @@
-"""Offline TCLC_018 pilot correspondence; never an online input or a review."""
+"""Fixed TCLC_018 material correspondence, independent of the final samples."""
 from math import dist
 
 # Six neighbouring material indices per landmark, fixed before the 25-sample run.
@@ -14,7 +14,10 @@ def landmarks(x):
 
 
 def reference(flat):
-    initial = landmarks(flat)
+    return reference_from_initial(landmarks(flat))
+
+
+def reference_from_initial(initial):
     # One horizontal fold. Keep shoulders/collar fixed, fold hem up to
     # the shoulder line. Sleeve endpoints use the controller's opposing targets.
     target = [p.copy() for p in initial]
@@ -24,5 +27,5 @@ def reference(flat):
         target[i][2] = .040
     target[6:] = [[.160156,1.0065818,.035],[-.160156,1.0065818,.035]]
     return dict(shoulder_m=dist(*initial[:2]), hem_m=dist(*initial[2:4]),
-                targets_m=target, initial_m=initial, patches=PATCHES,
+                targets_m=target, initial_m=initial, patches=[list(p) for p in PATCHES],
                 required_stages=["left","right","hem"])

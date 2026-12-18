@@ -12,6 +12,43 @@ from tools.simulation.a3.fold_quality import Contour, ORIGIN, CELL, sane
 from tools.simulation.a3.verify_fold import verify_pads
 
 
+class IsolatedAssembly(unittest.TestCase):
+    def test_no_docs_tree_needed_for_rig_or_online_grading(self):
+        import json
+        from pathlib import Path
+        import subprocess
+        from tempfile import TemporaryDirectory
+        from tools.simulation.a3.landmarks import reference_from_initial
+
+        ref = reference_from_initial([[-.18, 1., .02], [.18, 1., .02], [-.18, .5, .02],
+                 [.18, .5, .02], [0., 1., .02], [0., .5, .02], [-.47, .6, .02], [.47, .6, .02]])
+        data = dict(ref, rest_sim_s=1., completed_stages=ref["required_stages"], physical_anomaly=False,
+                    hem_skew_mm=0., thickness_mm=12.,
+                    samples=[dict(sim_s=1+(1+i*5)/60, positions_m=ref["targets_m"]) for i in range(25)])
+        repo = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for tree in ("a3", "tools/simulation/a3"):
+                for f in (repo/tree).rglob("*.py"):
+                    dest = root/f.relative_to(repo)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(f.read_bytes())
+            program = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from tools.simulation.a3.fold_quality import assess
+assert not Path("docs").exists() and "numpy" not in sys.modules
+assert assess(json.load(sys.stdin))["quality"] == "PASS"
+sys.path.append(sys.argv[2])
+from tools.simulation.a3.whole_scene import Whole, EXTRA_FILES
+assert not any(p.startswith("docs/") for p in EXTRA_FILES)
+"""
+            subprocess.run([sys.executable, "-I", "-S", "-B", "-c", program, str(root),
+                            str(Path(np.__file__).resolve().parents[1])],
+                           input=json.dumps(data), text=True, check=True, cwd=root, timeout=30)
+
+
 class ContourTests(unittest.TestCase):
     def raster(self, faces, points):
         c = Contour.__new__(Contour)
@@ -137,3 +174,96 @@ class BoundedMotion(unittest.TestCase):
             scene.reject_expired.assert_called_with(10., bound)
             for arm in scene.arms:
                 arm.apply_action.assert_not_called()
+
+
+class MaterialRecovery(unittest.TestCase):
+    """Exercise real selection, observation, monitor and recovery decisions without the SDK."""
+    def setUp(self):
+        from a3.adapter import fold, sleeve
+        from a3.core.fixtures import FakeClock
+        from a3.core.runtime import Runtime
+        from a3.core.state import Task
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        root = TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        scene = self.scene = whole_scene.Whole.__new__(whole_scene.Whole)
+        scene.out = Path(root.name)
+        scene.p = SimpleNamespace(active="first", sim_clock=lambda: 1.)
+        scene.trace, scene.left_pinches, scene.patches = [], [], {}
+        scene.cursor = scene.index = 0
+        scene.steps = [Leg("LEFT", "transfer", {}, hold=True)]
+        scene.baseline = np.zeros((2,30))
+        self.pad = np.array([-.47, .60, .022])
+        self.initial = self.pad.copy()
+        self.x = np.full((9844,3), [0., .8, .026])
+        self.x[:12] = self.pad
+        scene.flat = self.x.copy()
+        scene.contour = SimpleNamespace(ref={"initial_m":[None]*6 + [self.pad.tolist()]})
+        scene.vertices = lambda: self.x
+        scene.pads = SimpleNamespace(pads=[SimpleNamespace(Get=lambda:self.pad)],
+            command=lambda i, hand:dict(side=i, command=hand, constraint=hand=="close", centre_m=self.pad.tolist()))
+        scene.change_pad(0, "close")
+        self.x[:12] = [-.47, .60, .026]
+        scene.change_pad(0, "open", True)
+        scene.p.active = "retry"
+        self.rt = Runtime(Mock(), fold.capabilities("device"), sleeve.PROFILE, fold.fold_detector(),
+                          FakeClock(), Mock(), Mock(), "simulation", 0)
+        self.rt.halt, self.rt.stop = None, "CONFIRMED"
+        self.rt.t = Task(task_id="task", state="RECOVERING", recovery="CHECK_PENDING", attempts=1)
+        self.rt.verifying = dict(finish_sim_s=1., phase="LEFT_HOLD")
+
+    def retry(self, neighbour, lift, missing=False):
+        scene, rt = self.scene, self.rt
+        if neighbour:
+            scene.flat[4000:4012] = self.initial + [.022,0,0]
+        self.x[4000:4012] = self.pad
+        scene.change_pad(0, "close")
+        self.assertEqual(scene.original_cuff, tuple(range(12)))
+        self.assertEqual(scene.patches[0], list(range(4000,4012)))
+        if missing:
+            scene.original_cuff = None
+        self.pad[2] = .21
+        self.x[4000:4012,2] = .194
+        if lift:
+            self.x[:12,2] = .19
+        for k in range(3):
+            key, t = str(k), 1.1+.1*k
+            obs = dict(observation_id=key, sim_time_s=t, phase="LEFT_HOLD", expected_hold=True)
+            scene.contact(self.x, np.ones((2,30)), obs, scene.steps[0])
+            finding = rt.monitor.observe_score("task", rt.generation, "LEFT_HOLD", key, t, obs["embedding"][0])
+            if k == 0 or rt.verifying:
+                rt._decide(obs, finding, key)
+            self.assertEqual(obs["hold"]["status"], "HELD" if neighbour and lift and not missing else "NOT_HELD")
+            self.assertEqual(scene.trace[-1]["geometry"], key)
+        events = [call.args[2] for call in rt.ledger.append.call_args_list]
+        self.assertEqual([c.args[0]["operation"] for c in rt.adapter.send.call_args_list if
+                          c.args[0]["operation"] != "HALT"], [])
+        return events
+
+    def test_wrong_cloth_rises_but_original_stays_on_table(self):
+        events = self.retry(False, False)
+        self.assertNotIn("RECOVERY_VERIFIED", events)
+        self.assertEqual(self.rt.t.state, "WAITING_ASSISTANCE")
+        self.assertEqual(self.rt.t.recovery, "UNCONFIRMED")
+
+    def test_local_identity_alone_is_not_lift(self):
+        self.assertNotIn("RECOVERY_VERIFIED", self.retry(True, False))
+        self.assertEqual(self.rt.t.state, "WAITING_ASSISTANCE")
+
+    def test_wrong_material_even_if_original_is_dragged_up(self):
+        self.assertNotIn("RECOVERY_VERIFIED", self.retry(False, True))
+
+    def test_missing_initial_evidence(self):
+        self.assertNotIn("RECOVERY_VERIFIED", self.retry(True, True, missing=True))
+
+    def test_neighbouring_pinch_preserves_and_raises_original(self):
+        events = self.retry(True, True)
+        self.assertEqual(events.count("RECOVERY_VERIFIED"), 1)
+        self.assertEqual((self.rt.t.state, self.rt.t.recovery), ("RUNNING", "HELD"))
+        contact, = self.scene.trace[-1]["contacts"]
+        self.assertEqual(contact["original_indices"], list(range(12)))
+        self.assertEqual(contact["indices"], list(range(4000,4012)))
+        self.assertAlmostEqual(contact["original_m"][2], .19)
+        self.assertAlmostEqual(contact["patch_m"][2], .194)

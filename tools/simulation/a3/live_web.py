@@ -1,4 +1,5 @@
 """Local composition root. Engine owns every order. No Isaac imports in this process."""
+from hashlib import sha256
 import json
 from multiprocessing.connection import Client
 import os
@@ -55,6 +56,8 @@ def run(out, name):
     if folding:
         from a3.adapter import fold
         from tools.simulation.a3.fold_quality import publish
+        # Before connecting the engine or exposing the household session.
+        profile_digest = sha256((out/"profile.json").read_bytes()).hexdigest()
         version, detector, expected = fold.VERSION, fold.fold_detector(), fold.CAPABILITIES_SHA256
     link = create_adapter(dict(mode="isolated_simulation", transport=version, pipe=connect()))
     try:
@@ -94,7 +97,7 @@ def run(out, name):
                             if folding:
                                 end = perf_counter()+310
                                 while proc.poll() is None and perf_counter() < end:
-                                    if publish(engine, out, media):
+                                    if publish(engine, out, media, profile_digest):
                                         break
                                     sleep(.08)
                             if proc.wait(timeout=320 if name.startswith("joint-") else 50):

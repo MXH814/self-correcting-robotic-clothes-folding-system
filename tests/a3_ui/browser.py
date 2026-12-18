@@ -112,7 +112,7 @@ def test_fold_stop_reason(browser):
     with station(browser, "A") as (p, adapter, _, traffic, *rest):
         assert p.evaluate("""() => {
           const task_id = "a".repeat(32);
-          const waiting = {...view, task_id, source:"simulation", method:"pad-contact/1",
+          const waiting = {...view, task_id, source:"simulation", task_scope:"whole_garment", method:"other-equivalent/2",
             state:"WAITING_ASSISTANCE", reason_code:"MODEL_OR_CALIBRATION_UNAVAILABLE", sequence_no:1};
           const end = {...waiting,state:"TERMINATED",reason_code:"USER_TERMINATED",sequence_no:6,
             result:{help_requested:true,quality:"NOT_ASSESSED",outcome:"TERMINATED"}};

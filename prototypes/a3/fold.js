@@ -1,15 +1,13 @@
 "use strict";
 // Add whole-garment measurements to the live and read-only views only.
-const whole = v => v?.source === "simulation" && v.method === "pad-contact/1";
+const whole = v => v?.source === "simulation" && v.task_scope === "whole_garment";
 const foldStages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"下摆对折"};
-let checkingTask, checkingSince;
+function assessed(v) {
+  return ["PASS","FAIL"].includes(v.result?.quality);
+}
 function measuring(v) {
-  if (!whole(v) || v.state !== "COMPLETED" || v.result.quality_reason !== "NO_REVIEW") return false;
-  if (checkingTask !== v.task_id) {
-    checkingTask = v.task_id;
-    checkingSince = performance.now();
-  }
-  return performance.now()-checkingSince < 10000;
+  return whole(v) && !!v.task_id && v.state === "COMPLETED" && v.stop === "CONFIRMED" &&
+    v.fold_sampling === true && v.result.quality_reason === "NO_REVIEW" && !assessed(v);
 }
 
 function missingFoldInput(v,before) {
@@ -30,17 +28,22 @@ function foldResults(id,v) {
     panel.id = id;
     $(id === "foldReplay" ? "scores" : "summary").after(panel);
   }
-  const m = v.fold_metrics;
+  const m = assessed(v) && v.fold_metrics;
   if (id === "foldReplay") {
     $("original").textContent = "原始来源 · Isaac 整件折叠仿真 · " +
-      (m ? "停稳后八点测量" : "无完整质量测量") + " · 仅供复核";
+      (m ? "停稳后八点测量" : assessed(v) ? "已保存评价" : "整件质量未评估") + " · 仅供复核";
   }
   panel.replaceChildren();
   panel.hidden = false;
-  if (!m || v.result.quality === "NOT_ASSESSED") {
+  if (!m && assessed(v)) {
+    panel.append(node("p","折叠效果"+quality[v.result.quality]+"。测量明细暂不可用。"));
+    return;
+  }
+  if (!m) {
     const prior = id === "foldReplay" ? priorEvent(v,recording.events) : beforeTermination;
-    const note = measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
+    const note = id === "foldSummary" && measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
       : missingFoldInput(v,prior) ? "缺少抓持检测输入，系统已阻止动作。整件质量未评估。"
+      : /^(REFERENCE_|PROFILE_)/.test(v.result.quality_reason) ? "动作前的测量基准不完整或不一致，整件质量未评估。"
       : "未取得完整的停稳后测量，整件质量未评估。";
     panel.append(node("p",note));
     return;
@@ -89,7 +92,8 @@ function foldGuidance(v) {
 }
 
 function paintFold(v) {
-  if (!whole(v)) return;
+  if ($("foldSteps")) $("foldSteps").hidden = !whole(v);
+  if (!whole(v)) { foldResults("foldSummary",v); return; }
   if (!$("foldSteps")) {
     const steps = node("div","");
     steps.id = "foldSteps";
@@ -101,7 +105,7 @@ function paintFold(v) {
   Array.from($("foldSteps").children).forEach((el,i)=>{
     const current = (i===index && !terminal(v)) || (i===3 && measuring(v));
     el.setAttribute("aria-current",current ? "step" : "false");
-    el.dataset.done = String(i<index || (i===3 && !!v.fold_metrics));
+    el.dataset.done = String(i<index || (i===3 && assessed(v)));
   });
   foldResults("foldSummary",v);
   if (measuring(v)) $("past").disabled = $("inspect").disabled = true;

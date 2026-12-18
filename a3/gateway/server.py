@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from a3.core.assembly import WHOLE, task_scope
 from a3.core.engine import intent_error
 from a3.core.guards import SCHEMA, text_id
 
@@ -45,6 +46,9 @@ def project(packet):
         events.append(public)
     if "assets" in packet:
         packet = dict(packet, assets=[])
+    view = packet.get("view")
+    if view and view.get("source") == "simulation":
+        packet = dict(packet, view=dict(view, task_scope=task_scope(view)))
     return dict(packet, events=events)
 
 
@@ -59,14 +63,23 @@ def export(record):
                         for event in record["events"]])
 
 
-def with_camera(packet, media):
-    view = packet["view"]
-    metrics = getattr(media, "metrics", None)
-    if (metrics and view.get("method") == "pad-contact/1" and view.get("source") == "simulation"
-            and metrics[0] == view["task_id"] and view["state"] == "COMPLETED"
-            and view["result"].get("quality_reason") == "SIMULATION_L01_L08"
-            and view["result"].get("quality") in ("PASS", "FAIL")):
-        view = dict(view, fold_metrics=metrics[1])
+def with_camera(packet, media, *, read_record=None):
+    view = packet["view"].copy()
+    view.pop("fold_metrics", None)
+    view.pop("fold_sampling", None)
+    if task_scope(view) == WHOLE.scope and view["state"] == "COMPLETED":
+        task = view.get("task_id")
+        metrics = getattr(media, "metrics", None)
+        collecting = getattr(media, "collecting", None)
+        if (task and getattr(metrics, "task", None) == task
+                and view["result"].get("quality") in ("PASS", "FAIL")):
+            record = read_record(task) if read_record else packet
+            if (record["view"]["result"] == view["result"] and metrics.matches(record)):
+                view["fold_metrics"] = metrics.values
+        elif (collecting and read_record and not packet.get("read_only") and task == collecting[0]
+              and view["stop"] == "CONFIRMED" and not view.get("pending_stop")
+              and view["result"].get("quality_reason") == "NO_REVIEW" and time.perf_counter() < collecting[1]):
+            view["fold_sampling"] = True
     return dict(packet, view=view, camera=True)
 
 
@@ -265,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
             after = int(args.get("after", ["0"])[0])
             packet = engine.snapshot(principal, task_id=args.get("task_id", [None])[0], after=after)
             if media:
-                packet = with_camera(packet, media)
+                packet = with_camera(packet, media, read_record=lambda task: engine.record(principal, task))
             return self.reply(200, project(packet))
         if path == "tasks":
             args = parse_qs(url.query, keep_blank_values=True, strict_parsing=True,

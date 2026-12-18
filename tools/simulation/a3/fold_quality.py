@@ -1,17 +1,14 @@
 """Orthographic whole-garment evidence in table coordinates, never used to move cloth."""
 from hashlib import sha256
 import json
-from math import isclose, isfinite
-from pathlib import Path
-import runpy
+from math import isclose
+from time import perf_counter
 
+from a3.core.assembly import WHOLE, task_scope
+from .fold_rubric import SAMPLE_COUNT, STAGES, STRIDE, assess, compare_reference
 from .landmarks import landmarks, reference
+from .live_media import FoldMeasurements
 
-ROOT = Path(__file__).resolve().parents[3]
-CALCULATOR = "docs/assignment-3/evidence/hu/review.py"
-STAGES = ["left", "right", "hem"]
-SAMPLE_COUNT = 25
-STRIDE = 5
 # 2 mm cells. Same fixed field of view for the template and every observation.
 ORIGIN = (-.8, .25)
 SIZE = (800, 600)
@@ -113,25 +110,7 @@ def endpoint(task, proof, rest_sim_s, completed, ref, times, meshes):
                 thickness_mm=thickness, hem_skew_mm=alignment)
 
 
-def assess(data):
-    # The gateway is an isolated Python -S process. Use the same stdlib-only
-    # calculator as the independent reviewer, without granting a human signature.
-    if (not isinstance(data, dict) or data.get("required_stages") != STAGES
-            or data.get("completed_stages") != STAGES or not isinstance(data.get("samples"), list)
-            or len(data["samples"]) != SAMPLE_COUNT):
-        return {"quality": "NOT_ASSESSED", "reason": "INCOMPLETE_WINDOW"}
-    try:
-        for i, row in enumerate(data["samples"]):
-            if not isclose(row["sim_s"]-data["rest_sim_s"], (1+i*STRIDE)/60, abs_tol=1e-6):
-                raise ValueError
-        if not all(isfinite(data[k]) and data[k] >= 0 for k in ("hem_skew_mm", "thickness_mm")):
-            raise ValueError
-    except (KeyError, ValueError, TypeError, OverflowError):
-        return {"quality": "NOT_ASSESSED", "reason": "INVALID_WINDOW"}
-    return runpy.run_path(str(ROOT / CALCULATOR))["quality"](data)
-
-
-def bind_evaluation(raw, record):
+def bind_evaluation(raw, record, frozen, *, profile_intact=True):
     """Review the terminal task only, matched to its final confirmed stop."""
     view = record["view"]
     data = json.loads(raw)
@@ -141,14 +120,22 @@ def bind_evaluation(raw, record):
     proof = stops[-1]["details"]["evidence"] if stops else {}
     if (not stops or view["source"] != "simulation" or view["state"] != "COMPLETED"
             or view["stop"] != "CONFIRMED" or view.get("pending_stop")
-            or view["task_id"] != data["task_id"] or view["method"] != "pad-contact/1"
+            or view["task_id"] != data["task_id"] or task_scope(view) != WHOLE.scope
             or completed != ["LEFT", "RIGHT", "FINISH"] or stops[-1]["state"] != "COMPLETED"
             or proof.get("task_id") != data["task_id"] or proof.get("device_sim_s") != data["rest_sim_s"]
             or not data["stop_request_id"]
             or proof.get("stop_request_id") != data["stop_request_id"]):
         raise ValueError("QUALITY_IDENTITY")
-    result = assess(data)
-    return dict(quality=result["quality"], reason="SIMULATION_L01_L08",
+    try:
+        compare_reference(frozen, data)
+        if not profile_intact:
+            raise ValueError("PROFILE_CHANGED")
+        result = assess(data)
+    except (TypeError, OverflowError):
+        result = dict(quality="NOT_ASSESSED", reason="REFERENCE_INVALID")
+    except ValueError as exc:
+        result = dict(quality="NOT_ASSESSED", reason=str(exc))
+    return dict(quality=result["quality"], reason=result.get("reason", "SIMULATION_L01_L08"),
                 evidence_ref=sha256(raw).hexdigest()), result
 
 
@@ -170,29 +157,85 @@ def measurements(data, result, events):
                 centroid_error_w0=max(e["centroid_error_w0"] for e in final))
 
 
-def publish(engine, out, media):
-    path = out/"quality-input.json"
-    if not path.exists():
-        return False
+def frozen_reference(out, profile_digest):
+    try:
+        raw = (out/"profile.json").read_bytes()
+        ref = json.loads(raw)["reference"]
+    except (KeyError, ValueError, OSError, TypeError):
+        return None, False
+    return ref, profile_digest is None or sha256(raw).hexdigest() == profile_digest
+
+
+def details(data, result, annotation, record):
+    return FoldMeasurements(data["task_id"], data["stop_request_id"], annotation["evidence_ref"],
+                            result["quality"], measurements(data, result, record["events"]))
+
+
+def restore_measurements(out, record):
+    """Explicitly restore verified details to a new media reader, never write to the journal."""
+    try:
+        raw = (out/"quality-input.json").read_bytes()
+        annotation, result = bind_evaluation(raw, record, frozen_reference(out, None)[0])
+        if result["quality"] in ("PASS", "FAIL"):
+            item = details(json.loads(raw), result, annotation, record)
+            if item.matches(record):
+                return item
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
+def collection_status(engine, principal, out, media):
+    # Only the active supervisor reads this marker. Loading a page cannot start a timer.
+    if getattr(media, "collecting", None) is not None:
+        return
+    marker = out/"sampling.json"
+    if not marker.is_file():
+        return
+    try:
+        row = json.loads(marker.read_bytes())
+        view = engine.snapshot(principal)["view"]
+        task = view["task_id"]
+        if (task and task == row["task_id"] and view["state"] == "COMPLETED"
+                and view["stop"] == "CONFIRMED" and not view["pending_stop"]
+                and view["result"]["quality_reason"] == "NO_REVIEW"):
+            events = engine.record(principal, task)["events"]
+            last = next(e for e in reversed(events) if e["event"] == "REST_CONFIRMED")
+            proof = last["details"]["evidence"]
+            if (proof["task_id"] == task and proof["stop_request_id"] == row["stop_request_id"]
+                    and proof["device_sim_s"] == row["rest_sim_s"] and 0 <= perf_counter()-row["wall_s"] < 10):
+                media.collecting = (task, row["wall_s"]+10)
+    except (ValueError, KeyError, TypeError, OSError, StopIteration):
+        return
+
+
+def publish(engine, out, media, profile_digest=None):
     principal = dict(role="HOUSEHOLD", user_id="local-home", session_id="supervisor")
+    path = out/"quality-input.json"
+    if not path.is_file():
+        collection_status(engine, principal, out, media)
+        return False
     view = engine.snapshot(principal)["view"]
     if view["state"] != "COMPLETED" or view["stop"] != "CONFIRMED" or view.get("pending_stop"):
         return False
+    media.collecting = media.metrics = None
     task = view["task_id"]
     try:
         raw = path.read_bytes()
         record = engine.record(principal, task)
-        annotation, result = bind_evaluation(raw, record)
-        data = json.loads(raw)
+        frozen, intact = frozen_reference(out, profile_digest)
+        annotation, result = bind_evaluation(raw, record, frozen, profile_intact=intact)
+        item = None
         if result["quality"] in ("PASS", "FAIL"):
-            ref = json.loads((out/"profile.json").read_bytes())["reference"]
-            if not ref or any(data[k] != v for k, v in ref.items()):
-                raise ValueError("REFERENCE_CHANGED")
-            media.metrics = (task, measurements(data, result, record["events"]))
-        (out/"quality.json").write_text(json.dumps(result, allow_nan=False), encoding="utf8")
-    except (KeyError, TypeError, ValueError, OSError) as exc:
-        print("QUALITY_UNAVAILABLE", type(exc).__name__, flush=True)
+            item = details(json.loads(raw), result, annotation, record)
+            (out/"quality.json").write_text(json.dumps(result, allow_nan=False), encoding="utf8")
+        else:
+            print("QUALITY_UNAVAILABLE", result["reason"], flush=True)
+    except (KeyError, TypeError, ValueError, OSError, OverflowError) as exc:
+        # A missing identity must never annotate another task.
+        print("QUALITY_UNAVAILABLE", str(exc) if isinstance(exc, ValueError) else type(exc).__name__, flush=True)
         return True
     engine.append_evaluation(dict(role="MAINTAINER", user_id="simulation-rubric",
                                   session_id="local-review"), task, **annotation)
+    media.metrics = item
     return True

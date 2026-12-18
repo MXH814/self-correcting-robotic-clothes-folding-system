@@ -6,6 +6,7 @@ scoring, acquisition, and the regular order pipeline. No SDK imports here.
 from dataclasses import asdict
 from uuid import uuid4
 
+from .assembly import STANDARD, capability_id, validate_simulation
 from .detectors import Finding, Monitor, number
 from .guards import (ACTIVE, SCHEMA, TERMINAL, capabilities_error, fresh, goal_matches,
                      observation_error, proposal_error, rest_error, scene_error,
@@ -20,7 +21,11 @@ def uid():
 
 class Runtime:
     def __init__(self, adapter, caps, profile, detector, clock, executor, ledger,
-                 source, generation):
+                 source, generation, *, policy=None):
+        # The stop-only laboratory also constructs a Runtime; it has no motion policy.
+        if policy is None and source == "simulation" and caps.get("mode") == "isolated_simulation":
+            policy = validate_simulation(detector, caps, capability_id(caps), profile)
+        self.policy = policy or STANDARD
         self.adapter, self.caps = adapter, caps
         self.profile, self.source = profile, source
         self.settings_revision = 0
@@ -57,7 +62,7 @@ class Runtime:
         if self.validation == "START":
             return ["CANCEL_START"]
         if not t.live:
-            if t.task_id and self.caps.get("adapter_version") in ("isaac-sleeve/1", "isaac-fold/1"):
+            if t.task_id and self.policy.single_trial:
                 return []  # a new trial requires a newly prepared scene and session
             return ["START"] if self.stop == "CONFIRMED" else []
         actions = ["TERMINATE"]
@@ -84,6 +89,7 @@ class Runtime:
                     attempts=t.attempts, remaining=self.budget.remaining(t, self.clock()),
                     last_confirmed_at=self.proof_at, profile_version=self.profile.version,
                     result=t.result(), integrity=t.integrity, evaluation_eligible=False,
+                    task_scope=self.policy.scope,
                     evidence_mode="geometry_diagnostic" if self.profile.allow_geometry
                     else "observable_only", validation_origin=self.validation,
                     pending_stop=self.halt is not None, method=self.detector.method,
@@ -520,7 +526,7 @@ class Runtime:
                 self.fatal("HALT_REJECTED", disconnected=True)
             elif self.validation:
                 self._validation_failure("ADAPTER_REJECTED")
-            elif (self.inflight and self.caps.get("adapter_version") in ("isaac-sleeve/1", "isaac-fold/1")
+            elif (self.inflight and self.policy.fatal_expiry
                   and msg.get("reason_code") == "DISPATCH_EXPIRED"):
                 # Do not infer rest or rewind last_command from a rejection.
                 self.fatal("DISPATCH_EXPIRED")
@@ -560,7 +566,7 @@ class Runtime:
                  stage_complete=msg.get("stage_complete") is True, queue_empty=True, segment_active=False,
                  stage=order["stage"], stages=list(self.t.stages), evidence_ref=msg["evidence_ref"],
                  device_sim_s=msg["device_sim_s"])
-        if self.caps["adapter_version"] == "isaac-sleeve/1" and self.t.stages == ["LEFT"]:
+        if self.policy.diagnostic_only and self.t.stages == self.caps["stages"]:
             self._help("SLEEVE_ONLY")
 
     def _unusable(self, reason, decision_id):
@@ -621,7 +627,7 @@ class Runtime:
             return
         if self.t.state not in ACTIVE:
             return
-        if self.caps.get("adapter_version") == "isaac-fold/1" and obs.get("input_error") is not None:
+        if self.policy.sensor_before_motion and obs.get("input_error") is not None:
             # Missing contact input before approach must block the very first action.
             self._help("MODEL_OR_CALIBRATION_UNAVAILABLE")
             return

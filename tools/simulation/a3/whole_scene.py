@@ -10,8 +10,9 @@ from a3.adapter.ipc import require
 from a3.adapter.rest import SIDES
 from a3.adapter.sleeve import PROFILE
 from a3.core.assembly import capability_id
+from . import cuff
 from .fold_motion import HOVER, ORIENTATIONS, Motion, check_path, mirror, sequence
-from .fold_quality import CALCULATOR, Contour, SAMPLE_COUNT, STRIDE, endpoint, sane
+from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, endpoint, sane
 from .live_media import RESOLUTION
 from .live_scene import ROOT, Sleeve, save
 from .pads import PICK, STANDOFF, Pads
@@ -23,7 +24,8 @@ EXTRA_FILES = ("a3/adapter/fold.py", "a3/adapter/__init__.py", "a3/adapter/ipc.p
                "tools/simulation/a3/fold_quality.py", "tools/simulation/a3/landmarks.py",
                "tools/simulation/a3/pads.py", "tools/simulation/a3/live_media.py",
                "prototypes/a3/fold.js", "prototypes/a3/fold.css", "prototypes/a3/index.html",
-               "prototypes/a3/style.css", CALCULATOR)
+               "prototypes/a3/style.css", "tools/simulation/a3/fold_rubric.py",
+               "tools/simulation/a3/cuff.py")
 
 
 def make_pads(world, arms, mesh):
@@ -47,6 +49,7 @@ class Whole(Sleeve):
         self.pending = None
         self.complete = []
         self.patches = {}
+        self.original_cuff = None
         self.goal_count = 0
         self.sample_tick = 0
         self.times, self.meshes = [], []
@@ -86,6 +89,8 @@ class Whole(Sleeve):
         require(max(np.linalg.norm(flat-xyz, axis=1).min() for xyz in (PICK, mirror(PICK))) < .04,
                 "PICK_REGION")
         self.contour = Contour(flat, faces)
+        self.flat = flat.copy()
+        self.flat.setflags(write=False)
         np.save(self.out/"flat.npy", flat)
         np.save(self.out/"faces.npy", faces)
         self.profile.update(reference=self.contour.ref, prepared=clock(), early_open=early_open,
@@ -125,45 +130,73 @@ class Whole(Sleeve):
     def attached(self, i):
         return bool(self.world.stage.GetPrimAtPath(self.pads.mesh.AppendChild("grasp%d" % i)))
 
+    def cuff_matches(self):
+        original, picked = self.original_cuff, self.patches.get(0)
+        return (cuff.indices(original) and cuff.indices(picked) and
+                cuff.same_cuff(self.flat[list(original)].tolist(), self.flat[picked].tolist(),
+                               self.contour.ref["initial_m"][6]))
+
     def change_pad(self, i, hand, injected=False):
         row = self.pads.command(i, hand)
         if hand == "close":
+            x = self.vertices()
+            d = np.linalg.norm(x-row["centre_m"], axis=1)
+            picked = np.argsort(d, kind="stable")[:cuff.COUNT].tolist()
+            self.patches[i] = picked
             if i == 0 and self.steps[self.cursor].stage == "LEFT":
+                if not self.left_pinches:
+                    self.original_cuff = tuple(picked)
                 self.left_pinches.append(row["centre_m"][0])
-            d = np.linalg.norm(self.vertices()-row["centre_m"], axis=1)
-            self.patches[i] = np.argsort(d)[:12]
-            row.update(indices=self.patches[i].tolist(), distance_m=float(d.min()))
+                row.update(original_indices=list(self.original_cuff or ()), same_cuff=self.cuff_matches())
+                np.save(self.out/(self.p.active+"-close.npy"), x)
+            row.update(indices=picked, distance_m=float(d.min()), positions_m=x[picked].tolist())
         self.trace.append(dict(pad=row, injected=injected, command=self.p.active,
                                step=self.index+1, sim_s=self.p.sim_clock()))
 
     def contact(self, x, q, obs, leg):
-        details = []
-        for i in leg.sides:
-            pad = np.array(self.pads.pads[i].Get())
-            gap = float(np.min(np.linalg.norm(x-pad, axis=1)))
-            delta = float(np.max(np.abs(q[i, 6:]-self.baseline[i, 6:])))
-            # Nearest surface and finger closure feed the alert. Independently
-            # track the same twelve material vertices selected at actual grasp.
-            score = max(0., 1.-gap/.05) if delta >= .20 else 0.
-            patch = x[self.patches[i]].mean(axis=0)
-            held = bool(np.linalg.norm(patch-pad) <= .08 and
-                        (leg.name not in ("transfer", "arc") or patch[2] >= .12))
-            details.append(dict(side=i, gap_m=gap, delta_rad=delta, pad_m=pad.tolist(),
-                                patch_m=patch.tolist(), held=held, score=score))
-        score = min(d["score"] for d in details)
-        held = all(d["held"] for d in details)
         key = obs["observation_id"]
-        obs.update(embedding=[score], deviation_clear=score >= .20 and held,
+        details = []
+        raised = leg.name in ("transfer", "arc")
+        for i in leg.sides:
+            pad = np.array(self.pads.pads[i].Get()).tolist()
+            picked = self.patches.get(i)
+            original = self.original_cuff if leg.stage == "LEFT" else picked
+            if not cuff.indices(original) or not cuff.indices(picked):
+                obs["input_error"] = "MISSING_MATERIAL_POINTS"
+                break
+            initial = x[list(original)].tolist()
+            actual = x[picked].tolist()
+            local = leg.stage != "LEFT" or self.cuff_matches()
+            try:
+                gap, follows = cuff.track(initial, actual, pad, raised=raised)
+            except ValueError:
+                obs["input_error"] = "MISSING_MATERIAL_POINTS"
+                break
+            if leg.stage == "LEFT":
+                np.save(self.out/(key+".npy"), x)
+            delta = float(np.max(np.abs(q[i, 6:]-self.baseline[i, 6:])))
+            score = max(0., 1.-gap/.05) if delta >= .20 and local else 0.
+            held = local and follows and score >= .20
+            details.append(dict(side=i, gap_m=gap, delta_rad=delta, pad_m=pad,
+                                indices=picked, positions_m=actual, patch_m=cuff.centre(actual),
+                                original_indices=list(original), original_positions_m=initial,
+                                original_m=cuff.centre(initial), local=local, held=held, score=score))
+            if not local:
+                obs["input_error"] = "OUTSIDE_CUFF"
+        valid = len(details) == len(leg.sides) and "input_error" not in obs
+        score = min(d["score"] for d in details) if valid else 0.
+        held = valid and all(d["held"] for d in details)
+        obs.update(embedding=[score], deviation_clear=held,
                    hold=dict(observation_id=key, evidence_ref=key, source="geometry_diagnostic",
                              status="HELD" if held else "NOT_HELD"))
         self.trace.append(dict(geometry=key, contacts=details))
-        if score < .20 or not held:
-            print("CONTACT", leg.name, details, flush=True)
+        if not held:
+            print("CONTACT", leg.name, obs.get("input_error", "NOT_HELD"), key, flush=True)
 
     def offer(self, obs, leg, recovery):
         start = self.targets()
         if recovery:
-            patch = self.vertices()[self.patches[0]].mean(axis=0)
+            patch = self.vertices()[list(self.original_cuff)].mean(axis=0)
             self.rows, self.capture_tick = self.motion.retry(start, patch)
             self.pending = None
         else:
@@ -225,12 +258,14 @@ class Whole(Sleeve):
             else:
                 obs.update(deviation_clear=False)
         elif leg and obs["inside_workspace"] and valid:
+            if leg.stage == "LEFT" and leg.name == "lift" and not self.cuff_matches():
+                obs.update(input_error="OUTSIDE_CUFF", deviation_clear=False)
             if leg.hold:
                 self.contact(x, q, obs, leg)
             retry = (order["purpose"] == "PREFLIGHT" and leg.stage == "LEFT"
                      and leg.name == "transfer" and not self.permit.recovered
                      and obs["hold"]["status"] == "NOT_HELD" and obs["embedding"][0] < .20)
-            if not validating and (obs["deviation_clear"] or retry):
+            if not validating and "input_error" not in obs and (obs["deviation_clear"] or retry):
                 try:
                     self.offer(obs, leg, retry)
                 except ValueError as err:
@@ -277,10 +312,14 @@ class Whole(Sleeve):
               and len(self.pending)-self.index == 24):
             # Release during the elevated dwell, after the arm has finished
             # approaching. Require an actual lifted cuff before fault injection.
-            point = self.vertices()[self.patches[0]].mean(axis=0)
+            x = self.vertices()
+            points = x[list(self.original_cuff)].tolist()
+            point = np.array(cuff.centre(points))
             pad = np.array(self.pads.pads[0].Get())
             require(point[2] >= .12 and np.linalg.norm(point-pad) <= .08, "NO_INITIAL_GRASP")
+            np.save(self.out/(p.active+"-before-slip.npy"), x)
             self.trace.append(dict(before_slip=point.tolist(), pad_m=pad.tolist(),
+                                   original_indices=list(self.original_cuff), original_positions_m=points,
                                    command=p.active, sim_s=p.sim_clock()))
             self.change_pad(0, "open", injected=True)
             self.slip = False
@@ -320,6 +359,8 @@ class Whole(Sleeve):
         if not self.sample_tick:
             self.final_proof = p.confirmed
             self.rest_sim_s = p.sim_clock()
+            save(self.out/"sampling.json", dict(task_id=self.permit.task, stop_request_id=p.confirmed,
+                                                rest_sim_s=self.rest_sim_s, wall_s=clock()))
         if self.final_proof != p.confirmed or not self.matches(self.expected):
             return
         self.step()

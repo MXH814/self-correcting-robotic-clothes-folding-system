@@ -78,8 +78,16 @@ def verify_release(folder, revision, expected, seen):
                 seen.add(identifier)
             check(row["autonomous_success"] is not True and
                   row["recovery_commands"] == int(row["case"] in ("B", "interrupt")), "task scope")
+            commands, steps = row["commands"], row["steps"]
+            check(type(commands) is int and type(steps) is int
+                  and 0 <= row["recovery_commands"] <= commands <= steps <= commands * 60,
+                  "invalid action or step counts")
+            if row["state"] == "COMPLETED":
+                check(commands > row["recovery_commands"], "completion without normal motion")
             if row["case"] == "B":
-                check(row["local_recovery"] == "HELD", "missing recovery")
+                low, high = row["cuff_z_m"]
+                check(row["local_recovery"] == "HELD" and len(row["pinches_m"]) == 2
+                      and row["raised_z_m"] >= .12 and low < .12 <= high, "missing recovery")
             if row["case"] == "C":
                 check(row["commands"] == row["steps"] == 0 and row["camera_frames"] == 1
                       and row["assistance"] and row["state"] == "TERMINATED"
