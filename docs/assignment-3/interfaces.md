@@ -36,8 +36,11 @@ python -m a3.run --serve --with-adapter --case B --db runs/joint-01/B.sqlite3
 | GET `snapshot` | 可选 `after=N` 和 `task_id`，各最多一个，默认 `after=0` | `snapshot(principal, task_id=None, after=0)` 返回 `view, events, cursor, reset`。保存 cursor，按 event_cursor 去重。reset 为真时用新 view 覆盖并丢弃旧增量 |
 | POST `heartbeat` / `disconnect` | 空对象 `{}` | 返回 `ok`。控制会话建议每秒保活，活跃或校验中超过 5 秒触发失联处理。查询快照和回放不续租。退出撤销旧会话 |
 | POST `bind` | 仅 `task_id` | 新会话只可重绑本人已失联的 PAUSED 或 WAITING_ASSISTANCE 任务。核对 `ok`，仍需显式继续或接管 |
+| GET `tasks` | 可选 `outcome`（COMPLETED、FAILED 或 TERMINATED）和上一页返回的 `before` 游标 | 仅列出当前家庭已结束的任务，按创建顺序从新到旧，每页最多 12 条。返回 `read_only=true`、`items`、`next_before`，游标为空表示已到末页。用时从首次任务事件算到首次进入终态，进程中断时无法确认则留空。补充质检不会改变排序或用时 |
 | GET `tasks/{id}/record` | 本人任务号 | `record(principal, task_id)` 的只读投影，含 view、events、result、assets。外层 `source=replay, read_only=true`，内部保留原来源，allowed 为空 |
 | GET `tasks/{id}/export` / `maintenance` | 分别为本人任务号、维护者会话 | 前者只输出脱敏结果和状态事件，后者当前 `capabilities=[]`。两者均不能发动作 |
+
+使用同一数据库可在重启后查看历史。例：`python -m a3.run --serve --case D --port 8032 --db runs/home-history.sqlite3`。请使用当次启动的家庭链接。仅在本机保存记录，勿将数据库或登录链接放入提交包。`python -m a3.gateway` 使用独立的临时记录，适用于每人从空记录开始的走查。
 
 **浏览器提交六字段**　`request_id` 是本次请求号，`idempotency_key` 是重试键，另带 `action, task_id, control_generation, payload`。重试原样发送。网关补写 `schema_version, source`，浏览器多传身份、来源、许可或任意未知字段均拒绝。
 

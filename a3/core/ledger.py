@@ -154,6 +154,50 @@ class Ledger:
     def record(self, user, task_id):
         return _record(self.db, user, task_id)
 
+    def history(self, user, outcome=None, before=None):
+        """Newest closed tasks only. Updating a result does not move its row."""
+        if outcome is not None and outcome not in TERMINAL:
+            raise ValueError("INVALID_OUTCOME")
+        if before is not None and (type(before) is not int or not 0 < before < 2**63):
+            raise ValueError("INVALID_PAGE")
+        where, params = ["owner=?", "terminal IS NOT NULL"], [user]
+        if outcome:
+            where.append("terminal=?")
+            params.append(outcome)
+        if before is not None:
+            where.append("rowid<?")
+            params.append(before)
+        size = 12
+        rows = self.db.execute(
+            "SELECT rowid, task, view FROM tasks WHERE " + " AND ".join(where)
+            + " ORDER BY rowid DESC LIMIT ?", params + [size + 1]).fetchall()
+        items = []
+        for _, task, raw in rows[:size]:
+            view = json.loads(raw)
+            result = view["result"]
+            # Do not include later offline reviews or stop confirmations in the duration.
+            query = "SELECT body FROM events WHERE task=? AND owner=? ORDER BY cursor "
+            first = self.db.execute(query + "LIMIT 1", (task, user)).fetchone()
+            start = json.loads(first[0]) if first else None
+            end = None
+            for (body,) in self.db.execute(query + "DESC", (task, user)):
+                event = json.loads(body)
+                if event["state"] not in TERMINAL:
+                    break
+                end = event
+            duration = None
+            if start and end and result.get("terminal_reason") != "PROCESS_INTERRUPTED":
+                duration = max(0, round(end["wall_monotonic_s"] - start["wall_monotonic_s"], 2))
+            items.append(dict(task_id=task, source=view["source"],
+                              started_at=start["utc"] if start else None, duration_s=duration,
+                              outcome=result["outcome"], quality=result["quality"],
+                              manual=result["manual"], help_requested=result["help_requested"],
+                              recovery=result["local_recovery"], attempts=view.get("attempts", 0),
+                              interrupted=result.get("terminal_reason") == "PROCESS_INTERRUPTED",
+                              sleeve_only=view.get("method") == "left-aperture/1"))
+        return dict(read_only=True, items=items,
+                    next_before=rows[size - 1][0] if len(rows) > size else None)
+
     def incremental(self, user, after, task_id=None):
         query, params = "owner=?", [user]
         if task_id:

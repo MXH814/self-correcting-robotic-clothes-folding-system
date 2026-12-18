@@ -18,6 +18,7 @@ STATIC = {
     "/fold.css": ("fold.css", "text/css"),
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/shirt.png": ("shirt.png", "image/png"),
     "/style.css": ("style.css", "text/css"),
 }
 API = "/api/v1/"
@@ -181,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
         if not url.path.startswith(API):
             return self.error(404, "NOT_FOUND")
         path = url.path[len(API):]
-        if url.query and (post or path != "snapshot"):
+        if url.query and (post or path not in ("snapshot", "tasks")):
             raise ValueError
         if post and path == "session":
             if set(data) != {"key"}:
@@ -266,6 +267,16 @@ class Handler(BaseHTTPRequestHandler):
             if media:
                 packet = with_camera(packet, media)
             return self.reply(200, project(packet))
+        if path == "tasks":
+            args = parse_qs(url.query, keep_blank_values=True, strict_parsing=True,
+                            max_num_fields=2) if url.query else {}
+            if set(args) - {"outcome", "before"} or any(len(v) != 1 for v in args.values()):
+                raise ValueError
+            before = args.get("before", [None])[0]
+            if before is not None and not re.fullmatch(r"[1-9][0-9]{0,18}", before):
+                raise ValueError
+            return self.reply(200, engine.history(principal, outcome=args.get("outcome", [None])[0],
+                                                  before=int(before) if before else None))
         match = re.fullmatch(r"tasks/([A-Za-z0-9_.-]{1,160})/(record|export)", path)
         if match:
             packet = engine.record(principal, match[1])

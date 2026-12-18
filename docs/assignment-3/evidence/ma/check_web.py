@@ -102,7 +102,9 @@ def exercise(page, case):
     def state(name):
         page.wait_for_function("s => view?.state === s", arg=name)
 
+    click("enter")
     ready("START")
+    check(page.evaluate("!view.task_id"), "entering preparation created a task")
     if case == "A":
         click("START")
         page.wait_for_selector("#hint:text('准备检查未通过')")
