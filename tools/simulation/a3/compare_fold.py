@@ -32,7 +32,8 @@ def configuration(folder):
           and profile["early_open"] == (folder.name == "B"), "case configuration")
     return dict(seed=profile["seed"], revision=profile["commit"], batch=launch["batch"],
                 gpu_driver=launch["gpu"].rsplit(",", 1)[0], dt=profile["dt"], early_open=profile["early_open"],
-                minimum_rest_steps=profile.get("minimum_rest_steps", 0), flat=profile["flat_sha256"],
+                minimum_rest_steps=profile.get("minimum_rest_steps", 0),
+                preflight_steps=profile.get("preflight_steps", 0), flat=profile["flat_sha256"],
                 faces=profile["faces_sha256"], reference=fingerprint(profile["reference"]),
                 source=fingerprint(profile["source_sha256"]), rig=fingerprint(rig), profile=fingerprint(profile))
 
@@ -77,6 +78,9 @@ def extract(folder):
                 eligible=view["evaluation_eligible"], result=view["result"],
                 stop_steps=[len(s["rows"]) for s in device["stops"]], first_tick_s=targets[0]["sim_s"],
                 start_landmarks_m=frames[0].get("landmarks_m"), pinches=pinches,
+                passive_steps=[len(r["passive"]) for r in trace if "settling" in r],
+                preflight=[dict(sim_s=r["sim_s"], landmarks_m=r.get("landmarks_m"))
+                           for r in frames if r["purpose"] == "PREFLIGHT"],
                 retry_shift_m=dx, compensation_m=adjust, steps=steps,
                 target_sha256=fingerprint([r["target"] for r in targets]))
 

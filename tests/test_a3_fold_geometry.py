@@ -176,6 +176,73 @@ class BoundedMotion(unittest.TestCase):
                 arm.apply_action.assert_not_called()
 
 
+class PassiveSettling(unittest.TestCase):
+    def scene(self, ticks):
+        from a3.adapter.rest import channel_map
+        names = [[str(i) for i in range(30)] for _ in range(2)]
+
+        def row(i):
+            side = dict(q_rad_s=[0.]*30, tips_m=[[j*.01, 0., 0.] for j in range(5)])
+            return dict(step=i, sim_s=i/60, wall_s=10.+i*.01, begin_s=10.+i*.01-.009,
+                        step_fetched=True, targets_match=True, left=side, right=side)
+
+        scene = whole_scene.Whole.__new__(whole_scene.Whole)
+        scene.trace = []
+        scene.p = SimpleNamespace(confirmed="proof", locked=True, active=None, queue=[], names=names,
+                                  caps={"channels":channel_map(names)}, rows=[row(i) for i in range(ticks)],
+                                  window=[row(ticks-1)])
+        scene.sample = Mock(side_effect=[row(i) for i in range(ticks, ticks+20)])
+        return scene
+
+    def test_align_two_stop_windows_without_retiming_or_truncating_either(self):
+        from tools.simulation.a3.verify_fold import verify_settling
+        for ticks in (22, 31, 36, 38):
+            s = self.scene(ticks)
+            old = s.p.window[-1]["wall_s"]
+            with patch.object(whole_scene, "clock", return_value=10.5):
+                self.assertTrue(s.settle_cuff("obs"))
+            self.assertEqual(s.sample.call_count, max(0, 36-ticks))
+            self.assertEqual((len(s.p.rows), s.p.window[-1]["wall_s"], s.p.confirmed), (ticks, old, "proof"))
+            s.trace.append(dict(observation="obs", purpose="PREFLIGHT", sim_s=max(36, ticks)/60,
+                                camera_start=10.5))
+            record = dict(trace=s.trace, stops=[dict(order=dict(stop_request_id="proof"), rows=s.p.rows)])
+            profile = dict(caps=s.p.caps, joint_names=s.p.names, preflight_steps=36)
+            verify_settling(record, profile)
+            s.trace[0]["rest_steps"] -= 1
+            with self.assertRaises(ValueError):
+                verify_settling(record, profile)
+
+    def test_no_active_motion_or_expired_proof_during_wait(self):
+        for change in (dict(locked=False), dict(confirmed=None), dict(active="motion"),
+                       dict(queue=["command"]), dict(window=[{"wall_s":9.}])):
+            s = self.scene(22)
+            vars(s.p).update(change)
+            with patch.object(whole_scene, "clock", return_value=10.5):
+                self.assertFalse(s.settle_cuff("obs"))
+            s.sample.assert_not_called()
+
+    def test_motion_or_target_drift_rejects_preflight_before_capture(self):
+        for drift in ("target", "joint", "late"):
+            s = self.scene(22)
+            bad = s.sample()
+            if drift == "target":
+                bad["targets_match"] = False
+            elif drift == "joint":
+                bad["left"]["q_rad_s"][0] = .011
+            else:
+                bad["wall_s"] = 12.
+            s.sample = Mock(return_value=bad)
+            s.p.order = {"operation":"HALT"}
+            s.p.emit = Mock()
+            s.acquire_frame = Mock()
+            s.permit = SimpleNamespace(offer={"old":True})
+            with patch.object(whole_scene, "clock", return_value=10.2):
+                s.observe({"purpose":"PREFLIGHT", "operation":"OBSERVE"})
+            self.assertIsNone(s.permit.offer)
+            s.acquire_frame.assert_not_called()
+            s.p.emit.assert_called_once_with("REJECTED", reason_code="PREFLIGHT_UNCONFIRMED")
+
+
 class MaterialRecovery(unittest.TestCase):
     """Exercise real selection, observation, monitor and recovery decisions without the SDK."""
     def setUp(self):

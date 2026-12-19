@@ -20,8 +20,8 @@ from .review_fold import check_motion
 from .verify_frames import verify_frames
 from .verify_live import (SOURCES, check_ids, check_joint_assistance, check_requests,
                           check_terminal_views, check_transport, read_ledger)
-from .verify_rest import check, load
-from .whole_scene import EXTRA_FILES, REST_STEPS
+from .verify_rest import check, load, speeds
+from .whole_scene import EXTRA_FILES, PREFLIGHT_STEPS, REST_STEPS
 
 NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
          "fold-retry": ("B",), "fold-smoke": ("A",),
@@ -180,6 +180,41 @@ def verify_material(folder, trace, feedback, events, moves, profile):
     return dict(landmark_m=landmark, pinches=pinches, before_slip=slip,
                 preflight=retry["observation_id"], verified=event["details"]["evidence"]["observation_id"],
                 finish_sim_s=done["details"]["device_sim_s"], observations=samples)
+
+
+def verify_settling(device, profile):
+    trace = device["trace"]
+    stops = {r["order"]["stop_request_id"]: r for r in device["stops"]}
+    frames = {r["observation"]: r for r in trace if r.get("purpose") == "PREFLIGHT"}
+    records = [r for r in trace if "settling" in r]
+    check(profile.get("preflight_steps") == PREFLIGHT_STEPS
+          and [r["settling"] for r in records] == list(frames), "cuff settling observations")
+    for row in records:
+        proof = row["proof"]
+        stop = stops[proof]
+        frame = frames[row["settling"]]
+        rest = stop["rows"]
+        extra = row["passive"]
+        check(row["rest_steps"] == len(rest) and len(extra) == max(0, PREFLIGHT_STEPS-len(rest)),
+              "cuff settling steps")
+        last = rest[-1]
+        channels = profile["caps"]["channels"]
+        for sample in extra:
+            measured = speeds(last, sample, profile["joint_names"])
+            check(sample["targets_match"] and sample["step_fetched"]
+                  and last["wall_s"] <= sample["begin_s"] <= sample["wall_s"]
+                  and measured.keys() == channels.keys()
+                  and all(abs(v) <= (.01 if channels[k] == "rad/s" else .005)
+                          for k, v in measured.items()), "movement during passive settling")
+            last = sample
+        check(close(frame["sim_s"]-last["sim_s"], 1/60)
+              and last["wall_s"] <= frame["camera_start"] <= rest[-1]["wall_s"]+1,
+              "preflight clock")
+        for r in trace:
+            order = r.get("order", {})
+            if order.get("observation_id") == frame["observation"]:
+                check(order["operation"] == "RECOVERY" and order["proof_id"] == proof
+                      and order["control_generation"] == stop["order"]["control_generation"], "rebound proof")
 
 
 def verify_dispatches(profile, device, sent, moves, completed, proofs, messages, events, task, folder):
@@ -348,6 +383,7 @@ def verify_case(folder, joint=False):
     requests = check_requests(name, browser, ledger, task, completes=success_path)
     _, _, stops, proofs, sent, _, _, moves, finished, feedback = check_transport(
         name, profile, device, transport, events, task)
+    verify_settling(device, profile)
     timings = verify_frames(device["trace"], feedback, events, {p.name for p in folder.glob("*.png")})
     check(profile.get("minimum_rest_steps") == REST_STEPS
           and all(len(s["rows"]) >= REST_STEPS for s in device["stops"]), "rest sample floor")

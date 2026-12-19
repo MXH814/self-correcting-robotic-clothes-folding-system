@@ -7,7 +7,7 @@ import numpy as np
 
 from a3.adapter.fold import capabilities, fold_detector
 from a3.adapter.ipc import require
-from a3.adapter.rest import SIDES
+from a3.adapter.rest import SIDES, measured
 from a3.adapter.sleeve import PROFILE
 from a3.core.assembly import capability_id
 from . import cuff
@@ -21,6 +21,9 @@ from .pads import PICK, STANDOFF, Pads
 # A floor makes normal runs comparable. Slow or interrupted samples still have to
 # satisfy the entire measured window, gap, velocity and one-second deadline rules.
 REST_STEPS = 22
+# Let the released sleeve fall for at least 0.6 simulated seconds before
+# locating it again. Rest is still proved independently in wall seconds.
+PREFLIGHT_STEPS = 36
 
 EXTRA_FILES = ("a3/adapter/fold.py", "a3/adapter/__init__.py", "a3/adapter/ipc.py",
                "a3/core/detectors.py", "a3/core/worker.py", "a3/core/state.py", "a3/core/ledger.py",
@@ -100,7 +103,7 @@ class Whole(Sleeve):
         np.save(self.out/"flat.npy", flat)
         np.save(self.out/"faces.npy", faces)
         self.profile.update(reference=self.contour.ref, prepared=clock(), early_open=early_open,
-                            minimum_rest_steps=REST_STEPS,
+                            minimum_rest_steps=REST_STEPS, preflight_steps=PREFLIGHT_STEPS,
                             limits=self.motion.limits.tolist(), baseline=self.baseline.tolist(),
                             initial_targets=self.targets().tolist(), seed=PROFILE.seed,
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
@@ -217,14 +220,41 @@ class Whole(Sleeve):
                 path_checked=True, speed_checked=True, preconditions_met=True)
         self.permit.offer = obs
 
+    def settle_cuff(self, key):
+        """Advance passive cloth only. Do not update the proof, target or camera lease."""
+        p = self.p
+        proof = p.confirmed
+        if not proof or not p.rows or not p.window:
+            return False
+        last = p.rows[-1]
+        deadline = p.window[-1]["wall_s"] + 1.
+        samples = []
+        self.trace.append(dict(settling=key, proof=proof, rest_steps=len(p.rows), passive=samples))
+        for _ in range(max(0, PREFLIGHT_STEPS-len(p.rows))):
+            if not p.locked or p.confirmed != proof or p.active or p.queue or clock() >= deadline:
+                return False
+            row = self.sample()
+            samples.append(row)
+            speeds = measured(last, row, p.names)
+            if (not row["targets_match"] or not row["step_fetched"] or row["wall_s"] >= deadline
+                    or any(abs(v) > (.01 if p.caps["channels"][k] == "rad/s" else .005)
+                           for k, v in speeds.items())):
+                return False
+            last = row
+        return p.locked and p.confirmed == proof and not p.active and not p.queue and clock() < deadline
+
     def observe(self, order):
         p = self.p
         consecutive = p.order["operation"] == "OBSERVE"
+        preflight = p.order["operation"] == "HALT" and order["purpose"] == "PREFLIGHT"
         p.order = order
         self.permit.offer = None
         for _ in range(5 if consecutive else 0):
             self.step()
         key = uuid4().hex
+        if preflight and not self.settle_cuff(key):
+            p.emit("REJECTED", reason_code="PREFLIGHT_UNCONFIRMED")
+            return
         valid = self.acquire_frame(key)
         sim = p.sim_clock()
         q = self.positions()
