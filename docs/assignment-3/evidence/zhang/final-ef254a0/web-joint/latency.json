@@ -1,0 +1,26 @@
+{
+  "revision": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+  "observed": {
+    "count": 14,
+    "status": {
+      "FINDING": 14
+    },
+    "p50_ms": 13.5079,
+    "p95_ms": 16.3346,
+    "max_entry_ms": 100.1814
+  },
+  "cancelled": [],
+  "batches": {
+    "web-joint": {
+      "count": 14,
+      "status": {
+        "FINDING": 14
+      },
+      "p50_ms": 13.5079,
+      "p95_ms": 16.3346,
+      "max_entry_ms": 100.1814
+    }
+  },
+  "motions": 4,
+  "max_dispatch_age_ms": 128.6003
+}

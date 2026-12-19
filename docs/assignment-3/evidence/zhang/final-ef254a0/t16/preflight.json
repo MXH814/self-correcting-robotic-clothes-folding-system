@@ -1,0 +1,300 @@
+[
+  {
+    "label": "fold-check",
+    "task": "b51eeb0b339a4b808f41195d4f456018",
+    "trial": "a33ad88c2be74205b8ae3589c3246d85",
+    "source_sha256": "04fdae3139dba0d420c3656021f4a799c938e53099042c32d6ad9a53dbe1e041",
+    "proof": "eb7436264c104fe4b04c8dede7326ae1",
+    "raw_step_times_s": [
+      438874.0475631,
+      438874.06555,
+      438874.0827964,
+      438874.0998041,
+      438874.1161344,
+      438874.130663,
+      438874.1467185,
+      438874.1631498,
+      438874.1777412,
+      438874.1912749,
+      438874.2064499,
+      438874.2220504,
+      438874.2382779,
+      438874.2551535,
+      438874.2721167,
+      438874.2892543,
+      438874.305173,
+      438874.3212841,
+      438874.3356772,
+      438874.3508554,
+      438874.3650624,
+      438874.3795596
+    ],
+    "passive": [
+      {
+        "step": 516,
+        "time": 438874.4182491,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 2.605990978565842e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 517,
+        "time": 438874.4290267,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 518,
+        "time": 438874.4388688,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 519,
+        "time": 438874.4487425,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 520,
+        "time": 438874.4585063,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 521,
+        "time": 438874.4670141,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 522,
+        "time": 438874.4758392,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 523,
+        "time": 438874.4854585,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 524,
+        "time": 438874.4956077,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 525,
+        "time": 438874.5051717,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 526,
+        "time": 438874.5170232,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 527,
+        "time": 438874.5265165,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 528,
+        "time": 438874.5385708,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 529,
+        "time": 438874.5491542,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      }
+    ],
+    "preflight": "b37545eb7c9a40b4b36c5417bb1bee1a",
+    "camera_start": 438874.5492901,
+    "recovery_dispatch": 438874.6786623,
+    "dispatch_from_last_sample_ms": 299.1027
+  },
+  {
+    "label": "repeat",
+    "task": "59b4d5811484435ead4c4bd255c04b38",
+    "trial": "efb2fa6ec0a04d5c8e7cbe030c880d3d",
+    "source_sha256": "84f6287efd1ea88815cd0e3fcd9cb7e8732d2235d5e71ab3c40c3cb678d4e452",
+    "proof": "4ab5543eae0e45c1b928e8c303a534b2",
+    "raw_step_times_s": [
+      439050.2696455,
+      439050.2864484,
+      439050.3025924,
+      439050.3172985,
+      439050.3318626,
+      439050.3477011,
+      439050.3618008,
+      439050.3775979,
+      439050.3896983,
+      439050.4036712,
+      439050.4200849,
+      439050.4339665,
+      439050.4485668,
+      439050.4642266,
+      439050.4824414,
+      439050.4967555,
+      439050.5126603,
+      439050.5277032,
+      439050.5432336,
+      439050.5566019,
+      439050.5717489,
+      439050.5862902
+    ],
+    "passive": [
+      {
+        "step": 516,
+        "time": 439050.6193214,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 2.605990978565842e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 517,
+        "time": 439050.6307753,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 518,
+        "time": 439050.6404853,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 519,
+        "time": 439050.6512615,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 520,
+        "time": 439050.6622679,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 521,
+        "time": 439050.6727098,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 522,
+        "time": 439050.6823914,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 523,
+        "time": 439050.6932488,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 524,
+        "time": 439050.7020429,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 525,
+        "time": 439050.7116018,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 526,
+        "time": 439050.7207908,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 527,
+        "time": 439050.7278179,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 528,
+        "time": 439050.7377617,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      },
+      {
+        "step": 529,
+        "time": 439050.7485931,
+        "fetched": true,
+        "unchanged": true,
+        "rad_s": 1.6286170634316477e-08,
+        "m_s": 0.0
+      }
+    ],
+    "preflight": "9f432137eaa74bae982097f21c10dfa6",
+    "camera_start": 439050.7486964,
+    "recovery_dispatch": 439050.8644889,
+    "dispatch_from_last_sample_ms": 278.1987
+  }
+]

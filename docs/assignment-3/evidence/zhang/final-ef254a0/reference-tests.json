@@ -1,0 +1,98 @@
+{
+  "task": "9af2104257a74d34af806e9721a53575",
+  "revision": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+  "mode": "Controlled copies of fold-check A with isolated publisher, no orders",
+  "tests": [
+    {
+      "case": "original",
+      "quality": "PASS",
+      "reason": "SIMULATION_L01_L08",
+      "metrics": true,
+      "details_saved": true
+    },
+    {
+      "case": "shifted_L07",
+      "quality": "FAIL",
+      "reason": "SIMULATION_L01_L08",
+      "metrics": true,
+      "details_saved": true
+    },
+    {
+      "case": "shifted_L07_and_target",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_INVALID_TARGETS_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "shifted_L07_and_target_missing_baseline_target",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_TARGETS_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_targets_m",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_TARGETS_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_initial_m",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_INITIAL_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_patches",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_PATCHES",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_shoulder_m",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_SHOULDER_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_hem_m",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_HEM_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "missing_required_stages",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_MISSING_REQUIRED_STAGES",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "wrong_dimensions",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_INVALID_INITIAL_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "nonfinite",
+      "quality": "NOT_ASSESSED",
+      "reason": "REFERENCE_INVALID_SHOULDER_M",
+      "metrics": false,
+      "details_saved": false
+    },
+    {
+      "case": "replaced_profile_digest",
+      "quality": "NOT_ASSESSED",
+      "reason": "PROFILE_CHANGED",
+      "metrics": false,
+      "details_saved": false
+    }
+  ]
+}

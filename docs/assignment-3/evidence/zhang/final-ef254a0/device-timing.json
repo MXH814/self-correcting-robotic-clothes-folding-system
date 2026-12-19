@@ -1,0 +1,891 @@
+{
+  "revision": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+  "rows": [
+    {
+      "batch": "web-check",
+      "case": "A",
+      "task": "7bd42f76f480473ba9504de7c2cc2285",
+      "trial": "412d6a6b4a2f455f85d7118d366d4cc9",
+      "heartbeat_sent": 88,
+      "heartbeat_received": 88,
+      "max_send_gap_ms": 208.05,
+      "max_receive_gap_ms": 216.974,
+      "max_rgb_read_ms": 40.101,
+      "max_png_ms": 34.15,
+      "max_writer_ms": 10.136,
+      "max_motion_writer_ms": 12.095,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "1268d8b182b043c1bca0b76f706fedfe",
+          "last_heartbeat_at": null,
+          "accepted_at": 438630.2448954
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "189fb68977304ef79ebebae1f118eb74",
+          "last_heartbeat_at": 438632.6455395,
+          "accepted_at": 438632.7089909
+        },
+        {
+          "reason": "SLEEVE_ONLY",
+          "request": "1e51f7b90f14482f8361d8e2034a857e",
+          "last_heartbeat_at": 438636.0971902,
+          "accepted_at": 438636.2128923
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "630bb24ebddb4d9fb257fc677a9057c5",
+          "last_heartbeat_at": 438636.8430974,
+          "accepted_at": 438636.934136
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "B",
+      "task": "67083c721f844b10bcdda85a114847c4",
+      "trial": "13df8b716c2b44e997e21fd531ad624f",
+      "heartbeat_sent": 89,
+      "heartbeat_received": 89,
+      "max_send_gap_ms": 166.893,
+      "max_receive_gap_ms": 170.969,
+      "max_rgb_read_ms": 28.011,
+      "max_png_ms": 28.297,
+      "max_writer_ms": 7.872,
+      "max_motion_writer_ms": 10.96,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "46ac8336278947249708509ac97e3ae2",
+          "last_heartbeat_at": null,
+          "accepted_at": 438655.2151529
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "7b0e2cb755e443049693e72e95958782",
+          "last_heartbeat_at": 438657.1946329,
+          "accepted_at": 438657.2464802
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "2e71ee6181c54071bea0fa5d420f3137",
+          "last_heartbeat_at": 438657.6102808,
+          "accepted_at": 438657.6238002
+        },
+        {
+          "reason": "SLEEVE_ONLY",
+          "request": "7944427376ac40e58816972bcd29517d",
+          "last_heartbeat_at": 438660.9288331,
+          "accepted_at": 438660.9823022
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "c8955e32b6a647d9b0d92918ce5474fb",
+          "last_heartbeat_at": 438661.7705824,
+          "accepted_at": 438661.8160689
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "C",
+      "task": "660e175de93c485b871852eccfb298f4",
+      "trial": "e087faf688d6417b8a0f04a27a155dce",
+      "heartbeat_sent": 47,
+      "heartbeat_received": 46,
+      "max_send_gap_ms": 200.494,
+      "max_receive_gap_ms": 202.609,
+      "max_rgb_read_ms": 26.811,
+      "max_png_ms": 24.774,
+      "max_writer_ms": 7.895,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "81f89ae196a546479d63f0a4e93a7ee3",
+          "last_heartbeat_at": null,
+          "accepted_at": 438645.0469585
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "d30b6ce0735b47ce89b860d2222b41b2",
+          "last_heartbeat_at": 438646.9404981,
+          "accepted_at": 438647.0214063
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "5a985fb3439f412e9c4bca842decd52a",
+          "last_heartbeat_at": 438647.1429593,
+          "accepted_at": 438647.3523887
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "417c2eb8b5f44576867ce4a774f14d1d",
+          "last_heartbeat_at": 438647.5464755,
+          "accepted_at": 438647.6362653
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "deadline",
+      "task": "c0265ba6d49749a8a1dc0934ffb45377",
+      "trial": "6a53c84714e14ca3abc2738175181f53",
+      "heartbeat_sent": 103,
+      "heartbeat_received": 103,
+      "max_send_gap_ms": 184.98,
+      "max_receive_gap_ms": 186.436,
+      "max_rgb_read_ms": 26.666,
+      "max_png_ms": 23.199,
+      "max_writer_ms": 7.856,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "d5c0a5c7722f48598767c36dbb110d6b",
+          "last_heartbeat_at": null,
+          "accepted_at": 438723.759382
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "5e7ab66851a04de3af0787dc88ced9ae",
+          "last_heartbeat_at": 438725.834572,
+          "accepted_at": 438725.8734333
+        },
+        {
+          "reason": "THREE_UNUSABLE",
+          "request": "58508ea9ddde4a409dc437425f9c770f",
+          "last_heartbeat_at": 438732.2584139,
+          "accepted_at": 438732.3062068
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "4929e2e3f1f14d8aa273c9b83895ac69",
+          "last_heartbeat_at": 438732.4750695,
+          "accepted_at": 438732.5382248
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "disconnect",
+      "task": "f62e7f9c9c6043b8b23606f2a26064a4",
+      "trial": "e664b778640c4632834f949b0f41b340",
+      "heartbeat_sent": 54,
+      "heartbeat_received": 54,
+      "max_send_gap_ms": 198.909,
+      "max_receive_gap_ms": 187.954,
+      "max_rgb_read_ms": 28.361,
+      "max_png_ms": 24.207,
+      "max_writer_ms": 8.257,
+      "max_motion_writer_ms": 8.806,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "d98529b3f4944770895e23fc2318cef5",
+          "last_heartbeat_at": null,
+          "accepted_at": 438692.1961861
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "62573ac244be414680377df7f0a0fe6c",
+          "last_heartbeat_at": 438694.0672577,
+          "accepted_at": 438694.1568276
+        },
+        {
+          "reason": "ADAPTER_DISCONNECTED",
+          "request": "d9b6374b3be24a2387388333b84e8e9b",
+          "last_heartbeat_at": 438695.2816211,
+          "accepted_at": 438695.3453582
+        },
+        {
+          "reason": "EXPLICIT_DEVICE_RECHECK",
+          "request": "f76230178bf1483ca3077a044cde0c75",
+          "last_heartbeat_at": null,
+          "accepted_at": 438695.3687865
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "interrupt",
+      "task": "87355ccd9b404f41ba67264a7e426d28",
+      "trial": "80e441effb664bdb96950926067873ba",
+      "heartbeat_sent": 64,
+      "heartbeat_received": 64,
+      "max_send_gap_ms": 143.271,
+      "max_receive_gap_ms": 154.494,
+      "max_rgb_read_ms": 26.211,
+      "max_png_ms": 24.205,
+      "max_writer_ms": 8.872,
+      "max_motion_writer_ms": 7.804,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "fcd1b98dac3346008538b491b5caa517",
+          "last_heartbeat_at": null,
+          "accepted_at": 438680.8258806
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "1e058c124e3741a4a73c10cd8f43d1fd",
+          "last_heartbeat_at": 438682.8544642,
+          "accepted_at": 438682.8814963
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "6a90088524974ae9ac8e3fc7acb5c345",
+          "last_heartbeat_at": 438683.2406158,
+          "accepted_at": 438683.2538506
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "1501cbf33f5441a19055f436a9641285",
+          "last_heartbeat_at": 438683.6785366,
+          "accepted_at": 438683.7296613
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "pause",
+      "task": "52e75711ce124ee1b1f5b8a157eea8a0",
+      "trial": "bba6577f7ea249d8a85af1795cd9a0db",
+      "heartbeat_sent": 146,
+      "heartbeat_received": 145,
+      "max_send_gap_ms": 198.585,
+      "max_receive_gap_ms": 203.189,
+      "max_rgb_read_ms": 28.431,
+      "max_png_ms": 26.208,
+      "max_writer_ms": 7.866,
+      "max_motion_writer_ms": 10.56,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "a93abb051a304451abefd603d0dd66ed",
+          "last_heartbeat_at": null,
+          "accepted_at": 438703.4364211
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "3a5905cb188c41098227f97afc920aee",
+          "last_heartbeat_at": 438705.2978871,
+          "accepted_at": 438705.3976387
+        },
+        {
+          "reason": "USER_PAUSE",
+          "request": "4e8245953f9d4814b43951a15a5216c8",
+          "last_heartbeat_at": 438705.7465746,
+          "accepted_at": 438705.7531649
+        },
+        {
+          "reason": "RESUME",
+          "request": "15d7ba85dc2846e291823e8f44fb3b61",
+          "last_heartbeat_at": 438711.8323957,
+          "accepted_at": 438711.9254535
+        },
+        {
+          "reason": "SLEEVE_ONLY",
+          "request": "d70dfea1d7ef45c28ff9019977a67bf5",
+          "last_heartbeat_at": 438715.0684106,
+          "accepted_at": 438715.12219
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "f7809a466db94c1aac415aff6580c587",
+          "last_heartbeat_at": 438715.8154154,
+          "accepted_at": 438715.9212457
+        }
+      ]
+    },
+    {
+      "batch": "web-check",
+      "case": "timeout",
+      "task": "94eac7f995e94607a05ec8dfa0cf56ff",
+      "trial": "4876d0c74e574cc9995d798fe1945e26",
+      "heartbeat_sent": 57,
+      "heartbeat_received": 57,
+      "max_send_gap_ms": 175.488,
+      "max_receive_gap_ms": 185.285,
+      "max_rgb_read_ms": 26.395,
+      "max_png_ms": 20.07,
+      "max_writer_ms": 6.411,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "b9f669d609ab442a9a4bd7a7b1414110",
+          "last_heartbeat_at": null,
+          "accepted_at": 438669.6549776
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "410693a4b08f4fffb18f86da57b83f69",
+          "last_heartbeat_at": 438671.6378123,
+          "accepted_at": 438671.6989496
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "14b55cdffb614ca5bf425ef233d2d96d",
+          "last_heartbeat_at": 438671.8478443,
+          "accepted_at": 438672.0325196
+        }
+      ]
+    },
+    {
+      "batch": "fold-check",
+      "case": "A",
+      "task": "9af2104257a74d34af806e9721a53575",
+      "trial": "6fd8006387534b6194e687fc0658c732",
+      "heartbeat_sent": 480,
+      "heartbeat_received": 480,
+      "max_send_gap_ms": 284.249,
+      "max_receive_gap_ms": 280.778,
+      "max_rgb_read_ms": 62.969,
+      "max_png_ms": 45.504,
+      "max_writer_ms": 13.19,
+      "max_motion_writer_ms": 12.066,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "7767fe8613724af8acad701509e5b3ef",
+          "last_heartbeat_at": null,
+          "accepted_at": 438786.7510127
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "39c4f4685d8a44f29de006fd3684bf72",
+          "last_heartbeat_at": 438789.7967737,
+          "accepted_at": 438789.8642807
+        },
+        {
+          "reason": "VERIFY_COMPLETION",
+          "request": "f1f159b7e8d643cda600d005bade1b0a",
+          "last_heartbeat_at": 438840.6605352,
+          "accepted_at": 438840.8479618
+        }
+      ]
+    },
+    {
+      "batch": "fold-check",
+      "case": "B",
+      "task": "b51eeb0b339a4b808f41195d4f456018",
+      "trial": "a33ad88c2be74205b8ae3589c3246d85",
+      "heartbeat_sent": 469,
+      "heartbeat_received": 468,
+      "max_send_gap_ms": 271.871,
+      "max_receive_gap_ms": 263.564,
+      "max_rgb_read_ms": 39.287,
+      "max_png_ms": 27.621,
+      "max_writer_ms": 9.896,
+      "max_motion_writer_ms": 10.147,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "c287b860654c48a0b1cd967e802550b3",
+          "last_heartbeat_at": null,
+          "accepted_at": 438866.8447815
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "d4d2c59f21024c43b429644aca0c51f1",
+          "last_heartbeat_at": 438868.8278879,
+          "accepted_at": 438868.9101918
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "eb7436264c104fe4b04c8dede7326ae1",
+          "last_heartbeat_at": 438874.001439,
+          "accepted_at": 438874.013843
+        },
+        {
+          "reason": "VERIFY_COMPLETION",
+          "request": "d2bcfc9c3277449298096688d8c9561d",
+          "last_heartbeat_at": 438919.0762571,
+          "accepted_at": 438919.2661397
+        }
+      ]
+    },
+    {
+      "batch": "fold-check",
+      "case": "C",
+      "task": "124d6013244b4fe4af6717ff2a42f2c3",
+      "trial": "3179b36b79c342a380f0787b088f9996",
+      "heartbeat_sent": 64,
+      "heartbeat_received": 64,
+      "max_send_gap_ms": 137.067,
+      "max_receive_gap_ms": 138.625,
+      "max_rgb_read_ms": 32.147,
+      "max_png_ms": 24.144,
+      "max_writer_ms": 8.377,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "9fc4c2b27e7e41a6868cddbe3d2d1db8",
+          "last_heartbeat_at": null,
+          "accepted_at": 438854.652579
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "857106a8215f40ce9895f1f8dd7d11da",
+          "last_heartbeat_at": 438856.8609399,
+          "accepted_at": 438856.9463564
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "0076a9bfe96a4ffe96fa26c05d77d63e",
+          "last_heartbeat_at": 438857.1716807,
+          "accepted_at": 438857.4554338
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "8d75df0a46104f29af3ed2836bfc5730",
+          "last_heartbeat_at": 438857.77399,
+          "accepted_at": 438857.8488298
+        }
+      ]
+    },
+    {
+      "batch": "repeat",
+      "case": "A",
+      "task": "241ec1980fc94b47a17edc31ff5e1ef5",
+      "trial": "eb414a9a5168485cb019ce2034e8290a",
+      "heartbeat_sent": 443,
+      "heartbeat_received": 443,
+      "max_send_gap_ms": 269.119,
+      "max_receive_gap_ms": 278.5,
+      "max_rgb_read_ms": 42.569,
+      "max_png_ms": 26.703,
+      "max_writer_ms": 9.287,
+      "max_motion_writer_ms": 10.827,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "fac9710158734974b58115681a4c1be5",
+          "last_heartbeat_at": null,
+          "accepted_at": 438972.3333478
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "7741afb179e24009b9f3b10c3293e1bb",
+          "last_heartbeat_at": 438974.6233531,
+          "accepted_at": 438974.6876311
+        },
+        {
+          "reason": "VERIFY_COMPLETION",
+          "request": "935e9577ebf3496ea1863f7d6550abcd",
+          "last_heartbeat_at": 439019.5106846,
+          "accepted_at": 439019.6660106
+        }
+      ]
+    },
+    {
+      "batch": "repeat",
+      "case": "B",
+      "task": "59b4d5811484435ead4c4bd255c04b38",
+      "trial": "efb2fa6ec0a04d5c8e7cbe030c880d3d",
+      "heartbeat_sent": 444,
+      "heartbeat_received": 444,
+      "max_send_gap_ms": 247.137,
+      "max_receive_gap_ms": 249.394,
+      "max_rgb_read_ms": 33.599,
+      "max_png_ms": 28.37,
+      "max_writer_ms": 10.128,
+      "max_motion_writer_ms": 12.18,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "1d806cfa828744068b2843aed3a02983",
+          "last_heartbeat_at": null,
+          "accepted_at": 439043.5035938
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "4ef5bd83bc2349b380eb4588b0e5b53f",
+          "last_heartbeat_at": 439045.2793608,
+          "accepted_at": 439045.3972833
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "4ab5543eae0e45c1b928e8c303a534b2",
+          "last_heartbeat_at": 439050.1586106,
+          "accepted_at": 439050.2327237
+        },
+        {
+          "reason": "VERIFY_COMPLETION",
+          "request": "5ade16455f454db9812978a69ca730f6",
+          "last_heartbeat_at": 439090.1487766,
+          "accepted_at": 439090.3049857
+        }
+      ]
+    },
+    {
+      "batch": "repeat",
+      "case": "C",
+      "task": "20539466ec8e4ee7a5bf1fc234331cee",
+      "trial": "4fa4cdae5e8e40568f9a5689772703c2",
+      "heartbeat_sent": 61,
+      "heartbeat_received": 60,
+      "max_send_gap_ms": 162.163,
+      "max_receive_gap_ms": 170.074,
+      "max_rgb_read_ms": 21.134,
+      "max_png_ms": 22.349,
+      "max_writer_ms": 6.852,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "5b1c9bb1b7ce4ee7b4ce73b41d635f1e",
+          "last_heartbeat_at": null,
+          "accepted_at": 439032.3847689
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "37894798e153458ebd534a14330a1ae3",
+          "last_heartbeat_at": 439034.4788409,
+          "accepted_at": 439034.5657072
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "7af44b59e92f40418c78dfbaf8334914",
+          "last_heartbeat_at": 439034.8026676,
+          "accepted_at": 439034.9701717
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "01093bb6c2f64c21b5db7062e24f3cfc",
+          "last_heartbeat_at": 439035.3979638,
+          "accepted_at": 439035.4166329
+        }
+      ]
+    },
+    {
+      "batch": "fold-stress",
+      "case": "deadline",
+      "task": "ec8fd74b9bec4e6991cb66f284707af0",
+      "trial": "d71bf9c053d0483b85ddedd186b5bf35",
+      "heartbeat_sent": 151,
+      "heartbeat_received": 151,
+      "max_send_gap_ms": 222.177,
+      "max_receive_gap_ms": 218.475,
+      "max_rgb_read_ms": 35.864,
+      "max_png_ms": 24.84,
+      "max_writer_ms": 10.892,
+      "max_motion_writer_ms": 7.29,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "f8eca9710f224e7b9d0d3c22ac49e436",
+          "last_heartbeat_at": null,
+          "accepted_at": 439246.3578247
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "dae75fd2d8574277a70c55320b8ef120",
+          "last_heartbeat_at": 439248.5486145,
+          "accepted_at": 439248.5948957
+        },
+        {
+          "reason": "THREE_UNUSABLE",
+          "request": "773ad087e7bf4af2a81194335544b655",
+          "last_heartbeat_at": 439259.180624,
+          "accepted_at": 439259.2118464
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "3a171e4d8f454e19af4350aad29b44c6",
+          "last_heartbeat_at": 439259.7251012,
+          "accepted_at": 439259.8190555
+        }
+      ]
+    },
+    {
+      "batch": "fold-stress",
+      "case": "disconnect",
+      "task": "df28cbb6b10f4132b4322e73d0d18b51",
+      "trial": "d8611970a2c244e9baaca7c38376ccc6",
+      "heartbeat_sent": 64,
+      "heartbeat_received": 63,
+      "max_send_gap_ms": 133.222,
+      "max_receive_gap_ms": 124.683,
+      "max_rgb_read_ms": 22.192,
+      "max_png_ms": 23.496,
+      "max_writer_ms": 6.729,
+      "max_motion_writer_ms": 7.787,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "2e3bd61ef428498d87c986100d81e8f7",
+          "last_heartbeat_at": null,
+          "accepted_at": 439169.0228087
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "1db9dd3b378f419aab8cc4c47cc93c06",
+          "last_heartbeat_at": 439170.8956845,
+          "accepted_at": 439170.9143435
+        },
+        {
+          "reason": "ADAPTER_DISCONNECTED",
+          "request": "495319eb1cd345f9877980f4ab8eb634",
+          "last_heartbeat_at": 439172.2323467,
+          "accepted_at": 439172.2940903
+        },
+        {
+          "reason": "EXPLICIT_DEVICE_RECHECK",
+          "request": "e3949f9d1c6f455780ee788a8152a88e",
+          "last_heartbeat_at": null,
+          "accepted_at": 439172.3183925
+        }
+      ]
+    },
+    {
+      "batch": "fold-stress",
+      "case": "interrupt",
+      "task": "32df5e63130740d8be129f5559e885db",
+      "trial": "c549842e65d5448a92f0f93545c3f74d",
+      "heartbeat_sent": 115,
+      "heartbeat_received": 115,
+      "max_send_gap_ms": 213.607,
+      "max_receive_gap_ms": 217.753,
+      "max_rgb_read_ms": 42.905,
+      "max_png_ms": 29.776,
+      "max_writer_ms": 9.733,
+      "max_motion_writer_ms": 31.183,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "10dce6c16c9147568a9065f6f817b6ab",
+          "last_heartbeat_at": null,
+          "accepted_at": 439140.0935364
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "3af9563ad3204aecbb96364026f685de",
+          "last_heartbeat_at": 439142.8177214,
+          "accepted_at": 439142.9155477
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "feaa55938ebf4ccfb28d26318fe7263f",
+          "last_heartbeat_at": 439148.8945807,
+          "accepted_at": 439148.9198766
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "ac09d3c061be4064b12356d59de888db",
+          "last_heartbeat_at": 439149.5823796,
+          "accepted_at": 439149.6469492
+        }
+      ]
+    },
+    {
+      "batch": "fold-stress",
+      "case": "pause",
+      "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+      "trial": "7e12647203144025adbd6ed0b80e80ad",
+      "heartbeat_sent": 504,
+      "heartbeat_received": 504,
+      "max_send_gap_ms": 264.197,
+      "max_receive_gap_ms": 264.416,
+      "max_rgb_read_ms": 48.872,
+      "max_png_ms": 31.881,
+      "max_writer_ms": 10.385,
+      "max_motion_writer_ms": 14.74,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "396a2538e7b1421e810ed0c2d052421c",
+          "last_heartbeat_at": null,
+          "accepted_at": 439181.2279528
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "bcd3ce8d035e425d885b1095dfe3e6ce",
+          "last_heartbeat_at": 439183.2996776,
+          "accepted_at": 439183.4182948
+        },
+        {
+          "reason": "USER_PAUSE",
+          "request": "a56fd2302ffb402d96c3972a679e1cce",
+          "last_heartbeat_at": 439183.9785785,
+          "accepted_at": 439183.9930516
+        },
+        {
+          "reason": "RESUME",
+          "request": "9433a6eb83fa4d0a8a4520bc60d8c963",
+          "last_heartbeat_at": 439190.3713872,
+          "accepted_at": 439190.4553245
+        },
+        {
+          "reason": "VERIFY_COMPLETION",
+          "request": "42ae136460c84e7985d7078f74ad890b",
+          "last_heartbeat_at": 439234.8549627,
+          "accepted_at": 439235.010021
+        }
+      ]
+    },
+    {
+      "batch": "fold-stress",
+      "case": "timeout",
+      "task": "670ce410088f42d8b9f011d918e8086c",
+      "trial": "35672ca611e54b529063e5374b43472d",
+      "heartbeat_sent": 59,
+      "heartbeat_received": 59,
+      "max_send_gap_ms": 113.613,
+      "max_receive_gap_ms": 124.823,
+      "max_rgb_read_ms": 23.168,
+      "max_png_ms": 25.472,
+      "max_writer_ms": 7.14,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "0e286790baa9436fa2d043e552c83e0b",
+          "last_heartbeat_at": null,
+          "accepted_at": 439157.8751747
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "fff2cd32a4f3409b9840dbfde93f3fc1",
+          "last_heartbeat_at": 439159.6289881,
+          "accepted_at": 439159.726782
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "bc842b8e00264f65a5c09dd70c583284",
+          "last_heartbeat_at": 439159.9552077,
+          "accepted_at": 439160.1790153
+        }
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "A",
+      "task": "b4de0d0be69640cea4092e7f0d0a44e2",
+      "trial": "f9df29e2c5df41b2bee68e933c5c57af",
+      "heartbeat_sent": 372,
+      "heartbeat_received": 371,
+      "max_send_gap_ms": 186.608,
+      "max_receive_gap_ms": 186.852,
+      "max_rgb_read_ms": 41.173,
+      "max_png_ms": 28.414,
+      "max_writer_ms": 10.261,
+      "max_motion_writer_ms": 10.868,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "de9fd0a918594e7a983f8b90eb64d464",
+          "last_heartbeat_at": null,
+          "accepted_at": 439395.3688542
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "a9f8494e0e5d43578bef08a86923b5c9",
+          "last_heartbeat_at": 439402.2882433,
+          "accepted_at": 439402.3335001
+        },
+        {
+          "reason": "SLEEVE_ONLY",
+          "request": "ff7b763b263f4a98a053943c4072eecc",
+          "last_heartbeat_at": 439406.1030169,
+          "accepted_at": 439406.1560532
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "5bc55f604c3243879ee81cd01a6cf4de",
+          "last_heartbeat_at": 439408.7690238,
+          "accepted_at": 439408.7990219
+        }
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "B",
+      "task": "12eda1abfa1b46aa8933c7f3c94f96a2",
+      "trial": "2fd68549789d46fba6b7a37b1b98d04e",
+      "heartbeat_sent": 360,
+      "heartbeat_received": 359,
+      "max_send_gap_ms": 219.428,
+      "max_receive_gap_ms": 187.03,
+      "max_rgb_read_ms": 32.638,
+      "max_png_ms": 23.741,
+      "max_writer_ms": 19.464,
+      "max_motion_writer_ms": 12.765,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "cbaf9948dde049df8f35d9f7b43c04fe",
+          "last_heartbeat_at": null,
+          "accepted_at": 439473.9485594
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "de48fef3cc124bc088a0c8ce964a6328",
+          "last_heartbeat_at": 439481.3596769,
+          "accepted_at": 439481.4451651
+        },
+        {
+          "reason": "RECOVERY_PREFLIGHT",
+          "request": "2057b8072c0147e7bf6330049981f5c5",
+          "last_heartbeat_at": 439481.932532,
+          "accepted_at": 439481.9456055
+        },
+        {
+          "reason": "SLEEVE_ONLY",
+          "request": "6381d156b38242fda5a53bd342f9afa9",
+          "last_heartbeat_at": 439485.3088911,
+          "accepted_at": 439485.4090543
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "ac3a6355763c41379d9bc61a0aaa3351",
+          "last_heartbeat_at": 439486.3815765,
+          "accepted_at": 439486.3933304
+        }
+      ]
+    },
+    {
+      "batch": "web-joint",
+      "case": "C",
+      "task": "805f422bbbea473bbbef234fdaff18fe",
+      "trial": "23adfb2a49004ab48384bc6ef725ccb5",
+      "heartbeat_sent": 278,
+      "heartbeat_received": 278,
+      "max_send_gap_ms": 185.134,
+      "max_receive_gap_ms": 186.973,
+      "max_rgb_read_ms": 24.999,
+      "max_png_ms": 22.542,
+      "max_writer_ms": 7.449,
+      "max_motion_writer_ms": 0,
+      "halts": [
+        {
+          "reason": "BOOT",
+          "request": "b5b9492695774789a8986a648c6f755b",
+          "last_heartbeat_at": null,
+          "accepted_at": 439439.9753179
+        },
+        {
+          "reason": "RENEW_START_PROOF",
+          "request": "971530b375034fd9888bb62788e024c8",
+          "last_heartbeat_at": 439445.0788208,
+          "accepted_at": 439445.1935685
+        },
+        {
+          "reason": "GRASP_SENSOR_UNAVAILABLE",
+          "request": "007cade06c3d445995da63db2493a887",
+          "last_heartbeat_at": 439445.4054703,
+          "accepted_at": 439445.6097974
+        },
+        {
+          "reason": "TERMINATED",
+          "request": "fbde3bc3d3154d46ba0154cb9cb583fb",
+          "last_heartbeat_at": 439448.0041817,
+          "accepted_at": 439448.0786006
+        }
+      ]
+    }
+  ]
+}

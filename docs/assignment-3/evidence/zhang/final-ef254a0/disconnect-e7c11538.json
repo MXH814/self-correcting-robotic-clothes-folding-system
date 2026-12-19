@@ -1,0 +1,109 @@
+{
+  "commit": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "task": "e7c11538374344a18b4cc1c232be17dd",
+  "trial": "1fbf8db0b74d4232bb40d366b8995f38",
+  "stage": "RIGHT",
+  "leg": "transfer",
+  "observation": "da48d033122d4ac7a27c80b71ca4cda2",
+  "command": "01c39e7fd4b04010b1100ae7130939d5",
+  "stop_request": "0841cfecb0834516a9d502fab0c809c0",
+  "reason": "ADAPTER_DISCONNECTED",
+  "state": "FAILED",
+  "stop": "UNCONFIRMED",
+  "ack_received": false,
+  "rest_confirmed": false,
+  "device_only_samples": 26,
+  "timeline": [
+    {
+      "event": "camera_start",
+      "wall_s": 385065.6052086,
+      "ms_from_last_heartbeat": -683.5646
+    },
+    {
+      "event": "reported_capture_after_writes",
+      "wall_s": 385065.6577578,
+      "ms_from_last_heartbeat": -631.0154
+    },
+    {
+      "event": "observation_received",
+      "wall_s": 385065.6659217,
+      "ms_from_last_heartbeat": -622.8515
+    },
+    {
+      "event": "last_order_sent",
+      "wall_s": 385065.7191371,
+      "ms_from_last_heartbeat": -569.6361
+    },
+    {
+      "event": "physical_dispatch",
+      "wall_s": 385065.7202401,
+      "ms_from_last_heartbeat": -568.5331
+    },
+    {
+      "event": "last_heartbeat_received",
+      "wall_s": 385066.2887732,
+      "ms_from_last_heartbeat": 0.0
+    },
+    {
+      "event": "final_tick_with_video",
+      "wall_s": 385066.3249873,
+      "ms_from_last_heartbeat": 36.2141
+    },
+    {
+      "event": "segment_finished_received",
+      "wall_s": 385066.3349898,
+      "ms_from_last_heartbeat": 46.2166
+    },
+    {
+      "event": "segment_finished_logged",
+      "wall_s": 385066.3350706,
+      "ms_from_last_heartbeat": 46.2974
+    },
+    {
+      "event": "disconnect_halt_accepted",
+      "wall_s": 385067.2926481,
+      "ms_from_last_heartbeat": 1003.8749
+    },
+    {
+      "event": "halt_sent",
+      "wall_s": 385067.2927041,
+      "ms_from_last_heartbeat": 1003.9309
+    },
+    {
+      "event": "halt_requested_logged",
+      "wall_s": 385067.2927212,
+      "ms_from_last_heartbeat": 1003.948
+    },
+    {
+      "event": "device_received",
+      "wall_s": 385067.292841,
+      "ms_from_last_heartbeat": 1004.0678
+    },
+    {
+      "event": "device_brake_begin",
+      "wall_s": 385067.2933386,
+      "ms_from_last_heartbeat": 1004.5654
+    },
+    {
+      "event": "device_brake_end",
+      "wall_s": 385067.3084724,
+      "ms_from_last_heartbeat": 1019.6992
+    },
+    {
+      "event": "first_local_sample",
+      "wall_s": 385067.325484,
+      "ms_from_last_heartbeat": 1036.7108
+    },
+    {
+      "event": "last_local_sample",
+      "wall_s": 385067.7959723,
+      "ms_from_last_heartbeat": 1507.1991
+    }
+  ],
+  "local_sha256": {
+    "profile.json": "207df02e77289c32817ff4d5c47ef189bf6bfa830cf91db203ba08e76e30ec8d",
+    "events.sqlite3": "81d331a921f3930b2d8827b6b254961c3b239625d677387acac3ba77d286f5c2",
+    "device.json": "c070f9eec51fc227aa3a7be203a259daa841f3a1073e15e6fc6e7c8a510a4d2f",
+    "transport.json": "29efd5cdfac52da9a5893e5cdc597b8c77af04e81b93a6d0629e429e9a0f9b1b"
+  }
+}

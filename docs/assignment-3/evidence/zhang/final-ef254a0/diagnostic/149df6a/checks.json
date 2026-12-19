@@ -1,0 +1,19 @@
+{
+  "revision": "149df6ab73bde19de68dcc205967f8c082a272ca",
+  "started": "2026-12-19T07:09:47.2873934Z",
+  "passed": [
+    "empty checkout",
+    "pinned commit",
+    "a3_core",
+    "a3_adapter",
+    "a3_ui",
+    "recorded evidence",
+    "HTTP",
+    "Edge",
+    "offline videos",
+    "Isaac web-check",
+    "task and stop evidence"
+  ],
+  "status": "automated checks passed",
+  "finished": "2026-12-19T07:13:59.0037485Z"
+}

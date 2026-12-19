@@ -17,7 +17,7 @@
 </defs>
 <rect width="1440" height="900" fill="#fff"/>
 <text x="48" y="43" class="meta">GROUP 3   /   DEPLOYMENT</text>
-<text x="1392" y="43" class="meta" text-anchor="end">18 DEC 2026</text>
+<text x="1392" y="43" class="meta" text-anchor="end">19 DEC 2026</text>
 <text x="48" y="100" class="heading">One workstation folds and measures a simulated shirt</text>
 <text x="48" y="139" class="note">Windows 11   ·   RTX 4060 Laptop GPU   ·   Isaac Sim 4.5   ·   TCLC_018   ·   left sleeve, right sleeve, then hem</text>
 <rect x="48" y="178" width="358" height="306" rx="12" fill="#eff4f7"/>
@@ -36,29 +36,29 @@
   <text x="227" y="311">Start, pause and terminate</text>
   <text x="227" y="340">Live camera and task video</text>
   <text x="698" y="277" class="title">Gateway and Engine</text>
-  <text x="698" y="311">Authenticate the local session</text>
-  <text x="698" y="340">Authorize orders and verify rest</text>
+  <text x="698" y="311">Check RGB age at inference</text>
+  <text x="698" y="340">Authorize actions and verify rest</text>
   <text x="1191" y="277" class="title">Single physics writer</text>
   <text x="1191" y="311">Check permit before first write</text>
-  <text x="1191" y="340">Apply and read back each step</text>
+  <text x="1191" y="340">Time RGB before rendering</text>
   <text x="436" y="285" class="note">HTTP</text>
   <text x="959" y="285" class="note">IPC</text>
 </g>
 <path d="M387 303H486" class="line both"/><path d="M910 303H1009" class="line both"/>
 <g class="note">
-  <text x="72" y="411">Loopback access only</text>
-  <text x="72" y="445">No direct actuator access</text>
+  <text x="72" y="411">Local session on this PC</text>
+  <text x="72" y="445">Show the recorded help reason</text>
   <text x="491" y="411">Isolated scorer with a 2 s deadline</text>
-  <text x="491" y="445">SQLite records each task and its review</text>
+  <text x="491" y="445">SQLite stores reasons and observation IDs</text>
   <text x="1014" y="411">Authenticated local named pipe</text>
   <text x="1014" y="445">Dual arms with simulated grasp pads</text>
 </g>
 <path d="M1191 484V517H698V487" class="line"/>
-<text x="920" y="547" class="note center">The pipe carries stop evidence. Local files carry images and garment measurements.</text>
+<text x="920" y="547" class="note center">RGB age includes readback, recording and queue time. Allow up to 1 s at inference and dispatch.</text>
 <path d="M48 573H1392" stroke="#9fb5bc"/>
 <text x="48" y="616" class="title">Before the first write</text>
 <text x="48" y="655">After gain restoration, check the earliest expiry of the</text>
-<text x="48" y="685">order, image and applicable stop proof. Reserve 2 ms.</text>
+<text x="48" y="685">order, RGB and applicable stop proof. Reserve 2 ms.</text>
 <text x="48" y="715">On expiry, brake, lock, reject and consume the grant.</text>
 <text x="755" y="616" class="title">Before confirming rest</text>
 <text x="755" y="655">Require an empty queue, no active segment and a barrier.</text>

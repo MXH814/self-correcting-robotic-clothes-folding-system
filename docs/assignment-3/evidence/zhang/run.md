@@ -2,7 +2,9 @@
 
 [证据索引](README.md) · [报告片段](report.md) · [部署源图](deployment.svg) · [分工](../../zhang.md)
 
-**12 月 18 日交接**　先核对[运行版与两批证据](final-b6ec7f5/README.md)，按[新版入口](../../../../prototypes/a3/README.md)操作。首页“进入叠衣”只进入准备，勾选后再启动。新建目录后按需录屏，正常回放无需录制网页。下方旧版命令与历史记录均按日期保留。
+**12 月 19 日当前运行版 [ef254a0](final-ef254a0/README.md)**　从干净检出按[家庭端说明](../../../../prototypes/a3/README.md)启动。人工左袖使用 `web-joint`，B 的课堂片源为 `12eda1ab`。整件另开 `fold-joint`，已有自动 B 为 `b51eeb0b`、`59b4d581`。每次新开都会生成新任务号。先核对范围和版本，再按[片源表](defense.md)选任务。仅需检查材料时，在完整仓库根目录运行 `python -B -S docs/assignment-3/evidence/zhang/final-ef254a0/check.py`。
+
+**12 月 18 日交接（历史）**　先核对[运行版与两批证据](final-b6ec7f5/README.md)，按[新版入口](../../../../prototypes/a3/README.md)操作。首页“进入叠衣”只进入准备，勾选后再启动。新建目录后按需录屏，正常回放无需录制网页。下方旧版命令与历史记录均按日期保留。
 
 **12 月 18 日新增**　[整件折叠、相机与实测质量](whole-1218/README.md)使用 `fold-joint`，网页依次操作 A、C、B。自动核验使用 `fold-check` 和 `fold-stress`。原 `web-joint` 保留左袖诊断范围，不能给历史录像补整件评分。
 
