@@ -4,13 +4,13 @@
 
 ## Assignment 3 任务清单
 
-> **12/21（周一）13:30 开课 · 第 2 组 → 第 3 组（我们第二个汇报）**。全员课前就位。组内计划 12/19 排练封版，12/20 上传幻灯和视频。
+> **12/21（周一）13:30 开课 · 第 2 组之后，第三组第二个汇报。** 全员到场。汇报和演示约 10 分钟，问答约 2 分钟。幻灯片与演示视频须在本组上台前上传 Canvas。
 
-**12/18 · [胡知鱼的新版家庭端 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 已合入 [`71468ca`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/71468ca928377ab7ad44be8b0594efb6e8f901bf)。** 453 项测试通过。[家庭端源码](prototypes/a3/) · [本机回归记录](docs/assignment-3/evidence/ma/home-71468ca.md) · **[张茗博的最终联调任务书](docs/assignment-3/zhang-final-integration.md)**
+**12/19 · [新版家庭端与 Isaac 整件联调 #50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50) 已合入 [`ad04c7c`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/ad04c7ce63e1c553f8fad48a50551d627e4f09d1)。** 合并后 495 项自动测试通过，四批工作站证据离线校验通过。马祥珲统一准备本次汇报和演示。三人计时、教室投影、Canvas 上传与回执待确认。
 
-**12/19 · [PR #50 第二次复审交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)**　运行版 [`ef254a0`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/ef254a0f70d3fe1f13d4763abec8e83e30f7e914)。左袖自动八场和张茗博本人 A → C → B 均已核验，495 项测试通过。图龄从渲染前计，超龄帧不计入重抓成功。三种求助原因可从历史追溯到原观察。
+**[工作站记录](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)**　运行版 [`ef254a0`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/ef254a0f70d3fe1f13d4763abec8e83e30f7e914)。左袖自动八场、张茗博操作三场、整件两轮共六场和异常五场，合计 22 个任务。图龄从渲染前计，过期帧不计入重抓成功。三种求助原因均可从历史追溯到原观察。
 
-**[整件实测](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/results.json)与[复跑](docs/assignment-3/evidence/zhang/final-ef254a0/repeat/results.json)**　两轮 A、B 均合格，C 零运动且未评估。[T16 逐地标对照](docs/assignment-3/evidence/zhang/final-ef254a0/t16/landmarks.csv)的 16 个误差差值均为零。仅限本工作站、固定 TCLC_018、种子 17。[课堂讲解](docs/assignment-3/evidence/zhang/defense.md)保留[旧版两场 B 的不同结论](docs/assignment-3/evidence/zhang/final-f7de19c/README.md)和失联记录。材料提交 `3daaf24` 已[通过组长复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6422445087)。课堂分开演示左袖 B、C，软件接管与两版整件 B。
+**[整件实测](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/results.json)与[复跑](docs/assignment-3/evidence/zhang/final-ef254a0/repeat/results.json)**　两轮 A、B 均合格，C 零运动且未评估。[T16 逐地标对照](docs/assignment-3/evidence/zhang/final-ef254a0/t16/landmarks.csv)的 16 个误差差值均为零。仅限本工作站、固定 TCLC_018、种子 17。[旧版两场 B 的不同结论](docs/assignment-3/evidence/zhang/final-f7de19c/README.md)和失联记录单列。[家庭端源码](prototypes/a3/) · [复审结论](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6422445087)
 
 <details>
 <summary>此前已合入的工作站版本与备用材料</summary>
@@ -27,9 +27,9 @@
 
 | 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
-| [马祥珲](#马祥珲) · 核心与集成 | 复核新一轮证据，锁定演示版本与范围，更新英文合稿 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
-| [张茗博](#张茗博) · 仿真与工作站 | 保留运行副本与课堂备份，配合复核、排练和现场预热 | [本轮交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md) · [联调任务书](docs/assignment-3/zhang-final-integration.md) · [前期分工](docs/assignment-3/zhang.md) |
-| [胡知鱼](#胡知鱼) · 交互与答辩 | 登记 T08 复核，更新演示材料、组织两轮计时和上传复核 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
+| [马祥珲](#马祥珲) · 核心与集成 | 统筹整套幻灯、讲稿、现场演示与备用录像，更新英文合稿 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
+| [张茗博](#张茗博) · 仿真与工作站 | 保留工作站、原片和复现实验记录，按[合并回执](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#issuecomment-7864134940)清理重复讲解和操作说明 | [本轮交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md) · [联调任务书](docs/assignment-3/zhang-final-integration.md) · [前期分工](docs/assignment-3/zhang.md) |
+| [胡知鱼](#胡知鱼) · 交互与评估 | 登记 T08 复核，核对三人贡献、上传回执和课后反馈 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · [12/17 联调记录](docs/assignment-3/integration-checklist.md) · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
 
@@ -49,10 +49,10 @@
 - [x] M6–M7 合并第 1–4、6 项[英文稿](docs/assignment-3/evidence/ma/Group3_A3_Ma_Integration_Draft.docx)，第 9 页为个人实验记录。更新[四幅图源](docs/assignment-3/evidence/ma/figures.py)、A2 变更、三人 AI 迭代、[讲稿与九项索引](docs/assignment-3/evidence/ma/defense.md)。
 - [x] M5 用[离线校验程序](tools/simulation/a3/review_live.py)复算 `66151f2` 的[同轮脱敏包](docs/assignment-3/evidence/zhang/joint-66151f2/README.md)。A、C、B 分别派发并完成 2、0、2 次动作，三场共 [104 条回放事件](docs/assignment-3/evidence/zhang/joint-66151f2/cases.csv)。13 条回执对应 [13 个停稳窗口](docs/assignment-3/evidence/zhang/joint-66151f2/stops.csv)，共 171 个样本，最长确认耗时 432.077 ms。三场均为已终止、已停稳，整件质量未评估。
 - [x] M5 适配[家庭端软件验收入口](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/3022da9c15e4da04f94c58290b5118accf19d71a)，在[新克隆的副本](docs/assignment-3/evidence/ma/home-71468ca.md)完成 A–D、8 类中断、128 个时点及两段旧片离线试播。
-- [ ] M5 收到张茗博的新一轮索引、脱敏包与素材清单后，复核版本、授权、停稳和展示范围。
+- [x] M5 [独立复核 #50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6422445087) 的 22 个任务，核对版本、授权、停稳、整件质量与[素材清单](docs/assignment-3/evidence/zhang/final-ef254a0/media-packages.json)。人工三场共 104 条事件，13 个有效停稳窗口。原片在工作站。
 - [x] M5 完成[三批工作站记录离线复核](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/46#pullrequestreview-6386815527)，核对 24 个任务、99 条回执与 96 个有效停稳窗口。
 - [ ] M6 将[判读复核](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)、[用户首测与复测](docs/assignment-3/evidence/hu/feedback-1216/follow-up.md)和[工作站实测](docs/assignment-3/evidence/zhang/review-1217.md)写入英文合稿、P3/P4、T13 与答辩材料。区分辅助判读与独立盲评，缺同轮停稳证据的试次不计自主成功。
-- [ ] M6–M7 按联调复核和三人排练结果确认展示版，有改动则重跑。核对课前上传回执，展示后据问答修订并收齐九项成果。
+- [ ] M6–M7 统一制作正式幻灯、讲稿和演示，组织两轮排练并核对上传回执。展示后据问答修订并收齐九项成果。
 
 ### 张茗博
 
@@ -71,6 +71,7 @@
 - [x] Z5 完成[整件双轮和五场异常](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)。复核[原袖口](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/B-cuff.csv)、[图龄与求助](docs/assignment-3/evidence/zhang/final-ef254a0/camera-controls.json)、[历史重开](docs/assignment-3/evidence/zhang/final-ef254a0/reopened.json)和[同配置复现](docs/assignment-3/evidence/zhang/final-ef254a0/t16/comparison.json)。超限、失联和中断样本单独留存。
 - [x] Z6 完成[解盲与逐窗核对](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)。按[胡知鱼的复核表](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92)单列 7 个计划松手窗。45 个预期持有窗从初判的持有 31、未持有 11、不确定 3，调整为[持有 28、未持有 11、不确定 6](docs/assignment-3/evidence/zhang/rechecked-1217.json)。复核时已知动作和交叉统计，不计作独立盲评。
 - [x] Z6 工作站预热并完成[两段离线试播](docs/assignment-3/evidence/zhang/offline-1217.json)。课堂设备与投影另按 12/21 现场检查。
+- [ ] Z7 按 [#50 回执](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#issuecomment-7864134940)清理重复课堂安排，保留开发记录、复现命令、原始素材和校验数据。
 - [x] Z7 更新[部署图](docs/assignment-3/evidence/zhang/deployment.svg)和[第 5、7 项生产计划与风险](docs/assignment-3/evidence/zhang/report.md)，从[空目录复跑候选版](docs/assignment-3/evidence/zhang/review-1217.md#指定提交复验)。
 - [ ] Z7 展示后按课堂反馈补测，最终封版从空目录再次核验该版交付。
 
@@ -90,7 +91,7 @@
 - [x] H1–H6 [家庭端重设计 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 已合并。完成首页与摆放指引、实时画面区、停稳与接管提示、本次回放、历史筛选和窄屏操作。软件与隔离相机数据已验证。
 - [x] H6 提供[新版 T08 离线回归](tools/simulation/a3/check_t08_home.py)，[主线复跑](docs/assignment-3/evidence/ma/home-71468ca.md)旧版人工 3 场、自动 8 场均通过。
 - [ ] H6 独立复核 [`66151f2` 人工三场](docs/assignment-3/evidence/zhang/joint-66151f2/t08-edge.json)，登记版本和判读结论。无需操作 Isaac。
-- [ ] H6–H7 完成[主、备用两轮计时](docs/assignment-3/evidence/hu/presentation.md#两轮排练与问答)，请三人核对贡献。上传后复核文件和回执，展示后记录问答、修改与复测。
+- [ ] H6–H7 核对三人贡献、上传文件和回执，记录课堂问答与后续修改。
 
 ### 共同交接与截止时间
 
@@ -105,10 +106,11 @@
 - [ ] **T08 · 胡知鱼**　补记上述旧版结果的个人复核结论。新版工作站结果和录像由张茗博逐场核验。
 - [ ] **三人贡献确认**　胡汇总[第 8、9 项](docs/assignment-3/evidence/hu/report.md)，三人分别确认工具使用、个人贡献、版本和日期。
 - [x] **排练前 · 张茗博**　[新版工作站联调与交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)。同一版本自动八场、人工三场，备份已在本机 Edge 离线全屏播放。教室投影待现场检查。
-- [ ] **排练前 · 马祥珲**　独立复核两批记录，确认主、备用路径及演示范围。
-- [ ] **12/19 13:30 前**　胡组织[主流程和备用流程各一次计时](docs/assignment-3/evidence/hu/presentation.md#问答及验收记录)，每轮 12 分钟含问答。
+- [x] **12/19 主线复核 · 马祥珲**　[#50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50) 合并后复跑 `python -m unittest discover -s tests`。495 项通过。另核对 [12/18 整件](docs/assignment-3/evidence/zhang/whole-1218/)、[重启](docs/assignment-3/evidence/zhang/final-b6ec7f5/)、[旧版对照](docs/assignment-3/evidence/zhang/final-f7de19c/)和[本轮实测](docs/assignment-3/evidence/zhang/final-ef254a0/)。
+- [ ] **排练前 · 马祥珲**　确认幻灯、演示、备用视频和讲稿使用同一版数据。
+- [ ] **三人排练**　分别计时现场演示和备用录像两套流程，每轮 12 分钟含问答。
 - [ ] **12/20 13:30 前（组内目标）**　马上传幻灯和视频到 Canvas，胡[下载并核对文件、权限和回执](docs/assignment-3/evidence/hu/verification-1217.md)。
-- [ ] **12/21 13:30 开课**　第二个汇报。马确认版本，张预热工作站并备好实录，胡检查投屏与计时。
+- [ ] **12/21 13:30 开课**　全员提前到场。检查演示机、投屏、备用录像和计时，第二个汇报。
 - [ ] **展示后 24 小时内**　胡记录老师原话与问答，三人认领调整项，12/30 前补齐修改理由和复测证据。
 - [ ] **12/31 17:00 内部封版**　张从空目录复跑，马合稿打包并提交，胡复核隐私、文件和回执。**官方截止 2027/01/01 19:00。**
 
