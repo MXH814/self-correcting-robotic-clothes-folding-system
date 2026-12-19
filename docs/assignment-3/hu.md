@@ -2,7 +2,7 @@
 
 **[我的本阶段清单](../../README.md#胡知鱼)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
-> **12/19 更新**　[家庭端 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 与[工作站联调 #50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50) 已合入。胡知鱼补记旧版 T08 复核，参加[三人排练](presentation.md)，复核提交文件并记录问答。
+> **12/20 更新**　[家庭端 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 与[工作站联调 #50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50) 已合入。胡知鱼补记旧版 T08 复核，参加[三人排练](presentation.md)，复核提交文件并记录问答。
 
 **独立交付浏览器、轻量请求网关、只读结果与用户验证。** 你决定怎样表达系统事实，核心决定当前允许做什么。页面不可自行宣布设备停稳、授权或成功。
 
@@ -37,5 +37,5 @@
 
 - **第一次合流**：`a3/gateway/`、`prototypes/a3/`、`tests/a3_ui/`，给出启动命令、浏览器版本、快照回放、失败路径及可换入 Engine 的 serve 入口。
 - **封版**：在 `docs/assignment-3/evidence/hu/` 登记交互图源、A–F 操作视频时间码、匿名汇总、T13 原始计时摘要、质量反例和版本差异。原始访谈及身份资料不进仓库。
-- **课堂与报告**　主讲第 1–4、10–12 页，介绍用户与完整折叠流程，在第 11 页演示家庭端接管与回看。记录问答，自己发言时由马祥珲代记。汇总第 8、9 项，提供第 2 项用户路径及第 4 项可用性证据。课前和最终提交由马祥珲上传，你复核。
+- **课堂与报告**　主讲第 8–10 页。先解释试用后的接管提示，再演示本机家庭端接管与交还，最后查看工作站保存的整件仿真记录。记录问答，自己发言时由马祥珲代记。汇总第 8、9 项，提供第 2 项用户路径及第 4 项可用性证据。课前和最终提交由马祥珲上传，你复核。
 - **验收责任**：T03、T06、T08、T12、T13、T14 归胡。T03 先独立标注可辨窗口、故障类型与合法释放，再与马的判定记录对齐；无可用类别输出时不能算分类通过。向马反馈后端越权或日志异常，向张索引停稳、质量材料，均在联调窗口批量核对，不在日常开发逐步等待。
