@@ -1,6 +1,6 @@
 # 叠好｜工作站第二次复审交接
 
-2026 年 12 月 19 日 · 张茗博 · [PR #50 复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6421938448) · [联调任务书](../../../zhang-final-integration.md) · [课堂片源与讲解](../defense.md) · [部署图](../deployment.svg) · [文件清单](SHA256SUMS.txt)
+2026 年 12 月 19 日 · 张茗博 · [PR #50 复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6421938448) · [联调任务书](../../../zhang-final-integration.md) · [部署图](../deployment.svg) · [文件清单](SHA256SUMS.txt)
 
 **运行版 [`ef254a0f70d3fe1f13d4763abec8e83e30f7e914`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/ef254a0f70d3fe1f13d4763abec8e83e30f7e914)**。下表五批都从同一份干净检出运行，材料提交另列在 PR。自动八场、张茗博本人操作的三场、整件两轮和五场异常均已核验。两轮整件 A、B 各自合格，C 均为零运动、未评估。两轮配对的 16 个地标误差差值均为 0，符合这一次 T16 对照。此前两版的超限、失联和未完成记录保留在下文。
 
@@ -10,7 +10,7 @@
 | [FR05、FR11、T08、T09](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#discussion_r4986509307) | 越出袖口、材料点缺失、传感输入不可用分别求助。终止和重开保留原观察号，回放零控制 | [求助与重开](reopened.json) · [六项结果和点击时点](display.json) |
 | [NFR03、T16](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#discussion_r4986509313) | 同配置复跑，初次停稳与重抓前步数对齐，原停稳期限不延长 | [逐地标表](t16/landmarks.csv) · [配置和轨迹](t16/comparison.json) · [停稳后逐步记录](t16/preflight.json) |
 | [自然掉线追查](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#discussion_r4986509319) | 旧版 `e7c11538` 失联的根因未确定，保持失败锁定。新版单列设备心跳及写图耗时 | [原时间线](disconnect-e7c11538.json) · [22 个任务的设备摘要](device-timing.json) |
-| [课堂片源](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#discussion_r4986509323) | 主讲人工左袖 B `12eda1ab`。整件 B 两次合格，另备旧版合格与不合格同步对照 | [课堂讲解](../defense.md) · [实录清单与哈希](media-packages.json) |
+| [实录核对](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#discussion_r4986509323) | 人工左袖 B `12eda1ab` 单独记录。新版整件 B 两次合格，旧版一次合格、一次不合格 | [实录清单与哈希](media-packages.json) |
 
 ## 无工作站时复核
 
@@ -196,6 +196,6 @@ $env:OMP_NUM_THREADS = '1'
 & "$root/isaacsim-4.5.0/python.bat" -B -m unittest discover -s tests -p 'test_*.py' -q
 ```
 
-**备用路径。** [五份压缩包清单](media-packages.json)记录本机受控目录 `A3_1219复审交接` 的四个分包和一个合集。完整解压 `叠好-课堂实录合集-ef254a0.zip`，打开 `从这里开始.html`。人工 B、C、A 的网页内容区连续原速录制 35.60、27.68、35.96 秒，另有本任务相机原片。[离线全屏复播](offline-left.json)共 2,616 帧，零丢帧，切换 53–112 ms。两轮整件分别 783 帧，均零丢帧。旧版两次 B 在 4.0、5.6、37.3 秒同步定位。检查使用 Edge 无头离线上下文和软件解码，真实教室断网、投影、预热、计时与见证留待现场。
+**录像核验。** [五份压缩包清单](media-packages.json)记录本机受控目录 `A3_1219复审交接` 的四个分包和一个合集。人工 B、C、A 的网页内容区连续原速录制 35.60、27.68、35.96 秒，另有本任务相机原片。[离线全屏复播](offline-left.json)共 2,616 帧，零丢帧，切换 53–112 ms。两轮整件分别 783 帧，均零丢帧。旧版两次 B 在 4.0、5.6、37.3 秒同步定位。检查使用 Edge 无头离线上下文和软件解码，未测试教室投影。
 
-**交接边界。** 仓库仅提供任务号、必要的局部观测与地标、停止证据、脱敏事件及摘要。工作站保留原始网格、数据库、登录链接、视频和截图。离线核验不能由摘要还原原片或辨认操作者。课堂推荐顺序、故障切换和历史片源见[讲解稿](../defense.md)，由组长复核后确定展示范围。
+**交接边界。** 仓库仅提供任务号、必要的局部观测与地标、停止证据、脱敏事件及摘要。工作站保留原始网格、数据库、登录链接、视频和截图。离线核验不能由摘要还原原片或辨认操作者。

@@ -8,7 +8,7 @@
 
 **时间安排（上海时间）**　建议 12/18 晚先打通自动八场，12/19 10:30 前交人工三场和可复核材料，留出复跑时间。组内已定 12/19 13:30 前完成主、备两轮计时，每轮 12 分钟含问答。12/20 13:30 前计划上传，12/21 13:30 开课，我们在第 2 组之后汇报。若启动受阻，先报卡点和已有证据，同步准备备份，继续修复。
 
-**12/19 复测结果**　[运行版 ef254a0 与核验入口](evidence/zhang/final-ef254a0/README.md) · [人工三场](evidence/zhang/final-ef254a0/web-joint/cases.csv) · [演示片源](evidence/zhang/defense.md)。本任务书保留原有步骤，复查本轮记录请使用交接中的完整运行 SHA。
+**12/19 复测结果**　[运行版 ef254a0 与核验入口](evidence/zhang/final-ef254a0/README.md) · [人工三场](evidence/zhang/final-ef254a0/web-joint/cases.csv) · [录像校验清单](evidence/zhang/final-ef254a0/media-packages.json)。本任务书保留原有步骤，复查本轮记录请使用交接中的完整运行 SHA。
 
 ## 01　先看交付时要演示什么
 
