@@ -115,6 +115,15 @@ class SleeveProtocol(unittest.TestCase):
             self.permit.authorize(retry, 11.3)
         self.assertTrue(p.locked)
 
+    def test_missing_input_invalidates_an_existing_offer(self):
+        self.obs["input_error"] = "MISSING_SENSOR"
+        self.permit.accept(self.order)
+        with self.assertRaisesRegex(ValueError, "BAD_OBSERVATION"):
+            self.permit.authorize(self.order, 10.2)
+        self.assertIsNone(self.permit.offer)
+        self.assertTrue(self.port.locked)
+        self.assertEqual(self.port.dispatches, [])
+
     def test_first_write_within_all_deadlines(self):
         scene = self.run_first_step(delay=.005)
         scene.left.apply_action.assert_called_once()

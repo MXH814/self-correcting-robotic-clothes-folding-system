@@ -1,0 +1,282 @@
+[
+  {
+    "scope": "offline UI regression only",
+    "new_workstation_trials": 0,
+    "recording_revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+    "page_revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+    "page_sha256": {
+      "prototypes/a3/index.html": "5dfe778b8e8a3ed60cf48e7f01fd4469458788903b1a55761e553041a5a98759",
+      "prototypes/a3/app.js": "315a7f7d267cceec3d1ad724db48f5eec84b9adf1fa8e26e1adb9916f7124cd8",
+      "prototypes/a3/style.css": "739904c3e68194f3df0d0f5366fd7132db9a438a0b30af3beab976df71825bb1",
+      "prototypes/a3/shirt.png": "078c811c3667025af2061409537f38531542848bfe4cb4412707f8b0c7f5fbaf",
+      "a3/gateway/server.py": "14fc013fc717025bb5454667bcfb3dc2daade0fbefcebc808d6ccf93911f84a8"
+    },
+    "archive_sha256": "e2b25599ef7526bff199d6e9d2ac5cd23eee1710853c858908b1d53f6f68ba1d",
+    "index_sha256": "81f9b5da2ece8b6f2e8816ef5fa778c286b1181cbdcfeac1ef3a6243c6466576",
+    "batch": "web-joint",
+    "edge": "159.0.4402.55",
+    "cases": [
+      {
+        "case": "A",
+        "task": "60507980d46d41678bdafa5c8b4aa4ea",
+        "events": 41,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "C",
+        "task": "8e85ece9c42044bf9cc16eca84fbaa85",
+        "events": 10,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "B",
+        "task": "b71cf841fd5344419d2f6e51d4402999",
+        "events": 53,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      }
+    ]
+  },
+  {
+    "scope": "offline UI regression only",
+    "new_workstation_trials": 0,
+    "recording_revision": "66151f23330bb4c40be9beebc7828d160f9e78f4",
+    "page_revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+    "page_sha256": {
+      "prototypes/a3/index.html": "5dfe778b8e8a3ed60cf48e7f01fd4469458788903b1a55761e553041a5a98759",
+      "prototypes/a3/app.js": "315a7f7d267cceec3d1ad724db48f5eec84b9adf1fa8e26e1adb9916f7124cd8",
+      "prototypes/a3/style.css": "739904c3e68194f3df0d0f5366fd7132db9a438a0b30af3beab976df71825bb1",
+      "prototypes/a3/shirt.png": "078c811c3667025af2061409537f38531542848bfe4cb4412707f8b0c7f5fbaf",
+      "a3/gateway/server.py": "14fc013fc717025bb5454667bcfb3dc2daade0fbefcebc808d6ccf93911f84a8"
+    },
+    "archive_sha256": "58771be464fabcf95eef85679d0b83ffa8d5f9fd49ea06c9cb2e48eaf524b1f6",
+    "index_sha256": "fa030539fd44117a038e9e7635f8519dcb48e9ffc1a284b90335fb6b1ff1e84a",
+    "batch": "web-check",
+    "edge": "159.0.4402.55",
+    "cases": [
+      {
+        "case": "A",
+        "task": "13df2e333bca4387980ba611289ef72a",
+        "events": 41,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "C",
+        "task": "3c5f1ebecb684b1d8e17c2d51a13bae7",
+        "events": 10,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "B",
+        "task": "2c6020130d3d4daa9d6450d8f0d0eca2",
+        "events": 53,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "已重新夹稳",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "timeout",
+        "task": "62b23852033e475393aa40ec7588a93c",
+        "events": 6,
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "interrupt",
+        "task": "ae45a4a9982e4af28f6b6c4e3b817ed5",
+        "events": 20,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "disconnect",
+        "task": "343cca4ee4f9439986ff4262a1b03b1d",
+        "events": 21,
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "pause",
+        "task": "6bc24956c81744429a06f01fabe0d574",
+        "events": 57,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      },
+      {
+        "case": "deadline",
+        "task": "e5e831ffbbd14063bae531858c49645c",
+        "events": 21,
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "replay": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "control_requests": 0
+      }
+    ]
+  }
+]

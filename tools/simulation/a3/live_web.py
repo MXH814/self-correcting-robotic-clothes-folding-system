@@ -1,4 +1,5 @@
 """Local composition root. Engine owns every order. No Isaac imports in this process."""
+from hashlib import sha256
 import json
 from multiprocessing.connection import Client
 import os
@@ -49,11 +50,20 @@ def run(out, name):
     def connect():
         return Client(address, family="AF_PIPE", authkey=bytes.fromhex(key))
 
-    link = create_adapter(dict(mode="isolated_simulation", transport=VERSION, pipe=connect()))
+    scenario = name.removeprefix("joint-")
+    folding = scenario.startswith("fold-")
+    version, detector, expected = VERSION, sleeve_detector(), CAPABILITIES_SHA256
+    if folding:
+        from a3.adapter import fold
+        from tools.simulation.a3.fold_quality import publish
+        # Before connecting the engine or exposing the household session.
+        profile_digest = sha256((out/"profile.json").read_bytes()).hexdigest()
+        version, detector, expected = fold.VERSION, fold.fold_detector(), fold.CAPABILITIES_SHA256
+    link = create_adapter(dict(mode="isolated_simulation", transport=version, pipe=connect()))
     try:
         with Engine(link, db=out/"events.sqlite3", clock=perf_counter, profile=PROFILE,
-                    source="simulation", detector=sleeve_detector(),
-                    expected_capabilities=CAPABILITIES_SHA256) as engine:
+                    source="simulation", detector=detector,
+                    expected_capabilities=expected) as engine:
             engine.start(.008)
             media = TaskMedia(out/"media", os.environ.get("A3_VIDEO_ENCODER"))
             with Gateway(engine, media=media) as server:
@@ -73,7 +83,7 @@ def run(out, name):
                         proc.stdin.write(url.encode("ascii"))
                         proc.stdin.close()
                         try:
-                            if name == "disconnect":
+                            if scenario.removeprefix("fold-") == "disconnect":
                                 end = perf_counter()+35
                                 while perf_counter() < end and proc.poll() is None:
                                     packet = engine.snapshot(dict(role="HOUSEHOLD",user_id="local-home",
@@ -84,6 +94,12 @@ def run(out, name):
                                         engine.recover_device()
                                         break
                                     sleep(.03)
+                            if folding:
+                                end = perf_counter()+310
+                                while proc.poll() is None and perf_counter() < end:
+                                    if publish(engine, out, media, profile_digest):
+                                        break
+                                    sleep(.08)
                             if proc.wait(timeout=320 if name.startswith("joint-") else 50):
                                 raise RuntimeError("BROWSER_FAILED")
                         finally:

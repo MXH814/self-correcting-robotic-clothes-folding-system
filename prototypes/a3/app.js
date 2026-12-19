@@ -7,6 +7,12 @@ const stops = {CONFIRMED:"已确认停稳", STOPPING:"已收到停止请求，�
   REQUEST_ACCEPTED:"已请求停止", UNCONFIRMED:"尚未确认停稳"};
 const rights = {NONE:"暂未接管", MANUAL:"由你控制", AUTO:"设备自动控制"};
 const stages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"收尾"};
+const graspReasons = {
+  ORIGINAL_CUFF_UNCONFIRMED:"无法确认夹住的是原袖口，已暂停后续动作",
+  MATERIAL_TRACKING_UNAVAILABLE:"缺少追踪衣料位置所需的材料点，已暂停后续动作",
+  GRASP_SENSOR_UNAVAILABLE:"缺少抓持检测输入，已暂停后续动作",
+  GRASP_EVIDENCE_INVALID:"无法识别抓持检测结果，已暂停后续动作"
+};
 const reasons = {
   PREPARATION_REQUIRED:"准备检查未通过。请确认衣物和台面，仍无法开始时请刷新页面。",
   REST_TIMEOUT:"等待停稳超时。请勿触碰衣物，请联系维护人员。",
@@ -60,6 +66,7 @@ const awaitingRest = v => ["REQUEST_ACCEPTED","STOPPING","UNCONFIRMED"].includes
 const value = x => x === true ? "是" : x === false ? "否" : x ?? "待确认";
 const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
+let beforeTermination;
 let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
 async function api(path, data, extra={}) {
@@ -277,7 +284,9 @@ function replayReason(r,record) {
   })[cause] || "折叠未完成，具体原因见叠衣过程";
   if (r.outcome !== "TERMINATED") return "";
   // Only attribute termination to the final help request if it was not resolved.
-  const previous = record.events.findLast(e=>e.state !== "TERMINATED");
+  const previous = priorEvent(record.view,record.events);
+  const grasp = graspHelp(record.view,previous);
+  if (grasp) return grasp;
   if (previous?.state !== "WAITING_ASSISTANCE") return "";
   if (previous.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE") return "当时无法判断衣物位置，任务在等待帮助时结束";
   if (previous.reason_code === "SLEEVE_ONLY") return "本次只折了左袖，整件上衣还没折完";
@@ -298,9 +307,12 @@ function results(id,r,record=null) {
   else if (r.help_requested && !reason) notes.push("中途请求过帮助");
   else if (r.autonomous_success === true) notes.push("设备独立完成");
   setText(id === "summary" ? "resultNote" : "recordNote",notes.join(" · "));
+  const task = record?.view ?? view;
+  const autonomous = task.source === "simulation" && task.evaluation_eligible === false &&
+    r.autonomous_success == null ? "本次不评价" : r.autonomous_success;
   fields(id,[["叠衣结果",states[r.outcome] || "尚未结束"],["折叠效果",quality[r.quality] || "待确认"],
     ["重新抓取结果",recovery[r.local_recovery] ?? "暂无结论"],["是否请求帮助",r.help_requested],
-    ["是否有人接管",r.manual],["是否自主叠好",r.autonomous_success]]);
+    ["是否有人接管",r.manual],["是否自主叠好",autonomous]]);
 }
 
 const adjustmentId = "realign";
@@ -310,10 +322,12 @@ function canAdjust(v) {
 }
 
 function sleeveOnly(v) {
-  return v.source === "simulation" && v.method === "left-aperture/1";
+  return v.source === "simulation" && v.task_scope === "left_sleeve";
 }
 
 function guidance(v) {
+  const foldHint = foldGuidance(v);
+  if (foldHint) return foldHint;
   const reason = reasons[v.reason_code] || "";
   if (v.reason_code === "ADAPTER_DISCONNECTED" && v.stop === "CONFIRMED")
     return "设备重连后已重新确认停稳，本次叠衣已结束。";
@@ -322,10 +336,15 @@ function guidance(v) {
   if (["REQUEST_ACCEPTED","STOPPING"].includes(v.stop)) {
     if (v.validation_origin === "START") return "已收到启动请求，检查通过后会自动开始。请勿触碰衣物。";
     if (v.validation_origin === "RETURN") return "已交还控制，仍在确认停稳。请勿触碰衣物。";
-    if (cameraSession) return "停稳前请勿触碰衣物。";
+    if (cameraSession) {
+      const help = graspHelp(v);
+      return (help ? help+"。" : "")+"停稳前请勿触碰衣物。";
+    }
     return (v.stop === "STOPPING" ? "设备已收到停止请求。" : "已请求停止。")+"还未确认停稳，请勿触碰衣物。";
   }
   if (terminal(v) && v.reason_code === "LOCAL_HOLD_ONLY" && v.result?.local_recovery === "HELD") return "";
+  const grasp = graspHelp(v,beforeTermination);
+  if (grasp) return grasp+"。"+(v.state === "WAITING_ASSISTANCE" ? "请在确认停稳后终止本轮。" : "");
   if (terminal(v)) return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   if (!v.allowed.length && live(v)) return "当前只能查看。请先在详情中核对任务号，确认原页面已断开。";
   if (v.validation_origin === "RETURN") return "你已交还控制。检查通过前请勿碰衣物。";
@@ -384,11 +403,12 @@ function present(v) {
     $("cameraStop").dataset.warn = String(waiting);
   }
 
-  const source = sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
+  const source = whole(v) ? "实时仿真 · 整件折叠" : sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
   setText("source",source);
   setText("homeSource",source);
   $("context").textContent = v.source === "synthetic" ? "模拟操作，不会启动真实设备。" :
-    sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" : "正在使用仿真设备。";
+    sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" :
+    whole(v) ? "本次在虚拟环境中折叠一件平铺的上衣。真实衣物的抓取效果还没有验证。" : "正在使用仿真设备。";
 
   const sleeveDone = sleeveOnly(v) && v.state === "WAITING_ASSISTANCE" && v.reason_code === "SLEEVE_ONLY";
   setText("state",sleeveDone ? "左袖动作已结束" : states[v.state] || "正在获取状态");
@@ -434,8 +454,9 @@ function paint() {
     ["控制代次",v.control_generation],["事件序号",v.sequence_no],
     ["阶段代码",v.stage],["接口版本",v.schema_version],["配置版本",v.profile_version],
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
+    ["求助原因",v.help_reason],["关联观察号",v.help_observation_id],
     ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
-     v.evaluation_eligible ? "" : "不计入正式验收"].filter(Boolean).join(" · ")]
+     whole(v) ? "已知网格 · 仿真接触垫" : v.evaluation_eligible ? "" : "本次仅供演示"].filter(Boolean).join(" · ")]
   ];
   const awaitingUpdate = busy || !!pending;
   $("home").disabled = awaitingUpdate && !live(v);
@@ -446,9 +467,10 @@ function paint() {
     const bind = b.id === "bind" && !v.allowed.length && ["PAUSED","WAITING_ASSISTANCE"].includes(v.state);
     const offered = v.allowed.includes(b.id);
     const allowed = b.id === "ADJUST" ? canAdjust(v) : offered;
-    b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE" && !sleeveOnly(v)));
+    b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE" && !sleeveOnly(v) && !whole(v)));
     b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
+  paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
     li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span",eventLabel(e)));
@@ -458,13 +480,20 @@ function paint() {
   fields("ids",metadata.filter(([,val])=>val != null && val !== ""));
 }
 
+function priorEvent(v,history) {
+  return history.findLast(e=>e.task_id === v.task_id && e.state !== "TERMINATED");
+}
+
 function accept(packet) {
   const v = packet.view;
   if (v.schema_version !== "folding-a3/1" || !["synthetic","simulation"].includes(v.source)
       || !Array.isArray(v.allowed) || !Object.hasOwn(states,v.state)) throw new Error("INVALID_VIEW");
   if (!packet.reset && (packet.cursor < cursor || (v.task_id && v.task_id === view?.task_id &&
       (v.sequence_no < view.sequence_no || v.control_generation < view.control_generation)))) return false;
-  if (packet.reset || v.task_id !== view?.task_id) events = [];
+  if (packet.reset || v.task_id !== view?.task_id) {
+    events = [];
+    beforeTermination = undefined;
+  }
   if (packet.reset) cursor = 0;
   const seen = new Set(events.map(e=>e.event_cursor));
   for (const event of packet.events) {
@@ -473,7 +502,11 @@ function accept(packet) {
       seen.add(event.event_cursor);
     }
   }
-  events = events.sort((a,b)=>a.event_cursor-b.event_cursor).slice(-5);
+  events.sort((a,b)=>a.event_cursor-b.event_cursor);
+  // A late acknowledgement can leave only terminal events in the five displayed rows.
+  const prior = v.state === "TERMINATED" ? priorEvent(v,events) : v;
+  if (prior) beforeTermination = {task_id:prior.task_id, state:prior.state, reason_code:prior.reason_code};
+  events = events.slice(-5);
   view = v;
   cursor = packet.cursor;
   if (pending && (v.request_id === pending.id || performance.now()-pending.start > 2500)) {
@@ -595,17 +628,18 @@ function historyRow(item) {
   if (item.started_at) time.dateTime = item.started_at;
   const date = node("span","");
   date.className = "date";
-  const source = item.sleeve_only ? "仅左袖" : sources[item.source];
+  const source = item.sleeve_only ? "仅左袖" : whole(item) ? "整件折叠仿真" : sources[item.source];
   date.append(time,node("small",[source,duration(item.duration_s)].filter(Boolean).join(" · ")));
   const result = node("span",outcomeNames[item.outcome] || "未知");
   result.className = "outcome";
   const notes = [];
-  if (["PASS","FAIL"].includes(item.quality)) notes.push("折叠效果"+quality[item.quality]);
+  if (["PASS","FAIL"].includes(item.quality) || (whole(item) && item.quality === "NOT_ASSESSED"))
+    notes.push("折叠效果"+quality[item.quality]);
   if (item.interrupted) notes.push("运行中断");
   const recovered = recoverySummary(item.recovery,item.quality);
   if (recovered) notes.push(recovered);
   else if (item.attempts) notes.push("重抓 "+item.attempts+" 次");
-  if (item.help_requested && !item.manual) notes.push("请求过帮助");
+  if (item.help_requested && !item.manual) notes.push(graspReasons[item.help_reason] || "请求过帮助");
   if (item.manual) notes.push("有人接管");
   const assistance = node("span",notes.join(" · "));
   assistance.className = "assistance";
@@ -716,7 +750,8 @@ async function lookup(id,selection=null) {
     $("recordTitle").textContent = states[data.result.outcome] || "叠衣记录";
     $("reviewDetails").open = $("eventDetails").open = false;
     $("original").textContent = [localTime(data.events[0]?.utc),sleeveOnly(data.view) ? "实时仿真 · 仅左袖" : sources[data.view.source]].filter(Boolean).join(" · ");
-    $("qualityNote").textContent = "任务号　"+id+(data.result.quality_reason ? "\n评估代码　"+data.result.quality_reason : "");
+    $("qualityNote").textContent = "任务号　"+id+(data.result.quality_reason ? "\n评估代码　"+data.result.quality_reason : "")+
+      (data.view.help_observation_id ? "\n求助观察号　"+data.view.help_observation_id : "");
     results("scores",data.result,data);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = replayPositions.get(id) || 0;
@@ -726,6 +761,7 @@ async function lookup(id,selection=null) {
     $("notice").classList.remove("loading");
     $("historyList").hidden = true;
     $("record").hidden = false;
+    foldResults("foldReplay",data.view);
     if (data.camera && data.view.source === "simulation") loadClip(id,stamp);
     window.scrollTo(0,0);
     $("backToList").focus({preventScroll:true});

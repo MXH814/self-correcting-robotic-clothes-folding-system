@@ -14,6 +14,7 @@ from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabi
 from a3.core.assembly import capability_id
 from a3.core.detectors import number
 from a3.core.guards import rest_error, text_id
+from .verify_frames import verify_frames
 from .verify_rest import check, load, speeds
 
 
@@ -37,11 +38,11 @@ LEGACY = {
 
 
 @lru_cache(maxsize=8)
-def revision_sources(commit):
+def revision_sources(commit, sources=SOURCES):
     # Never resolve paths or revision expressions supplied by the record.
     check(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit), "invalid commit")
     result = {}
-    for path in SOURCES:
+    for path in sources:
         try:
             blob = subprocess.check_output(["git", "cat-file", "blob", commit+"^{commit}:"+path],
                                            cwd=ROOT, stderr=subprocess.PIPE)
@@ -91,14 +92,14 @@ def verify_case(folder, joint=False):
     return result
 
 
-def check_requests(name, browser, ledger, task):
+def check_requests(name, browser, ledger, task, *, completes=False):
     """Bind the browser's actions to accepted requests and the terminal stop."""
     check(text_id(task), "invalid task")
     intents = browser.get("intents", [])
     actions = ["START"]
     if name == "pause":
         actions += ["PAUSE", "RESUME"]
-    if name not in ("timeout", "disconnect"):
+    if not completes and name not in ("timeout", "disconnect"):
         actions.append("TERMINATE")
     check([i.get("action") for i in intents] == actions, "browser actions")
     requests = [i.get("request_id") for i in intents]
@@ -177,7 +178,8 @@ def check_terminal_views(browser, ledger, task):
     for view in views:
         check(isinstance(view, dict) and view.get("source") == "simulation"
               and view.get("evaluation_eligible") is False, "terminal source or eligibility")
-        check(all(k in view and view[k] == views[0][k] for k in fields)
+        check(all(view.get(k) == views[0].get(k) for k in ("help_reason", "help_observation_id"))
+              and all(k in view and view[k] == views[0][k] for k in fields)
               and view["task_id"] == task and view["state"] == ledger.get("terminal")
               and type(view["control_generation"]) is int and type(view["sequence_no"]) is int
               and type(view["attempts"]) is int,
@@ -196,7 +198,15 @@ def check_terminal_views(browser, ledger, task):
     check(views[0]["result"]["help_requested"] is asked, "terminal assistance")
 
 
-def check_joint_assistance(name, browser, events, task, start):
+def legacy_camera(profile):
+    # The pre-commit archives are pinned by LEGACY. The other four published
+    # revisions used encoder time. Never present these as camera-timing proofs.
+    return profile.get("commit") in (
+        None, "bf176871c2dfb622d9dc071a2c4697bcc4e321cd", "66151f23330bb4c40be9beebc7828d160f9e78f4",
+        "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81", "f7de19c67d396910878e83020e3e807102acbd3a")
+
+
+def check_joint_assistance(name, browser, events, task, start, *, legacy=False):
     """Tie each observed waiting frame to its stop, before the operator terminates."""
     waiting = [v for v in browser["views"] if v.get("state") == "WAITING_ASSISTANCE"
                and v.get("stop") == "CONFIRMED"]
@@ -206,8 +216,14 @@ def check_joint_assistance(name, browser, events, task, start):
     check(waiting and len(confirmed) == 1, "joint assistance")
     rest = confirmed[0]
     end = max(i for i, e in task_events.items() if e["event"] == "HALT_REQUESTED")
-    reason = "MODEL_OR_CALIBRATION_UNAVAILABLE" if name == "C" else "SLEEVE_ONLY"
+    missing = "MODEL_OR_CALIBRATION_UNAVAILABLE" if legacy else "GRASP_SENSOR_UNAVAILABLE"
+    reason = missing if name == "C" else "SLEEVE_ONLY"
     fields = ("task_id", "request_id", "control_generation", "state", "stop", "reason_code", "source")
+    if name == "C" and not legacy:
+        obs, = [e["details"] for e in events if e["event"] == "OBSERVATION"]
+        check(obs["input_error"] == "MISSING_SENSOR" and obs["input_reason"] == reason and
+              all(v.get("help_reason") == reason and v.get("help_observation_id") == obs["observation_id"]
+                  for v in [*waiting, browser["last"]]), "missing sensor reason")
     for view in waiting:
         # The browser may observe the same frame twice, or see later events
         # while still waiting. Never bind a stale or post-termination frame.
@@ -296,28 +312,13 @@ def verify_stops(name, trace, device, events, profile, err):
     return stops, proof_by_generation
 
 
-def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
-    caps=profile["caps"]
-    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
-          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
-          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
-    check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
-          "wrong browser run")
-    task=device.get("task")
-    check_terminal_views(browser, ledger, task)
-    if joint:
-        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
-              "missing joint interaction")
-    events = ledger["events"]
+def check_transport(name, profile, device, transport, events, task):
+    """Common checks for both physically isolated Isaac exercises."""
+    caps = profile["caps"]
+
     def select(event):
-        return [row for row in events if row["event"]==event]
-    requests = check_requests(name, browser, ledger, task)
-    if joint:
-        check_joint_assistance(name, browser, events, task, requests[0])
-    accepted=select("VALIDATION_ACCEPTED")[0]
-    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
-          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
-          and profile["trial_id"] == device["trial"], "identity")
+        return [row for row in events if row["event"] == event]
+
     transport_trace = transport["trace"]
     check(all(sum(k in r for k in ("sync", "order", "message")) == 1 for r in transport_trace), "transport record")
     sync=[r["sync"] for r in transport_trace if "sync" in r]
@@ -354,6 +355,36 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     completed=[r["details"]["command_id"] for r in select("SEGMENT_FINISHED")]
     check(completed==[r["command_id"] for r in feedback if r["event"]=="SEGMENT_FINISHED"]
           and len(completed)==len(set(completed)), "completion mismatch")
+    return sync, err, stops, proof_by_generation, sent, accepted_orders, revoked, moves, completed, feedback
+
+
+def verify_records(name, profile, device, transport, browser, ledger, photos, joint=False):
+    caps=profile["caps"]
+    check(profile["pid"]!=transport["pid"] and caps==capabilities(caps["device_session"])
+          and profile["joint_names"]==[JOINTS, JOINTS] and profile["solver"]==[5,1]
+          and capability_id(caps)==profile["capabilities_sha256"]==CAPABILITIES_SHA256,"capabilities")
+    check(browser["name"] == name and browser.get("driver") == ("observer" if joint else None),
+          "wrong browser run")
+    task=device.get("task")
+    check_terminal_views(browser, ledger, task)
+    if joint:
+        check(name in ("A","C","B") and browser["replay"].get("returned") is True,
+              "missing joint interaction")
+    events = ledger["events"]
+    def select(event):
+        return [row for row in events if row["event"]==event]
+    requests = check_requests(name, browser, ledger, task)
+    if joint:
+        check_joint_assistance(name, browser, events, task, requests[0], legacy=legacy_camera(profile))
+    accepted=select("VALIDATION_ACCEPTED")[0]
+    check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
+          and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
+          and profile["trial_id"] == device["trial"], "identity")
+    (sync, err, stops, proof_by_generation, sent, accepted_orders, revoked, moves, completed,
+     feedback) = check_transport(name, profile, device, transport, events, task)
+    trace = device["trace"]
+    if not legacy_camera(profile):
+        verify_frames(trace, feedback, events, photos)
     for order,move in zip(sent,moves):
         check(move["task"]==task and move["generation"]==order["control_generation"]
               and order["valid_until_wall_s"]==order["capture_wall_monotonic_s"]+1
@@ -419,7 +450,10 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
               and geometry["patch_m"][2]>=.15 and dist(geometry["patch_m"],geometry["tip_m"])<=.12,
               "geometry recheck")
     elif name=="C":
-        check(not moves and "MODEL_OR_CALIBRATION_UNAVAILABLE" in reasons,"C dispatch")
+        missing = "MODEL_OR_CALIBRATION_UNAVAILABLE" if legacy_camera(profile) else "GRASP_SENSOR_UNAVAILABLE"
+        check(not moves and missing in reasons, "C dispatch")
+        if not joint and not legacy_camera(profile):
+            check_joint_assistance(name, browser, events, task, requests[0])
     elif name=="timeout":
         check(not moves and state["stop"]=="UNCONFIRMED" and "REST_TIMEOUT" in reasons and
               not state["allowed"] and any("withheld" in r for r in trace), "ACK only")
@@ -451,10 +485,10 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
 CASES = ("A","C","B","timeout","interrupt","disconnect","pause","deadline")
 
 
-def check_ids(rows, revision=None):
+def check_ids(rows, revision=None, *, inventory=SOURCES):
     check(rows, "empty run")
     sources = rows[0].get("source_sha256")
-    check(isinstance(sources, dict) and set(sources) == set(SOURCES)
+    check(isinstance(sources, dict) and set(sources) == set(inventory)
           and all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in sources.values()),
           "source inventory")
     check(all(r.get("source_sha256") == sources for r in rows), "mixed execution sources")
@@ -466,8 +500,8 @@ def check_ids(rows, revision=None):
             check(rows[0]["commit"] is None and fingerprint == LEGACY[revision], "legacy source revision")
         else:
             check(rows[0]["commit"] == revision, "case revision")
-            expected = revision_sources(revision)
-            for path in SOURCES:
+            expected = revision_sources(revision, inventory)
+            for path in inventory:
                 check(sources[path] in expected[path], "source revision "+path)
     requests = [request for row in rows for request in row["request_ids"]]
     check(len(requests) == len(set(requests)), "cross-task request reuse")

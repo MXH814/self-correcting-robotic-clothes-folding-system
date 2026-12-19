@@ -1,0 +1,55 @@
+{
+  "revision": "d8a162ff47f9aa8537118b5b5b2537e869da3f18",
+  "automatic": {
+    "count": 224,
+    "status": {
+      "FINDING": 218,
+      "DECISION_TIMEOUT": 6
+    },
+    "p50_ms": 13.324,
+    "p95_ms": 18.2851,
+    "max_entry_ms": 242.6891
+  },
+  "batches": {
+    "web-check": {
+      "count": 29,
+      "status": {
+        "FINDING": 26,
+        "DECISION_TIMEOUT": 3
+      },
+      "p50_ms": 13.563,
+      "p95_ms": 1918.6308,
+      "max_entry_ms": 242.6891
+    },
+    "fold-check": {
+      "count": 77,
+      "status": {
+        "FINDING": 77
+      },
+      "p50_ms": 13.6356,
+      "p95_ms": 15.5883,
+      "max_entry_ms": 130.4252
+    },
+    "repeat": {
+      "count": 77,
+      "status": {
+        "FINDING": 77
+      },
+      "p50_ms": 12.9688,
+      "p95_ms": 15.1805,
+      "max_entry_ms": 114.4437
+    },
+    "fold-stress": {
+      "count": 41,
+      "status": {
+        "DECISION_TIMEOUT": 3,
+        "FINDING": 38
+      },
+      "p50_ms": 13.3766,
+      "p95_ms": 1912.3604,
+      "max_entry_ms": 114.7325
+    }
+  },
+  "motions": 168,
+  "max_dispatch_age_ms": 311.8456
+}

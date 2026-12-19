@@ -1,0 +1,121 @@
+{
+  "runtime": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "source": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "edge": "159.0.4402.55",
+  "workstation": [
+    {
+      "task": "985fbd9d1a6b480581d6d1d20ece0175",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "985fbd9d1a6b480581d6d1d20ece0175",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "985fbd9d1a6b480581d6d1d20ece0175",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "0fbdd774c1c74792917f55e568164c38",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "0fbdd774c1c74792917f55e568164c38",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "0fbdd774c1c74792917f55e568164c38",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    }
+  ]
+}

@@ -1,0 +1,825 @@
+{
+  "edge": "159.0.4402.55",
+  "temporary_sqlite": [
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "foreign",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "stale",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "PASS",
+      "media": "mismatch",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "折叠效果不合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "折叠效果不合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "foreign",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "折叠效果不合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "stale",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "折叠效果不合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "FAIL",
+      "media": "mismatch",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "不合格",
+        "暂无结论",
+        "否",
+        "否",
+        "否"
+      ],
+      "note": "折叠效果不合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "matched",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 11
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "foreign",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "stale",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grade": "NOT_ASSESSED",
+      "media": "mismatch",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "未取得完整的停稳后测量，整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    }
+  ],
+  "workstation": [
+    {
+      "task": "9af2104257a74d34af806e9721a53575",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "9af2104257a74d34af806e9721a53575",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "9af2104257a74d34af806e9721a53575",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "124d6013244b4fe4af6717ff2a42f2c3",
+      "grade": "NOT_ASSESSED",
+      "media": "matched",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "124d6013244b4fe4af6717ff2a42f2c3",
+      "grade": "NOT_ASSESSED",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "124d6013244b4fe4af6717ff2a42f2c3",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b51eeb0b339a4b808f41195d4f456018",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b51eeb0b339a4b808f41195d4f456018",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b51eeb0b339a4b808f41195d4f456018",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "241ec1980fc94b47a17edc31ff5e1ef5",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "241ec1980fc94b47a17edc31ff5e1ef5",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "241ec1980fc94b47a17edc31ff5e1ef5",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "20539466ec8e4ee7a5bf1fc234331cee",
+      "grade": "NOT_ASSESSED",
+      "media": "matched",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "20539466ec8e4ee7a5bf1fc234331cee",
+      "grade": "NOT_ASSESSED",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "20539466ec8e4ee7a5bf1fc234331cee",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "59b4d5811484435ead4c4bd255c04b38",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "59b4d5811484435ead4c4bd255c04b38",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "59b4d5811484435ead4c4bd255c04b38",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "已重新夹稳",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+      "grade": "PASS",
+      "media": "matched",
+      "details": true,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "整件测量 · 停稳后 25 次采样",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+      "grade": "PASS",
+      "media": "rebuilt",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    },
+    {
+      "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+      "grade": "PASS",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "折叠步骤已完成",
+        "合格",
+        "暂无结论",
+        "否",
+        "否",
+        "本次不评价"
+      ],
+      "note": "折叠效果合格。测量明细暂不可用。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0
+    }
+  ],
+  "assistance": [
+    {
+      "task": "165d35a1743f4e918f56b28c643f04ba",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "未证实已夹稳",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "无法确认夹住的是原袖口，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0,
+      "history": "折叠效果未评估 · 未能确认衣袖是否夹稳 · 无法确认夹住的是原袖口，已暂停后续动作",
+      "replay": "无法确认夹住的是原袖口，已暂停后续动作。整件质量未评估。",
+      "fault": "OUTSIDE_CUFF",
+      "reason": "ORIGINAL_CUFF_UNCONFIRMED",
+      "observation": "97f74ac087a641cf91bbaa1ab22ce209",
+      "hint": "无法确认夹住的是原袖口，已暂停后续动作。请在确认停稳后终止本轮，重新准备场景。"
+    },
+    {
+      "task": "dad2e85fd2cd4a1b98671c8d1138d968",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "未证实已夹稳",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少追踪衣料位置所需的材料点，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0,
+      "history": "折叠效果未评估 · 未能确认衣袖是否夹稳 · 缺少追踪衣料位置所需的材料点，已暂停后续动作",
+      "replay": "缺少追踪衣料位置所需的材料点，已暂停后续动作。整件质量未评估。",
+      "fault": "MISSING_MATERIAL_POINTS",
+      "reason": "MATERIAL_TRACKING_UNAVAILABLE",
+      "observation": "788f1057641e42058624503d9492cb49",
+      "hint": "缺少追踪衣料位置所需的材料点，已暂停后续动作。请在确认停稳后终止本轮，重新准备场景。"
+    },
+    {
+      "task": "bba6bc73b4284d259c2714c44dcdd5e5",
+      "grade": "NOT_ASSESSED",
+      "media": "absent",
+      "details": false,
+      "display": [
+        "任务已终止",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "note": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "read_only": true,
+      "controls": 0,
+      "reopened": true,
+      "waited_s": 0,
+      "history": "折叠效果未评估 · 缺少抓持检测输入，已暂停后续动作",
+      "replay": "缺少抓持检测输入，已暂停后续动作。整件质量未评估。",
+      "fault": "MISSING_SENSOR",
+      "reason": "GRASP_SENSOR_UNAVAILABLE",
+      "observation": "2e40679c8ae04bc9b3f74c3c49e1e345",
+      "hint": "缺少抓持检测输入，已暂停后续动作。请在确认停稳后终止本轮，重新准备场景。"
+    }
+  ]
+}

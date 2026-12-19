@@ -1,0 +1,1496 @@
+{
+  "A": {
+    "case": "A",
+    "trials": [
+      {
+        "case": "A",
+        "task": "ed14d36834f64e9588c7f8a822dc11f8",
+        "trial": "e5f1f1844f4f4c279aeb72c7aace261a",
+        "config": {
+          "seed": 17,
+          "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+          "batch": "fold-check",
+          "gpu_driver": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71",
+          "dt": 0.016666666666666666,
+          "early_open": false,
+          "minimum_rest_steps": 0,
+          "preflight_steps": 0,
+          "flat": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+          "faces": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+          "reference": "f3add237d1a39b980605f6b32d1618becd2cc43a6eff4d04f9fecf59db232619",
+          "source": "f2fcf3c0cbfb5e98f9c390bbc539419e1ec123dfbce3faf651f2225158be38b1",
+          "rig": "e09a5a1517503c19e1f2fef81d4cddfe32e67f7e1edd5530464934b9514f9782",
+          "profile": "5f87108dae41e0f6834ec0a0ea9654dfee9d3b0915147a931895e4a9f2e9cdf2"
+        },
+        "input_sha256": "24ccc7c51c68c8c95aa4358ba39319d31cc8cffa304f3378a7e994b6795ef687",
+        "state": "COMPLETED",
+        "stop": "CONFIRMED",
+        "eligible": false,
+        "result": {
+          "autonomous_success": null,
+          "help_requested": false,
+          "local_recovery": null,
+          "manual": false,
+          "outcome": "COMPLETED",
+          "quality": "PASS",
+          "quality_reason": "SIMULATION_L01_L08",
+          "terminal_reason": "DR03_AND_REST"
+        },
+        "stop_steps": [
+          14,
+          14,
+          11
+        ],
+        "first_tick_s": 5.433333616703749,
+        "start_landmarks_m": null,
+        "pinches": [
+          {
+            "sim_s": 6.416667001321912,
+            "indices": [
+              4932,
+              4933,
+              4984,
+              4890,
+              5066,
+              4827,
+              4931,
+              5157,
+              4828,
+              4986,
+              4829,
+              4983
+            ],
+            "centre_m": [
+              -0.4686118835171509,
+              0.606817937528534,
+              0.021908544301986688
+            ],
+            "landmarks_m": [
+              [
+                -0.17502840804565248,
+                1.0215628882654428,
+                0.01740700656408028
+              ],
+              [
+                0.17198117473560712,
+                1.0261106033817715,
+                0.018304550888206077
+              ],
+              [
+                -0.18861374785331977,
+                0.5252416084697842,
+                0.016169843353924115
+              ],
+              [
+                0.19337119483802842,
+                0.5268766679153316,
+                0.020347009010041734
+              ],
+              [
+                0.0011878767013389264,
+                1.082468512150335,
+                0.010693749342198097
+              ],
+              [
+                1.757812692784339e-05,
+                0.5146434989664167,
+                0.011305960702227039
+              ],
+              [
+                -0.4793286153496239,
+                0.6132670804904011,
+                0.01093141562425759
+              ],
+              [
+                0.47009525419967807,
+                0.6232107036199027,
+                0.015924409617963226
+              ]
+            ]
+          }
+        ],
+        "passive_steps": [],
+        "preflight": [],
+        "retry_shift_m": 0.0,
+        "compensation_m": 0.0,
+        "steps": [
+          {
+            "stage": "LEFT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "LEFT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lift",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 31
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lower",
+            "ticks": 23
+          },
+          {
+            "stage": "LEFT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 42
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lift",
+            "ticks": 41
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 29
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lower",
+            "ticks": 24
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 44
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "lift_hem",
+            "ticks": 25
+          },
+          {
+            "stage": "FINISH",
+            "leg": "arc",
+            "ticks": 31
+          },
+          {
+            "stage": "FINISH",
+            "leg": "turn",
+            "ticks": 43
+          },
+          {
+            "stage": "FINISH",
+            "leg": "place",
+            "ticks": 19
+          },
+          {
+            "stage": "FINISH",
+            "leg": "release",
+            "ticks": 42
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 37
+          }
+        ],
+        "target_sha256": "df58b8974ed01cc11a8f44e27627cbc002b4c1cb488aef8cee143dfdaeb7264b"
+      },
+      {
+        "case": "A",
+        "task": "4be964d0ec3e4be7b7071af6b9738f4a",
+        "trial": "84cc4e870cb347cd9b6b79fa2836d759",
+        "config": {
+          "seed": 17,
+          "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+          "batch": "fold-check",
+          "gpu_driver": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71",
+          "dt": 0.016666666666666666,
+          "early_open": false,
+          "minimum_rest_steps": 0,
+          "preflight_steps": 0,
+          "flat": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+          "faces": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+          "reference": "f3add237d1a39b980605f6b32d1618becd2cc43a6eff4d04f9fecf59db232619",
+          "source": "f2fcf3c0cbfb5e98f9c390bbc539419e1ec123dfbce3faf651f2225158be38b1",
+          "rig": "e09a5a1517503c19e1f2fef81d4cddfe32e67f7e1edd5530464934b9514f9782",
+          "profile": "5f87108dae41e0f6834ec0a0ea9654dfee9d3b0915147a931895e4a9f2e9cdf2"
+        },
+        "input_sha256": "57e52d4c631d00608d2c71fc344fbc7467dcb025ac9357b79455f699255dc837",
+        "state": "COMPLETED",
+        "stop": "CONFIRMED",
+        "eligible": false,
+        "result": {
+          "autonomous_success": null,
+          "help_requested": false,
+          "local_recovery": null,
+          "manual": false,
+          "outcome": "COMPLETED",
+          "quality": "PASS",
+          "quality_reason": "SIMULATION_L01_L08",
+          "terminal_reason": "DR03_AND_REST"
+        },
+        "stop_steps": [
+          16,
+          18,
+          13
+        ],
+        "first_tick_s": 5.533333621919155,
+        "start_landmarks_m": null,
+        "pinches": [
+          {
+            "sim_s": 6.516667006537318,
+            "indices": [
+              4932,
+              4933,
+              4984,
+              4890,
+              5066,
+              4827,
+              4931,
+              5157,
+              4828,
+              4986,
+              4829,
+              4983
+            ],
+            "centre_m": [
+              -0.4686118835171509,
+              0.606817937528534,
+              0.021908544301986688
+            ],
+            "landmarks_m": [
+              [
+                -0.17503318540289434,
+                1.0216645512246625,
+                0.017400526307011697
+              ],
+              [
+                0.17204473291522107,
+                1.0262245661972098,
+                0.018309141548789192
+              ],
+              [
+                -0.18866706803063338,
+                0.5252039144903797,
+                0.01609609470640617
+              ],
+              [
+                0.19346528108784392,
+                0.5269179880825755,
+                0.02033654724195864
+              ],
+              [
+                0.0011833161013666271,
+                1.0824706089623792,
+                0.01068813830964562
+              ],
+              [
+                3.913531767933571e-06,
+                0.5146339552291224,
+                0.011307486531545674
+              ],
+              [
+                -0.47947807003584453,
+                0.613467455740345,
+                0.010957984644462812
+              ],
+              [
+                0.4700587949851947,
+                0.6231983389138271,
+                0.01593626312477514
+              ]
+            ]
+          }
+        ],
+        "passive_steps": [],
+        "preflight": [],
+        "retry_shift_m": 0.0,
+        "compensation_m": 0.0,
+        "steps": [
+          {
+            "stage": "LEFT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "LEFT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lift",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 31
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lower",
+            "ticks": 23
+          },
+          {
+            "stage": "LEFT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 42
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lift",
+            "ticks": 41
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 29
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lower",
+            "ticks": 24
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 44
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "lift_hem",
+            "ticks": 25
+          },
+          {
+            "stage": "FINISH",
+            "leg": "arc",
+            "ticks": 31
+          },
+          {
+            "stage": "FINISH",
+            "leg": "turn",
+            "ticks": 43
+          },
+          {
+            "stage": "FINISH",
+            "leg": "place",
+            "ticks": 19
+          },
+          {
+            "stage": "FINISH",
+            "leg": "release",
+            "ticks": 42
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 37
+          }
+        ],
+        "target_sha256": "df58b8974ed01cc11a8f44e27627cbc002b4c1cb488aef8cee143dfdaeb7264b"
+      }
+    ],
+    "configuration_changes": [],
+    "label_changes": [],
+    "tolerance_w0": 0.01,
+    "verdict": "FAIL",
+    "landmarks": [
+      {
+        "case": "A",
+        "landmark": "L01",
+        "first_max": 0.027180212656693178,
+        "repeat_max": 0.03022688995046867,
+        "delta": 0.003046677293775491,
+        "first_end": 0.027180212656693178,
+        "repeat_end": 0.030029823721867764,
+        "end_delta": 0.0028496110651745864,
+        "within": true
+      },
+      {
+        "case": "A",
+        "landmark": "L02",
+        "first_max": 0.02567130368767439,
+        "repeat_max": 0.015636702040331827,
+        "delta": 0.010034601647342562,
+        "first_end": 0.02567130368767439,
+        "repeat_end": 0.015627430719282725,
+        "end_delta": 0.010043872968391664,
+        "within": false
+      },
+      {
+        "case": "A",
+        "landmark": "L03",
+        "first_max": 0.06424569042318014,
+        "repeat_max": 0.0462638251562754,
+        "delta": 0.01798186526690474,
+        "first_end": 0.06387886186936645,
+        "repeat_end": 0.045483956321848054,
+        "end_delta": 0.018394905547518395,
+        "within": false
+      },
+      {
+        "case": "A",
+        "landmark": "L04",
+        "first_max": 0.058842880529235024,
+        "repeat_max": 0.0533038984053857,
+        "delta": 0.0055389821238493245,
+        "first_end": 0.056271711103023245,
+        "repeat_end": 0.05260823515034312,
+        "end_delta": 0.0036634759526801217,
+        "within": true
+      },
+      {
+        "case": "A",
+        "landmark": "L05",
+        "first_max": 0.01069745515467626,
+        "repeat_max": 0.01251169063911744,
+        "delta": 0.0018142354844411807,
+        "first_end": 0.010661319816664924,
+        "repeat_end": 0.01251169063911744,
+        "end_delta": 0.0018503708224525163,
+        "within": true
+      },
+      {
+        "case": "A",
+        "landmark": "L06",
+        "first_max": 0.047301283732897215,
+        "repeat_max": 0.042567312290675355,
+        "delta": 0.00473397144222186,
+        "first_end": 0.04604965802719563,
+        "repeat_end": 0.04171919071797915,
+        "end_delta": 0.004330467309216476,
+        "within": true
+      },
+      {
+        "case": "A",
+        "landmark": "L07",
+        "first_max": 0.048278465529162394,
+        "repeat_max": 0.03454578034047304,
+        "delta": 0.013732685188689357,
+        "first_end": 0.048278465529162394,
+        "repeat_end": 0.03289724965544725,
+        "end_delta": 0.015381215873715146,
+        "within": false
+      },
+      {
+        "case": "A",
+        "landmark": "L08",
+        "first_max": 0.03897350299157388,
+        "repeat_max": 0.035192312799846144,
+        "delta": 0.0037811901917277346,
+        "first_end": 0.03893580989747334,
+        "repeat_end": 0.034884504399732535,
+        "end_delta": 0.004051305497740805,
+        "within": true
+      }
+    ]
+  },
+  "B": {
+    "case": "B",
+    "trials": [
+      {
+        "case": "B",
+        "task": "d652e8094f4c42ab943418c8d2d3eb28",
+        "trial": "9cff804e32ae45bca4428c074f2169a9",
+        "config": {
+          "seed": 17,
+          "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+          "batch": "fold-check",
+          "gpu_driver": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71",
+          "dt": 0.016666666666666666,
+          "early_open": true,
+          "minimum_rest_steps": 0,
+          "preflight_steps": 0,
+          "flat": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+          "faces": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+          "reference": "50282714ec37116485855b04a51c9c64c7deddf6463197d833c346e269840065",
+          "source": "f2fcf3c0cbfb5e98f9c390bbc539419e1ec123dfbce3faf651f2225158be38b1",
+          "rig": "e09a5a1517503c19e1f2fef81d4cddfe32e67f7e1edd5530464934b9514f9782",
+          "profile": "de10c2008ac73b09f4a6a26bd40770308f523ef87b7b0e5a2d77bea8800c444e"
+        },
+        "input_sha256": "e3b1dc5f55b0e894bd772101f31570e8c44a7350b63101fc24b1913ab548e811",
+        "state": "COMPLETED",
+        "stop": "CONFIRMED",
+        "eligible": false,
+        "result": {
+          "autonomous_success": null,
+          "help_requested": false,
+          "local_recovery": "HELD",
+          "manual": false,
+          "outcome": "COMPLETED",
+          "quality": "PASS",
+          "quality_reason": "SIMULATION_L01_L08",
+          "terminal_reason": "DR03_AND_REST"
+        },
+        "stop_steps": [
+          14,
+          12,
+          10,
+          11
+        ],
+        "first_tick_s": 5.400000281631947,
+        "start_landmarks_m": null,
+        "pinches": [
+          {
+            "sim_s": 6.38333366625011,
+            "indices": [
+              4933,
+              4955,
+              4828,
+              4830,
+              4985,
+              4984,
+              4831,
+              4829,
+              4890,
+              4932,
+              5066,
+              4912
+            ],
+            "centre_m": [
+              -0.46861194312179566,
+              0.6068178183192444,
+              0.021908797621726983
+            ],
+            "landmarks_m": [
+              [
+                -0.17881225496488973,
+                1.0269394602129083,
+                0.01533576113261805
+              ],
+              [
+                0.1741454539788566,
+                1.02856303042545,
+                0.017061935323935882
+              ],
+              [
+                -0.18823985967569257,
+                0.527540541306004,
+                0.016140837276384896
+              ],
+              [
+                0.1870458847234742,
+                0.5259249530300328,
+                0.02157734944843435
+              ],
+              [
+                0.0004123534734628194,
+                1.0814221272820674,
+                0.01042931915260259
+              ],
+              [
+                -0.00044450146016164943,
+                0.5144183889001669,
+                0.011237262073723739
+              ],
+              [
+                -0.4843777018942516,
+                0.6203719227445994,
+                0.016155473268402946
+              ],
+              [
+                0.45746153913769705,
+                0.6117211571733551,
+                0.018566724727087185
+              ]
+            ]
+          },
+          {
+            "sim_s": 8.56666711345315,
+            "indices": [
+              5213,
+              4985,
+              207,
+              5155,
+              5215,
+              66,
+              163,
+              5157,
+              4918,
+              67,
+              4831,
+              5211
+            ],
+            "centre_m": [
+              -0.4671378010472107,
+              0.6317119664305878,
+              0.02460440278053283
+            ],
+            "landmarks_m": [
+              [
+                -0.18009206963786983,
+                1.0272665845084366,
+                0.015017423992718604
+              ],
+              [
+                0.1753307715173801,
+                1.0296512110265799,
+                0.01709208677099307
+              ],
+              [
+                -0.18853101125732538,
+                0.5281292915414504,
+                0.016163436258767004
+              ],
+              [
+                0.1875461878179303,
+                0.5257212217999871,
+                0.022170792938964252
+              ],
+              [
+                0.0003176198227958597,
+                1.0813191132841595,
+                0.010001694635525804
+              ],
+              [
+                -0.0005813911699310096,
+                0.5142459639386073,
+                0.011211858324387203
+              ],
+              [
+                -0.4824497940469188,
+                0.648155525379592,
+                0.022853969157681304
+              ],
+              [
+                0.45646629644571757,
+                0.6099504210185707,
+                0.018573423746873378
+              ]
+            ]
+          }
+        ],
+        "passive_steps": [],
+        "preflight": [
+          {
+            "observation_id": "fe471c9febab40fbba362d35944939d4",
+            "sim_s": 8.10000042244792,
+            "landmarks_m": [
+              [
+                -0.17984580163024141,
+                1.0271995621811858,
+                0.015080598646224908
+              ],
+              [
+                0.17502236788943662,
+                1.0294053652185415,
+                0.01712465583845309
+              ],
+              [
+                -0.1885440508072258,
+                0.5279178810075003,
+                0.01616731384007492
+              ],
+              [
+                0.18745764682197116,
+                0.5256981838882737,
+                0.02213949967422561
+              ],
+              [
+                0.0004948695968312785,
+                1.081365199915896,
+                0.010114910157689469
+              ],
+              [
+                -0.0005564813941148957,
+                0.5143040423897413,
+                0.011217801036937666
+              ],
+              [
+                -0.4813899278390997,
+                0.6409770244961059,
+                0.0319726374721554
+              ],
+              [
+                0.4566795855989638,
+                0.6105011692377916,
+                0.018552595896966787
+              ]
+            ]
+          }
+        ],
+        "retry_shift_m": 0.001474142074584961,
+        "compensation_m": 0.001474142074584961,
+        "steps": [
+          {
+            "stage": "LEFT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "LEFT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lift",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "retry",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lower",
+            "ticks": 23
+          },
+          {
+            "stage": "LEFT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 44
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lift",
+            "ticks": 41
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 29
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lower",
+            "ticks": 24
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 44
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "lift_hem",
+            "ticks": 25
+          },
+          {
+            "stage": "FINISH",
+            "leg": "arc",
+            "ticks": 31
+          },
+          {
+            "stage": "FINISH",
+            "leg": "turn",
+            "ticks": 43
+          },
+          {
+            "stage": "FINISH",
+            "leg": "place",
+            "ticks": 19
+          },
+          {
+            "stage": "FINISH",
+            "leg": "release",
+            "ticks": 42
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 37
+          }
+        ],
+        "target_sha256": "0e2b8cdba834616b23caaad807743acf043635bd2c7cefa395b375d46eecb1ab"
+      },
+      {
+        "case": "B",
+        "task": "87300950d288483b8e6f879ea9a4a8cd",
+        "trial": "ca1bc68ad5ea46889191e699e1742b67",
+        "config": {
+          "seed": 17,
+          "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+          "batch": "fold-check",
+          "gpu_driver": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71",
+          "dt": 0.016666666666666666,
+          "early_open": true,
+          "minimum_rest_steps": 0,
+          "preflight_steps": 0,
+          "flat": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+          "faces": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+          "reference": "50282714ec37116485855b04a51c9c64c7deddf6463197d833c346e269840065",
+          "source": "f2fcf3c0cbfb5e98f9c390bbc539419e1ec123dfbce3faf651f2225158be38b1",
+          "rig": "e09a5a1517503c19e1f2fef81d4cddfe32e67f7e1edd5530464934b9514f9782",
+          "profile": "de10c2008ac73b09f4a6a26bd40770308f523ef87b7b0e5a2d77bea8800c444e"
+        },
+        "input_sha256": "dc27ce26872acd2c574b57c61821ea000fb3ced71475033f341512ea041c037e",
+        "state": "COMPLETED",
+        "stop": "CONFIRMED",
+        "eligible": false,
+        "result": {
+          "autonomous_success": false,
+          "help_requested": false,
+          "local_recovery": "HELD",
+          "manual": false,
+          "outcome": "COMPLETED",
+          "quality": "FAIL",
+          "quality_reason": "SIMULATION_L01_L08",
+          "terminal_reason": "DR03_AND_REST"
+        },
+        "stop_steps": [
+          19,
+          18,
+          13,
+          13
+        ],
+        "first_tick_s": 5.583333624526858,
+        "start_landmarks_m": null,
+        "pinches": [
+          {
+            "sim_s": 6.566667009145021,
+            "indices": [
+              4933,
+              4955,
+              4830,
+              4984,
+              4985,
+              4828,
+              4831,
+              4932,
+              4890,
+              4829,
+              5066,
+              4912
+            ],
+            "centre_m": [
+              -0.46861194312179566,
+              0.6068178183192444,
+              0.021908797621726983
+            ],
+            "landmarks_m": [
+              [
+                -0.1789362222851449,
+                1.026945426399756,
+                0.015285342057567874
+              ],
+              [
+                0.17420182060064257,
+                1.0286434550564891,
+                0.017051817057439297
+              ],
+              [
+                -0.18828497767601934,
+                0.5275855903400277,
+                0.01614351047654651
+              ],
+              [
+                0.18723796318150307,
+                0.5259277361697308,
+                0.021594638015009587
+              ],
+              [
+                0.00047602524587649075,
+                1.0813319427475439,
+                0.010391010957234456
+              ],
+              [
+                -0.00045502349261842466,
+                0.5144114229446899,
+                0.011233055445887782
+              ],
+              [
+                -0.48448191702888344,
+                0.6200651829208006,
+                0.016215408057249702
+              ],
+              [
+                0.4574608622039842,
+                0.6115682952520025,
+                0.018553260613278943
+              ]
+            ]
+          },
+          {
+            "sim_s": 8.800000458955765,
+            "indices": [
+              4883,
+              5046,
+              4920,
+              4985,
+              4829,
+              4805,
+              4830,
+              4964,
+              4921,
+              5130,
+              4933,
+              4913
+            ],
+            "centre_m": [
+              -0.43557135998809815,
+              0.6004544264430237,
+              0.024438120722770684
+            ],
+            "landmarks_m": [
+              [
+                -0.18030362642175798,
+                1.0273626379550223,
+                0.014932835038242573
+              ],
+              [
+                0.17543781397489697,
+                1.0297407146376045,
+                0.017044030958148503
+              ],
+              [
+                -0.18853461886838288,
+                0.5283023812140447,
+                0.0161431024193233
+              ],
+              [
+                0.18779557841372715,
+                0.5255852910954767,
+                0.02197635398413711
+              ],
+              [
+                0.0002906335849556981,
+                1.0813067593863934,
+                0.01000175661442563
+              ],
+              [
+                -0.0005914574742130451,
+                0.5140654165324534,
+                0.011234793388280484
+              ],
+              [
+                -0.4650045856818405,
+                0.613638118947455,
+                0.01863837712725279
+              ],
+              [
+                0.4562590927084833,
+                0.609651301052974,
+                0.018587831392325584
+              ]
+            ]
+          }
+        ],
+        "passive_steps": [],
+        "preflight": [
+          {
+            "observation_id": "414dc59e594845b0bed4839d416532cd",
+            "sim_s": 8.333333767950535,
+            "landmarks_m": [
+              [
+                -0.18005936301778336,
+                1.0272785925402985,
+                0.014931791023096164
+              ],
+              [
+                0.17517072274572495,
+                1.0295360484887865,
+                0.017083174897605247
+              ],
+              [
+                -0.18858205012137383,
+                0.5280680354473214,
+                0.016172541003400116
+              ],
+              [
+                0.18770252798838602,
+                0.5257181954733253,
+                0.021991199450564252
+              ],
+              [
+                0.00038112505858121465,
+                1.081333736926922,
+                0.010034358866773433
+              ],
+              [
+                -0.0005653274676966034,
+                0.51409813328533,
+                0.011232903116275672
+              ],
+              [
+                -0.46287039748999687,
+                0.6139222261711469,
+                0.022225134330007657
+              ],
+              [
+                0.4564944338529601,
+                0.6101259263483397,
+                0.018530307637568053
+              ]
+            ]
+          }
+        ],
+        "retry_shift_m": 0.03304058313369751,
+        "compensation_m": 0.014,
+        "steps": [
+          {
+            "stage": "LEFT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "LEFT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lift",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "retry",
+            "ticks": 59
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "transfer",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "lower",
+            "ticks": 24
+          },
+          {
+            "stage": "LEFT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "LEFT",
+            "leg": "clear",
+            "ticks": 45
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "approach",
+            "ticks": 39
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lift",
+            "ticks": 41
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "transfer",
+            "ticks": 29
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "lower",
+            "ticks": 24
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "release",
+            "ticks": 30
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "RIGHT",
+            "leg": "clear",
+            "ticks": 44
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "hem",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "grasp",
+            "ticks": 26
+          },
+          {
+            "stage": "FINISH",
+            "leg": "lift_hem",
+            "ticks": 25
+          },
+          {
+            "stage": "FINISH",
+            "leg": "arc",
+            "ticks": 31
+          },
+          {
+            "stage": "FINISH",
+            "leg": "turn",
+            "ticks": 43
+          },
+          {
+            "stage": "FINISH",
+            "leg": "place",
+            "ticks": 19
+          },
+          {
+            "stage": "FINISH",
+            "leg": "release",
+            "ticks": 42
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 60
+          },
+          {
+            "stage": "FINISH",
+            "leg": "clear",
+            "ticks": 37
+          }
+        ],
+        "target_sha256": "3caf267656044fcb5e80ead69d5dddb32337ea5802a85aa67fa75cd3c70039cc"
+      }
+    ],
+    "configuration_changes": [],
+    "label_changes": [
+      "result"
+    ],
+    "tolerance_w0": 0.01,
+    "verdict": "FAIL",
+    "landmarks": [
+      {
+        "case": "B",
+        "landmark": "L01",
+        "first_max": 0.013883372172662532,
+        "repeat_max": 0.008986256606626032,
+        "delta": 0.004897115566036499,
+        "first_end": 0.013883372172662532,
+        "repeat_end": 0.00826979678067111,
+        "end_delta": 0.005613575391991421,
+        "within": true
+      },
+      {
+        "case": "B",
+        "landmark": "L02",
+        "first_max": 0.028461009941650853,
+        "repeat_max": 0.010299987846013724,
+        "delta": 0.01816102209563713,
+        "first_end": 0.028070595368805497,
+        "repeat_end": 0.01002047937196943,
+        "end_delta": 0.018050115996836067,
+        "within": false
+      },
+      {
+        "case": "B",
+        "landmark": "L03",
+        "first_max": 0.04204382952482727,
+        "repeat_max": 0.04515535830132467,
+        "delta": 0.0031115287764974034,
+        "first_end": 0.04204382952482727,
+        "repeat_end": 0.04327171550261237,
+        "end_delta": 0.0012278859777851009,
+        "within": true
+      },
+      {
+        "case": "B",
+        "landmark": "L04",
+        "first_max": 0.0364623962086729,
+        "repeat_max": 0.03479795382577209,
+        "delta": 0.0016644423829008104,
+        "first_end": 0.0362949249461263,
+        "repeat_end": 0.03315870721519672,
+        "end_delta": 0.0031362177309295844,
+        "within": true
+      },
+      {
+        "case": "B",
+        "landmark": "L05",
+        "first_max": 0.01473791101523404,
+        "repeat_max": 0.013484993820428153,
+        "delta": 0.0012529171948058877,
+        "first_end": 0.01473791101523404,
+        "repeat_end": 0.013484993820428153,
+        "end_delta": 0.0012529171948058877,
+        "within": true
+      },
+      {
+        "case": "B",
+        "landmark": "L06",
+        "first_max": 0.030816464923408893,
+        "repeat_max": 0.04116423802092499,
+        "delta": 0.010347773097516097,
+        "first_end": 0.03002377438769572,
+        "repeat_end": 0.038504930164927204,
+        "end_delta": 0.008481155777231485,
+        "within": false
+      },
+      {
+        "case": "B",
+        "landmark": "L07",
+        "first_max": 0.030513936438815694,
+        "repeat_max": 0.11791665548292193,
+        "delta": 0.08740271904410624,
+        "first_end": 0.030513936438815694,
+        "repeat_end": 0.11750593024371053,
+        "end_delta": 0.08699199380489483,
+        "within": false
+      },
+      {
+        "case": "B",
+        "landmark": "L08",
+        "first_max": 0.041158458214624924,
+        "repeat_max": 0.029462635468418583,
+        "delta": 0.011695822746206341,
+        "first_end": 0.03916714683404288,
+        "repeat_end": 0.028241250000567028,
+        "end_delta": 0.010925896833475855,
+        "within": false
+      }
+    ]
+  }
+}

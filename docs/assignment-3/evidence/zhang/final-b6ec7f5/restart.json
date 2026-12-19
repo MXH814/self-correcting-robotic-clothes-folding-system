@@ -1,0 +1,1079 @@
+{
+  "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "driver": "independent automatic Edge checks with web, separate databases",
+  "rows": [
+    {
+      "mode": "demo",
+      "task": "de67f0a26bf64fbd8467f821f398dad4",
+      "intents": [
+        "START",
+        "START",
+        "TERMINATE"
+      ],
+      "layout": [
+        {
+          "label": "ready",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "START",
+              "top": 465,
+              "bottom": 513,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "ready",
+          "width": 1706,
+          "height": 930,
+          "camera": [
+            343,
+            179,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "START",
+              "top": 471,
+              "bottom": 519,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "ready",
+          "width": 390,
+          "height": 844,
+          "camera": [
+            20,
+            122,
+            350,
+            263
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "START",
+              "top": 592,
+              "bottom": 638,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "ready",
+          "width": 844,
+          "height": 390,
+          "camera": [
+            25,
+            88,
+            296,
+            222
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "START",
+              "top": 259,
+              "bottom": 303,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "ready",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "START",
+              "top": 465,
+              "bottom": 513,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "running",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "PAUSE",
+              "top": 404,
+              "bottom": 452,
+              "hit": true,
+              "fits": true
+            },
+            {
+              "id": "TERMINATE",
+              "top": 404,
+              "bottom": 452,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "wait",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "TERMINATE",
+              "top": 422,
+              "bottom": 470,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "wait",
+          "width": 1706,
+          "height": 930,
+          "camera": [
+            343,
+            179,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "TERMINATE",
+              "top": 428,
+              "bottom": 476,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "wait",
+          "width": 390,
+          "height": 844,
+          "camera": [
+            20,
+            122,
+            350,
+            263
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "TERMINATE",
+              "top": 547,
+              "bottom": 593,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "wait",
+          "width": 844,
+          "height": 390,
+          "camera": [
+            25,
+            88,
+            296,
+            222
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "TERMINATE",
+              "top": 229,
+              "bottom": 273,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "wait",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "TERMINATE",
+              "top": 422,
+              "bottom": 470,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "terminal",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            175,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "inspect",
+              "top": 441,
+              "bottom": 489,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "terminal",
+          "width": 1706,
+          "height": 930,
+          "camera": [
+            343,
+            181,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "inspect",
+              "top": 447,
+              "bottom": 495,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "terminal",
+          "width": 390,
+          "height": 844,
+          "camera": [
+            20,
+            134,
+            350,
+            263
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "inspect",
+              "top": 563,
+              "bottom": 611,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "terminal",
+          "width": 844,
+          "height": 390,
+          "camera": [
+            25,
+            96,
+            296,
+            222
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "inspect",
+              "top": 259,
+              "bottom": 307,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        },
+        {
+          "label": "terminal",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            175,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "inspect",
+              "top": 441,
+              "bottom": 489,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        }
+      ],
+      "preview": true,
+      "marks": [
+        [
+          "ready",
+          {
+            "state": "READY",
+            "stop": "CONFIRMED",
+            "task": null,
+            "reason": null,
+            "allowed": [
+              "START"
+            ],
+            "camera": "准备画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "not prepared",
+          {
+            "state": "READY",
+            "stop": "CONFIRMED",
+            "task": null,
+            "reason": "PREPARATION_REQUIRED",
+            "allowed": [
+              "START"
+            ],
+            "camera": "准备画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "running",
+          {
+            "state": "RUNNING",
+            "stop": "CONFIRMED",
+            "task": "de67f0a26bf64fbd8467f821f398dad4",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "home",
+          {
+            "state": "RUNNING",
+            "stop": "CONFIRMED",
+            "task": "de67f0a26bf64fbd8467f821f398dad4",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "returned",
+          {
+            "state": "RUNNING",
+            "stop": "CONFIRMED",
+            "task": "de67f0a26bf64fbd8467f821f398dad4",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "assistance",
+          {
+            "state": "WAITING_ASSISTANCE",
+            "stop": "CONFIRMED",
+            "task": "de67f0a26bf64fbd8467f821f398dad4",
+            "reason": "SLEEVE_ONLY",
+            "allowed": [
+              "TERMINATE"
+            ],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "terminal",
+          {
+            "state": "TERMINATED",
+            "stop": "CONFIRMED",
+            "task": "de67f0a26bf64fbd8467f821f398dad4",
+            "reason": "USER_TERMINATED",
+            "allowed": [],
+            "camera": "最后画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ]
+      ],
+      "to_link_s": 36.616,
+      "ready_s": 37.508,
+      "download": "fb08d6f490482a34b313a4ddb6ffc4eb33ae94dbf8d2338112798bdcb6614472",
+      "verified": true,
+      "safe": true,
+      "launch": {
+        "batch": "web",
+        "commit": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+        "elapsed_s": 45.4092454,
+        "utc": "2026-12-18T13:57:11.3483499Z",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3111 MiB"
+      },
+      "distinct_task_frames": 25,
+      "log_sha256": "3f69dddf8b7e7268548fb53ac6841e57027e8cace21f7c8a2a23eefcb89dcd3c"
+    },
+    {
+      "mode": "stream",
+      "task": "0d6c14a8855e46aea3068b142dee8aee",
+      "intents": [
+        "START",
+        "TERMINATE"
+      ],
+      "layout": [],
+      "preview": true,
+      "marks": [
+        [
+          "ready",
+          {
+            "state": "READY",
+            "stop": "CONFIRMED",
+            "task": null,
+            "reason": null,
+            "allowed": [
+              "START"
+            ],
+            "camera": "准备画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "running",
+          {
+            "state": "RUNNING",
+            "stop": "CONFIRMED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "no new frame",
+          {
+            "state": "RUNNING",
+            "stop": "NOT_REQUESTED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "画面暂未更新",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "camera only",
+          {
+            "state": "RUNNING",
+            "stop": "NOT_REQUESTED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "相机连接中断",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "stream restored",
+          {
+            "state": "RUNNING",
+            "stop": "NOT_REQUESTED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "assistance",
+          {
+            "state": "WAITING_ASSISTANCE",
+            "stop": "CONFIRMED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": "SLEEVE_ONLY",
+            "allowed": [
+              "TERMINATE"
+            ],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "terminal",
+          {
+            "state": "TERMINATED",
+            "stop": "CONFIRMED",
+            "task": "0d6c14a8855e46aea3068b142dee8aee",
+            "reason": "USER_TERMINATED",
+            "allowed": [],
+            "camera": "最后画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ]
+      ],
+      "to_link_s": 38.69,
+      "ready_s": 40.275,
+      "download": "94831de6bc3a9957b37b092082bbb547ba3a4147088066e589a7b4954bf49858",
+      "verified": true,
+      "safe": true,
+      "launch": {
+        "commit": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+        "batch": "web",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3185 MiB",
+        "utc": "2026-12-18T13:58:37.6862035Z",
+        "elapsed_s": 50.8383647
+      },
+      "distinct_task_frames": 18,
+      "log_sha256": "273f88ba719184d8e8fe508bc46f621c5d01f909234c4f303caf8665348dc4cf"
+    },
+    {
+      "mode": "rebind",
+      "task": "8852c39fe1624da8b1cbb19bb532ba63",
+      "intents": [
+        "START",
+        "PAUSE",
+        "RESUME",
+        "TERMINATE"
+      ],
+      "layout": [
+        {
+          "label": "resumed",
+          "width": 1366,
+          "height": 768,
+          "camera": [
+            173,
+            173,
+            541,
+            405
+          ],
+          "aspect": true,
+          "fits": true,
+          "scroll": false,
+          "controls": [
+            {
+              "id": "PAUSE",
+              "top": 404,
+              "bottom": 452,
+              "hit": true,
+              "fits": true
+            },
+            {
+              "id": "TERMINATE",
+              "top": 404,
+              "bottom": 452,
+              "hit": true,
+              "fits": true
+            }
+          ]
+        }
+      ],
+      "preview": true,
+      "marks": [
+        [
+          "ready",
+          {
+            "state": "READY",
+            "stop": "CONFIRMED",
+            "task": null,
+            "reason": null,
+            "allowed": [
+              "START"
+            ],
+            "camera": "准备画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "paused",
+          {
+            "state": "PAUSED",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": "USER_PAUSE",
+            "allowed": [
+              "TERMINATE",
+              "RESUME",
+              "ASK_HELP"
+            ],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "offline return",
+          {
+            "state": "PAUSED",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": "USER_PAUSE",
+            "allowed": [],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "rebound",
+          {
+            "state": "PAUSED",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": "USER_PAUSE",
+            "allowed": [
+              "TERMINATE",
+              "RESUME",
+              "ASK_HELP"
+            ],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "resumed",
+          {
+            "state": "RUNNING",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": null,
+            "allowed": [
+              "TERMINATE",
+              "PAUSE"
+            ],
+            "camera": "实时",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "assistance",
+          {
+            "state": "WAITING_ASSISTANCE",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": "SLEEVE_ONLY",
+            "allowed": [
+              "TERMINATE"
+            ],
+            "camera": "画面已暂停",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ],
+        [
+          "terminal",
+          {
+            "state": "TERMINATED",
+            "stop": "CONFIRMED",
+            "task": "8852c39fe1624da8b1cbb19bb532ba63",
+            "reason": "USER_TERMINATED",
+            "allowed": [],
+            "camera": "最后画面",
+            "source": "实时仿真 · 仅左袖",
+            "example": false
+          }
+        ]
+      ],
+      "to_link_s": 34.981,
+      "ready_s": 36.491,
+      "download": "b7f280a45692904be3fbb5110aecf59dc18d1dc672ddfef9b8df044d97f99061",
+      "verified": true,
+      "safe": true,
+      "launch": {
+        "batch": "web",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3374 MiB",
+        "elapsed_s": 51.8934613,
+        "utc": "2026-12-18T14:23:20.2015170Z",
+        "commit": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81"
+      },
+      "distinct_task_frames": 29,
+      "log_sha256": "4bf03cae168cc452b64991ad76baedcc642ee7d4c86c48b59ad094db0a7178d3",
+      "visible_live_labels": 28,
+      "page_errors": 0,
+      "replay_intents": 0,
+      "frames": [
+        [
+          "PAUSED",
+          "采集帧 1",
+          54,
+          true,
+          true,
+          "none",
+          false
+        ],
+        [
+          "VALIDATING",
+          "采集帧 2",
+          625,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 3",
+          867,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 5",
+          1125,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 6",
+          1208,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 7",
+          1290,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 9",
+          1376,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 10",
+          1458,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 11",
+          1541,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 12",
+          1625,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 14",
+          1708,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 15",
+          1791,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 16",
+          1874,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 18",
+          1958,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 19",
+          2040,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 20",
+          2291,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 21",
+          2454,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 22",
+          2537,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 23",
+          2621,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 24",
+          2705,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 25",
+          2787,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 27",
+          2882,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 28",
+          2967,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 29",
+          3050,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 30",
+          3133,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 31",
+          3216,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 32",
+          3300,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 33",
+          3383,
+          true,
+          true,
+          "none",
+          true
+        ],
+        [
+          "RUNNING",
+          "采集帧 35",
+          3467,
+          true,
+          true,
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

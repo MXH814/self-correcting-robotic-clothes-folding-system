@@ -20,7 +20,7 @@ class ArchivedTask:
         self.events = [e for e in ledger["events"] if e["task_id"] == ledger["task"]]
 
     def snapshot(self, principal, task_id=None, after=0):
-        return dict(view=self.view, cursor=len(self.events), reset=False,
+        return dict(view=self.view, cursor=len(self.events), reset=False, read_only=True,
                     events=[dict(e, event_cursor=e["sequence_no"]) for e in self.events[after:]])
 
     def record(self, principal, task_id):

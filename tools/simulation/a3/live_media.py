@@ -3,6 +3,7 @@ import re
 from shutil import which
 import subprocess
 from threading import Lock
+from typing import NamedTuple
 
 RESOLUTION = (640, 480)
 
@@ -52,11 +53,43 @@ class FrameWriter:
             print("CAMERA_FRAME_SKIPPED", type(exc).__name__, flush=True)
 
 
+class FoldMeasurements(NamedTuple):
+    task: str
+    stop: str
+    evidence: str
+    quality: str
+    values: dict
+
+    def matches(self, record):
+        """The last review and the last rest proof must still describe these values."""
+        view = record["view"]
+        result = view.get("result", {})
+        if (not self.task or not self.stop or not self.evidence or self.task != view.get("task_id")
+                or view.get("state") != "COMPLETED" or view.get("stop") != "CONFIRMED"
+                or view.get("pending_stop") or self.quality not in ("PASS", "FAIL")
+                or self.quality != result.get("quality") or result.get("quality_reason") != "SIMULATION_L01_L08"):
+            return False
+        review = None
+        for event in reversed(record.get("events", ())):
+            if event.get("task_id") != self.task:
+                continue
+            if event["event"] == "EVALUATION" and review is None:
+                review = event["details"]
+            if event["event"] == "REST_CONFIRMED":
+                proof = event["details"].get("evidence") or {}
+                return (review is not None and proof.get("stop_request_id") == self.stop
+                        and proof.get("task_id") == self.task and event["state"] == "COMPLETED"
+                        and review.get("evidence_ref") == self.evidence and review.get("quality") == self.quality
+                        and review.get("reason") == result["quality_reason"])
+        return False
+
+
 class TaskMedia:
     """Read-only view of the local recorder, used by the household gateway."""
 
     def __init__(self, root, encoder):
         self.root, self.encoder = root, encoder
+        self.metrics = self.collecting = None
         self.lock = Lock()
 
     def latest(self, task):

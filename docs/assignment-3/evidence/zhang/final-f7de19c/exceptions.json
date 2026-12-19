@@ -1,0 +1,112 @@
+{
+  "revision": "f7de19c67d396910878e83020e3e807102acbd3a",
+  "excluded_attempts": [
+    {
+      "attempt": "01",
+      "batch": "fold-check",
+      "case": "B",
+      "task": "e7c11538374344a18b4cc1c232be17dd",
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "description": "ADAPTER_DISCONNECTED",
+      "log_sha256": "09e8e942d810f8e93a38c1b5e6ced0f1129a662ad31b8248e7d4ffd815704dec",
+      "browser_sha256": "1f1d6d72a35fcc5b08ada5eed085b75e05ac2ab281f22451876a498868716317",
+      "db_sha256": "81d331a921f3930b2d8827b6b254961c3b239625d677387acac3ba77d286f5c2",
+      "launch": {
+        "commit": "f7de19c67d396910878e83020e3e807102acbd3a",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6497 MiB",
+        "utc": "2026-12-18T16:22:27.8095921Z",
+        "elapsed_s": 131.8788896,
+        "batch": "fold-check"
+      },
+      "commands": [
+        "START"
+      ],
+      "last_event": "HALT_REQUESTED",
+      "last_sequence": 207,
+      "downloads": 0,
+      "complete": false
+    },
+    {
+      "attempt": "01",
+      "batch": "web-joint",
+      "case": "A",
+      "task": "5fe52f4e57864a65923dabaab54337d9",
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "description": "TERMINATED_BEFORE_WAITING",
+      "log_sha256": "676d6258e1d92cba54c731f0fac2cfbdc7438909d9b350161cbce88843b15044",
+      "browser_sha256": "12ea2dcce48c4595cd3d1fcce6b79f73a1b6ea611462a525a58be4dc0c48f54a",
+      "db_sha256": "04c8259f4dac7a2e6cdc1a4d9404424adf3aef3a12d03c8531e7b0fd923fe640",
+      "launch": {
+        "elapsed_s": 50.7205324,
+        "utc": "2026-12-18T16:31:20.9073953Z",
+        "batch": "web-joint",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6508 MiB",
+        "commit": "f7de19c67d396910878e83020e3e807102acbd3a"
+      },
+      "commands": [
+        "START",
+        "TERMINATE"
+      ],
+      "last_event": "REST_CONFIRMED",
+      "last_sequence": 23,
+      "downloads": 0,
+      "complete": false
+    },
+    {
+      "attempt": "03",
+      "batch": "web-joint",
+      "case": "A",
+      "task": "5e2567d3c6ca4b17b281bfd20d57ecb2",
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "description": "DOWNLOAD_NOT_OBSERVED",
+      "log_sha256": "74c0b5c562ad220b50f7f921d6709096ef60343a8f77e624a70825893d10bcbf",
+      "browser_sha256": "45cc524491f3390f78074d0e70173355691f033d5ed30ca430379c9f350350ae",
+      "db_sha256": "1a94b76fb7e85cc062bd50beaac9caf5a9120c7f6de0faa709597f2767259e1d",
+      "launch": {
+        "elapsed_s": 65.567469,
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6457 MiB",
+        "utc": "2026-12-18T16:33:05.2847566Z",
+        "batch": "web-joint",
+        "commit": "f7de19c67d396910878e83020e3e807102acbd3a"
+      },
+      "commands": [
+        "START",
+        "TERMINATE"
+      ],
+      "last_event": "REST_CONFIRMED",
+      "last_sequence": 41,
+      "downloads": 0,
+      "complete": false
+    },
+    {
+      "attempt": "04",
+      "batch": "web-joint",
+      "case": "C",
+      "task": "a0adff8071c84bd1a48af581e7945400",
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "description": "DOWNLOAD_NOT_OBSERVED",
+      "log_sha256": "70df3967f494eca145609ccb52a0d44abedd425543adb89b724ad2153598444d",
+      "browser_sha256": "9f88a905401ca7b8b23b44162d203495d68c25c3ec0f6fc7af4bea46c3e1887b",
+      "db_sha256": "3a6f98635c19575aee5d8fb0bac2a720c9f11aa337e468f9ed65939d99cde365",
+      "launch": {
+        "commit": "f7de19c67d396910878e83020e3e807102acbd3a",
+        "utc": "2026-12-18T16:35:47.6984958Z",
+        "elapsed_s": 104.6618324,
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 6431 MiB",
+        "batch": "web-joint"
+      },
+      "commands": [
+        "START",
+        "TERMINATE"
+      ],
+      "last_event": "REST_CONFIRMED",
+      "last_sequence": 10,
+      "downloads": 0,
+      "complete": false
+    }
+  ]
+}

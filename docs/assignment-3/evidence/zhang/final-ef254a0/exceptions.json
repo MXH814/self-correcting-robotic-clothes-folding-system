@@ -1,0 +1,32 @@
+{
+  "revision": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+  "excluded_attempts": [
+    {
+      "attempt": "stream-01",
+      "batch": "web",
+      "task": "0dffc87fd55c4945930e272283c2d25a",
+      "trial": "f81aad14867a4136b79e1a74e2526e6f",
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "launch": {
+        "elapsed_s": 57.1250128,
+        "batch": "web",
+        "commit": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+        "utc": "2026-12-19T07:32:41.1605081Z",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3450 MiB"
+      },
+      "intents": [
+        "START",
+        "TERMINATE"
+      ],
+      "ready_s": 39.758,
+      "preview": true,
+      "task_frame_headers": 0,
+      "description": "Camera 204 responses started before a task frame was observed. Timed out waiting for a stale-frame label after 11.5 s. Terminated and verified rest. Kept separately.",
+      "log_sha256": "67af32c9d4094e3f416df9defab4d7424d0d14df81ca7ca62c86d038ac3ddfdb",
+      "observation_sha256": "d75d78f94efe10e25d6066f34bdcc937f7ff289995f12e8eecf05f6bbc04059a",
+      "db_sha256": "868780a099ae2a531971829831648091333de91929626b1cbbba5ba6bc2e5cfd",
+      "device_sha256": "e2bfcc4d9178cacd4ac7bb394cceb9adfb0715957ad8d5d8a203e64d3282e718"
+    }
+  ]
+}

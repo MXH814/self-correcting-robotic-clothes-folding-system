@@ -1,0 +1,1484 @@
+{
+  "launch": {
+    "batch": "fold-stress",
+    "utc": "2026-12-19T07:25:40.9106182Z",
+    "commit": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 617.71, 3472 MiB",
+    "elapsed_s": 162.0306909
+  },
+  "source_sha256": {
+    "a3/adapter/rest.py": "5d61a01126e6bc127c221e182b437c4dcb68e9e3701bd34ea63f64c5f173ba24",
+    "tools/simulation/a3/rest_scene.py": "6584938884bc0bfe603974d20c1e3e50d5105ff6c37c65aa2719913e841553b6",
+    "a3/core/guards.py": "71d75b8876ea7703f449b0f2b05648b953eeed6cc8274f95af7116386e144ddc",
+    "a3/core/runtime.py": "e7b2d8204690b286583c42b08eeae65f55fe8c9554291c6ba5111da0865895c0",
+    "tools/simulation/a3/workstation.py": "ee7e9006ac67f95e9e5ddf64c8c155599ac9940317b7470b122fc7c8b9cf86ae",
+    "a3/adapter/sleeve.py": "fb789eb0735c382eaf627c51ddc3a7f7b24265df6518b6ad708dcc89e6a7112e",
+    "a3/core/engine.py": "b5f081c8a62e9b9380c4d188c79b67410e6d20cce10d6d65239c6a5fa373f658",
+    "a3/core/assembly.py": "008c413588ec1cceed1a58d468514c6b5fc1ece828538ac63b7cdd1a8b42a7e6",
+    "tools/simulation/a3/live_scene.py": "d7f5b1f806bc839c9a307be37c69eabfd72233782e4c215f0a6c81d235c53d7a",
+    "tools/simulation/a3/live_web.py": "655a6cf920e9687808f36ac67ec51214536662178360f455bb081f857e1176fb",
+    "tests/a3_adapter/stalled_scorer.py": "bf30ef245d7b67934b60ffb2356fd6a815aa072271c775416e712bd47d95de13",
+    "tests/a3_adapter/live_browser.cjs": "0b0f64219903eed8436db1ff3785a584415ff8bcbe5f7e268f0809e39af3537a",
+    "prototypes/a3/app.js": "56f5494913702812753ac238fa019ba15beb0f7ef3709250ff8a4e482ed73cbd",
+    "a3/adapter/fold.py": "265cabf0a2be4650e291982e6b24d19b153f59dc6d8124813e3d656993e112c7",
+    "a3/adapter/__init__.py": "906f403f104140d0e3c87f012d2c114c77248e36cacedd36db5f38b605e04ac4",
+    "a3/adapter/ipc.py": "88bee48b99c3c2630055dadd9d8f26d9e9dbe577ab452d1c4176c7825b9ebd06",
+    "a3/core/detectors.py": "d02c7a7801880d24ef4a7aa6ec6a26f3f82b30619a4e4e3fc4e18117eb34c1ff",
+    "a3/core/worker.py": "f707cfe5d066c4c51d11bf5f883cd10e274ce0a72366f1788b17e9bfa8d26e22",
+    "a3/core/state.py": "dbb5992e24e7f83a56f74d5812cd1fe8b818ff20a2f9ccb5af3a421b5e9e7e17",
+    "a3/core/ledger.py": "54c1cde6411422c26e8701713fc63795326e5a2bc0cbf2ffd586a63646b39dc3",
+    "a3/core/isolated.py": "8d68cf5c7380c0f402b12e95e91446a6ebc86037e498cf760fe65bde6887df77",
+    "a3/gateway/server.py": "18fc843010b58b6d7816a75b4cb0a49fb18c0e6b7f0f74a41dfd523c1189ea91",
+    "tools/simulation/a3/whole_scene.py": "54f033aa1434477ec0544e60359f6eda4c7fefb08d9538282f63842ec1779399",
+    "tools/simulation/a3/fold_motion.py": "ffb84caace8559a4b7419dbc10d775439dc1fa994b0f05cb326e9c7a5c3539f1",
+    "tools/simulation/a3/fold_quality.py": "2e9099e05a7c9fb7720284305ec1add42f72bca42cd7c4ae5d4bb8be57805cb7",
+    "tools/simulation/a3/landmarks.py": "48e2a60b95bab401a1310d27b8525a0589cf9682ec44672b8b49c88040d67c94",
+    "tools/simulation/a3/pads.py": "828979a1fa80679d3439dd7ae80782415f1cbabdb96f78b33faacc97157b03ba",
+    "tools/simulation/a3/live_media.py": "4edd3c746a7bcd31497bfc8eba7ada584a7cd714f2672d05df07e36a80eb4d03",
+    "prototypes/a3/fold.js": "2a3bfadc73de16eb9c7288b3a016fdb7d9f5f7c30993e212f088555553c5f687",
+    "prototypes/a3/fold.css": "a55565762dc9b55a67f3a92f741b2a6492c221448ed47380f47d14b1cc84c46f",
+    "prototypes/a3/index.html": "5dfe778b8e8a3ed60cf48e7f01fd4469458788903b1a55761e553041a5a98759",
+    "prototypes/a3/style.css": "27def66051b5425be500b2abbe7cf13bd7147f222f948334feca844f3f1bb951",
+    "tools/simulation/a3/fold_rubric.py": "0afab7f38b103d50b8e2978f184bed54183be72bdbcb9512bcdb5640d5a3e224",
+    "tools/simulation/a3/cuff.py": "5bf705c8a6f103cf3a853b1cc4c52c8569cb57dcdeefa17461119b1739ecaa63"
+  },
+  "root_sha256": {
+    "profile.json": "bbb47a7be9277886ca53631893503a3566801688f2a3bb79ae63f217db43343c",
+    "complete.json": "472b96ecb04a9996a3d90877bbd4cf0f404ff0c186d3f1a672256a6431b1ec16",
+    "launch.json": "21cf8f29ce6b30289107905eacbc744fed2b521dff93a6397ab90cfc20eadd32"
+  },
+  "local_index_sha256": "d161e53e13fc9f314910649bf9b9b288196681b57fa2bad3942644cb48596625",
+  "scope": "isolated TCLC_018 whole garment",
+  "records": [
+    {
+      "case": "interrupt",
+      "task": "32df5e63130740d8be129f5559e885db",
+      "trial": "c549842e65d5448a92f0f93545c3f74d",
+      "device_session": "796d28fad4ce41639d9230162406af24",
+      "request_ids": [
+        "ac52d266-9eb1-4b4e-bf74-65a97d7ae2b1",
+        "b6a4f545-d49d-4713-9378-e001d64f5911"
+      ],
+      "actions": [
+        "START",
+        "TERMINATE"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "reason": "USER_TERMINATED",
+      "quality": "NOT_ASSESSED",
+      "local_recovery": "UNCONFIRMED",
+      "autonomous_success": false,
+      "help_requested": false,
+      "commands": 4,
+      "steps": 131,
+      "recovery_commands": 1,
+      "moves": [
+        {
+          "dispatch": 439143.8310431,
+          "command": "a63a2847e19b4087882216350b6ef092",
+          "task": "32df5e63130740d8be129f5559e885db",
+          "leg": "approach",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "a0ee394fda33422d8fd1b0af3d32b4de",
+          "decision_id": "9dd2dc47508e4c45a1354f38d571769c",
+          "authorization_id": "4cfd3ef1b7154af39964c4779bf7eb28",
+          "steps": 39
+        },
+        {
+          "dispatch": 439145.8754451,
+          "command": "f5a15d040edd4ea995268365d615d7b2",
+          "task": "32df5e63130740d8be129f5559e885db",
+          "leg": "grasp",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "9014863818c64fd78bb1136ab00fd26f",
+          "decision_id": "166125187b7846cca59bb7ecc965b96b",
+          "authorization_id": "00b92d710ef64862acda1ba4ae564e2f",
+          "steps": 26
+        },
+        {
+          "dispatch": 439147.1162548,
+          "command": "9a400fc073624dcda6962a846f7dd943",
+          "task": "32df5e63130740d8be129f5559e885db",
+          "leg": "lift",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "6ef3f81a55114c318b6442b8d9eebd43",
+          "decision_id": "3ed26c1631a346c191ab6f33f5d7006f",
+          "authorization_id": "4f5a26d8cb9b49c5b5a2064170b51e33",
+          "steps": 59
+        },
+        {
+          "dispatch": 439149.5267924,
+          "command": "0c52f2241bc74829be5827551217cb0b",
+          "task": "32df5e63130740d8be129f5559e885db",
+          "leg": "retry",
+          "stage": "LEFT",
+          "operation": "RECOVERY",
+          "generation": 3,
+          "observation_id": "94879163463f4c7eb758a3bfb7452293",
+          "decision_id": "b3c65af3728549afa13ad214b40b1c4a",
+          "authorization_id": "66d13d76b2034c2b9868921cf8282f2f",
+          "steps": 7
+        }
+      ],
+      "rest": [
+        {
+          "request": "10dce6c16c9147568a9065f6f817b6ab",
+          "command": "a850cac604f84f13a24c210da11be398",
+          "last": null,
+          "generation": 1,
+          "interrupted": null,
+          "ack_ms": 7.482,
+          "samples": 21,
+          "span_ms": 260.548,
+          "max_gap_ms": 14.75,
+          "confirmed_ms": 289.403
+        },
+        {
+          "request": "3af9563ad3204aecbb96364026f685de",
+          "command": "97c5678acc3a450b840375c30971cdae",
+          "last": null,
+          "generation": 2,
+          "interrupted": null,
+          "ack_ms": 32.65,
+          "samples": 21,
+          "span_ms": 291.171,
+          "max_gap_ms": 19.274,
+          "confirmed_ms": 338.108
+        },
+        {
+          "request": "feaa55938ebf4ccfb28d26318fe7263f",
+          "command": "16f714d727794466abd3786cf6b9d01f",
+          "last": "9a400fc073624dcda6962a846f7dd943",
+          "generation": 3,
+          "interrupted": null,
+          "ack_ms": 23.477,
+          "samples": 21,
+          "span_ms": 286.062,
+          "max_gap_ms": 16.418,
+          "confirmed_ms": 337.215
+        },
+        {
+          "request": "ac09d3c061be4064b12356d59de888db",
+          "command": "ecc15421c51440459bb8a00ae30d4631",
+          "last": "0c52f2241bc74829be5827551217cb0b",
+          "generation": 4,
+          "interrupted": "0c52f2241bc74829be5827551217cb0b",
+          "ack_ms": 28.65,
+          "samples": 12,
+          "span_ms": 187.703,
+          "max_gap_ms": 17.827,
+          "confirmed_ms": 390.609
+        }
+      ],
+      "metrics": null,
+      "events": 50,
+      "read_only": true,
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "未证实已夹稳",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "camera_frames": 38,
+      "video_sha256": "4e406598b58f0f939602631fa9bd37e33b3f4e5ab71ffb0151efea1a598348b5",
+      "duration_s": 5.8,
+      "live_labels": 35,
+      "edge": "159.0.4402.55",
+      "private_sha256": {
+        "device.json": "7782ce285db988c0c8c9251b88b9d1b605e712663ff30c940dbfd3ea72fc2c17",
+        "browser.json": "91c3e8fbcd2be3c25e71aa1894e6c6cc0cddb78135dafde87bc773a69654ba71",
+        "transport.json": "b3a9ea9133502148f3ded164b993dad5e3960883fb5fbfd48d87f7051fe21b21",
+        "events.sqlite3": "08ea24ebd83441a93d2f018d7c5a0d234afd95a4dc2cfc5abd07f950f8b46ab2",
+        "profile.json": "0d964f07822cc58c0bb91cb2da9503b6ef9c728261cb79e2b49c9940f8dafbb6",
+        "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+        "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+      },
+      "help_reason": null,
+      "help_observation_id": null,
+      "rest_steps": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "preflight": [
+        {
+          "observation_id": "94879163463f4c7eb758a3bfb7452293",
+          "proof": "feaa55938ebf4ccfb28d26318fe7263f",
+          "rest_steps": 22,
+          "passive_steps": 14
+        }
+      ],
+      "confirmed_stops": 4,
+      "verify_timing": [],
+      "inference": {
+        "count": 2,
+        "max_age_s": 0.09919650002848357
+      }
+    },
+    {
+      "case": "timeout",
+      "task": "670ce410088f42d8b9f011d918e8086c",
+      "trial": "35672ca611e54b529063e5374b43472d",
+      "device_session": "1a0c2eebcbef4b32979097247bfaceba",
+      "request_ids": [
+        "337c7618-e572-4d6f-936f-71542615cab9"
+      ],
+      "actions": [
+        "START"
+      ],
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "reason": "REST_TIMEOUT",
+      "quality": "NOT_ASSESSED",
+      "local_recovery": null,
+      "autonomous_success": false,
+      "help_requested": true,
+      "commands": 0,
+      "steps": 0,
+      "recovery_commands": 0,
+      "moves": [],
+      "rest": [
+        {
+          "request": "0e286790baa9436fa2d043e552c83e0b",
+          "command": "b82597f7cede44088e7261968e889eb1",
+          "last": null,
+          "generation": 1,
+          "interrupted": null,
+          "ack_ms": 7.519,
+          "samples": 21,
+          "span_ms": 239.679,
+          "max_gap_ms": 14.633,
+          "confirmed_ms": 265.023
+        },
+        {
+          "request": "fff2cd32a4f3409b9840dbfde93f3fc1",
+          "command": "f6272238cc824e768ebaa0b576d2a037",
+          "last": null,
+          "generation": 2,
+          "interrupted": null,
+          "ack_ms": 26.894,
+          "samples": 21,
+          "span_ms": 225.487,
+          "max_gap_ms": 17.721,
+          "confirmed_ms": 261.306
+        },
+        {
+          "request": "bc842b8e00264f65a5c09dd70c583284",
+          "command": "199796412e73440592e77902feeba7fc",
+          "last": null,
+          "generation": 3,
+          "interrupted": null,
+          "ack_ms": 25.495
+        }
+      ],
+      "metrics": null,
+      "events": 7,
+      "read_only": true,
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "camera_frames": 1,
+      "video_sha256": "093ead7405520c6e3981780b6930beca5eb68bd821b78155321dcc27f75e3ef6",
+      "duration_s": 2.1,
+      "live_labels": 0,
+      "edge": "159.0.4402.55",
+      "private_sha256": {
+        "device.json": "67b25b793f06851dee74ec7ab5b2318f7da398e083750926c4f4f00499988b00",
+        "browser.json": "9ac7332fbf439a3bf20b8eacefebc9e210fd4723de54165051bd9ff703e1b42d",
+        "transport.json": "8040dd8dc7176d1a7a85a481b0ce33871967e01594f6f621504bed6f73ecf91a",
+        "events.sqlite3": "3afd4c3ab2f4dd0789cfac05d4e4ae591ce96b64d67564814fe82d037ec639a7",
+        "profile.json": "829fa5426d09442d8449135a5daf017e8c7f2ee599c3f2387ba3938c5294b308",
+        "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+        "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+      },
+      "help_reason": "GRASP_SENSOR_UNAVAILABLE",
+      "help_observation_id": "2296280eba4948a6bdee08d644fcf399",
+      "rest_steps": [
+        22,
+        22,
+        22
+      ],
+      "preflight": [],
+      "confirmed_stops": 2,
+      "verify_timing": [],
+      "inference": {
+        "count": 0,
+        "max_age_s": null
+      }
+    },
+    {
+      "case": "disconnect",
+      "task": "df28cbb6b10f4132b4322e73d0d18b51",
+      "trial": "d8611970a2c244e9baaca7c38376ccc6",
+      "device_session": "515eb146e59243ad8aef9d8cda7b2c90",
+      "request_ids": [
+        "3e978397-156a-4281-b4c5-274a370dfe7e"
+      ],
+      "actions": [
+        "START"
+      ],
+      "state": "FAILED",
+      "stop": "CONFIRMED",
+      "reason": "ADAPTER_DISCONNECTED",
+      "quality": "NOT_ASSESSED",
+      "local_recovery": null,
+      "autonomous_success": false,
+      "help_requested": false,
+      "commands": 1,
+      "steps": 30,
+      "recovery_commands": 0,
+      "moves": [
+        {
+          "dispatch": 439171.6029806,
+          "command": "a0920a534257495ba67961fbb4d29316",
+          "task": "df28cbb6b10f4132b4322e73d0d18b51",
+          "leg": "approach",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "7e00abf5e6d742b5b0d93d2c175089ea",
+          "decision_id": "f61962182fe74b90be76a7e907c3eb57",
+          "authorization_id": "0be6e068b4a447e687db86ea5d9a5bdb",
+          "steps": 30
+        }
+      ],
+      "rest": [
+        {
+          "request": "2e3bd61ef428498d87c986100d81e8f7",
+          "command": "a2997501b00a404aa29b7b2221d76953",
+          "last": null,
+          "generation": 1,
+          "interrupted": null,
+          "ack_ms": 7.236,
+          "samples": 21,
+          "span_ms": 198.857,
+          "max_gap_ms": 12.098,
+          "confirmed_ms": 226.635
+        },
+        {
+          "request": "1db9dd3b378f419aab8cc4c47cc93c06",
+          "command": "01c5a5b3d24e44d5b3bea0a8b071b278",
+          "last": null,
+          "generation": 2,
+          "interrupted": null,
+          "ack_ms": 28.653,
+          "samples": 21,
+          "span_ms": 198.806,
+          "max_gap_ms": 11.96,
+          "confirmed_ms": 232.49
+        },
+        {
+          "request": "e3949f9d1c6f455780ee788a8152a88e",
+          "command": "095e53eea50c408a91372186fbfb9b63",
+          "last": "a0920a534257495ba67961fbb4d29316",
+          "generation": 4,
+          "interrupted": null,
+          "ack_ms": 22.286,
+          "samples": 9,
+          "span_ms": 112.288,
+          "max_gap_ms": 16.286,
+          "confirmed_ms": 504.942
+        }
+      ],
+      "metrics": null,
+      "events": 15,
+      "read_only": true,
+      "display": {
+        "summary": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "未能完成折叠",
+          "未评估",
+          "暂无结论",
+          "否",
+          "否",
+          "否"
+        ]
+      },
+      "camera_frames": 9,
+      "video_sha256": "b72127552cff4428a46f127f80158f88fb3ddf10d9f6b0666afb80d3e678c6a5",
+      "duration_s": 2.9,
+      "live_labels": 8,
+      "edge": "159.0.4402.55",
+      "private_sha256": {
+        "device.json": "26f5b85f3077a74e8eb8317be287f27e8ab51158de076b73ebadfa58af9c9347",
+        "browser.json": "52861c9f15c9c784ee20b7ea8bfd87445eb21bab4fb58d23f163d7b61ad5fae6",
+        "transport.json": "6da1fea5e3ba019f351472bb537b2dbb315ff8292b0c26565bd8d9ebfe03d88e",
+        "events.sqlite3": "e59539caaa5d6f4839347dac8a662237b4d7fadced3ca03d0c22425e02748aed",
+        "profile.json": "c1f3ff2763f5ebc86c3e4c7986ed5a05b521fa7c0aa47235850edba561027d59",
+        "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+        "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+      },
+      "help_reason": null,
+      "help_observation_id": null,
+      "rest_steps": [
+        22,
+        22,
+        31
+      ],
+      "preflight": [],
+      "confirmed_stops": 3,
+      "verify_timing": [],
+      "inference": {
+        "count": 0,
+        "max_age_s": null
+      }
+    },
+    {
+      "case": "pause",
+      "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+      "trial": "7e12647203144025adbd6ed0b80e80ad",
+      "device_session": "e61c9ea59d4e4282a3a93c291bee9559",
+      "request_ids": [
+        "c086bfda-7283-4c24-be9f-2e6cf0744b6e",
+        "f8cdda3b-821c-4363-84dc-50df0fae32d6",
+        "d86545e3-5c0b-48e5-ba9d-2cfbecd90736"
+      ],
+      "actions": [
+        "START",
+        "PAUSE",
+        "RESUME"
+      ],
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "local_recovery": null,
+      "autonomous_success": null,
+      "help_requested": false,
+      "commands": 30,
+      "steps": 1212,
+      "recovery_commands": 0,
+      "moves": [
+        {
+          "dispatch": 439191.2186352,
+          "command": "69ca7b09dc8b43c0a3cd5a4d9543a83b",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "approach",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "17cb66b9d4f04794a978b7d415a15502",
+          "decision_id": "e9ad04d56689477398984d267306c682",
+          "authorization_id": "d3f3a9758aae4d828117ca793bf853b0",
+          "steps": 39
+        },
+        {
+          "dispatch": 439192.4930392,
+          "command": "71c340c3710e487b9c68fe1cc549406b",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "grasp",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "9f2c3d0c05e448b3b9ee9a1cf3523af4",
+          "decision_id": "52cb58e66b3848e5a7491cb2594afb86",
+          "authorization_id": "cf2bc53b07884eeaaa976dc224ef24d3",
+          "steps": 26
+        },
+        {
+          "dispatch": 439193.5654522,
+          "command": "77612885ab97485c92ee75bb471b6686",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "lift",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "adbe6f4e4bed4b899922e32783af29da",
+          "decision_id": "7de3f785bf5e4d8393a0464dc349f5f5",
+          "authorization_id": "ada21aef822a4ff8b43030977efa88d8",
+          "steps": 59
+        },
+        {
+          "dispatch": 439195.5694537,
+          "command": "d99f1fbe7bba4d2cb6a94ae9067f87bd",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "transfer",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "017abb6d12c54a98a0e03b02d434b478",
+          "decision_id": "0266199044fd47ceaedd8b1dc019184c",
+          "authorization_id": "f9e429246f90478388b882bdd601da29",
+          "steps": 60
+        },
+        {
+          "dispatch": 439197.358147,
+          "command": "ba9316fe36f44a18aff8267fd6fdd7df",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "transfer",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "8812324d92c04c11a9967b9dae11f139",
+          "decision_id": "feb838ebec04436d95f005d2cf9ef522",
+          "authorization_id": "e16a034d73ae4fd68c3c6c030ba84746",
+          "steps": 31
+        },
+        {
+          "dispatch": 439198.6016117,
+          "command": "197c2f8818e8481395cdd58ce7535cd4",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "lower",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "5cb22147219249c4b34d005a6c721a33",
+          "decision_id": "4daf764afb164fa2ad72f87172406b2f",
+          "authorization_id": "9f9a8e9933974e348c3cc7a4853d7140",
+          "steps": 23
+        },
+        {
+          "dispatch": 439199.6281922,
+          "command": "7643f7d89d6d4b4d91d8c99267705974",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "release",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "b49015e0877c4813ad3ae09ba9ad1960",
+          "decision_id": "21893efa60754a81b132a91bfc28f5db",
+          "authorization_id": "164147d462874b91b0b0caba2698e80a",
+          "steps": 30
+        },
+        {
+          "dispatch": 439200.7481746,
+          "command": "fa366f554fdd4d489b0b26cbd92c2b8f",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "d81e45f36ac549fd927909e49cb66374",
+          "decision_id": "96eaef85572447a8a4bb47385a6a4867",
+          "authorization_id": "ed5f2ca62c904228b70a3748f0a78d4b",
+          "steps": 60
+        },
+        {
+          "dispatch": 439202.4281626,
+          "command": "184277fd855e490b9a5fff15ed98ae3d",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "9cf785d2645949c1998c90f29c4f3be1",
+          "decision_id": "f1890ae5c8f84d2e932bd5e5feff79f4",
+          "authorization_id": "68fe8be3b9c44b6e8eec0af2b24f1c19",
+          "steps": 42
+        },
+        {
+          "dispatch": 439203.7652916,
+          "command": "bf21119ce88b4b3b90f2c2c2a87ba5a0",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "approach",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "a72a8340644b4d2aba0ae7b79228b491",
+          "decision_id": "21aaa9cbfafe46a1997b32382ab06a43",
+          "authorization_id": "7888bad810c64daf9787f33aa7bd029a",
+          "steps": 39
+        },
+        {
+          "dispatch": 439205.1815444,
+          "command": "b353687b351a4a439d914ec36bb4428c",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "grasp",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "78ba092a874a464e8e5257373bb318b7",
+          "decision_id": "17535b90ddda41cc9aa550669972b1a0",
+          "authorization_id": "00c463171e0d4a61b9d26adbf70dbcce",
+          "steps": 26
+        },
+        {
+          "dispatch": 439206.4102736,
+          "command": "5d599df2828c43bab85dfd80dc4470d5",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "lift",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "244452e1f59249409b184c300ee331d0",
+          "decision_id": "2c4db772c2dd4b6281b938b890b25cc1",
+          "authorization_id": "422ef9bc9c0f43baa036ef5d381c6f84",
+          "steps": 41
+        },
+        {
+          "dispatch": 439208.1079171,
+          "command": "02ca8746882e49a6b5ffe6e83e2cb854",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "transfer",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "f7d54937b5604e059306c0258851ba59",
+          "decision_id": "1cab998a2c5943b0bf96ed8e0695dd66",
+          "authorization_id": "83bd395441e9436f89bac3886fd42433",
+          "steps": 60
+        },
+        {
+          "dispatch": 439209.9401049,
+          "command": "7c9f8902f9654152a30bb91200132bf9",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "transfer",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "64cacf5b072a448196957f5749a4a014",
+          "decision_id": "591e6c84f70f4e87afd24ac832bd8d3d",
+          "authorization_id": "03c85b7b1e574605a465b019ca4c0187",
+          "steps": 29
+        },
+        {
+          "dispatch": 439211.0910932,
+          "command": "648fc826a3c2403694ab6d996f28d87e",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "lower",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "de5e846f936244698b778538b59fa478",
+          "decision_id": "c1cc9ce4c1fc4a18945b2eb03b9b45f4",
+          "authorization_id": "2cd0a206ca93424f9b760a563bdbd03f",
+          "steps": 24
+        },
+        {
+          "dispatch": 439212.1509098,
+          "command": "49de942b74904ca8b7900246ae7a1d1f",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "release",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "1bddf1bdc63b4c6d8771f55fddde9259",
+          "decision_id": "6f84db6a845c47a0892a1d50816a8e17",
+          "authorization_id": "f0fe19e1a9c540568e61981588f5680d",
+          "steps": 30
+        },
+        {
+          "dispatch": 439213.2382542,
+          "command": "50928530760248ee9b9f2ee38db0735a",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "bb66a377638d4a4fa926b44729b2795a",
+          "decision_id": "9f5d5021f94247b9abd151ad25b35fd3",
+          "authorization_id": "ef1e04b2f40045c9b24029e8877d4d74",
+          "steps": 60
+        },
+        {
+          "dispatch": 439215.0131433,
+          "command": "af050fe5627141fc8c7a0af6fc860ac4",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "RIGHT",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "0eea1eda11f94f4ab0d797328a32fd39",
+          "decision_id": "cb1f7712f7ed46be8150aff8e2558251",
+          "authorization_id": "9909f22b5d2346bcb17a72449c4ae2d4",
+          "steps": 44
+        },
+        {
+          "dispatch": 439216.4606778,
+          "command": "8c2fe5ffe50a4a8486d1f0eab656192a",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "hem",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "b98f11a040e644b3857113282da7f3a4",
+          "decision_id": "95e5dfc80e65452fab97781fc47bd125",
+          "authorization_id": "44c6ffac91f847e5bc692778cb21af42",
+          "steps": 60
+        },
+        {
+          "dispatch": 439218.3119759,
+          "command": "51558820b2b245bc8d43560354b9365a",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "hem",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "663ba64888394932b404a0602f8180ea",
+          "decision_id": "794e170a828d4dd48c585d429f795b59",
+          "authorization_id": "0b508ff9dc34452bbfbb6fbbc2df5662",
+          "steps": 26
+        },
+        {
+          "dispatch": 439219.6342799,
+          "command": "8359549b8f6f4ac09c38e39f30eed3d0",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "grasp",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "b9f1f18ea4464de1987a8e75054c5c00",
+          "decision_id": "e9c7bf80504542bca200c0b1f8f1277c",
+          "authorization_id": "7f9b127d821546e2ae3e396c7d5cbbc6",
+          "steps": 26
+        },
+        {
+          "dispatch": 439220.8163064,
+          "command": "bdec1444d1574700931359f6d651801f",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "lift_hem",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "cd09ca78df4644418ec04414eab695e0",
+          "decision_id": "7ff1f44a542e4bc58997481d3798ebb9",
+          "authorization_id": "574f1f3282e34e82ab158ae7cee5bd4e",
+          "steps": 25
+        },
+        {
+          "dispatch": 439222.0612172,
+          "command": "01f26044fb5048f58ac12b17d0163e92",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "arc",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "9f37a747626c4d4ebb1fadc99a4d271e",
+          "decision_id": "df468639a5d54ebd81611603dc81cbb5",
+          "authorization_id": "7ee81910314d4668bd156564a386de8f",
+          "steps": 31
+        },
+        {
+          "dispatch": 439223.3806479,
+          "command": "249f16a500264a49a9dc2529e262d9ec",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "turn",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "9b87fa1247df4ebc853d1f528c15b5dc",
+          "decision_id": "1cc790dbf23d4af7b571683f6d7de04b",
+          "authorization_id": "3eedec62407d47b1b4e8dd350ddc2aa6",
+          "steps": 43
+        },
+        {
+          "dispatch": 439224.9819461,
+          "command": "663f3f2ff13743aa954c3fde696e8517",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "place",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "fbe2e74a82a84b728851158d26572630",
+          "decision_id": "4bf3e5837dca473f9d8062696e7901e5",
+          "authorization_id": "52959672fe704bfda58e19101abac85a",
+          "steps": 19
+        },
+        {
+          "dispatch": 439225.9318845,
+          "command": "2846f4a0020d410ca15115650de2c74c",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "release",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "7956fe425d43449abea2c0c21c898253",
+          "decision_id": "2c170e26af9d4a08995e27e3315099c2",
+          "authorization_id": "cfdca4dae432477a89c9b0c0f919aaa1",
+          "steps": 42
+        },
+        {
+          "dispatch": 439227.2874031,
+          "command": "7697563f64e447439ef6e51d6dbd5c58",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "afcb4e208adc4990ac1f6891be916a26",
+          "decision_id": "bb854d1aea224855a25cee9dc3c3230a",
+          "authorization_id": "a5f9e779094948c6ae8f8e4475ea9cac",
+          "steps": 60
+        },
+        {
+          "dispatch": 439229.0430335,
+          "command": "a60ee6df5f514ab89e0662a87ceb82e6",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "4ff4ec1f5b394242919782b9a8062807",
+          "decision_id": "ced98c790d974e3484f791218e77bdb8",
+          "authorization_id": "11ab1c31dedd474b8f8aed305462ee4b",
+          "steps": 60
+        },
+        {
+          "dispatch": 439230.9120609,
+          "command": "4c1d6f6772f94030a45460560c5457fa",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "a998b01a41cb40b7b9b28574bb3cd801",
+          "decision_id": "db32037ff31b45309530a5af9face487",
+          "authorization_id": "143d55805d9a4bf6b155ed1c108a0873",
+          "steps": 60
+        },
+        {
+          "dispatch": 439232.3753723,
+          "command": "bbfc6139a2ca4cbea3bec49068908b48",
+          "task": "b6046749ab1c4b54a92b8066d6e7ca26",
+          "leg": "clear",
+          "stage": "FINISH",
+          "operation": "NORMAL",
+          "generation": 4,
+          "observation_id": "eb25baf2f4fd4d65a3d9eac8bb1b0eda",
+          "decision_id": "b0ceda72057f4a81b9c34aa0d1681cf7",
+          "authorization_id": "6c1e3673ad6c4ad88fdd67bf3df287b2",
+          "steps": 37
+        }
+      ],
+      "rest": [
+        {
+          "request": "396a2538e7b1421e810ed0c2d052421c",
+          "command": "40fdc79a63b748edb41f70f2d3cb5296",
+          "last": null,
+          "generation": 1,
+          "interrupted": null,
+          "ack_ms": 7.74,
+          "samples": 21,
+          "span_ms": 227.487,
+          "max_gap_ms": 13.125,
+          "confirmed_ms": 256.025
+        },
+        {
+          "request": "bcd3ce8d035e425d885b1095dfe3e6ce",
+          "command": "68e330b8b1724e079fc3eacb902cc6f8",
+          "last": null,
+          "generation": 2,
+          "interrupted": null,
+          "ack_ms": 36.124,
+          "samples": 21,
+          "span_ms": 214.137,
+          "max_gap_ms": 13.013,
+          "confirmed_ms": 255.852
+        },
+        {
+          "request": "a56fd2302ffb402d96c3972a679e1cce",
+          "command": "a81799ad461948348dd8ecf772314337",
+          "last": null,
+          "generation": 3,
+          "interrupted": null,
+          "ack_ms": 110.609,
+          "samples": 21,
+          "span_ms": 228.874,
+          "max_gap_ms": 13.355,
+          "confirmed_ms": 363.497
+        },
+        {
+          "request": "9433a6eb83fa4d0a8a4520bc60d8c963",
+          "command": "a1db9247ebab4693b51023511ad5d89a",
+          "last": null,
+          "generation": 4,
+          "interrupted": null,
+          "ack_ms": 25.501,
+          "samples": 18,
+          "span_ms": 220.25,
+          "max_gap_ms": 19.828,
+          "confirmed_ms": 306.153
+        },
+        {
+          "request": "42ae136460c84e7985d7078f74ad890b",
+          "command": "eb6171b047cb412d9fa8983f9755fa06",
+          "last": "bbfc6139a2ca4cbea3bec49068908b48",
+          "generation": 5,
+          "interrupted": null,
+          "ack_ms": 20.0,
+          "samples": 21,
+          "span_ms": 279.536,
+          "max_gap_ms": 16.622,
+          "confirmed_ms": 332.437
+        }
+      ],
+      "metrics": {
+        "worst": {
+          "mean": 0.03583429668695117,
+          "peak": 0.060005382834439146,
+          "sleeve": 0.041924100743348715,
+          "step": 0.0018576158410283413,
+          "span": 0.008146034790690683
+        },
+        "reasons": [],
+        "thickness_mm": 40.31159129468704,
+        "hem_skew_mm": 9.172638040579661,
+        "iou": 0.9220642750810006,
+        "centroid_error_w0": 0.02298609425719537
+      },
+      "events": 418,
+      "read_only": true,
+      "display": {
+        "summary": [
+          "折叠步骤已完成",
+          "合格",
+          "暂无结论",
+          "否",
+          "否",
+          "本次不评价"
+        ],
+        "scores": [
+          "折叠步骤已完成",
+          "合格",
+          "暂无结论",
+          "否",
+          "否",
+          "本次不评价"
+        ]
+      },
+      "camera_frames": 357,
+      "video_sha256": "0da6bf13eb215bba539fa52314173724f3b00e749a3d1585fbe2e7e48c7d1abe",
+      "duration_s": 37.7,
+      "live_labels": 340,
+      "edge": "159.0.4402.55",
+      "private_sha256": {
+        "device.json": "6bbad7f18b963a7eb90af3e447d8c6f9b810977d0fc1223e9830a9409475b537",
+        "browser.json": "7c7104f3ff5c01cec71055ae0c46b3d1cd47d3e77bb3da97938cf358b8916d94",
+        "transport.json": "a18ab62745026d30198940da84d1397c4c8948039c2c699d0e406c2f9c8ecf2e",
+        "events.sqlite3": "a4009c116bbaf496445230fd63226925d0fbe2a32c9bce1c2b97df1b8d9ed46c",
+        "profile.json": "c6afbb61e909c3646113b3f9b26c80f5bcb240b6698df988a66d855c25ace8fa",
+        "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+        "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+      },
+      "help_reason": null,
+      "help_observation_id": null,
+      "rest_steps": [
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "preflight": [],
+      "confirmed_stops": 5,
+      "verify_timing": [],
+      "inference": {
+        "count": 36,
+        "max_age_s": 0.13247849995968863
+      },
+      "landmarks": "pause.json",
+      "landmarks_sha256": "8d92a6eb977b1ce6134c1101b9e3654f997466ed2cbb8a6f36480cedcc93828c",
+      "baseline": {
+        "shoulder_m": 0.3506029618478473,
+        "hem_m": 0.3731264403984707,
+        "targets_m": [
+          [
+            -0.17741310990531264,
+            1.0265196438550508,
+            0.015494168054507226
+          ],
+          [
+            0.1731825618871593,
+            1.0281612855610878,
+            0.017048770697406884
+          ],
+          [
+            -0.18727005309464825,
+            1.0273404647080693,
+            0.04
+          ],
+          [
+            0.1858095856344966,
+            1.0273404647080693,
+            0.04
+          ],
+          [
+            0.0006415155791686713,
+            1.0814820809749008,
+            0.01067096339920004
+          ],
+          [
+            -0.00038398908116565184,
+            1.0273404647080693,
+            0.04
+          ],
+          [
+            0.160156,
+            1.0065818,
+            0.035
+          ],
+          [
+            -0.160156,
+            1.0065818,
+            0.035
+          ]
+        ],
+        "initial_m": [
+          [
+            -0.17741310990531264,
+            1.0265196438550508,
+            0.015494168054507226
+          ],
+          [
+            0.1731825618871593,
+            1.0281612855610878,
+            0.017048770697406884
+          ],
+          [
+            -0.18727005309464825,
+            0.5275694535339343,
+            0.016060087456584143
+          ],
+          [
+            0.1858095856344966,
+            0.5252372148919697,
+            0.021490037095502356
+          ],
+          [
+            0.0006415155791686713,
+            1.0814820809749008,
+            0.01067096339920004
+          ],
+          [
+            -0.00038398908116565184,
+            0.5145636471757816,
+            0.011249165906726791
+          ],
+          [
+            -0.4787859541313417,
+            0.6135029934620029,
+            0.016582903510338348
+          ],
+          [
+            0.4582375419209775,
+            0.6126309250094586,
+            0.018681216978172575
+          ]
+        ],
+        "patches": [
+          [
+            2340,
+            7065,
+            7021,
+            2076,
+            1924,
+            1986
+          ],
+          [
+            7113,
+            3291,
+            4334,
+            3551,
+            4335,
+            3667
+          ],
+          [
+            9699,
+            6803,
+            6792,
+            9622,
+            9698,
+            6806
+          ],
+          [
+            6875,
+            9706,
+            9637,
+            6915,
+            9739,
+            6884
+          ],
+          [
+            6645,
+            6646,
+            9766,
+            6512,
+            6513,
+            9767
+          ],
+          [
+            9743,
+            9722,
+            9669,
+            6861,
+            9667,
+            9664
+          ],
+          [
+            4931,
+            4983,
+            4826,
+            4827,
+            4865,
+            4932
+          ],
+          [
+            5762,
+            5908,
+            5838,
+            5837,
+            5910,
+            5712
+          ]
+        ],
+        "required_stages": [
+          "left",
+          "right",
+          "hem"
+        ]
+      },
+      "endpoint_sha256": "4dd6e86af8e12a3bd6834b412e6cc70dc7419fd30b283d3df8246e16898be38c",
+      "release": [
+        {
+          "observation_id": "4a49b7251a084350999c0544f80c801a",
+          "sim_time_s": 33.23333506658673,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9220642750810006,
+          "centroid_error_w0": 0.02298609425719537
+        },
+        {
+          "observation_id": "463b4b673c1c4e6abc797455a857c340",
+          "sim_time_s": 33.33333507180214,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9222643711701196,
+          "centroid_error_w0": 0.02281371930037211
+        },
+        {
+          "observation_id": "cdb6c71e657548c5814f5597bb172fd9",
+          "sim_time_s": 33.433335077017546,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9225853516194923,
+          "centroid_error_w0": 0.022641569595068026
+        },
+        {
+          "observation_id": "65a9c4d845e44b56a98f9634fda0ef29",
+          "sim_time_s": 33.53333508223295,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9227358903310485,
+          "centroid_error_w0": 0.022470734695594068
+        },
+        {
+          "observation_id": "1f4ae3bf125a4f06aa6f90d3359b5d5c",
+          "sim_time_s": 33.63333508744836,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9228884741017266,
+          "centroid_error_w0": 0.02232385393748226
+        },
+        {
+          "observation_id": "182cc8e5c0bb4357bc451b76299be476",
+          "sim_time_s": 33.733335092663765,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9229602845978888,
+          "centroid_error_w0": 0.022225898810639667
+        },
+        {
+          "observation_id": "4f3736035ea544f6bfda4ad1984baba7",
+          "sim_time_s": 33.83333509787917,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9229984255641729,
+          "centroid_error_w0": 0.022127095376069883
+        },
+        {
+          "observation_id": "9eb1a30af918405999110c33776d210a",
+          "sim_time_s": 33.93333510309458,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9231598892289754,
+          "centroid_error_w0": 0.02197432195490957
+        },
+        {
+          "observation_id": "3143215e7ba54adf9de8970706654653",
+          "sim_time_s": 34.033335108309984,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9233661750131172,
+          "centroid_error_w0": 0.02185919174181037
+        },
+        {
+          "observation_id": "6b6a0915fbb841f6aa1713bc0b17ff73",
+          "sim_time_s": 34.13333511352539,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9233795756586617,
+          "centroid_error_w0": 0.021742673290799833
+        },
+        {
+          "observation_id": "d6e3ee4f50d648398174bf97e866d34a",
+          "sim_time_s": 34.2333351187408,
+          "stage": "FINISH",
+          "phase": "RELEASE",
+          "expected_hold": false,
+          "visible_goal": true,
+          "released": true,
+          "clear": true,
+          "iou": 0.9231979488374803,
+          "centroid_error_w0": 0.02175897140826095
+        }
+      ],
+      "evaluation": {
+        "evidence_ref": "8d92a6eb977b1ce6134c1101b9e3654f997466ed2cbb8a6f36480cedcc93828c",
+        "quality": "PASS",
+        "reason": "SIMULATION_L01_L08"
+      }
+    },
+    {
+      "case": "deadline",
+      "task": "ec8fd74b9bec4e6991cb66f284707af0",
+      "trial": "d71bf9c053d0483b85ddedd186b5bf35",
+      "device_session": "5c369bb60bb44a9d9ad9c3736eaef959",
+      "request_ids": [
+        "ff87878d-ccc7-4893-bee8-b3c854601aae",
+        "caa946a2-4501-4fa7-a0ae-ace4cc40f771"
+      ],
+      "actions": [
+        "START",
+        "TERMINATE"
+      ],
+      "state": "TERMINATED",
+      "stop": "CONFIRMED",
+      "reason": "USER_TERMINATED",
+      "quality": "NOT_ASSESSED",
+      "local_recovery": null,
+      "autonomous_success": false,
+      "help_requested": true,
+      "commands": 3,
+      "steps": 124,
+      "recovery_commands": 0,
+      "moves": [
+        {
+          "dispatch": 439249.5173671,
+          "command": "99b8c8a0dbe74a86b186d7bb81c2b67f",
+          "task": "ec8fd74b9bec4e6991cb66f284707af0",
+          "leg": "approach",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "bf4d1d5313164d069aa1f88a0baf8e97",
+          "decision_id": "923b53971eff4a7189bd913fe05323a4",
+          "authorization_id": "5ea82219cb2c4023905d1c0a8b7485d2",
+          "steps": 39
+        },
+        {
+          "dispatch": 439250.7452891,
+          "command": "787d98f7a2cf49169fb6776a3b84aa53",
+          "task": "ec8fd74b9bec4e6991cb66f284707af0",
+          "leg": "grasp",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "1246f9e89d1f49cfb6aa3ee2fd606d94",
+          "decision_id": "8de396e97ca14fcc95d4cc1f26c5686e",
+          "authorization_id": "921b5d2c5cda49bf9439109275958ed1",
+          "steps": 26
+        },
+        {
+          "dispatch": 439251.7715635,
+          "command": "0435b89a92524bc29d162fb68c9bf090",
+          "task": "ec8fd74b9bec4e6991cb66f284707af0",
+          "leg": "lift",
+          "stage": "LEFT",
+          "operation": "NORMAL",
+          "generation": 2,
+          "observation_id": "730d8e2bdf7d46809299d7281005a6c9",
+          "decision_id": "11bb09a6ffe74eb3ba8b23910e506b02",
+          "authorization_id": "ebb76967a4524948950946dd1ff7d4d4",
+          "steps": 59
+        }
+      ],
+      "rest": [
+        {
+          "request": "f8eca9710f224e7b9d0d3c22ac49e436",
+          "command": "f220685a18054807861c3bdde42a151d",
+          "last": null,
+          "generation": 1,
+          "interrupted": null,
+          "ack_ms": 8.93,
+          "samples": 21,
+          "span_ms": 220.899,
+          "max_gap_ms": 12.61,
+          "confirmed_ms": 252.998
+        },
+        {
+          "request": "dae75fd2d8574277a70c55320b8ef120",
+          "command": "310b63f1253a49598882ef399331b216",
+          "last": null,
+          "generation": 2,
+          "interrupted": null,
+          "ack_ms": 30.937,
+          "samples": 16,
+          "span_ms": 206.486,
+          "max_gap_ms": 16.58,
+          "confirmed_ms": 357.409
+        },
+        {
+          "request": "773ad087e7bf4af2a81194335544b655",
+          "command": "7d507e11913142898e6eac8bab35dc55",
+          "last": "0435b89a92524bc29d162fb68c9bf090",
+          "generation": 3,
+          "interrupted": null,
+          "ack_ms": 30.899,
+          "samples": 15,
+          "span_ms": 199.639,
+          "max_gap_ms": 16.703,
+          "confirmed_ms": 405.25
+        },
+        {
+          "request": "3a171e4d8f454e19af4350aad29b44c6",
+          "command": "1876507c264d43449d5a827c8a5fca31",
+          "last": "0435b89a92524bc29d162fb68c9bf090",
+          "generation": 4,
+          "interrupted": null,
+          "ack_ms": 29.812,
+          "samples": 21,
+          "span_ms": 298.038,
+          "max_gap_ms": 16.119,
+          "confirmed_ms": 357.384
+        }
+      ],
+      "metrics": null,
+      "events": 51,
+      "read_only": true,
+      "display": {
+        "summary": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ],
+        "scores": [
+          "任务已终止",
+          "未评估",
+          "暂无结论",
+          "是",
+          "否",
+          "否"
+        ]
+      },
+      "camera_frames": 38,
+      "video_sha256": "1ba21e71244501aab02303eda2746f93f678a053d04a5bc180dde3cbdc2c7f57",
+      "duration_s": 5.8,
+      "live_labels": 36,
+      "edge": "159.0.4402.55",
+      "private_sha256": {
+        "device.json": "fdc60abaf7557f0829364b173b5c653af8c14f8ea9316dcbb6e3d9ec19c8b6b6",
+        "browser.json": "1ae120aa9442aa4f2e707028c465073ba3c03b801d0c489b1aa46d26fc431b86",
+        "transport.json": "12dde10e024ea0576b1f4e3e2a138f813e5984006656b31dd45b5462464fb8cc",
+        "events.sqlite3": "b2beea7489e5102e893887a45727cc0876dda18b7ec19cd6e1fb188fc7b47c9a",
+        "profile.json": "16415f45780feff89a44f79bdd0b0e8f2c6479f2596ba1ff9791271739e7a003",
+        "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+        "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+      },
+      "help_reason": "THREE_UNUSABLE",
+      "help_observation_id": null,
+      "rest_steps": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "preflight": [],
+      "confirmed_stops": 4,
+      "verify_timing": [],
+      "inference": {
+        "count": 0,
+        "max_age_s": null
+      },
+      "worker_exits_s": [
+        1.9078845999902114,
+        1.9084332999773324,
+        1.9075966000091285
+      ]
+    }
+  ]
+}

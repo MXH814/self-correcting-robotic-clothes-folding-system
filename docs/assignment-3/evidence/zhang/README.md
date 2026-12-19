@@ -1,6 +1,16 @@
 # 张茗博｜仿真执行与停稳证据
 
-2026-12-17 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+2026-12-19 · 第三组 · [组长任务书](../../zhang.md) · [运行说明](run.md) · [第 2–5、7 项合稿](report.md) · [讲解与反思](defense.md) · [可编辑部署图](deployment.svg)
+
+**[课堂讲解](defense.md) · [现场操作与备份](run.md)**　[组长复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6422445087)已通过 `3daaf24`。演示机运行版仍为 `ef254a0`。按 1:45–3:50 和 6:50–7:55 两段定位，区分人工左袖、合成软件和自动整件。
+
+**[12 月 19 日第二次复审 · ef254a0](final-ef254a0/README.md)**　当前工作站版本。左袖[自动八场](final-ef254a0/web-check/cases.csv)、[张茗博本人三场](final-ef254a0/web-joint/cases.csv)、整件双轮与[异常五场](final-ef254a0/fold-stress/results.json)分别登记。[图龄正反例](final-ef254a0/camera-controls.json) · [重开页面](final-ef254a0/reopened.json) · [T16 对比](final-ef254a0/t16/landmarks.csv) · [历史掉线](final-ef254a0/disconnect-e7c11538.json) · [复核入口](final-ef254a0/check.py) · [本机备份清单](final-ef254a0/media-packages.json)
+
+**[12 月 19 日第一次复审 · f7de19c（历史）](final-f7de19c/README.md)**　新版左袖自动八场、人工 A → C → B 与整件三场、五项异常各自留档。两轮整件 B 均记录原袖口抬升，末态分别为合格和不合格。可对照[袖口轨迹](final-f7de19c/fold-check/B-cuff.csv)、[重开对照](final-f7de19c/reopened.json)和[复核脚本](final-f7de19c/check.py)。
+
+**[12 月 18 日新版家庭端交接 b6ec7f5](final-b6ec7f5/README.md)**　左袖自动八场和张茗博操作的三场分别导出，可从[自动包](final-b6ec7f5/web-check/records.zip)与[人工包](final-b6ec7f5/web-joint/records.zip)离线核验。含结果页与回放、下载、重启、软件交还和[课堂备份清单](final-b6ec7f5/media-packages.json)。实录不入仓。
+
+**[12 月 18 日整件折叠与实测质量](whole-1218/README.md)**　使用单件 TCLC_018 和双臂仿真接触垫。页面提供实时相机、本轮回放和八地标测量。[同版记录及录像哈希](whole-1218/b6ec7f5/results.json)可用[离线脚本](whole-1218/recheck.py)核对。自动测试与下方左袖人工联调分别记录。
 
 **[独立人工联调 66151f2](joint-66151f2/README.md)**　张茗博逐场操作 A → C → B 并核对回放。三场任务、停稳、回放和脱敏原件见[索引](joint-66151f2/index.json)与[交接包](joint-66151f2/records.zip)。首轮中断单独保留。
 

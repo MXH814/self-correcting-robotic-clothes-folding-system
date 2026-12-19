@@ -1,0 +1,3 @@
+# The checksums cover the original captured bytes on Windows and Linux.
+*.json -text whitespace=cr-at-eol
+SHA256SUMS.txt text eol=lf

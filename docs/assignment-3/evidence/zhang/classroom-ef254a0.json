@@ -1,0 +1,326 @@
+{
+  "runtime": "ef254a0f70d3fe1f13d4763abec8e83e30f7e914",
+  "approved_materials": "3daaf241666ff0c466749249ccb368489e358bff",
+  "scope": "2026-12-19 · 本机离线实录与独立软件任务，未含教室投影、团队计时或新增 Isaac 试次。",
+  "archive": {
+    "file": "叠好-课堂演示-ef254a0.zip",
+    "bytes": 25375856,
+    "files": 67,
+    "sha256": "0f17cefd44a943f784ad8dcef942949573511801c3d5651fa67b564421b37cb1",
+    "sha256sums": "d79b9cb6a8a08e2bca0f746d09cb6451e07b52347d47666f670e5f83feaec51a"
+  },
+  "videos": [
+    {
+      "file": "实录/B-web.mp4",
+      "task": "12eda1abfa1b46aa8933c7f3c94f96a2",
+      "revision": "ef254a0",
+      "seconds": 35.6,
+      "sha256": "55f04310aafb2fdca3aa0c32431c6b988aefcd9feea926143b213086659d05ab"
+    },
+    {
+      "file": "实录/B-camera.mp4",
+      "task": "12eda1abfa1b46aa8933c7f3c94f96a2",
+      "revision": "ef254a0",
+      "seconds": 5.8,
+      "sha256": "232e09ac7a72211dfd7e269c77a41e3e734b7ed70febf82fa48162bb44906427"
+    },
+    {
+      "file": "实录/C-web.mp4",
+      "task": "805f422bbbea473bbbef234fdaff18fe",
+      "revision": "ef254a0",
+      "seconds": 27.68,
+      "sha256": "546bcf5dc5733770c852a380eb2fa8f22ad808b8fa7ec036c9613657c22674eb"
+    },
+    {
+      "file": "实录/C-camera.mp4",
+      "task": "805f422bbbea473bbbef234fdaff18fe",
+      "revision": "ef254a0",
+      "seconds": 2.1,
+      "sha256": "e8cefe5fe412c5946f53fa845a12a6d638ee2e9effebc04d61c84cde943b85de"
+    },
+    {
+      "file": "实录/soft-C.mp4",
+      "task": "76c135c91e614f3f8c02d452afd3c3e6",
+      "revision": "ef254a0",
+      "seconds": 17.36,
+      "sha256": "5caa053bb4bd772798de62f8b6fc019df0827dc0c741917241b3c29ccddcfda7"
+    },
+    {
+      "file": "实录/soft-D.mp4",
+      "task": "54315dc543f04f3fad4844eb594ed30e",
+      "revision": "ef254a0",
+      "seconds": 33.4,
+      "sha256": "068de7316250267014d82190b39f398436e8b66c363cb78406704b100394ec4c"
+    },
+    {
+      "file": "实录/old1.mp4",
+      "task": "d652e8094f4c42ab943418c8d2d3eb28",
+      "revision": "f7de19c",
+      "seconds": 38.9,
+      "sha256": "1f11ce73002671e37090c8400b47c96ac9fba6874817a17d923ed92a3ec396ea"
+    },
+    {
+      "file": "实录/old2.mp4",
+      "task": "87300950d288483b8e6f879ea9a4a8cd",
+      "revision": "f7de19c",
+      "seconds": 38.9,
+      "sha256": "9cbe2bd985bc21bf6492b11adbf1135d6061bb6046bd4107acc0276cbf889de7"
+    },
+    {
+      "file": "实录/new1.mp4",
+      "task": "b51eeb0b339a4b808f41195d4f456018",
+      "revision": "ef254a0",
+      "seconds": 38.9,
+      "sha256": "df11a0789c1a3917eb9dff3e25e616d25be7cd8a751f0c702cce7709438a22ef"
+    },
+    {
+      "file": "实录/new2.mp4",
+      "task": "59b4d5811484435ead4c4bd255c04b38",
+      "revision": "ef254a0",
+      "seconds": 38.9,
+      "sha256": "fc26fa5052769b71b26e4aae769f6890f822ac5d17ac4e9b24389746a307c65d"
+    }
+  ],
+  "offline": {
+    "browser": "Edge version() {\n        return this._initializer.version;\n      }",
+    "viewport": "1366x768",
+    "mode": "Headless Edge offline context, software decoding, fullscreen, seek, pause, resume and 1x replay from start",
+    "ended": 10,
+    "dropped_during_full_replays": 0,
+    "external_requests": 0,
+    "page_errors": 0,
+    "selections": [
+      {
+        "files": [
+          "B-web"
+        ],
+        "load_ms": 83,
+        "seek_s": [
+          7,
+          11,
+          16
+        ]
+      },
+      {
+        "files": [
+          "B-camera"
+        ],
+        "load_ms": 32,
+        "seek_s": [
+          0,
+          2,
+          4.7
+        ]
+      },
+      {
+        "files": [
+          "C-web"
+        ],
+        "load_ms": 78,
+        "seek_s": [
+          5,
+          7,
+          14
+        ]
+      },
+      {
+        "files": [
+          "C-camera"
+        ],
+        "load_ms": 26,
+        "seek_s": [
+          0
+        ]
+      },
+      {
+        "files": [
+          "soft-C"
+        ],
+        "load_ms": 72,
+        "seek_s": [
+          3.6,
+          6,
+          11
+        ]
+      },
+      {
+        "files": [
+          "soft-D"
+        ],
+        "load_ms": 40,
+        "seek_s": [
+          5,
+          12,
+          16.7,
+          20,
+          27
+        ]
+      },
+      {
+        "files": [
+          "old1",
+          "old2",
+          "new1",
+          "new2"
+        ],
+        "load_ms": 187,
+        "seek_s": [
+          4,
+          5.6,
+          37.3
+        ]
+      }
+    ]
+  },
+  "software_recordings": {
+    "soft-C": {
+      "task": "76c135c91e614f3f8c02d452afd3c3e6",
+      "webm_sha256": "aee8bc74ea9625d4ba88a1a29b3b51214c2ff3aca2ff962eff36852a2fbd61aa",
+      "operations": [
+        "START"
+      ],
+      "state": "FAILED",
+      "stop": "UNCONFIRMED",
+      "events": 7,
+      "return_events": [
+        {
+          "seq": 1,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        }
+      ],
+      "six_fields": [
+        "未能完成折叠",
+        "未评估",
+        "暂无结论",
+        "是",
+        "否",
+        "否"
+      ],
+      "read_only_actions": 0
+    },
+    "soft-D": {
+      "task": "54315dc543f04f3fad4844eb594ed30e",
+      "webm_sha256": "d1f8c20ecfe067343281e15867d82bedefee68acfc9ee3604616f248995f2341",
+      "operations": [
+        "START",
+        "PAUSE",
+        "ASK_HELP",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN",
+        "TAKE_CONTROL",
+        "ADJUST",
+        "RETURN"
+      ],
+      "state": "COMPLETED",
+      "stop": "CONFIRMED",
+      "events": 126,
+      "return_events": [
+        {
+          "seq": 1,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        },
+        {
+          "seq": 33,
+          "state": "VALIDATING",
+          "reason": "REST_PENDING",
+          "event": "VALIDATION_STARTED"
+        },
+        {
+          "seq": 37,
+          "state": "WAITING_ASSISTANCE",
+          "reason": "INSIDE_WORKSPACE_REQUIRED",
+          "event": "VALIDATION_REJECTED"
+        },
+        {
+          "seq": 54,
+          "state": "VALIDATING",
+          "reason": "REST_PENDING",
+          "event": "VALIDATION_STARTED"
+        },
+        {
+          "seq": 58,
+          "state": "RUNNING",
+          "reason": null,
+          "event": "VALIDATION_ACCEPTED"
+        }
+      ],
+      "six_fields": [
+        "折叠步骤已完成",
+        "未评估",
+        "暂无结论",
+        "是",
+        "是",
+        "否"
+      ],
+      "read_only_actions": 0
+    }
+  },
+  "software_launcher": {
+    "mode": "Fresh unzip per pair, start.py in a separate interpreter, Edge via automated browser opener, loopback only. One database per task. All C/D pairs match the recorded operations, six result fields and stop states. Read-only replay and persisted outcomes checked.",
+    "checks": "start.py --check (A–F and HTTP), check_web.exercise and check_web.audit",
+    "C": "FAILED / UNCONFIRMED, takeover disabled, no motion",
+    "D": "COMPLETED / CONFIRMED after explicit re-takeover, manual true, autonomous false",
+    "pairs": [
+      {
+        "python": "Python 3.12.14",
+        "C": "74f259509a7e4dc0ac92406dd0335130",
+        "C_events": 7,
+        "D": "5ef7f1383c634bbfbf32fe80e7e152d4",
+        "D_events": 118
+      },
+      {
+        "python": "Python 3.12.14",
+        "C": "95c3451afde44cd5a01be5a67503178e",
+        "C_events": 7,
+        "D": "47c2526b410e4429a71686ded6b1ff71",
+        "D_events": 115
+      },
+      {
+        "python": "Python 3.12.14",
+        "C": "b246b0f6de224591a7e5910da3e00eb8",
+        "C_events": 7,
+        "D": "412bed5a0fd3452e8c8677b5fe0ede80",
+        "D_events": 118
+      },
+      {
+        "python": "Python 3.14.4",
+        "C": "325026e93d5e40e3af4503cc17afc683",
+        "C_events": 7,
+        "D": "b100ced21d764533bb0663cb5b2f4185",
+        "D_events": 118
+      },
+      {
+        "python": "Python 3.14.4",
+        "C": "b113bdfea96741d48fa1cb906c3d658f",
+        "C_events": 7,
+        "D": "8182685323c444e9be4eb68929dfff63",
+        "D_events": 115
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "task": "c6f0289440204bd08e7d263aa99de3c8",
+      "case": "D",
+      "reason": "THREE_UNUSABLE",
+      "note": "测试入口被 Windows 子进程重新加载，参数缺失。第 62 条停止，第 64 条确认停稳。"
+    },
+    {
+      "task": "2cff54037c46401b959b45c077a91f4b",
+      "case": "D",
+      "reason": "ADAPTER_DISCONNECTED",
+      "note": "同进程测试。第 79 条接受指令，第 80 条约 1.59 秒后记录失联并请求停止，停稳未确认。间隔原因未确定。"
+    },
+    {
+      "task": "ede08d3affff402baab718fd6f05eb0c",
+      "case": "D",
+      "reason": "THREE_UNUSABLE",
+      "note": "临时命令入口。三次判定超时，第 62 条停止，第 64 条确认停稳。超时根因未确定。"
+    }
+  ]
+}

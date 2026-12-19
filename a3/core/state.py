@@ -22,6 +22,8 @@ class Task:
     unusable: int = 0
     assisted: bool = False
     asked_help: bool = False
+    help_reason: Optional[str] = None
+    help_observation_id: Optional[str] = None
     recovery: Optional[str] = None
     quality: str = "NOT_ASSESSED"
     quality_reason: str = "NO_REVIEW"

@@ -74,9 +74,10 @@ class Engine:
         issue = capabilities_error(caps, profile, source)
         if issue:
             raise ValueError(issue)
+        policy = None
         if source == "simulation":
             from .assembly import validate_simulation
-            validate_simulation(detector, caps, expected_capabilities, profile)
+            policy = validate_simulation(detector, caps, expected_capabilities, profile)
         if inline and (source != "synthetic" or isolate):
             raise ValueError("INLINE_FOR_FIXTURES_ONLY")
         selected = Registry(detector).select(detector.method, calibration=detector.calibration,
@@ -97,7 +98,7 @@ class Engine:
             self._removal = ReplayRemoval(self._ledger.db)
             generation = self._ledger.restart(clock())
             self._rt = Runtime(adapter, caps, self._settings.selected, self._catalog.selected(), clock, self._executor,
-                               self._ledger, source, generation)
+                               self._ledger, source, generation, policy=policy)
         except BaseException:
             self._executor.shutdown(wait=False, cancel_futures=True)
             self._ledger.close()

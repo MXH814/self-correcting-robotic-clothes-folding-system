@@ -1,4 +1,5 @@
 """Trusted application assembly. Never resolve model paths or plugins from a UI payload."""
+from dataclasses import dataclass
 from pathlib import Path
 
 from .approval import sha
@@ -67,15 +68,47 @@ def capability_id(caps):
     return identity({k: v for k, v in caps.items() if k != "device_session"})
 
 
+@dataclass(frozen=True)
+class TaskPolicy:
+    scope: str = "standard"
+    single_trial: bool = False
+    fatal_expiry: bool = False
+    diagnostic_only: bool = False
+
+
+# Local assembly chooses these only for pinned capabilities, never from a
+# detector name, web request, or a flag supplied by the device.
+STANDARD = TaskPolicy()
+SLEEVE = TaskPolicy("left_sleeve", single_trial=True, fatal_expiry=True, diagnostic_only=True)
+WHOLE = TaskPolicy("whole_garment", single_trial=True, fatal_expiry=True)
+
+
+def task_scope(view):
+    """Compatibility for read-only records written before scope was stored."""
+    if view.get("source") != "simulation":
+        return STANDARD.scope
+    if "task_scope" in view:
+        return view["task_scope"]
+    return {"left-aperture/1": SLEEVE.scope, "pad-contact/1": WHOLE.scope}.get(
+        view.get("method"), STANDARD.scope)
+
+
 def validate_simulation(detector, caps, expected, profile):
     if caps.get("mode") != "isolated_simulation" or expected != capability_id(caps):
         raise ValueError("SIMULATION_CAPABILITIES_MISMATCH")
+    if caps.get("adapter_version") == "isaac-fold/1":
+        from a3.adapter import fold, sleeve
+        if (expected != fold.CAPABILITIES_SHA256 or profile != sleeve.PROFILE
+                or caps != fold.capabilities(caps["device_session"]) or detector != fold.fold_detector()):
+            raise ValueError("FOLD_PROFILE_MISMATCH")
+        return WHOLE
     if caps.get("adapter_version") == "isaac-sleeve/1":
         from a3.adapter.sleeve import CAPABILITIES_SHA256, PROFILE, capabilities, sleeve_detector
         if (expected != CAPABILITIES_SHA256 or profile != PROFILE
                 or caps != capabilities(caps["device_session"]) or detector != sleeve_detector()):
             raise ValueError("SLEEVE_PROFILE_MISMATCH")
-        return
+        return SLEEVE
     if detector.method != "phase-centroid-rms/1":
         raise ValueError("REPLAY_ONLY_OR_UNREGISTERED")
     approved(detector, "simulation")
+    return STANDARD

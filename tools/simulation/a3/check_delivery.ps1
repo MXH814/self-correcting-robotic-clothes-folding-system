@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][string]$Root,
     [Parameter(Mandatory)][string]$Videos,
     [string]$WebPython = 'python',
-    [switch]$SoftwarePlayback
+    [switch]$SoftwarePlayback,
+    [switch]$Whole
 )
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -64,6 +65,26 @@ try {
         $index = Get-Content -Raw -Encoding utf8 "$Out/index.json" | ConvertFrom-Json
         if ($index.launch.commit -ne $target -or $index.launch.batch -ne 'web-check' -or $index.rows.Count -ne 8) {
             throw 'Wrong revision or batch'
+        }
+        if ($Whole) {
+            Invoke-DeliveryCheck 'whole garment geometry' { python -m unittest tests.test_a3_fold_geometry -q }
+            foreach ($batch in 'fold-check','fold-stress') {
+                $folder = Join-Path $Out $batch
+                Invoke-DeliveryCheck "Isaac $batch" {
+                    ./tools/simulation/a3/run.ps1 -Root $Root -Out $folder -Batch $batch
+                }
+                Invoke-DeliveryCheck "verify $batch" {
+                    python -m tools.simulation.a3.verify_fold $folder --revision $target --out "$folder/index.json"
+                }
+                $result = Get-Content -Raw -Encoding utf8 "$folder/index.json" | ConvertFrom-Json
+                foreach ($row in $result.rows) {
+                    $report["quality_$($row.case)"] = $row.quality
+                }
+            }
+            # Run the negative controls even if the recorded fold was out of tolerance.
+            foreach ($case in 'A','B','pause') {
+                if ($report["quality_$case"] -ne 'PASS') { throw "Check measured quality for $case" }
+            }
         }
         if (git status --porcelain) { throw 'Check changed files before proceeding.' }
         $report.status = 'automated checks passed'

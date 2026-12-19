@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from contextlib import closing
 from pathlib import Path
 
+from .assembly import SLEEVE, task_scope
 from .guards import TERMINAL
 
 
@@ -189,12 +190,13 @@ class Ledger:
             if start and end and result.get("terminal_reason") != "PROCESS_INTERRUPTED":
                 duration = max(0, round(end["wall_monotonic_s"] - start["wall_monotonic_s"], 2))
             items.append(dict(task_id=task, source=view["source"],
+                              help_reason=view.get("help_reason"),
                               started_at=start["utc"] if start else None, duration_s=duration,
                               outcome=result["outcome"], quality=result["quality"],
                               manual=result["manual"], help_requested=result["help_requested"],
                               recovery=result["local_recovery"], attempts=view.get("attempts", 0),
                               interrupted=result.get("terminal_reason") == "PROCESS_INTERRUPTED",
-                              sleeve_only=view.get("method") == "left-aperture/1"))
+                              sleeve_only=task_scope(view) == SLEEVE.scope, task_scope=task_scope(view)))
         return dict(read_only=True, items=items,
                     next_before=rows[size - 1][0] if len(rows) > size else None)
 

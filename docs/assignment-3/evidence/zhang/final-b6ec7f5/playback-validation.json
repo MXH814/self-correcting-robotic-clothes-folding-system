@@ -1,0 +1,185 @@
+{
+  "revision": "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81",
+  "browser": "159.0.4402.55",
+  "rows": [
+    {
+      "case": "A",
+      "task": "c39e90b8fbe74831a730a66da5c3393e",
+      "driver": "Edge automation, original task read-only",
+      "video_sha256": "cae9b669fdd0496975df6e95332fbda0a073b245e5c6f744839fc5064485fc12",
+      "duration_s": 5.4,
+      "decoded": 54,
+      "dropped": 0,
+      "middle_s": 2.7,
+      "player_events": [
+        [
+          "playing",
+          3
+        ],
+        [
+          "full",
+          55
+        ],
+        [
+          "pause",
+          5400
+        ],
+        [
+          "ended",
+          5400
+        ],
+        [
+          "exit",
+          5400
+        ],
+        [
+          "seeked",
+          2700
+        ]
+      ],
+      "match": true,
+      "controls": 0,
+      "screen": "1366x768",
+      "events": 42,
+      "return_current": true
+    },
+    {
+      "case": "C",
+      "task": "3938c6107822426ab2055171c368167c",
+      "driver": "Edge automation, original task read-only",
+      "video_sha256": "7f1f2daee04983e98a0e64edcbbed8adb541a777b1228d16435bbf258979275c",
+      "duration_s": 2.1,
+      "decoded": 21,
+      "dropped": 0,
+      "middle_s": 1.05,
+      "player_events": [
+        [
+          "playing",
+          4
+        ],
+        [
+          "full",
+          53
+        ],
+        [
+          "pause",
+          2100
+        ],
+        [
+          "ended",
+          2100
+        ],
+        [
+          "exit",
+          2100
+        ],
+        [
+          "seeked",
+          1665
+        ],
+        [
+          "seeked",
+          1617
+        ],
+        [
+          "seeked",
+          1570
+        ],
+        [
+          "seeked",
+          1523
+        ],
+        [
+          "seeked",
+          1475
+        ],
+        [
+          "seeked",
+          1428
+        ],
+        [
+          "seeked",
+          1381
+        ],
+        [
+          "seeked",
+          1334
+        ],
+        [
+          "seeked",
+          1286
+        ],
+        [
+          "seeked",
+          1239
+        ],
+        [
+          "seeked",
+          1192
+        ],
+        [
+          "seeked",
+          1144
+        ],
+        [
+          "seeked",
+          1097
+        ],
+        [
+          "seeked",
+          1050
+        ]
+      ],
+      "match": true,
+      "controls": 0,
+      "screen": "1366x768",
+      "events": 10,
+      "return_current": true
+    },
+    {
+      "case": "B",
+      "task": "a20ff42988394b84b336eeeecc81f96a",
+      "driver": "Edge automation, original task read-only",
+      "video_sha256": "6a5ced9a869a27935efda52af84f6aac8d92e8eb80b02a06e983863ce65ce3a9",
+      "duration_s": 5.6,
+      "decoded": 56,
+      "dropped": 0,
+      "middle_s": 2.8,
+      "player_events": [
+        [
+          "playing",
+          12
+        ],
+        [
+          "full",
+          62
+        ],
+        [
+          "pause",
+          5600
+        ],
+        [
+          "ended",
+          5600
+        ],
+        [
+          "exit",
+          5600
+        ],
+        [
+          "seeked",
+          2926
+        ],
+        [
+          "seeked",
+          2800
+        ]
+      ],
+      "match": true,
+      "controls": 0,
+      "screen": "1366x768",
+      "events": 52,
+      "return_current": true
+    }
+  ]
+}

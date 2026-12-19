@@ -1,0 +1,265 @@
+{
+  "fixture": "controlled RGB, contact and stop samples, real isolated scoring and SQLite",
+  "fresh": {
+    "task": "a27c8237d77c4191b655f6dd7e40568a",
+    "scores": [
+      {
+        "observation_id": "e197321e61c54a70b1903cacb1d0f9d4",
+        "decision_id": "dd2fd4ddabc647d89129029c610eef63",
+        "purpose": "VERIFY",
+        "camera_start": 437694.557144,
+        "readback_at": 437694.5571714,
+        "saved_at": 437694.579229,
+        "video_at": 437694.5793812,
+        "encoder_at": 437694.579413,
+        "submitted_at": 437694.5821893,
+        "entered_at": 437694.8729812,
+        "finished_at": 437694.872903,
+        "age_at_entry_s": 0.31583719997433946,
+        "accepted": true
+      },
+      {
+        "observation_id": "f0c3851a07bb497483a1c43017eef8e6",
+        "decision_id": "f04ca09d7b994964a159747328a46d63",
+        "purpose": "VERIFY",
+        "camera_start": 437694.8808206,
+        "readback_at": 437694.8808294,
+        "saved_at": 437694.8867795,
+        "video_at": 437694.886787,
+        "encoder_at": 437694.886806,
+        "submitted_at": 437694.8883887,
+        "entered_at": 437694.88871310005,
+        "finished_at": 437694.8886916,
+        "age_at_entry_s": 0.00789250002708286,
+        "accepted": true
+      },
+      {
+        "observation_id": "027504c5b91b42aa9fdd82ab6e8a070e",
+        "decision_id": "dadfeafdf8f9485bb0768ce13f21552a",
+        "purpose": "VERIFY",
+        "camera_start": 437694.899012,
+        "readback_at": 437694.8990183,
+        "saved_at": 437694.9052521,
+        "video_at": 437694.9052569,
+        "encoder_at": 437694.9052723,
+        "submitted_at": 437694.9065507,
+        "entered_at": 437694.90680089995,
+        "finished_at": 437694.9067721,
+        "age_at_entry_s": 0.007788899936713278,
+        "accepted": true
+      }
+    ],
+    "unusable": [],
+    "state": "RUNNING",
+    "reason": "LOCAL_HOLD_ONLY",
+    "recovery": "HELD",
+    "verified": 1,
+    "operations": []
+  },
+  "delayed": {
+    "task": "5f581ce82ace4a789a3599b68b2f8473",
+    "scores": [
+      {
+        "observation_id": "f8f1a3f10f644e9f9d507a65ebb2d05b",
+        "decision_id": "ca4e57b43cb943deaece52ac9841bc87",
+        "purpose": "VERIFY",
+        "camera_start": 437694.9298963,
+        "readback_at": 437694.9299334,
+        "saved_at": 437694.9355052,
+        "video_at": 437694.935511,
+        "encoder_at": 437694.9355324,
+        "submitted_at": 437694.9370038,
+        "entered_at": 437695.2672611,
+        "finished_at": 437695.2672963,
+        "age_at_entry_s": 0.3373647999833338,
+        "accepted": true
+      },
+      {
+        "observation_id": "12f03e9575ff4f5b9aa8894548b9c394",
+        "decision_id": "21f42eaa238f49e0a92d35119183d38d",
+        "purpose": "VERIFY",
+        "camera_start": 437695.2691126,
+        "readback_at": 437695.2691278,
+        "saved_at": 437695.2759864,
+        "video_at": 437695.2759924,
+        "encoder_at": 437695.2760103,
+        "submitted_at": 437695.2810105,
+        "entered_at": 437695.2812635,
+        "finished_at": 437695.2812386,
+        "age_at_entry_s": 0.012150899972766638,
+        "accepted": true
+      },
+      {
+        "observation_id": "b5fdf651753c4b71855fd97d7b2dabce",
+        "decision_id": "d38011552861469ba2d64f31f93aa70b",
+        "purpose": "VERIFY",
+        "camera_start": 437695.2913272,
+        "readback_at": 437695.2913344,
+        "saved_at": 437695.2973021,
+        "video_at": 437695.7174771,
+        "encoder_at": 437695.7175266,
+        "submitted_at": 437695.7225878,
+        "entered_at": 437696.44306669995,
+        "finished_at": 437696.4430088,
+        "age_at_entry_s": 1.15173949993914,
+        "accepted": false
+      },
+      {
+        "observation_id": "27a7ea926265470690b55fb2f328f601",
+        "decision_id": "356d2526423e421b8657da53715b2bc8",
+        "purpose": "VERIFY",
+        "camera_start": 437696.4464526,
+        "readback_at": 437696.4464594,
+        "saved_at": 437696.4518838,
+        "video_at": 437696.8719704,
+        "encoder_at": 437696.8720045,
+        "submitted_at": 437696.8769491,
+        "entered_at": 437697.59742470004,
+        "finished_at": 437697.5973877,
+        "age_at_entry_s": 1.1509721000329591,
+        "accepted": false
+      },
+      {
+        "observation_id": "a8e1a6ed4262478daa382bcca1052730",
+        "decision_id": "6e938fb226ae49bf99934c23f11ee0a0",
+        "purpose": "VERIFY",
+        "camera_start": 437697.6050302,
+        "readback_at": 437697.6050378,
+        "saved_at": 437697.6105723,
+        "video_at": 437698.0311104,
+        "encoder_at": 437698.0312057,
+        "submitted_at": 437698.036438,
+        "entered_at": 437698.7567669,
+        "finished_at": 437698.7567291,
+        "age_at_entry_s": 1.1517367000342347,
+        "accepted": false
+      }
+    ],
+    "unusable": [
+      {
+        "count": 1,
+        "decision_id": "d38011552861469ba2d64f31f93aa70b",
+        "reason": "STALE_AT_INFERENCE"
+      },
+      {
+        "count": 2,
+        "decision_id": "356d2526423e421b8657da53715b2bc8",
+        "reason": "STALE_AT_INFERENCE"
+      },
+      {
+        "count": 3,
+        "decision_id": "6e938fb226ae49bf99934c23f11ee0a0",
+        "reason": "STALE_AT_INFERENCE"
+      }
+    ],
+    "state": "WAITING_ASSISTANCE",
+    "reason": "THREE_UNUSABLE",
+    "recovery": "UNCONFIRMED",
+    "verified": 0,
+    "operations": [
+      "HALT"
+    ]
+  },
+  "assistance": [
+    {
+      "task": "0d42b8d1ea9e43e3bfd3eda99620b87c",
+      "fault": "OUTSIDE_CUFF",
+      "reason": "ORIGINAL_CUFF_UNCONFIRMED",
+      "observation": "a7a127ef5adb44abadad69a41126c901",
+      "operations": [
+        "HALT",
+        "HALT"
+      ],
+      "reopened": "TERMINATED",
+      "before_termination": {
+        "task_id": "0d42b8d1ea9e43e3bfd3eda99620b87c",
+        "state": "WAITING_ASSISTANCE",
+        "reason_code": "ORIGINAL_CUFF_UNCONFIRMED",
+        "stop": "CONFIRMED",
+        "attempts": 1,
+        "help_reason": "ORIGINAL_CUFF_UNCONFIRMED",
+        "help_observation_id": "a7a127ef5adb44abadad69a41126c901",
+        "allowed": [
+          "TERMINATE"
+        ],
+        "result": {
+          "outcome": null,
+          "terminal_reason": null,
+          "local_recovery": "UNCONFIRMED",
+          "help_requested": true,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        }
+      }
+    },
+    {
+      "task": "1e02ba2f60384fc19de841c7b6182b14",
+      "fault": "MISSING_MATERIAL_POINTS",
+      "reason": "MATERIAL_TRACKING_UNAVAILABLE",
+      "observation": "952be69b17f34366a5ccc8c1e78c1c58",
+      "operations": [
+        "HALT",
+        "HALT"
+      ],
+      "reopened": "TERMINATED",
+      "before_termination": {
+        "task_id": "1e02ba2f60384fc19de841c7b6182b14",
+        "state": "WAITING_ASSISTANCE",
+        "reason_code": "MATERIAL_TRACKING_UNAVAILABLE",
+        "stop": "CONFIRMED",
+        "attempts": 1,
+        "help_reason": "MATERIAL_TRACKING_UNAVAILABLE",
+        "help_observation_id": "952be69b17f34366a5ccc8c1e78c1c58",
+        "allowed": [
+          "TERMINATE"
+        ],
+        "result": {
+          "outcome": null,
+          "terminal_reason": null,
+          "local_recovery": "UNCONFIRMED",
+          "help_requested": true,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        }
+      }
+    },
+    {
+      "task": "1c062b37dd2d4fe09e60365e9cb202cb",
+      "fault": "MISSING_SENSOR",
+      "reason": "GRASP_SENSOR_UNAVAILABLE",
+      "observation": "143bae3c3347423a8b77e32b9524acb7",
+      "operations": [
+        "HALT",
+        "HALT"
+      ],
+      "reopened": "TERMINATED",
+      "before_termination": {
+        "task_id": "1c062b37dd2d4fe09e60365e9cb202cb",
+        "state": "WAITING_ASSISTANCE",
+        "reason_code": "GRASP_SENSOR_UNAVAILABLE",
+        "stop": "CONFIRMED",
+        "attempts": 0,
+        "help_reason": "GRASP_SENSOR_UNAVAILABLE",
+        "help_observation_id": "143bae3c3347423a8b77e32b9524acb7",
+        "allowed": [
+          "TERMINATE"
+        ],
+        "result": {
+          "outcome": null,
+          "terminal_reason": null,
+          "local_recovery": null,
+          "help_requested": true,
+          "manual": false,
+          "quality": "NOT_ASSESSED",
+          "quality_reason": "NO_REVIEW",
+          "autonomous_success": false
+        }
+      }
+    }
+  ],
+  "revision": "d8a162ff47f9aa8537118b5b5b2537e869da3f18"
+}

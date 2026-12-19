@@ -12,7 +12,8 @@ start = now()
 here = Path(__file__).resolve()
 out = Path(sys.argv[1])
 batch = sys.argv[2]
-web_batch = batch in ("web", "web-check", "web-joint")
+fold_batch = batch.startswith("fold-")
+web_batch = fold_batch or batch in ("web", "web-check", "web-joint")
 plan = here.parents[3] / "docs/assignment-3/evidence/ma/p4-pilot-draft.json"
 
 
@@ -66,9 +67,11 @@ def run():
     if web_batch:
         material["solver_position_iteration_count"] = 6
         profile["material"] = material
-    if batch == "paired-pad":
+    if batch == "paired-pad" or fold_batch:
         from pads import MATERIAL, MODEL, PICK
-        material = MATERIAL
+        material = MATERIAL.copy()
+        if fold_batch:
+            material["solver_position_iteration_count"] = 16
         profile = dict(model=MODEL, material=material, pad_sha256=digest(here.with_name("pads.py")))
     cloth = Particle_Garment(env.world, pos=origin, ori=zeros, usd_path=str(asset.resolve()),
                              contact_offset=.012, rest_offset=.010, **material)
@@ -111,8 +114,9 @@ def run():
     save(out / "profile.json", dict(source="simulation", clock="process perf_counter seconds",
          init_s=now()-start, physics_dt_s=float(env.world.get_physics_dt()), asset=str(asset.as_posix()),
          vertices=len(vertices()), joints=[list(a.dof_names) for a in (left, right)],
-         target_source="pads.py scripted world m" if batch == "paired-pad" else "garment_fault_probe.py scripted world m",
-         pick_m=list(PICK) if batch == "paired-pad" else pick.tolist(), **profile,
+         target_source=("fold_motion.py table m" if fold_batch else
+                        "pads.py scripted world m" if batch == "paired-pad" else "garment_fault_probe.py scripted world m"),
+         pick_m=list(PICK) if batch == "paired-pad" or fold_batch else pick.tolist(), **profile,
          script_sha256=digest(here), hashes={str(p.as_posix()): digest(p) for p in
          [asset, Path("Env_Config/Robot/BimanualDex_Ur10e.py"), Path("Env_StandAlone/BaseEnv.py")]}))
     if batch in ("paired", "paired-pad"):

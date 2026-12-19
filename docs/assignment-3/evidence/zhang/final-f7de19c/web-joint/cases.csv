@@ -1,0 +1,4 @@
+﻿case,task,trial,requests,device_session,sent,completed,events,state,stop,t08,replay_equal,sync_error_ms
+A,3230da9822134dd0b1c416a5bcece121,b23fa2eccfea44568c91600e3a904ff2,a7b88c5e-b7a4-4ef5-8fd8-5cfb2623af99 0e9c63fc-e7dd-4730-952c-71725bbb4566,dfe72e4addf341f28fd359a6e2bf493d,2,2,41,TERMINATED,CONFIRMED,任务已终止 / 未评估 / 暂无结论 / 是 / 否 / 否,True,0.0332
+C,7c1eaeb86b20403ea9ed6c5a09f27dcf,0cc95a35f3514297b7d5f61d840181e8,78c650b1-bd1c-4a78-8eb6-025f21086bf4 20803136-be1f-42e8-8e16-e9fd1fc5af19,c324503b9642413784c232a74ac9b6aa,0,0,10,TERMINATED,CONFIRMED,任务已终止 / 未评估 / 暂无结论 / 是 / 否 / 否,True,0.0316
+B,0e23299d27b042c39b4324b8cc750a60,a317751d67464d8d9d9ae1c11bcf84d5,f537e772-9bcc-497a-a954-17b3b823e6d8 aefd2747-0320-4049-b118-34023bf91a82,c631f62384414d04ab259bd757813823,2,2,52,TERMINATED,CONFIRMED,任务已终止 / 未评估 / 已重新夹稳 / 是 / 否 / 否,True,0.0307

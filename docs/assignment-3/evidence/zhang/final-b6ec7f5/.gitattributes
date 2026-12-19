@@ -1,0 +1,8 @@
+# Preserve exported bytes and use stable LF for authored material.
+*.csv -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.zip binary
+*.txt -text whitespace=cr-at-eol
+*.md text eol=lf
+*.py text eol=lf
+.gitattributes text eol=lf

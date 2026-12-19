@@ -14,6 +14,9 @@ def create_adapter(config):
         raise ValueError("EXPLICIT_MODE_REQUIRED")
     mode = config.get("mode")
     if mode == "isolated_simulation":
+        if config.get("transport") == "isaac-fold/1":
+            from .fold import Link
+            return Link(config["pipe"])
         if config.get("transport") == "isaac-sleeve/1":
             from .sleeve import Link
             return Link(config["pipe"])
