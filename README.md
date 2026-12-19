@@ -10,7 +10,7 @@
 
 **12/19 · [PR #50 第二次复审交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)**　运行版 [`ef254a0`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/ef254a0f70d3fe1f13d4763abec8e83e30f7e914)。左袖自动八场和张茗博本人 A → C → B 均已核验，495 项测试通过。图龄从渲染前计，超龄帧不计入重抓成功。三种求助原因可从历史追溯到原观察。
 
-**[整件实测](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/results.json)与[复跑](docs/assignment-3/evidence/zhang/final-ef254a0/repeat/results.json)**　两轮 A、B 均合格，C 零运动且未评估。[T16 逐地标对照](docs/assignment-3/evidence/zhang/final-ef254a0/t16/landmarks.csv)的 16 个误差差值均为零。仅限本工作站、固定 TCLC_018、种子 17。[课堂讲解](docs/assignment-3/evidence/zhang/defense.md)保留[旧版两场 B 的不同结论](docs/assignment-3/evidence/zhang/final-f7de19c/README.md)和失联记录，待组长复核。
+**[整件实测](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/results.json)与[复跑](docs/assignment-3/evidence/zhang/final-ef254a0/repeat/results.json)**　两轮 A、B 均合格，C 零运动且未评估。[T16 逐地标对照](docs/assignment-3/evidence/zhang/final-ef254a0/t16/landmarks.csv)的 16 个误差差值均为零。仅限本工作站、固定 TCLC_018、种子 17。[课堂讲解](docs/assignment-3/evidence/zhang/defense.md)保留[旧版两场 B 的不同结论](docs/assignment-3/evidence/zhang/final-f7de19c/README.md)和失联记录。材料提交 `3daaf24` 已[通过组长复审](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#pullrequestreview-6422445087)。课堂分开演示左袖 B、C，软件接管与两版整件 B。
 
 <details>
 <summary>此前已合入的工作站版本与备用材料</summary>
