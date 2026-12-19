@@ -59,10 +59,29 @@ def extract(folder):
     moves = [r for r in trace if "dispatch" in r]
     targets = [r for r in trace if "target" in r]
     frames = [r for r in trace if "observation" in r]
+    # Early devices stored these times on the wire and the coordinates in
+    # local observation meshes. Bind by observation ID, never by row position.
+    wire = load(folder/"transport.json")["trace"]
+    messages = [r["message"]["observation"] for r in wire if r.get("message", {}).get("event") == "OBSERVATION"]
+    observations = {m["observation_id"]: m for m in messages}
+    check(len(observations) == len(messages), "duplicate observation")
+    preflight = []
+    for frame in frames:
+        if frame["purpose"] != "PREFLIGHT":
+            continue
+        oid = frame["observation"]
+        check(len(oid) == 32 and all(c in "0123456789abcdef" for c in oid), "invalid observation")
+        stamp = observations[oid]["sim_time_s"]
+        points = landmarks(np.load(folder/(oid+".npy"), allow_pickle=False))
+        check(stamp == frame.get("sim_s", stamp) and points == frame.get("landmarks_m", points),
+              "preflight data mismatch")
+        preflight.append(dict(observation_id=oid, sim_s=stamp, landmarks_m=points))
     pinches = []
     for r in trace:
         if r.get("pad", {}).get("original_indices"):
             pad = r["pad"]
+            check(len(r["command"]) == 32 and all(c in "0123456789abcdef" for c in r["command"]),
+                  "invalid command")
             mesh = np.load(folder/(r["command"]+"-close.npy"), allow_pickle=False)
             check(mesh[pad["indices"]].tolist() == pad["positions_m"], "material mismatch")
             pinches.append(dict(sim_s=r["sim_s"], indices=pad["indices"], centre_m=pad["centre_m"],
@@ -79,8 +98,7 @@ def extract(folder):
                 stop_steps=[len(s["rows"]) for s in device["stops"]], first_tick_s=targets[0]["sim_s"],
                 start_landmarks_m=frames[0].get("landmarks_m"), pinches=pinches,
                 passive_steps=[len(r["passive"]) for r in trace if "settling" in r],
-                preflight=[dict(sim_s=r["sim_s"], landmarks_m=r.get("landmarks_m"))
-                           for r in frames if r["purpose"] == "PREFLIGHT"],
+                preflight=preflight,
                 retry_shift_m=dx, compensation_m=adjust, steps=steps,
                 target_sha256=fingerprint([r["target"] for r in targets]))
 
