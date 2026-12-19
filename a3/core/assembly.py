@@ -73,7 +73,6 @@ class TaskPolicy:
     scope: str = "standard"
     single_trial: bool = False
     fatal_expiry: bool = False
-    sensor_before_motion: bool = False
     diagnostic_only: bool = False
 
 
@@ -81,7 +80,7 @@ class TaskPolicy:
 # detector name, web request, or a flag supplied by the device.
 STANDARD = TaskPolicy()
 SLEEVE = TaskPolicy("left_sleeve", single_trial=True, fatal_expiry=True, diagnostic_only=True)
-WHOLE = TaskPolicy("whole_garment", single_trial=True, fatal_expiry=True, sensor_before_motion=True)
+WHOLE = TaskPolicy("whole_garment", single_trial=True, fatal_expiry=True)
 
 
 def task_scope(view):

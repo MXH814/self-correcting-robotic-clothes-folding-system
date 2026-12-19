@@ -17,10 +17,11 @@ from .fold_motion import SETTLE_TICKS, check_path, sequence
 from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, bind_evaluation, endpoint, sane
 from .pads import MATERIAL, MODEL, PICK
 from .review_fold import check_motion
+from .verify_frames import verify_frames
 from .verify_live import (SOURCES, check_ids, check_joint_assistance, check_requests,
                           check_terminal_views, check_transport, read_ledger)
 from .verify_rest import check, load
-from .whole_scene import EXTRA_FILES
+from .whole_scene import EXTRA_FILES, REST_STEPS
 
 NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
          "fold-retry": ("B",), "fold-smoke": ("A",),
@@ -218,7 +219,7 @@ def verify_dispatches(profile, device, sent, moves, completed, proofs, messages,
               and all(order[k] == obs["proposal"][k] for k in ("proposal_ref", "duration_sim_s", "max_wall_s")),
               "observation or proposal mismatch")
         check(order["valid_until_wall_s"] == order["capture_wall_monotonic_s"]+1
-              and captured["camera_start"] <= order["capture_wall_monotonic_s"] <= when
+              and captured["camera_start"] == order["capture_wall_monotonic_s"] <= when
               and when <= min(captured["camera_start"]+1, order["valid_until_wall_s"])-TIME_MARGIN_S
               and captured["camera"] == obs["camera_ref"] == oid+".png"
               and (folder/captured["camera"]).is_file(), "expired or missing camera")
@@ -347,6 +348,9 @@ def verify_case(folder, joint=False):
     requests = check_requests(name, browser, ledger, task, completes=success_path)
     _, _, stops, proofs, sent, _, _, moves, finished, feedback = check_transport(
         name, profile, device, transport, events, task)
+    timings = verify_frames(device["trace"], feedback, events, {p.name for p in folder.glob("*.png")})
+    check(profile.get("minimum_rest_steps") == REST_STEPS
+          and all(len(s["rows"]) >= REST_STEPS for s in device["stops"]), "rest sample floor")
     legs = verify_dispatches(profile, device, sent, moves, finished, proofs, feedback,
                              events, task, folder)
     check(profile["early_open"] == (name in ("B", "interrupt")), "wrong fault setting")
@@ -418,7 +422,7 @@ def verify_case(folder, joint=False):
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
-                metrics=metrics, cuff=material, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
+                scores=timings, metrics=metrics, cuff=material, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
                 files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
                        if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
 

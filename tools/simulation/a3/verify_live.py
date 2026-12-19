@@ -14,6 +14,7 @@ from a3.adapter.sleeve import CAPABILITIES_SHA256, JOINTS, TIME_MARGIN_S, capabi
 from a3.core.assembly import capability_id
 from a3.core.detectors import number
 from a3.core.guards import rest_error, text_id
+from .verify_frames import verify_frames
 from .verify_rest import check, load, speeds
 
 
@@ -177,7 +178,8 @@ def check_terminal_views(browser, ledger, task):
     for view in views:
         check(isinstance(view, dict) and view.get("source") == "simulation"
               and view.get("evaluation_eligible") is False, "terminal source or eligibility")
-        check(all(k in view and view[k] == views[0][k] for k in fields)
+        check(all(view.get(k) == views[0].get(k) for k in ("help_reason", "help_observation_id"))
+              and all(k in view and view[k] == views[0][k] for k in fields)
               and view["task_id"] == task and view["state"] == ledger.get("terminal")
               and type(view["control_generation"]) is int and type(view["sequence_no"]) is int
               and type(view["attempts"]) is int,
@@ -196,7 +198,15 @@ def check_terminal_views(browser, ledger, task):
     check(views[0]["result"]["help_requested"] is asked, "terminal assistance")
 
 
-def check_joint_assistance(name, browser, events, task, start):
+def legacy_camera(profile):
+    # The pre-commit archives are pinned by LEGACY. The other four published
+    # revisions used encoder time. Never present these as camera-timing proofs.
+    return profile.get("commit") in (
+        None, "bf176871c2dfb622d9dc071a2c4697bcc4e321cd", "66151f23330bb4c40be9beebc7828d160f9e78f4",
+        "b6ec7f535e1a756b5c4182f9305a9be06dbc5c81", "f7de19c67d396910878e83020e3e807102acbd3a")
+
+
+def check_joint_assistance(name, browser, events, task, start, *, legacy=False):
     """Tie each observed waiting frame to its stop, before the operator terminates."""
     waiting = [v for v in browser["views"] if v.get("state") == "WAITING_ASSISTANCE"
                and v.get("stop") == "CONFIRMED"]
@@ -206,8 +216,14 @@ def check_joint_assistance(name, browser, events, task, start):
     check(waiting and len(confirmed) == 1, "joint assistance")
     rest = confirmed[0]
     end = max(i for i, e in task_events.items() if e["event"] == "HALT_REQUESTED")
-    reason = "MODEL_OR_CALIBRATION_UNAVAILABLE" if name == "C" else "SLEEVE_ONLY"
+    missing = "MODEL_OR_CALIBRATION_UNAVAILABLE" if legacy else "GRASP_SENSOR_UNAVAILABLE"
+    reason = missing if name == "C" else "SLEEVE_ONLY"
     fields = ("task_id", "request_id", "control_generation", "state", "stop", "reason_code", "source")
+    if name == "C" and not legacy:
+        obs, = [e["details"] for e in events if e["event"] == "OBSERVATION"]
+        check(obs["input_error"] == "MISSING_SENSOR" and obs["input_reason"] == reason and
+              all(v.get("help_reason") == reason and v.get("help_observation_id") == obs["observation_id"]
+                  for v in [*waiting, browser["last"]]), "missing sensor reason")
     for view in waiting:
         # The browser may observe the same frame twice, or see later events
         # while still waiting. Never bind a stale or post-termination frame.
@@ -359,7 +375,7 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
         return [row for row in events if row["event"]==event]
     requests = check_requests(name, browser, ledger, task)
     if joint:
-        check_joint_assistance(name, browser, events, task, requests[0])
+        check_joint_assistance(name, browser, events, task, requests[0], legacy=legacy_camera(profile))
     accepted=select("VALIDATION_ACCEPTED")[0]
     check(ledger["task"] == task and accepted["details"]["capabilities"] == caps
           and browser["replay"].get("task_id") == task and browser["replay"].get("read_only") is True
@@ -367,6 +383,8 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
     (sync, err, stops, proof_by_generation, sent, accepted_orders, revoked, moves, completed,
      feedback) = check_transport(name, profile, device, transport, events, task)
     trace = device["trace"]
+    if not legacy_camera(profile):
+        verify_frames(trace, feedback, events, photos)
     for order,move in zip(sent,moves):
         check(move["task"]==task and move["generation"]==order["control_generation"]
               and order["valid_until_wall_s"]==order["capture_wall_monotonic_s"]+1
@@ -432,7 +450,10 @@ def verify_records(name, profile, device, transport, browser, ledger, photos, jo
               and geometry["patch_m"][2]>=.15 and dist(geometry["patch_m"],geometry["tip_m"])<=.12,
               "geometry recheck")
     elif name=="C":
-        check(not moves and "MODEL_OR_CALIBRATION_UNAVAILABLE" in reasons,"C dispatch")
+        missing = "MODEL_OR_CALIBRATION_UNAVAILABLE" if legacy_camera(profile) else "GRASP_SENSOR_UNAVAILABLE"
+        check(not moves and missing in reasons, "C dispatch")
+        if not joint and not legacy_camera(profile):
+            check_joint_assistance(name, browser, events, task, requests[0])
     elif name=="timeout":
         check(not moves and state["stop"]=="UNCONFIRMED" and "REST_TIMEOUT" in reasons and
               not state["allowed"] and any("withheld" in r for r in trace), "ACK only")

@@ -7,6 +7,12 @@ const stops = {CONFIRMED:"已确认停稳", STOPPING:"已收到停止请求，�
   REQUEST_ACCEPTED:"已请求停止", UNCONFIRMED:"尚未确认停稳"};
 const rights = {NONE:"暂未接管", MANUAL:"由你控制", AUTO:"设备自动控制"};
 const stages = {LEFT:"左袖",RIGHT:"右袖",FINISH:"收尾"};
+const graspReasons = {
+  ORIGINAL_CUFF_UNCONFIRMED:"无法确认夹住的是原袖口，已暂停后续动作",
+  MATERIAL_TRACKING_UNAVAILABLE:"缺少追踪衣料位置所需的材料点，已暂停后续动作",
+  GRASP_SENSOR_UNAVAILABLE:"缺少抓持检测输入，已暂停后续动作",
+  GRASP_EVIDENCE_INVALID:"无法识别抓持检测结果，已暂停后续动作"
+};
 const reasons = {
   PREPARATION_REQUIRED:"准备检查未通过。请确认衣物和台面，仍无法开始时请刷新页面。",
   REST_TIMEOUT:"等待停稳超时。请勿触碰衣物，请联系维护人员。",
@@ -279,8 +285,9 @@ function replayReason(r,record) {
   if (r.outcome !== "TERMINATED") return "";
   // Only attribute termination to the final help request if it was not resolved.
   const previous = priorEvent(record.view,record.events);
+  const grasp = graspHelp(record.view,previous);
+  if (grasp) return grasp;
   if (previous?.state !== "WAITING_ASSISTANCE") return "";
-  if (whole(record.view) && missingFoldInput(record.view,previous)) return "缺少抓持检测输入，已阻止动作。整件质量未评估";
   if (previous.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE") return "当时无法判断衣物位置，任务在等待帮助时结束";
   if (previous.reason_code === "SLEEVE_ONLY") return "本次只折了左袖，整件上衣还没折完";
   return "";
@@ -329,10 +336,15 @@ function guidance(v) {
   if (["REQUEST_ACCEPTED","STOPPING"].includes(v.stop)) {
     if (v.validation_origin === "START") return "已收到启动请求，检查通过后会自动开始。请勿触碰衣物。";
     if (v.validation_origin === "RETURN") return "已交还控制，仍在确认停稳。请勿触碰衣物。";
-    if (cameraSession) return "停稳前请勿触碰衣物。";
+    if (cameraSession) {
+      const help = graspHelp(v);
+      return (help ? help+"。" : "")+"停稳前请勿触碰衣物。";
+    }
     return (v.stop === "STOPPING" ? "设备已收到停止请求。" : "已请求停止。")+"还未确认停稳，请勿触碰衣物。";
   }
   if (terminal(v) && v.reason_code === "LOCAL_HOLD_ONLY" && v.result?.local_recovery === "HELD") return "";
+  const grasp = graspHelp(v,beforeTermination);
+  if (grasp) return grasp+"。"+(v.state === "WAITING_ASSISTANCE" ? "请在确认停稳后终止本轮。" : "");
   if (terminal(v)) return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   if (!v.allowed.length && live(v)) return "当前只能查看。请先在详情中核对任务号，确认原页面已断开。";
   if (v.validation_origin === "RETURN") return "你已交还控制。检查通过前请勿碰衣物。";
@@ -442,6 +454,7 @@ function paint() {
     ["控制代次",v.control_generation],["事件序号",v.sequence_no],
     ["阶段代码",v.stage],["接口版本",v.schema_version],["配置版本",v.profile_version],
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
+    ["求助原因",v.help_reason],["关联观察号",v.help_observation_id],
     ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
      whole(v) ? "已知网格 · 仿真接触垫" : v.evaluation_eligible ? "" : "本次仅供演示"].filter(Boolean).join(" · ")]
   ];
@@ -626,7 +639,7 @@ function historyRow(item) {
   const recovered = recoverySummary(item.recovery,item.quality);
   if (recovered) notes.push(recovered);
   else if (item.attempts) notes.push("重抓 "+item.attempts+" 次");
-  if (item.help_requested && !item.manual) notes.push("请求过帮助");
+  if (item.help_requested && !item.manual) notes.push(graspReasons[item.help_reason] || "请求过帮助");
   if (item.manual) notes.push("有人接管");
   const assistance = node("span",notes.join(" · "));
   assistance.className = "assistance";
@@ -737,7 +750,8 @@ async function lookup(id,selection=null) {
     $("recordTitle").textContent = states[data.result.outcome] || "叠衣记录";
     $("reviewDetails").open = $("eventDetails").open = false;
     $("original").textContent = [localTime(data.events[0]?.utc),sleeveOnly(data.view) ? "实时仿真 · 仅左袖" : sources[data.view.source]].filter(Boolean).join(" · ");
-    $("qualityNote").textContent = "任务号　"+id+(data.result.quality_reason ? "\n评估代码　"+data.result.quality_reason : "");
+    $("qualityNote").textContent = "任务号　"+id+(data.result.quality_reason ? "\n评估代码　"+data.result.quality_reason : "")+
+      (data.view.help_observation_id ? "\n求助观察号　"+data.view.help_observation_id : "");
     results("scores",data.result,data);
     $("seek").max = Math.max(0,data.events.length-1);
     $("seek").value = replayPositions.get(id) || 0;

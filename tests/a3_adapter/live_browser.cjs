@@ -263,7 +263,7 @@ async function run() {
     } else if (joint) {
       if (audit.intents.map(i=>i.action).join(",") !== "START,TERMINATE") throw Error("Unexpected intent")
       if (!audit.views.some(v=>v.state === "WAITING_ASSISTANCE" && v.stop === "CONFIRMED" &&
-          v.reason_code === (name === "C" ? "MODEL_OR_CALIBRATION_UNAVAILABLE" : "SLEEVE_ONLY")) ||
+          v.reason_code === (name === "C" ? "GRASP_SENSOR_UNAVAILABLE" : "SLEEVE_ONLY")) ||
           current.attempts !== (name === "B" ? 1 : 0)) throw Error("Unexpected joint result")
       // The operator returns to the live tab after checking the read-only record.
       await page.waitForSelector("#control:visible", {timeout:remaining()})

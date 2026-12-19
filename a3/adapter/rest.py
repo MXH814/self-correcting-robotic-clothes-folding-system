@@ -62,6 +62,7 @@ class StopPort:
         self.active = self.last = self.order = self.previous = None
         self.locked = True
         self.window, self.rows, self.dispatches = [], [], []
+        self.minimum_rest_steps = 0
         self.last_heartbeat = -1.
         self.confirmed = None
 
@@ -142,7 +143,8 @@ class StopPort:
             self.window = []
             return
         self.window.append(dict(wall_s=t,velocities=values))
-        if len(self.window)<6 or t-self.window[0]["wall_s"] < .1:
+        if (len(self.rows) < self.minimum_rest_steps or len(self.window) < 6
+                or t-self.window[0]["wall_s"] < .1):
             return
         payload = dict(samples=self.window, stop_request_id=o["stop_request_id"],
                        clock_domain=self.caps["clock_domain"], last_command_id=self.last,

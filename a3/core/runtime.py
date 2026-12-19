@@ -15,6 +15,16 @@ from .state import Budget, Task
 from .worker import score
 
 
+# Keep the reported input category in the journal. Only stable business
+# codes reach the household view, never arbitrary adapter messages.
+INPUT_REASONS = {
+    "OUTSIDE_CUFF": "ORIGINAL_CUFF_UNCONFIRMED",
+    "MISSING_MATERIAL_POINTS": "MATERIAL_TRACKING_UNAVAILABLE",
+    "MISSING_SENSOR": "GRASP_SENSOR_UNAVAILABLE",
+    "MODEL_OR_CALIBRATION_UNAVAILABLE": "MODEL_OR_CALIBRATION_UNAVAILABLE",
+}
+
+
 def uid():
     return uuid4().hex
 
@@ -44,6 +54,7 @@ class Runtime:
         self.acquisition = self.pending = self.adjustment = None
         self.finishing = self.lost = self.broken = False
         self.last_contact = self.last_ui = clock()
+        self.last_heartbeat = None
         self._device_scope = None
         self.last_feedback = -1
         self.seen_frames = set()
@@ -89,7 +100,8 @@ class Runtime:
                     attempts=t.attempts, remaining=self.budget.remaining(t, self.clock()),
                     last_confirmed_at=self.proof_at, profile_version=self.profile.version,
                     result=t.result(), integrity=t.integrity, evaluation_eligible=False,
-                    task_scope=self.policy.scope,
+                    task_scope=self.policy.scope, help_reason=t.help_reason,
+                    help_observation_id=t.help_observation_id,
                     evidence_mode="geometry_diagnostic" if self.profile.allow_geometry
                     else "observable_only", validation_origin=self.validation,
                     pending_stop=self.halt is not None, method=self.detector.method,
@@ -190,7 +202,8 @@ class Runtime:
             self.validation, self.finishing = None, False
         self.log("HALT_REQUESTED", reason=reason, order=order,
                  trigger_request_id=trigger_request_id or self.t.request_id,
-                 cancelled_decision=previous, revoked_command=revoked)
+                 cancelled_decision=previous, revoked_command=revoked,
+                 last_heartbeat_at=self.last_heartbeat, help_observation_id=self.t.help_observation_id)
         if self.lost:
             self._reject_pending("ADAPTER_DISCONNECTED")
 
@@ -239,10 +252,15 @@ class Runtime:
                 or caps != self.caps):
             raise ValueError("RECOVERY_NOT_PERMITTED")
         self.lost, self.last_contact = False, self.clock()
+        self.last_heartbeat = None
         self._halt("EXPLICIT_DEVICE_RECHECK")
 
-    def _help(self, reason):
+    def _help(self, reason, observation_id=None):
         self.t.asked_help = True
+        self.t.help_reason = reason
+        self.t.help_observation_id = observation_id
+        if self.verifying and self.t.recovery == "CHECK_PENDING":
+            self.t.recovery = "UNCONFIRMED"
         self.preflight = self.verifying = self.validation = None
         self.finishing = False
         self._transition("WAITING_ASSISTANCE", reason)
@@ -331,6 +349,7 @@ class Runtime:
         self.validation = None
         self._invalidate(revoke=False)
         self.t.assisted = True
+        self.t.help_reason = self.t.help_observation_id = None
         self._transition("ASSISTING", authority="MANUAL")
 
     def _pause(self, reason, *, halted=False):
@@ -487,7 +506,7 @@ class Runtime:
             self.log("INVALID_FEEDBACK")
             return
         if event == "HEARTBEAT":
-            self.last_contact = self.clock()
+            self.last_contact = self.last_heartbeat = self.clock()
         if self.t.live or self.stop in ("REQUEST_ACCEPTED", "STOPPING"):
             t = msg.get("device_sim_s")
             if not number(t) or t < 0 or (self.t.last_sim_s is not None and t < self.t.last_sim_s):
@@ -593,7 +612,12 @@ class Runtime:
                 self.seen_observations.add(obs["observation_id"])
                 self.last_capture, self.last_render = cap, obs["sim_time_s"]
         issue = issue or scene_error(obs, self.profile)
+        error = obs.get("input_error")
+        if error is not None and not text_id(error):
+            error = "INVALID_INPUT_ERROR"
+        reason = INPUT_REASONS.get(error, "GRASP_EVIDENCE_INVALID") if error is not None else None
         if self.validation:
+            issue = issue or reason
             if issue:
                 self._validation_failure(issue)
             elif not fresh(self.proof_at, self.clock()):
@@ -615,6 +639,7 @@ class Runtime:
         self.log("OBSERVATION", observation_id=obs["observation_id"], frame_id=obs["frame_id"],
                  phase=obs["phase"], stage=self.t.stage, sim_time_s=obs["sim_time_s"],
                  capture_wall_monotonic_s=self.last_capture, decision_id=decision,
+                 input_error=error, input_reason=reason,
                  confidence=obs["confidence"], expected_hold=obs["expected_hold"],
                  read_sim_time_s=obs["read_sim_time_s"], clear=obs.get("deviation_clear") is True,
                  visible_goal=obs.get("goal_visible") is True,
@@ -622,14 +647,13 @@ class Runtime:
                  iou=obs.get("iou") if number(obs.get("iou")) else None,
                  centroid_error_w0=obs.get("centroid_error_w0")
                  if number(obs.get("centroid_error_w0")) else None)
+        if reason and (self.t.state in ACTIVE or self.adjustment):
+            self._help(reason, obs["observation_id"])
+            return
         if self.adjustment:
             self._authorize("ADJUST", obs, decision)
             return
         if self.t.state not in ACTIVE:
-            return
-        if self.policy.sensor_before_motion and obs.get("input_error") is not None:
-            # Missing contact input before approach must block the very first action.
-            self._help("MODEL_OR_CALIBRATION_UNAVAILABLE")
             return
         if (self.t.state == "RECOVERING" and obs.get("goal_visible") is True
                 and not obs["expected_hold"] and obs.get("deviation_clear") is True
@@ -643,9 +667,6 @@ class Runtime:
                 return
             self.monitor.reset()
             self._decide(obs, Finding("NORMAL", "OUTSIDE_EXPECTED_HOLD"), decision)
-            return
-        if obs.get("input_error") is not None:
-            self._help("MODEL_OR_CALIBRATION_UNAVAILABLE")
             return
         if obs["phase"] not in dict(self.detector.thresholds):
             self._help("UNSUPPORTED_HOLD")
@@ -692,11 +713,15 @@ class Runtime:
         if job["generation"] != self.generation:
             self.log("OLD_GENERATION", decision_id=job["id"])
             return
-        self.log("SCORE_FINISHED", decision_id=job["id"], started_at=outcome.started,
+        self.log("SCORE_FINISHED", decision_id=job["id"], observation_id=obs["observation_id"],
+                 capture_wall_monotonic_s=obs["capture_wall_monotonic_s"],
+                 started_at=outcome.started, submitted_at=job["started"], error=outcome.error,
                  finished_at=outcome.finished, elapsed_s=now-job["started"],
                  age_at_entry_s=outcome.started - obs["capture_wall_monotonic_s"])
         if outcome.error == "INFERENCE_FAILED":
             self._help(outcome.error)
+        elif not fresh(obs["capture_wall_monotonic_s"], outcome.started):
+            self._unusable("STALE_AT_INFERENCE", job["id"])
         elif outcome.error or not fresh(obs["capture_wall_monotonic_s"], self.clock()):
             self._unusable(outcome.error or "STALE_RESULT", job["id"])
         else:

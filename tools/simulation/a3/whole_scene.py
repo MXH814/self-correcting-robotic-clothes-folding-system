@@ -13,9 +13,14 @@ from a3.core.assembly import capability_id
 from . import cuff
 from .fold_motion import HOVER, ORIENTATIONS, Motion, check_path, mirror, sequence
 from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, endpoint, sane
-from .live_media import RESOLUTION
+from .landmarks import landmarks
 from .live_scene import ROOT, Sleeve, save
 from .pads import PICK, STANDOFF, Pads
+
+# Previously a 100 ms wall window advanced a load-dependent number of cloth ticks.
+# A floor makes normal runs comparable. Slow or interrupted samples still have to
+# satisfy the entire measured window, gap, velocity and one-second deadline rules.
+REST_STEPS = 22
 
 EXTRA_FILES = ("a3/adapter/fold.py", "a3/adapter/__init__.py", "a3/adapter/ipc.py",
                "a3/core/detectors.py", "a3/core/worker.py", "a3/core/state.py", "a3/core/ledger.py",
@@ -36,6 +41,7 @@ class Whole(Sleeve):
     def __init__(self, *args, pads):
         super().__init__(*args)
         self.pads = pads
+        self.p.minimum_rest_steps = REST_STEPS
         self.arms = (self.left, self.robot.dexright)
         self.drives = [tuple(x.copy() for x in a._articulation_view.get_gains()) for a in self.arms]
         self.p.caps = capabilities(self.p.caps["device_session"])
@@ -94,6 +100,7 @@ class Whole(Sleeve):
         np.save(self.out/"flat.npy", flat)
         np.save(self.out/"faces.npy", faces)
         self.profile.update(reference=self.contour.ref, prepared=clock(), early_open=early_open,
+                            minimum_rest_steps=REST_STEPS,
                             limits=self.motion.limits.tolist(), baseline=self.baseline.tolist(),
                             initial_targets=self.targets().tolist(), seed=PROFILE.seed,
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
@@ -211,7 +218,6 @@ class Whole(Sleeve):
         self.permit.offer = obs
 
     def observe(self, order):
-        from PIL import Image
         p = self.p
         consecutive = p.order["operation"] == "OBSERVE"
         p.order = order
@@ -219,16 +225,11 @@ class Whole(Sleeve):
         for _ in range(5 if consecutive else 0):
             self.step()
         key = uuid4().hex
-        self.camera_stamp = clock()
-        self.step(render=True)
-        frame = self.camera.get_rgb_graph()
-        valid = bool(frame is not None and frame.shape == (*RESOLUTION[::-1], 3) and np.std(frame) > 1.)
-        if valid:
-            Image.fromarray(frame).save(self.out/(key+".png"), compress_level=0)
-            if self.permit.task:
-                self.video.capture(frame, self.permit.task)
+        valid = self.acquire_frame(key)
         sim = p.sim_clock()
-        q, x = self.positions(), self.vertices()
+        q = self.positions()
+        encoder_at = clock()
+        x = self.vertices()
         validating = order["purpose"] in ("START", "RESUME")
         leg = self.steps[self.cursor] if self.cursor < len(self.steps) else None
         stage = leg.stage if leg else "FINISH"
@@ -238,7 +239,7 @@ class Whole(Sleeve):
                    expected_hold=bool(leg and leg.hold), stage=stage,
                    profile_version=PROFILE.version, garment=PROFILE.garment, goal=PROFILE.goal,
                    clock_domain=p.caps["clock_domain"], sim_time_s=sim, read_sim_time_s=p.sim_clock(),
-                   capture_wall_monotonic_s=clock(), camera_ref=key+".png", joint_ref=key,
+                   capture_wall_monotonic_s=self.camera_stamp, camera_ref=key+".png", joint_ref=key,
                    encoder_reference=detector.encoder, context_reference=detector.context,
                    ready=valid, confidence=1. if valid else 0., calibrated=valid,
                    inside_workspace=bool(sane(x) and all(np.linalg.norm(a.get_cur_ee_pos()[0]) < 2.
@@ -258,8 +259,11 @@ class Whole(Sleeve):
             else:
                 obs.update(deviation_clear=False)
         elif leg and obs["inside_workspace"] and valid:
-            if leg.stage == "LEFT" and leg.name == "lift" and not self.cuff_matches():
-                obs.update(input_error="OUTSIDE_CUFF", deviation_clear=False)
+            if leg.stage == "LEFT" and leg.name == "lift":
+                if not cuff.indices(self.original_cuff) or not cuff.indices(self.patches.get(0)):
+                    obs.update(input_error="MISSING_MATERIAL_POINTS", deviation_clear=False)
+                elif not self.cuff_matches():
+                    obs.update(input_error="OUTSIDE_CUFF", deviation_clear=False)
             if leg.hold:
                 self.contact(x, q, obs, leg)
             retry = (order["purpose"] == "PREFLIGHT" and leg.stage == "LEFT"
@@ -273,7 +277,8 @@ class Whole(Sleeve):
                     self.trace.append(dict(blocked=key, reason=str(err)))
         self.trace.append(dict(observation=key, q=q.tolist(), purpose=order["purpose"],
                                leg=leg.name if leg else "goal", camera=obs["camera_ref"],
-                               camera_start=self.camera_stamp))
+                               camera_start=self.camera_stamp, encoder_at=encoder_at, sim_s=sim,
+                               landmarks_m=landmarks(x)))
         p.emit("OBSERVATION", observation=obs)
 
     def advance(self, first_until=None):
@@ -324,12 +329,8 @@ class Whole(Sleeve):
             self.change_pad(0, "open", injected=True)
             self.slip = False
         render = (self.index+1) % 5 == 0 or self.index+1 == len(self.rows)
-        self.step(render=render)
-        require(self.matches(self.expected), "TARGET_READBACK")
-        self.index += 1
-        if render:
-            self.video.capture(self.camera.get_rgb_graph(), self.permit.task, moving=True)
-        self.trace.append(dict(step=self.index, command=p.active, wall_s=clock(), sim_s=p.sim_clock(),
+        video = self.motion_step(render)
+        self.trace.append(dict(step=self.index, command=p.active, wall_s=clock(), sim_s=p.sim_clock(), video=video,
                                target=target.tolist(), pads=[list(a.Get()) for a in self.pads.pads],
                                peak_rad_s=max(float(np.abs(v.get_dof_velocities()).max())
                                               for v in self.phys.values())))

@@ -26,6 +26,22 @@ class StopTests(unittest.TestCase):
                     targets_match=True, **{side:dict(q_rad_s=[0.]*30,
                     tips_m=[[.025*j,0.,0.] for j in range(5)]) for side in SIDES})
 
+    def test_step_floor_never_shortens_the_wall_window(self):
+        self.port.minimum_rest_steps = 22
+        for i in range(21):
+            self.port.observe(self.record(i))
+        self.assertIsNone(self.port.confirmed)
+        self.port.observe(self.record(21))
+        self.assertEqual(self.port.confirmed, "stop")
+        self.port.send(dict(self.order, control_generation=2, stop_request_id="fast",
+                            accepted_at=self.clock()))
+        for i in range(22):
+            self.port.observe(self.record(i, .003))
+        self.assertIsNone(self.port.confirmed)
+        for i in range(22, 36):
+            self.port.observe(self.record(i, .003))
+        self.assertEqual(self.port.confirmed, "fast")
+
     def test_interrupted_window(self):
         for i in range(17):
             row = self.record(i)

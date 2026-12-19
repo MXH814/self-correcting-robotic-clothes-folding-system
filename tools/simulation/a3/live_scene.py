@@ -139,7 +139,6 @@ class Sleeve:
         self.camera, self.vertices, self.phys, self.out = camera, vertices, phys, out
         self.permit = Permit(port)
         self.video = FrameWriter(out/"media")
-        self.recorded = False
         self.trace, self.stops = [], []
         self.at_pick = True
         self.camera_stamp = None
@@ -255,45 +254,37 @@ class Sleeve:
                 "JOINT_RATE %.4f %.4f" % (speeds[:,arm].max(), speeds[:,self.fingers].max()))
         return rows.astype(start.dtype)
 
-    def observe(self, order):
+    def acquire_frame(self, key):
+        """One RGB per observation. Rendering, readback and both writes spend its lease."""
         import numpy as np
         from PIL import Image
+        self.camera_stamp = clock()
+        self.step(render=True)
+        rendered = clock()
+        frame = self.camera.get_rgb_graph()
+        readback = clock()
+        valid = bool(frame is not None and frame.shape == (*RESOLUTION[::-1], 3) and np.std(frame) > 1.)
+        if valid:
+            Image.fromarray(frame).save(self.out/(key+".png"), compress_level=0)
+        saved = clock()
+        if valid and self.permit.task:
+            self.video.capture(frame, self.permit.task)
+        self.trace.append(dict(rgb=key, camera_start=self.camera_stamp, rendered_at=rendered,
+                               readback_at=readback, saved_at=saved, video_at=clock()))
+        return valid
+
+    def observe(self, order):
+        import numpy as np
         p = self.p
         next_frame = p.order["operation"] == "OBSERVE"
         p.order = order
         for _ in range(5 if next_frame else 0):
             self.step()
         key = uuid4().hex
-        # Each frame is a new encoder sample. A camera frame may accompany at
-        # most two such samples and cannot cross a motion or stop barrier.
-        fresh_rgb = (not next_frame or order["purpose"] != "MONITOR" or not self.previous_rgb
-                     or clock()-self.camera_stamp > .45)
-        if fresh_rgb:
-            self.camera_stamp = clock()
-            self.world.step(render=True)
-            rendered = clock()
-            frame = self.camera.get_rgb_graph()
-            self.valid_rgb = bool(frame is not None and frame.shape == (*RESOLUTION[::-1],3)
-                                  and np.std(frame)>1)
-            self.picture = key+".png"
-            readback = clock()
-            if self.valid_rgb:
-                # Preserve the exact RGB while keeping PNG compression off the control path.
-                Image.fromarray(frame).save(self.out/self.picture, compress_level=0)
-                self.last_rgb = frame.copy()
-            self.trace.append(dict(rgb=key, render_s=rendered-self.camera_stamp,
-                                   readback_s=readback-rendered, save_s=clock()-readback))
-        else:
-            self.step()
-        # The first MONITOR can reuse START's RGB. Bind it only once a task exists.
-        if self.valid_rgb and self.permit.task and (fresh_rgb or not self.recorded):
-            self.video.capture(self.last_rgb, self.permit.task)
-            self.recorded = True
-        self.previous_rgb = fresh_rgb
+        valid = self.acquire_frame(key)
         sim = p.sim_clock()
-        captured = clock()
-        valid = self.valid_rgb and 0 <= captured-self.camera_stamp <= .75
         q = self.left.get_joint_positions()
+        encoder_at = clock()
         delta = float(np.max(np.abs(q[self.fingers]-self.baseline)))
         sensor = sleeve_detector()
         validating = order["purpose"] in ("START", "RESUME")
@@ -303,7 +294,7 @@ class Sleeve:
         obs = dict(observation_id=key, frame_id=key, phase=phase, expected_hold=not validating,
                    stage="LEFT", profile_version=PROFILE.version, garment=PROFILE.garment, goal=PROFILE.goal,
                    clock_domain=p.caps["clock_domain"], sim_time_s=sim, read_sim_time_s=p.sim_clock(),
-                   capture_wall_monotonic_s=captured, camera_ref=self.picture, joint_ref=key,
+                   capture_wall_monotonic_s=self.camera_stamp, camera_ref=key+".png", joint_ref=key,
                    encoder_reference=sensor.encoder, context_reference=sensor.context,
                    ready=bool(valid), confidence=1. if valid else 0., calibrated=bool(valid),
                    inside_workspace=bool(np.linalg.norm(self.left.get_cur_ee_pos()[0]) < 2.),
@@ -334,7 +325,7 @@ class Sleeve:
                     speed_checked=True, preconditions_met=True)
                 self.permit.offer = obs
         self.trace.append(dict(observation=key, q=q.tolist(), delta=delta, purpose=order["purpose"],
-                               camera=self.picture, camera_start=self.camera_stamp))
+                               camera=obs["camera_ref"], camera_start=self.camera_stamp, encoder_at=encoder_at))
         p.emit("OBSERVATION", observation=obs)
 
     def halt(self, order):
@@ -355,6 +346,18 @@ class Sleeve:
         self.trace.append(dict(rejected=self.p.order["command_id"], wall_s=now,
                                reason="DISPATCH_EXPIRED", first_until=first_until))
         self.p.emit("REJECTED", reason_code="DISPATCH_EXPIRED")
+
+    def motion_step(self, render):
+        started = clock()
+        self.step(render=render)
+        require(self.matches(self.expected), "TARGET_READBACK")
+        self.index += 1
+        if render:
+            rendered = clock()
+            frame = self.camera.get_rgb_graph()
+            readback = clock()
+            self.video.capture(frame, self.permit.task, moving=True)
+            return dict(start=started, rendered_at=rendered, readback_at=readback, video_at=clock())
 
     def advance(self, first_until=None):
         import numpy as np
@@ -380,12 +383,8 @@ class Sleeve:
             self.trace.append(dict(dispatch=now, command=p.last, task=self.permit.task,
                                    operation=p.order["operation"], generation=p.generation))
         render = (self.index+1) % 4 == 0 or self.index+1 == len(self.rows)
-        self.step(render=render)
-        require(self.matches(self.expected), "TARGET_READBACK")
-        self.index += 1
-        if render:
-            self.video.capture(self.camera.get_rgb_graph(), self.permit.task, moving=True)
-        self.trace.append(dict(step=self.index, command=p.active, wall_s=clock(), sim_s=p.sim_clock(),
+        video = self.motion_step(render)
+        self.trace.append(dict(step=self.index, command=p.active, wall_s=clock(), sim_s=p.sim_clock(), video=video,
                                target=target.tolist(), peak_rad_s=float(np.abs(
                                    self.phys["left"].get_dof_velocities()).max())))
         if self.index == len(self.rows):
@@ -465,6 +464,8 @@ class Sleeve:
                     self.trace.append(dict(withheld=msg["stop_request_id"]))
                     continue
                 write(pipe, msg)
+                if msg["event"] == "HEARTBEAT":
+                    self.trace.append(dict(heartbeat_sent=clock(), sequence_no=msg["sequence_no"]))
 
     def serve(self, name, faults):
         self.aborted = False

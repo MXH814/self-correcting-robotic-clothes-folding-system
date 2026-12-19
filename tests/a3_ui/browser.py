@@ -118,16 +118,16 @@ def test_fold_stop_reason(browser):
             result:{help_requested:true,quality:"NOT_ASSESSED",outcome:"TERMINATED"}};
           const rows = [waiting,end,end,end,end,end].map((v,i)=>({...v,event_cursor:i+1}));
           const packet = {view:end,events:rows,cursor:6,reset:true};
-          const missing = () => missingFoldInput(view,beforeTermination);
+          const missing = () => graspHelp(view,beforeTermination);
           if (!accept(packet) || events.length!==5 || !missing() ||
               !accept({...packet,reset:false,events:[]}) || !missing()) return false;
           const resolved = [...rows,{...waiting,state:"RUNNING",event_cursor:7}];
-          if (missingFoldInput(end,priorEvent(end,resolved))) return false;
+          if (graspHelp(end,priorEvent(end,resolved))) return false;
           if (!accept({...packet,events:[]}) || missing()) return false;
           if (!accept({view:waiting,events:rows.slice(0,1),cursor:1,reset:true}) ||
               !accept({...packet,reset:false,events:rows.slice(1)}) || !missing()) return false;
           return accept({...packet,view:{...end,task_id:"b".repeat(32)},reset:false}) && !missing()
-            && missingFoldInput(end,priorEvent(end,rows));
+            && graspHelp(end,priorEvent(end,rows));
         }""")
         assert not adapter.executed and not any(url.endswith("/intents") for _, url in traffic)
 

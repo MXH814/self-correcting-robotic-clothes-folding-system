@@ -10,10 +10,15 @@ function measuring(v) {
     v.fold_sampling === true && v.result.quality_reason === "NO_REVIEW" && !assessed(v);
 }
 
-function missingFoldInput(v,before) {
-  return v.state === "TERMINATED" && v.result.help_requested && !!v.task_id &&
-    before?.task_id === v.task_id && before.state === "WAITING_ASSISTANCE" &&
-    before.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE";
+function graspHelp(v,before) {
+  if (v.state === "WAITING_ASSISTANCE") return graspReasons[v.reason_code] || "";
+  if (v.state !== "TERMINATED" || !v.result?.help_requested || !v.task_id) return "";
+  // A reopened task may have no preceding event in the current page.
+  if (v.help_reason) return graspReasons[v.help_reason] || "";
+  if (before?.task_id !== v.task_id || before.state !== "WAITING_ASSISTANCE") return "";
+  // Older records did not distinguish the three causes. Do not guess which one occurred.
+  if (whole(v) && before.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE") return "当时无法确认抓持状态";
+  return graspReasons[before.reason_code] || "";
 }
 
 function foldResults(id,v) {
@@ -41,8 +46,9 @@ function foldResults(id,v) {
   }
   if (!m) {
     const prior = id === "foldReplay" ? priorEvent(v,recording.events) : beforeTermination;
+    const help = graspHelp(v,prior);
     const note = id === "foldSummary" && measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
-      : missingFoldInput(v,prior) ? "缺少抓持检测输入，系统已阻止动作。整件质量未评估。"
+      : help ? help+"。整件质量未评估。"
       : /^(REFERENCE_|PROFILE_)/.test(v.result.quality_reason) ? "动作前的测量基准不完整或不一致，整件质量未评估。"
       : "未取得完整的停稳后测量，整件质量未评估。";
     panel.append(node("p",note));
@@ -74,7 +80,8 @@ function foldGuidance(v) {
   const reason = reasons[v.reason_code] || "";
   if (v.state === "READY") return reason || "机器人将依次折入左袖、右袖，再用双臂提起下摆对折。画面右侧是机器人的左臂。";
   if (!v.allowed.length && live(v)) return "";
-  if (missingFoldInput(v,beforeTermination)) return "缺少抓持检测输入，本次已停止。相机保留静态画面，整件质量未评估。";
+  const help = graspHelp(v,beforeTermination);
+  if (help && terminal(v)) return help+"。整件质量未评估。";
   if (v.state === "RECOVERING") return (reason || "正在复查抓持状态。")+"请等待复检结果，勿触碰衣物。";
   if (v.state === "RUNNING") {
     const held = v.result?.local_recovery === "HELD" ? "衣袖已重新夹稳。" : "";
@@ -83,8 +90,7 @@ function foldGuidance(v) {
   if (v.state === "COMPLETED") return measuring(v) ? "双臂已停稳，正在测量整件质量。"
     : "整件质量"+({PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"}[v.result.quality] || "待核实")+"。可查看测量结果或回放本次录像。";
   if (v.state === "WAITING_ASSISTANCE") {
-    const message = v.reason_code === "MODEL_OR_CALIBRATION_UNAVAILABLE"
-      ? "缺少抓持检测输入，动作已禁止。" : reason || "无法确认下一步动作。";
+    const message = help ? help+"。" : reason || "无法确认下一步动作。";
     return message+"请在确认停稳后终止本轮，重新准备场景。";
   }
   if (v.state === "PAUSED") return "继续前将重新检查。动作中途被打断时，请终止并重新准备场景。";

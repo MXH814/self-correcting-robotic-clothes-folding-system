@@ -93,7 +93,7 @@ class FoldContract(unittest.TestCase):
                    calibrated=True, inside_workspace=True, pose_valid=True, joints_finite=True,
                    segment_active=False, input_error="MISSING_SENSOR")
         runtime._observation(obs)
-        self.assertEqual(runtime.t.reason, "MODEL_OR_CALIBRATION_UNAVAILABLE")
+        self.assertEqual(runtime.t.reason, "GRASP_SENSOR_UNAVAILABLE")
         self.assertEqual(runtime.t.state, "WAITING_ASSISTANCE")
         worker.submit.assert_not_called()
         self.assertEqual([call.args[0]["operation"] for call in adapter.send.call_args_list], ["HALT", "HALT"])
@@ -300,3 +300,37 @@ class Review(unittest.TestCase):
         media.metrics = metrics
         self.events.append(deepcopy(self.events[-2]))
         self.assertIsNone(show())
+
+
+class MatchedTrials(unittest.TestCase):
+    def pair(self, case):
+        from tools.simulation.a3.compare_fold import fingerprint
+        root = Path(__file__).resolve().parents[2]/"docs/assignment-3/evidence/zhang/final-f7de19c"
+        inputs = [json.loads((root/r/(case+".json")).read_bytes()) for r in ("fold-check", "repeat")]
+        records = [dict(case=case, trial=i, task=d["task_id"], config=dict(seed=17), state="COMPLETED",
+                        stop="CONFIRMED", eligible=False, result=dict(quality=assess(d)["quality"]),
+                        input_sha256=fingerprint(d)) for i,d in enumerate(inputs)]
+        return records, inputs
+
+    def test_frozen_pairs_exceed_tolerance_even_when_both_grades_pass(self):
+        from tools.simulation.a3.compare_fold import compare
+        for case, i, delta in (("A", 2, .0179818653), ("B", 6, .0874027190)):
+            result = compare(case, *self.pair(case))
+            self.assertEqual(result["verdict"], "FAIL")
+            self.assertAlmostEqual(result["landmarks"][i]["delta"], delta)
+            self.assertFalse(result["landmarks"][i]["within"])
+            self.assertEqual(bool(result["label_changes"]), case == "B")
+
+    def test_seed_identity_and_label_checks_are_independent(self):
+        from tools.simulation.a3.compare_fold import compare, fingerprint
+        rows, inputs = self.pair("A")
+        inputs[1] = dict(inputs[0], task_id=rows[1]["task"])
+        rows[1]["input_sha256"] = fingerprint(inputs[1])
+        self.assertEqual(compare("A", rows, inputs)["verdict"], "PASS")
+        rows[1]["result"]["help_requested"] = True
+        self.assertEqual(compare("A", rows, inputs)["verdict"], "FAIL")
+        rows[1]["config"]["seed"] = 18
+        self.assertEqual(compare("A", rows, inputs)["verdict"], "NOT_COMPARABLE")
+        rows[1]["trial"] = rows[0]["trial"]
+        with self.assertRaises(ValueError):
+            compare("A", rows, inputs)
