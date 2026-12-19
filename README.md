@@ -28,7 +28,7 @@
 | 负责人（点击看清单） | 下一步 | 详细分工与记录 |
 |---|---|---|
 | [马祥珲](#马祥珲) · 核心与集成 | 统筹整套幻灯、讲稿、现场演示与备用录像，更新英文合稿 | [任务书](docs/assignment-3/ma.md) · [证据](docs/assignment-3/evidence/ma/README.md) |
-| [张茗博](#张茗博) · 仿真与工作站 | 保留工作站、原片和复现实验记录，按[合并回执](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#issuecomment-7864134940)清理重复讲解和操作说明 | [本轮交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md) · [联调任务书](docs/assignment-3/zhang-final-integration.md) · [前期分工](docs/assignment-3/zhang.md) |
+| [张茗博](#张茗博) · 仿真与工作站 | 保留工作站、原片和复现实验记录 | [本轮交接](docs/assignment-3/evidence/zhang/final-ef254a0/README.md) · [联调任务书](docs/assignment-3/zhang-final-integration.md) · [前期分工](docs/assignment-3/zhang.md) |
 | [胡知鱼](#胡知鱼) · 交互与评估 | 登记 T08 复核，核对三人贡献、上传回执和课后反馈 | [任务书](docs/assignment-3/hu.md) · [走查与判读](docs/assignment-3/evidence/hu/walkthrough.md) |
 
 [共同交接与截止时间](#共同交接与截止时间) · [三人总计划](docs/assignment-3/README.md) · [接口约定 v1](docs/assignment-3/interfaces.md) · [12/17 联调记录](docs/assignment-3/integration-checklist.md) · [实验与验收](docs/assignment-3/validation.md) · [九项交付与答辩](docs/assignment-3/presentation.md)
@@ -71,7 +71,7 @@
 - [x] Z5 完成[整件双轮和五场异常](docs/assignment-3/evidence/zhang/final-ef254a0/README.md)。复核[原袖口](docs/assignment-3/evidence/zhang/final-ef254a0/fold-check/B-cuff.csv)、[图龄与求助](docs/assignment-3/evidence/zhang/final-ef254a0/camera-controls.json)、[历史重开](docs/assignment-3/evidence/zhang/final-ef254a0/reopened.json)和[同配置复现](docs/assignment-3/evidence/zhang/final-ef254a0/t16/comparison.json)。超限、失联和中断样本单独留存。
 - [x] Z6 完成[解盲与逐窗核对](docs/assignment-3/evidence/zhang/live-1217.md#解盲与判读分歧)。按[胡知鱼的复核表](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/8124e324a096ea13daf49a631e6acf72a30ff9d3/docs/assignment-3/evidence/hu/review-1216/README.md#L9-L92)单列 7 个计划松手窗。45 个预期持有窗从初判的持有 31、未持有 11、不确定 3，调整为[持有 28、未持有 11、不确定 6](docs/assignment-3/evidence/zhang/rechecked-1217.json)。复核时已知动作和交叉统计，不计作独立盲评。
 - [x] Z6 工作站预热并完成[两段离线试播](docs/assignment-3/evidence/zhang/offline-1217.json)。课堂设备与投影另按 12/21 现场检查。
-- [ ] Z7 按 [#50 回执](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#issuecomment-7864134940)清理重复课堂安排，保留开发记录、复现命令、原始素材和校验数据。
+- [x] Z7 按 [#50 回执](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50#issuecomment-7864134940)移除重复课堂安排，保留开发记录、复现命令、原始素材和校验数据。
 - [x] Z7 更新[部署图](docs/assignment-3/evidence/zhang/deployment.svg)和[第 5、7 项生产计划与风险](docs/assignment-3/evidence/zhang/report.md)，从[空目录复跑候选版](docs/assignment-3/evidence/zhang/review-1217.md#指定提交复验)。
 - [ ] Z7 展示后按课堂反馈补测，最终封版从空目录再次核验该版交付。
 
