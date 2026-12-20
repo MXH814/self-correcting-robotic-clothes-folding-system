@@ -19,6 +19,7 @@ STATIC = {
     "/fold.css": ("fold.css", "text/css"),
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/shirt-home.png": ("shirt-home.png", "image/png"),
     "/shirt.png": ("shirt.png", "image/png"),
     "/style.css": ("style.css", "text/css"),
 }

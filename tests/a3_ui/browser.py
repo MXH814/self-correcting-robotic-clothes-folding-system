@@ -237,9 +237,20 @@ def test_browser(browser, folder):
                 }""")
                 click(p, "home")
                 assert "软件模拟" in p.inner_text("#homeSource")
+                assert p.locator("#showGuide").evaluate("""btn => {
+                    const r = btn.getBoundingClientRect();
+                    const cover = document.querySelector('.welcome').getBoundingClientRect();
+                    const guide = document.querySelector('#placement').getBoundingClientRect();
+                    return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 1 &&
+                           r.top >= cover.bottom && r.bottom <= guide.top;
+                }""")
                 click(p, "showGuide")
                 assert p.is_visible("#placement")
-                click(p, "guideEnter")
+                assert p.get_by_role("button", name="进入叠衣", exact=True).count() == 1
+                assert p.locator("#cover").evaluate("el => el.naturalWidth > el.naturalHeight")
+                click(p, "backToIntro")
+                p.wait_for_function("() => document.activeElement.id === 'enter' && scrollY === 0")
+                click(p, "enter")
                 assert not p.is_checked("#prepared")
                 assert not any(url.endswith("/intents") for _, url in traffic)
                 click(p, "START")

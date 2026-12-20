@@ -6,8 +6,15 @@
   --alert:#a33625;
 }
 body {
+  isolation:isolate;position:relative;min-height:100svh;
   margin:0; color:var(--ink); background:var(--paper);
   font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+/* Reuse only the linen and daylight at the left of the cover. */
+body:has(#console:not([hidden]))::before {
+  content:"";position:absolute;inset:0 0 auto;height:min(520px,74vh,113vw);z-index:-1;
+  pointer-events:none;background:url("/shirt-home.png") left top / 230% auto no-repeat;
+  opacity:.33;mask-image:linear-gradient(black,transparent)
 }
 h1,h2,p,dl,dd,ol {margin:0}
 h1 {font-size:clamp(25px,2.6vw,34px);line-height:1.35;font-weight:600}
@@ -31,7 +38,7 @@ button.danger {border-color:#ce9f94}
 button.danger:enabled:hover,#banner:not(:empty) {background:#fff0eb}
 :focus-visible {outline:3px solid #485c79;outline-offset:3px}
 svg {flex:none}
-header,main,#landing {margin:auto;width:min(1080px,90%)}
+header,main {margin:auto;width:min(1100px,90%)}
 header {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:90px}
 .brand {font-weight:650;font-size:23px;letter-spacing:1px}
 .brand svg {width:39px;height:auto}
@@ -43,21 +50,25 @@ nav {gap:34px}
 nav button,#filters button {color:var(--muted);position:relative;font-size:15px;min-height:48px}
 nav [aria-current=true],#filters [aria-pressed=true] {color:var(--ink);font-weight:600}
 nav [aria-current=true]::after,#filters [aria-pressed=true]::after {
-  content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--aqua)
+  content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--aqua)
 }
 #filters [aria-pressed=true]::after {background:var(--apricot);height:3px}
 :is(#home,nav button,#filters button,#leave,#backToList,#download,#more,#inspect):enabled:hover {
   text-decoration:underline;text-underline-offset:5px
 }
-#identity {justify-self:end;font-size:14px;color:var(--muted)}
+.session {justify-self:end;display:flex;align-items:center;gap:16px;font-size:14px;color:#4a5556}
+#tabs[hidden]+.session .strip {display:none}
+.session:has(#source:not(:empty)) #identity {border-right:1px solid #34474b3b;padding-right:16px}
+.session .strip {color:inherit}
+#source {white-space:nowrap}
+.session .info button {width:32px}
+.session #tooltip {left:auto;right:0;font-size:14px}
 main {max-width:860px}
-#console {padding-top:clamp(14px,4vh,50px)}
+#console {padding-top:clamp(16px,3vh,36px)}
 #login,#maint {padding:12vh 0}
 #login p,#maint p {margin-top:12px}
 #banner:not(:empty) {padding:16px;margin-bottom:16px}
 .strip {font-size:14px;color:var(--muted);gap:0}
-#console:has(#record:not([hidden])) .strip {float:right;height:44px}
-#console:has(#record:not([hidden])) #tooltip {left:auto;right:0}
 #source {font-weight:400}
 .info {position:relative}
 .info button {width:38px;min-height:40px;font-size:18px}
@@ -77,7 +88,7 @@ footer {justify-content:space-between;padding:24px 0 32px;color:var(--muted);fon
 .focus[data-warn=true] #hint {color:#89441e}
 #prep {margin-top:24px}
 #prep label {font-size:15px;gap:11px;align-items:flex-start;width:fit-content}
-#prepared {appearance:none;flex:none;margin:2px 0;width:21px;height:21px;border:1.5px solid #848f93;border-radius:5px;cursor:pointer}
+#prepared {appearance:none;flex:none;background:#fff;margin:2px 0 0;width:21px;height:21px;border:1.5px solid #848f93;border-radius:5px;cursor:pointer}
 #prepared:checked {background:var(--aqua);border-color:#43847e}
 #prepared:checked::before {
   content:"";display:block;transform:rotate(45deg);margin:2px auto;width:5px;height:11px;
@@ -118,6 +129,10 @@ summary {
   display:flex;align-items:center;justify-content:space-between;min-height:58px;
   font-size:15px;color:#465259;list-style:none
 }
+:is(#control,#record,#history)>details>summary {justify-content:start;gap:12px}
+:is(#control,#record,#history)>details>summary::after {margin-left:auto}
+summary svg {color:#596769}
+summary:hover {color:#182d33}
 summary::-webkit-details-marker {display:none}
 summary::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 6px 3px}
 details[open]>summary {font-weight:600;color:var(--ink)}
@@ -139,23 +154,32 @@ dt,#events time {color:var(--muted)}
 /* History */
 .row {justify-content:space-between;flex-wrap:wrap}
 #historyList>.row {margin:10px 0 22px}
-#query {border-bottom:1px solid #a3adae;font-size:14px;max-width:100%}
+#query {background:#fffdf9;border:1px solid #d9d6ca;border-radius:8px;padding:0 8px 0 12px;font-size:14px;max-width:100%}
+#query:focus-within {border-color:#568c89}
+#query svg {color:var(--muted)}
+#query button {font-weight:600}
+#query button:hover {text-decoration:underline;text-underline-offset:4px}
 #task {border:0;padding:6px 2px;width:172px}
 #query button {min-width:44px}
 #filters {display:flex;gap:clamp(16px,4vw,36px);border-bottom:1px solid var(--line)}
 #filters button {font-size:14px}
 .pastTask {
-  display:grid;grid-template-columns:34% auto 1fr auto;text-align:left;gap:16px;
-  width:100%;padding:20px 0;border:0;border-radius:0;border-bottom:1px solid var(--line)
+  display:grid;grid-template-columns:32% auto 1fr auto;text-align:left;gap:16px;
+  width:100%;padding:22px 8px;border:0;border-radius:0;border-bottom:1px solid var(--line)
 }
-.pastTask:enabled:hover {background:#f1f6f3}
+.pastTask:enabled:hover {background:#ffffffad}
+.outcome {display:inline-flex;gap:9px;align-items:center}
+.outcome::before {content:"";width:9px;height:9px;border-radius:50%;background:#87989b}
+[data-result=COMPLETED] .outcome::before {background:#6dbeb4}
+[data-result=FAILED] .outcome::before {background:var(--apricot)}
+#emptyHistory svg {transform:rotate(-6deg);margin-bottom:10px}
 .date time {font-variant-numeric:tabular-nums;font-size:15px}
 .date small,.assistance {display:block;font-size:13px;color:var(--muted)}
 .date small {margin-top:4px}
 .assistance {text-align:right}
 .arrow {font-size:24px;color:var(--muted);margin-right:4px}
 .outcome {font-weight:500}
-#emptyHistory {text-align:center;padding:54px 0}
+#emptyHistory {text-align:center;padding:clamp(60px,12vh,120px) 0}
 #emptyHistory h2 {font-weight:400;font-size:16px;color:var(--muted)}
 #notice:not(:empty),#retryList,#more {margin:20px auto;text-align:center}
 #notice:not(.loading) {color:var(--alert)}
@@ -166,7 +190,15 @@ dt,#events time {color:var(--muted)}
 
 /* Playback */
 #backToList,#download {font-size:14px;color:#45515a}
-.report {padding:16px 0 30px;border-bottom:1px solid var(--line)}
+.report {padding:24px 0 32px;display:grid;grid-template-columns:auto 1fr;align-items:center}
+.report>:not(.folded) {grid-column:2}
+.folded {width:76px;grid-row:1/3;margin-right:22px}
+#record:not([data-result=COMPLETED]) .folded {display:none}
+#recordTitle,#historyList h1 {font-size:clamp(24px,2.2vw,30px)}
+.playback {background:#fffefa;border-radius:14px;padding:8px clamp(18px,3vw,32px) 2px;margin-bottom:24px}
+#record #recordNote {color:#465259}
+#record .player label {display:flex;align-items:center}
+#jump {min-width:0}
 #original,#position {font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 #original {margin-top:6px}
 .timeline>.row {margin:20px 0 12px}
@@ -176,12 +208,35 @@ dt,#events time {color:var(--muted)}
 #seek::-webkit-slider-runnable-track {height:6px;border-radius:3px;background:linear-gradient(90deg,var(--aqua) var(--progress),#dfe4e2 var(--progress))}
 #seek::-webkit-slider-thumb {appearance:none;width:18px;height:18px;border:2px solid #64513b;border-radius:50%;background:var(--apricot);margin-top:-6px}
 .player label {gap:18px;font-size:14px;color:var(--muted)}
-#jump {flex:1;background:#e1f4f1;border-color:#85b5b0;color:var(--ink);text-overflow:ellipsis;padding:7px 10px}
+#jump {flex:1;background:#f5f8f6;border-color:#cdd8d4;color:var(--ink);text-overflow:ellipsis;padding:7px 10px}
 #jump option {background:var(--paper)}
 
 /* A stationary frame is never used as a stop indicator. */
-main:has(.withCamera),main:has(#record:not([hidden]) #taskClip:not([hidden])) {max-width:1020px}
-.withCamera .work {padding-top:12px;gap:5%}
+main:has(.withCamera:not([hidden])),main:has(#record:not([hidden]) #taskClip:not([hidden])) {max-width:1100px}
+.withCamera .work {gap:5%}
+#control.withCamera .work {
+  padding:16px;background:#fffefa;border-radius:16px;margin-bottom:28px;
+  box-shadow:0 5px 26px #67472008,0 1px 2px #6747200c
+}
+#control.withCamera .focus {padding-right:3.5%}
+#control.withCamera .focus h1 {font-size:clamp(26px,2.35vw,34px);letter-spacing:.01em}
+#control.withCamera :is(#safety,#cameraStop) {display:flex;align-items:center;gap:0;margin-top:12px}
+#control.withCamera :is(#safety,#cameraStop)::before {
+  content:"";flex:none;width:9px;height:9px;border-radius:50%;margin-right:10px;
+  background:var(--signal,var(--aqua));box-shadow:0 0 0 4px color-mix(in srgb,var(--signal,var(--aqua)) 15%,transparent)
+}
+#control:is([data-mark=hold],[data-mark=caution]) {--signal:var(--apricot)}
+#control.withCamera #prep {margin-top:28px}
+#control.withCamera #START {width:100%}
+#control.withCamera #actions .primary {flex:1 0 auto}
+#control.withCamera #actions .danger {border-color:#dca595;background:transparent}
+#control.withCamera #actions .danger:enabled:hover {background:#fff0eb}
+#control.withCamera #consequence {text-wrap:balance}
+#control.withCamera #results:not([hidden]) + #prep {border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
+#control.withCamera #actions button {min-height:50px}
+#control.withCamera #inspect:not(.primary) {text-decoration:none;font-weight:600}
+#control.withCamera #inspect:not(.primary):hover {text-decoration:underline;text-underline-offset:5px}
+#control.withCamera :is(#cameraPanel,#examplePanel) figcaption {padding:0 6px;margin:6px 0 -6px;min-height:44px;font-size:13px}
 .withCamera .work:has(#results:not([hidden])) .focus {display:block}
 .withCamera #results:not([hidden]) ~ #actions {justify-self:start}
 .withCamera #actions {gap:10px}
@@ -191,7 +246,7 @@ main:has(.withCamera),main:has(#record:not([hidden]) #taskClip:not([hidden])) {m
   background:var(--aqua);border-radius:8px
 }
 #inspect.primary:enabled:hover {background:#99d8cf}
-#cameraPanel,#examplePanel {order:-1;width:53%;margin:0;min-width:0}
+#cameraPanel,#examplePanel {order:-1;width:54%;margin:0;min-width:0}
 .lens {position:relative}
 /* Z3's 1600 × 900 master contains a 960 × 720 camera image at (32, 128). */
 .exampleCrop {position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:8px;background:#e1efed}
@@ -230,42 +285,146 @@ figcaption {margin-top:8px}
   #taskClip {padding-bottom:14px}
 }
 
-/* The opening page remains separate from starting a task. */
-#landing {display:none;position:static;border:0;padding:0;color:inherit;background:none}
+/* The fabric photograph runs to the edges of the opening page. */
+#landing {
+  display:none;position:static;margin:0;width:100%;border:0;padding:0;color:inherit;
+  --gutter:clamp(28px,7vw,156px);
+  --guide-height:clamp(100px,13svh,148px);
+  --cover-height:min(50vw,100svh - var(--guide-height));
+  background:linear-gradient(#fae6c9 0 var(--cover-height),var(--paper) calc(var(--cover-height) + 220px))
+}
 #landing[open].returned {display:block}
 body:has(#landing[open].returned) > :is(header,main) {display:none}
 #landing:has(#homeTask:not([hidden])) :is(.intro,#showGuide,#placement),#homeTask #results {display:none}
-.homeBar {display:flex;align-items:center;justify-content:space-between}
-#homeSource,.intro p {color:var(--muted);font-size:15px}
-.intro p {margin-bottom:18px}
-#showGuide {margin:16px auto 26px;border:0;font-size:15px;gap:12px}
-#showGuide:hover {background:none;text-decoration:underline 3px var(--apricot);text-underline-offset:5px}
-#placement {
-  display:grid;grid-template-columns:1fr 48%;align-items:center;gap:8%;min-height:80svh;
-  padding:clamp(48px,10vh,130px) 0;border-top:1px solid var(--line)
-}
-#placement:focus {outline:none}
-#placement h2 {font-size:clamp(24px,2.4vw,32px)}
-#placement ol {list-style:decimal;padding-left:1.5em;margin:24px 0 30px}
-#placement li {margin:14px 0;padding-left:.5em}
-#placement li::marker {color:var(--muted);font-variant-numeric:tabular-nums}
-#placement svg {width:100%}
-#guideEnter {min-height:48px;padding-inline:32px}
 body:has(#console:not([hidden]) #prep:not([hidden])):has(#results[hidden]):has(#banner:empty):has(#START:enabled:not([hidden])) #landing[open] {display:block}
 body:has(#landing[open]):has(#console:not([hidden]) #prep:not([hidden])):has(#results[hidden]):has(#banner:empty):has(#START:enabled:not([hidden])) > :is(header,main) {display:none}
-#landing .brand {height:clamp(80px,14vh,126px)}
-.welcome {display:grid;grid-template-columns:52% 48%;align-items:center}
-#cover {display:block;width:100%;height:auto;border-radius:10px}
-.entry {padding:0 2% 0 11%}
-.entry h1 {font-size:clamp(26px,3.05vw,40px);font-weight:600;line-height:1.5}
-#landing:not(:has(#homeTask:not([hidden]))) .welcome {min-height:calc(86svh - 86px)}
-#landing:not(:has(#homeTask:not([hidden]))) #cover {max-width:calc(86svh - 86px);justify-self:center}
-.entry form {margin-top:28px}
-#enter {width:min(100%,235px);min-height:50px;justify-content:space-between;padding-inline:24px}
-#homeTask h1 {font-size:26px}
-#homeTask:not([hidden])+form #enter {background:none;justify-content:start;padding:0;font-weight:400}
+.welcome {
+  position:relative;isolation:isolate;display:grid;align-items:center;min-height:var(--cover-height);
+  padding:clamp(76px,7vw,128px) var(--gutter) clamp(46px,5vw,100px)
+}
+#cover {
+  position:absolute;inset:0;width:100%;height:100%;z-index:-2;
+  mask-image:linear-gradient(#000 91%,transparent)
+}
+.welcome::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  mask-image:linear-gradient(#000 84%,transparent);
+  background:linear-gradient(90deg,#fffaef8c,transparent 53%),linear-gradient(#fff9ed85,transparent 18%)
+}
+.homeBar {
+  display:flex;align-items:center;justify-content:space-between;
+  position:absolute;inset:0 var(--gutter) auto;height:clamp(70px,7.5vw,115px)
+}
+#homeSource {font-size:14px;color:#364544;display:flex;align-items:center;gap:9px}
+#homeSource:not(:empty)::before {content:"";height:8px;width:8px;border-radius:50%;background:var(--aqua);border:1px solid #4d837c}
+.entry {width:46%}
+.intro p {color:#44504c;font-size:clamp(15px,1.2vw,21px);margin-bottom:1.1em;letter-spacing:.035em}
+#landingTitle {font-size:clamp(26px,3.82vw,84px);line-height:1.42;letter-spacing:.01em;font-weight:600}
+.entry form {margin-top:clamp(24px,2.8vw,54px)}
+#enter {min-height:clamp(48px,4.1vw,64px);gap:clamp(24px,3.4vw,68px);padding-inline:clamp(20px,2vw,40px);font-size:clamp(16px,1.27vw,21px)}
+#showGuide,#backToIntro {padding:0;border:0;border-radius:0;gap:6px;font-size:clamp(14px,1.1vw,18px)}
+#showGuide {
+  margin:auto;flex-direction:column;gap:5px;letter-spacing:.08em;min-width:9em;
+  min-height:var(--guide-height);font-size:clamp(20px,1.7vw,26px);color:var(--ink);font-weight:600
+}
+#showGuide svg {width:1.5em;height:1.5em;stroke-width:2}
+#showGuide:focus-visible {outline-offset:-10px}
+#showGuide:hover,#backToIntro:hover {background:none;text-decoration:underline;text-underline-offset:5px}
+#placement {
+  display:grid;grid-template-columns:49% auto;gap:10%;align-items:center;
+  width:min(1160px,84%);padding:0 0 clamp(80px,9vw,160px);margin:auto;scroll-margin-top:12svh;
+  position:relative;isolation:isolate
+}
+#placement:focus {outline:none}
+#placement h2 {font-size:clamp(26px,2.6vw,40px)}
+#placement ol {list-style:none;counter-reset:step;padding:0;margin:1.8em 0;font-size:clamp(15px,1.23vw,18px)}
+#placement li {counter-increment:step;display:flex;align-items:baseline;gap:1em;margin:1.25em 0;text-wrap:pretty}
+#placement li::before {
+  content:counter(step);flex:none;text-align:center;width:1.8em;line-height:1.8;border-radius:50%;
+  background:var(--aqua);font-size:.9em;font-weight:600
+}
+#placement li:nth-child(2)::before {background:#f8cc8d}
+#placement li:nth-child(3)::before {background:#ffb398}
+.layoutSketch {width:100%}
+#landing {overflow:clip}
+.leafShadow {
+  position:absolute;z-index:-1;right:calc(50% - 50vw);bottom:-3%;width:min(27vw,440px);
+  fill:currentColor;color:#95672f;opacity:.11;filter:blur(7px);pointer-events:none
+}
+#homeTask #consequence {text-wrap:balance}
+#backToIntro {color:#465758}
+#homeTask h1 {font-size:clamp(25px,2.65vw,36px)}
+#homeTask:not([hidden])+form {margin-top:14px}
+#homeTask:not([hidden])+form #enter {background:none;padding:0;font-size:16px;font-weight:400;gap:9px}
+#landing:has(#homeTask:not([hidden])) {min-height:100svh}
+#landing:has(#homeTask:not([hidden])) .welcome::before {background:linear-gradient(90deg,#fffbf2 0%,#fffbf2ef 42%,transparent 67%);mask-image:linear-gradient(#000 85%,transparent)}
+#cover.square {width:50%;left:auto;object-fit:cover;mask-image:radial-gradient(ellipse closest-side,black 86%,transparent 120%)}
+@media (max-width:980px) {
+  #landing {--gutter:5vw}
+  #placement {width:90%;gap:5%;grid-template-columns:46% 1fr}
+  .intro p {font-size:14px}
+}
+@media (max-width:760px) and (min-height:541px), (max-width:559px) {
+  #landing {--guide-height:94px;--photo-h:min(86vw,48svh,max(160px,100svh - 262px - clamp(66px,20.3vw,100px)));background:linear-gradient(#f9e5c9 0 var(--photo-h),var(--paper) calc(var(--photo-h) + 170px))}
+  .welcome {display:block;padding:calc(var(--photo-h) + 68px) 16px 0}
+  .homeBar {height:62px}
+  #homeSource {font-size:13px}
+  #landing #cover {
+    height:var(--photo-h);width:100%;top:55px;object-fit:cover;object-position:87% center;
+    mask-image:linear-gradient(transparent,#000 7% 95%,transparent)
+  }
+  .welcome::before {display:none}
+  .entry {width:100%;text-align:center}
+  .intro p {margin-bottom:8px}
+  #landingTitle {font-size:clamp(24px,7.35vw,36px);line-height:1.38}
+  .entry form {justify-content:center;margin-top:20px}
+  #enter {gap:18px;padding-inline:18px}
+  #placement {display:flex;flex-direction:column;justify-content:center;gap:30px;padding:0 0 54px}
+  .layoutSketch {width:min(98%,44svh)}
+  .leafShadow {width:42vw;filter:blur(4px)}
+  #placement ol {margin:18px 0}
+  #placement li {margin:13px 0;gap:.65em}
+  #landing:has(#homeTask:not([hidden])) {background:linear-gradient(#fff4df,var(--paper) 65%)}
+  .welcome:has(#homeTask:not([hidden])) {padding:76px 20px 24px}
+  #homeTask {text-align:left}
+  #homeTask:not([hidden])+form {justify-content:start}
+  #landing:has(#homeTask:not([hidden])) #cover {display:none}
+}
+@media (max-height:540px) and (min-width:560px) {
+  .homeBar {height:50px}
+  .welcome {padding:58px 5vw 20px}
+  .entry {width:48%}
+  .intro p {font-size:13px;margin-bottom:6px;letter-spacing:0}
+  #landingTitle {font-size:3.9vw}
+  .entry form {margin-top:14px}
+  #enter {gap:10px;min-height:44px;padding-inline:12px}
+  #landing {--guide-height:74px}
+  #showGuide {font-size:18px;gap:1px}
+  #placement {padding:0 0 56px;gap:4%;grid-template-columns:40% 1fr}
+  #placement ol {font-size:14px;margin:12px 0}
+  #placement li {margin:9px 0}
+}
+/* Keep the entire shirt in view beside the headline on shallow screens. */
+@media (min-aspect-ratio:17/10) and (min-width:560px) {
+  .welcome:not(:has(#homeTask:not([hidden]))) #cover:not(.square) {
+    width:auto;max-width:100%;left:auto;
+    mask-image:linear-gradient(90deg,transparent,#000 36%),linear-gradient(#000 91%,transparent);
+    mask-composite:intersect
+  }
+  .welcome::after {
+    content:"";position:absolute;inset:0;z-index:-3;
+    background:url("/shirt-home.png") left top / 100% auto no-repeat;
+    mask-image:linear-gradient(90deg,#000 15%,transparent 46%),linear-gradient(#000 88%,transparent);
+    mask-composite:intersect
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(#enter,#showGuide) svg {transition:transform .2s ease-out}
+  #enter:hover svg {transform:translateX(4px)}
+  #showGuide:hover svg {transform:translateY(3px)}
+}
 @media(max-width:760px) {
-  header,main,#landing {width:calc(100% - 40px)}
+  header,main {width:calc(100% - 40px)}
   header {min-height:72px;grid-template-columns:1fr auto}
   .brand {font-size:20px;gap:6px}
   .brand svg {width:34px}
@@ -273,26 +432,23 @@ body:has(#landing[open]):has(#console:not([hidden]) #prep:not([hidden])):has(#re
   nav button {font-size:14px;gap:6px}
   nav button svg {display:none}
   header:has(nav:not([hidden])) #identity {display:none}
-  #console {padding-top:10px}
-  #landing .brand {height:72px}
-  .welcome {display:flex;flex-direction:column;gap:30px}
-  #cover {width:min(100%,49vh);margin:auto}
-  .entry {text-align:center;padding:0 0 24px;width:min(100%,440px)}
-  .entry form {justify-content:center;margin-top:22px}
-  .entry h1 {font-size:clamp(23px,6.6vw,29px)}
-  .intro p {margin-bottom:10px;font-size:14px}
-  #landing:not(:has(#homeTask:not([hidden]))) .welcome {justify-content:center;gap:20px;min-height:calc(100svh - 145px)}
-  #landing:not(:has(#homeTask:not([hidden]))) #cover {width:min(94%,42svh)}
-  #showGuide {margin:0 auto 20px}
-  #placement {display:flex;flex-direction:column-reverse;gap:24px;justify-content:center;min-height:95svh;padding:38px 0}
-  #placement svg {width:min(85%,42vh)}
-  #placement ol {margin:16px 0 22px;font-size:15px}
-  #placement li {margin:9px 0}
-  #guideEnter {width:100%}
-  #landing:has(#homeTask:not([hidden])) .welcome {flex-direction:column-reverse;gap:0}
-  #landing:has(#homeTask:not([hidden])) #cover {width:min(68%,24vh)}
-  #homeTask {text-align:left}
-  #homeTask:not([hidden])+form {justify-content:start}
+  header:has(nav:not([hidden])) {grid-template-columns:auto 1fr;row-gap:0;padding-top:8px}
+  header:has(nav:not([hidden])) .session {grid-column:1/-1;justify-self:start}
+  .session #tooltip {left:-70px;right:auto}
+  #tabs {justify-self:end}
+  .session .strip {font-size:13px}
+  #control.withCamera .work {padding:10px 10px 22px;gap:12px;margin-bottom:22px}
+  #control.withCamera .focus {padding:0 9px}
+  #control.withCamera .focus h1 {font-size:24px}
+  #control.withCamera :is(#safety,#cameraStop) {margin-top:7px}
+  #control.withCamera #prep {margin-top:16px}
+  #control.withCamera #actions button {min-height:46px;flex:1 0 auto;padding-inline:10px}
+  #control.withCamera :is(#cameraPanel,#examplePanel) figcaption {margin:0;padding:0 2px}
+  #control.withCamera #actions:has(button:not([hidden]) ~ button:not([hidden]) ~ button:not([hidden])) .primary {flex-basis:100%}
+  .folded {width:52px;margin-right:12px}
+  .report #recordNote {grid-column:1/-1}
+  .playback {padding:1px 14px 0}
+  #console {padding-top:2px}
   .work {display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;min-height:0;padding:0 0 32px}
   .work:has(#results:not([hidden])) .focus {display:block}
   .work:has(#results:not([hidden])) {padding:12px 0 30px}
@@ -332,7 +488,7 @@ body:has(#landing[open]):has(#console:not([hidden]) #prep:not([hidden])):has(#re
   #leave {font-size:13px;gap:4px}
 }
 @media(max-width:370px) {
-  header,main,#landing {width:calc(100% - 32px)}
+  header,main {width:calc(100% - 32px)}
   #query {min-width:100%}
   #tabs {gap:16px}
   #filters {justify-content:space-between}
@@ -340,11 +496,23 @@ body:has(#landing[open]):has(#console:not([hidden]) #prep:not([hidden])):has(#re
 }
 /* In a short viewport the task buttons take precedence over the media. */
 @media (max-height:540px) and (min-width:560px) {
-  header,.homeBar,#landing .brand {min-height:50px;height:50px}
-  header,main,#landing {width:94%}
+  header {min-height:50px;height:50px}
+  header:has(nav:not([hidden])) {grid-template-columns:1fr auto 1fr;padding-top:0}
+  header:has(nav:not([hidden])) .session {grid-column:auto;justify-self:end}
+  .session #tooltip {left:auto;right:0}
+  .session .strip {font-size:12px}
+  #tabs:not([hidden]) + .session #identity {display:none}
+  #control.withCamera .work {gap:4%;padding:10px;margin-bottom:16px}
+  #control.withCamera #actions .primary {flex:1 0 auto}
+  #control.withCamera .focus {padding:0 6px 0 0}
+  #control.withCamera .focus h1 {font-size:22px}
+  #control.withCamera :is(#prep,#safety,#cameraStop) {margin-top:6px}
+  #control.withCamera #actions button {min-height:44px;padding:8px 10px}
+  #control.withCamera :is(#cameraPanel,#examplePanel) figcaption {margin:0;padding:0;font-size:12px}
+  header,main {width:94%}
   #console {padding-top:0}
   .strip,.info button {min-height:32px;height:32px}
-  #control .work,#landing .welcome {
+  #control .work {
     display:flex;flex-direction:row;align-items:center;min-height:0;gap:4%;padding:6px 0 16px
   }
   #control :is(#cameraPanel,#examplePanel,#device) {order:-1;width:min(39%,76vh);align-self:center}
@@ -355,15 +523,7 @@ body:has(#landing[open]):has(#console:not([hidden]) #prep:not([hidden])):has(#re
   #control #actions button,#homeTask #actions button {width:auto;min-width:0;font-size:15px;padding:8px 12px;min-height:44px}
   #control #actions .primary {flex:1}
   #safety,#cameraStop,#hint,#consequence,#prep {margin-top:6px;font-size:14px}
-  #landing .entry {flex:1;text-align:left;padding:0}
-  #landing .entry form {justify-content:start;margin-top:12px}
-  #landing #cover,#landing:not(:has(#homeTask:not([hidden]))) #cover {width:min(39%,62svh)}
-  #landing:not(:has(#homeTask:not([hidden]))) .welcome {min-height:calc(100svh - 110px)}
-  #landing:has(#homeTask:not([hidden])) .welcome {flex-direction:row}
-  #landing:has(#homeTask:not([hidden])) #cover {width:min(32%,50vh)}
-  #showGuide {margin:0 auto 12px}
-  #placement {display:grid;grid-template-columns:1fr 38%;padding:24px 0;gap:4%}
-  #placement svg {width:100%}
+
 }
 @media (max-height:620px) and (max-width:559px) {
   #control .work {flex-direction:column;gap:18px;padding-top:8px}
