@@ -266,13 +266,24 @@ def run():
 
 
 if __name__ == "__main__":
+    if batch == "fold-studio":
+        import studio_bridge
+        studio_bridge.configure()
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
     render_options = dict(anti_aliasing=0) if web_batch else {}
-    app = SimulationApp(dict(headless=True, width=320, height=240, multi_gpu=False, **render_options, extra_args=["--/app/vulkan=false",
+    visible = batch == "fold-studio" and studio_bridge.visible
+    kit_args = ["--/app/vulkan=false"]
+    if visible:
+        render_options.update(hide_ui=False, window_width=1490, window_height=910)
+        kit_args.append("--/app/window/title=Isaac Sim - Dual-arm Garment Folding")
+    app = SimulationApp(dict(headless=not visible, width=960 if visible else 320,
+        height=720 if visible else 240, multi_gpu=False, **render_options, extra_args=kit_args + [
         "--/plugins/carb.tasking.plugin/threadCount=4", "--/plugins/omni.tbb.globalcontrol/maxThreadCount=4",
         "--/persistent/physics/numThreads=4"]))
     try:
+        if visible:
+            studio_bridge.app = app
         run()
         save(out / "complete.json", dict(elapsed_before_close_s=now()-start))
     except Exception:

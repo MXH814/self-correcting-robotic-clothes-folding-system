@@ -58,8 +58,13 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
     from isaacsim.core.utils.types import ArticulationAction
     world = env.world
     viewport = get_active_viewport()
+    studio = batch == "fold-studio"
+    if studio:
+        import studio_bridge
     if viewport:
-        viewport.updates_enabled = False  # only render the recording camera
+        viewport.updates_enabled = studio and studio_bridge.visible
+    if studio and studio_bridge.visible:
+        studio_bridge.attach_window(world, out)
     mesh = UsdGeom.Mesh(cloth.garment_mesh.prim)
     folding = batch.startswith("fold-")
     pinned = ASSETS
@@ -87,13 +92,15 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
         origin = origin + np.r_[offset, 0.]
         velocity = np.zeros_like(points)
     failures = []
-    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
+    names = {"fold-studio": (), "web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
              "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
              "fold-retry": ("B",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
-    for name in names:
-        directory = out/name
+    episodes = studio_bridge.episodes(out) if studio else ((key, out/key) for key in names)
+    for name, directory in episodes:
         directory.mkdir()
+        if studio and studio_bridge.visible:
+            studio_bridge.window.preparing(name)
         world.stop()
         if pads:
             pads.park()
@@ -117,6 +124,8 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
             scene = Whole(*args, pads=pads) if folding else Sleeve(*args)
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
+            if studio:
+                return studio_bridge.serve(scene, faults)
             label = "fold-"+name if folding else name
             scene.serve("joint-"+label if batch.endswith("-joint") else label, faults)
 
@@ -456,6 +465,10 @@ class Sleeve:
                 p.observe(self.sample())
             elif p.locked and p.confirmed:
                 self.idle()
+            # Only refresh the native viewport. The existing Engine is the
+            # sole authority over observations, actions and physical steps.
+            if getattr(self, "display", None) and not p.active and not settling:
+                self.display.refresh(self)
             if p.order and clock()-heartbeat >= .10:
                 p.emit("HEARTBEAT")
                 heartbeat = clock()
