@@ -389,6 +389,7 @@ function present(v) {
   const mark = warn ? "caution" : active || v.state === "VALIDATING" ? "working" :
     v.state === "PAUSED" ? "hold" : "idle";
   $("device").dataset.mark = mark;
+  $("control").dataset.mark = mark;
   const showingExample = showExample(v);
   $("control").classList.toggle("withCamera",!!cameraSession || showingExample);
   $("device").hidden = done || !!cameraSession || showingExample;
@@ -747,6 +748,7 @@ async function lookup(id,selection=null) {
     if (stamp !== epoch) return;
     if (!data.read_only || data.source !== "replay" || data.view.task_id !== id) throw new Error();
     recording = data;
+    $("record").dataset.result = data.result.outcome;
     $("recordTitle").textContent = states[data.result.outcome] || "叠衣记录";
     $("reviewDetails").open = $("eventDetails").open = false;
     $("original").textContent = [localTime(data.events[0]?.utc),sleeveOnly(data.view) ? "实时仿真 · 仅左袖" : sources[data.view.source]].filter(Boolean).join(" · ");
@@ -868,13 +870,22 @@ function updateHome() {
   $("landing").setAttribute("aria-labelledby",active ? "state" : "landingTitle");
   const label = mode === "history" ? "返回叠衣记录" : active ? "返回当前任务" : "进入叠衣";
   setText("entryLabel",label);
-  setText("guideEnter",label);
 }
 
-$("showGuide").onclick = ()=>{
-  $("placement").focus({preventScroll:true});
-  $("placement").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
-};
+function scrollHome(destination,focus) {
+  focus.focus({preventScroll:true});
+  destination.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+}
+$("showGuide").onclick = ()=>scrollHome($("placement"),$("placement"));
+$("backToIntro").onclick = ()=>scrollHome($("landing"),$("enter"));
+// Servers started before the wide cover was added still serve the original photo.
+function useSquareCover() {
+  $("cover").onerror = null;
+  $("cover").classList.add("square");
+  $("cover").src = "/shirt.png";
+}
+$("cover").onerror = useSquareCover;
+if ($("cover").complete && !$("cover").naturalWidth) useSquareCover();
 $("home").onclick = ()=>{
   example.pause();
   $("video").pause();
