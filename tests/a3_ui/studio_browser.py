@@ -72,11 +72,21 @@ def check(browser, site, directory):
         page.click("#enter")
         page.wait_for_url("**/task")
         page.wait_for_selector("#START:enabled")
-        assert "B · 滑脱重抓" in page.inner_text("#identity")
+        assert "B · 滑脱重抓" not in page.inner_text("body") and "B · 滑脱重抓" not in page.title()
+        assert "左袖" in page.inner_text("#hint")
+        home = page.get_by_role("button", name="返回首页", exact=True)
+        assert home.is_visible() and home.locator("svg").is_visible()
+        assert not home.inner_text().strip() and home.get_attribute("title") == "返回首页"
         assert page.is_hidden("#prep") and page.is_visible("#camera")
         for width, height in [(1366, 768), (1024, 560), (720, 400), (390, 844), (320, 568)]:
             page.set_viewport_size({"width": width, "height": height})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
+            assert home.evaluate("""button => {
+              const box = button.getBoundingClientRect();
+              const logo = document.querySelector('#home').getBoundingClientRect();
+              return box.left > innerWidth * .65 && box.right <= innerWidth &&
+                     Math.abs(box.top + box.bottom - logo.top - logo.bottom) < 4;
+            }"""), width
         page.set_viewport_size({"width": 1366, "height": 768})
         page.click("#expandCamera")
         page.wait_for_selector('#expandCamera[aria-pressed="true"]')
@@ -124,8 +134,11 @@ def check(browser, site, directory):
         page.wait_for_selector("#chooseScene:enabled")
         page.click("#outcomeDetails summary")
         assert "未评估" in page.inner_text("#outcomeDetails")
-        page.click("#chooseScene")
+        home.click()
+        page.wait_for_url(site.origin + "/")
         page.wait_for_selector("#enter:enabled")
+        page.click("#moreOptions")
+        assert page.locator("#sceneList :checked").input_value() == "B"
         assert site.engine.submit.call_count == 1
         assert not errors, errors
         print("Studio menu, camera, control lock and missing quality evidence OK")

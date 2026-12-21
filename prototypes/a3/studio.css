@@ -102,9 +102,12 @@
 .taskPage header {grid-template-columns:auto 1fr auto;gap:24px}
 .taskPage header,.taskPage main:has(.withCamera:not([hidden])) {width:min(91%,1500px);max-width:none}
 .taskPage #tabs {justify-self:center}
-.taskPage .session #identity {white-space:nowrap;border:0;padding:0;font-weight:600;color:#215d57}
-#chooseScene {order:1;font-size:14px;border-color:#9bbab4;color:#285853;padding-inline:12px}
-#chooseScene:enabled:hover {background:#e5f5f1}
+#chooseScene {
+  order:1;justify-self:end;width:44px;height:44px;min-height:44px;flex:none;padding:0;
+  display:grid;place-items:center;color:#215d57;border:1px solid #a6c4bd;border-radius:11px
+}
+#chooseScene:enabled:hover {background:#e5f5f1;border-color:#679e93}
+#chooseScene:enabled:active {background:#d1ebe4}
 .taskPage #home:disabled {opacity:1;cursor:default}
 .taskPage #cameraPanel {position:relative;width:min(54%,78svh)}
 #expandCamera {position:absolute;z-index:1;top:10px;right:10px;width:40px;min-height:40px;padding:0;border:1px solid #ffffff80;
@@ -117,9 +120,8 @@
 #control:is(:fullscreen,.enlarged) .focus {min-width:min(285px,36vw)}
 body:has(.enlarged){overflow:hidden}
 @media(max-width:980px) {
-  .taskPage header {grid-template-columns:1fr auto;gap:10px;padding-block:10px}
-  .taskPage header:has(nav:not([hidden])) .session {grid-column:1/-1;justify-self:stretch;justify-content:space-between;gap:8px}
-  .taskPage #chooseScene {font-size:14px;min-height:38px}
+  .taskPage header:has(nav:not([hidden])) {grid-template-columns:auto 1fr auto;gap:10px;padding-block:10px}
+  .taskPage header:has(nav:not([hidden])) .session {grid-column:3;grid-row:1;justify-self:end;gap:8px}
   .taskPage .session #tooltip {left:auto;right:0}
 }
 @media(max-width:760px) {
@@ -127,6 +129,11 @@ body:has(.enlarged){overflow:hidden}
   .taskPage header {height:auto}
   .taskPage .session .strip {display:none}
   #control:is(:fullscreen,.enlarged) .focus {min-width:0}
+}
+@media(max-width:540px) {
+  .taskPage header:has(nav:not([hidden])) {grid-template-columns:1fr auto;gap:0;padding:8px 0 0}
+  .taskPage header:has(nav:not([hidden])) .session {grid-column:2}
+  .taskPage #tabs {grid-column:1/-1;grid-row:2}
 }
 @media(max-width:400px) {
   .taskPage #tabs {gap:14px}

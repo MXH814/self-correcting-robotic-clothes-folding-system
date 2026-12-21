@@ -33,7 +33,7 @@ window.foldStudio = (() => {
     const canSwitch = v.studio_switchable === true && !awaitingUpdate && !v.pending_stop &&
       v.stop === "CONFIRMED" && (v.state === "READY" || terminal(v) && !measuring(v));
     byId("chooseScene").disabled = byId("home").disabled = !canSwitch;
-    byId("chooseScene").title = canSwitch ? "选择 A、B、C 或重跑当前场景" : "任务结束并确认停稳后可切换";
+    byId("chooseScene").title = canSwitch ? "返回首页" : "任务结束并确认停稳后可返回首页";
     if (v.review_pending) {
       byId("past").disabled = byId("inspect").disabled = true;
       byId("outcomeDetails").hidden = byId("results").hidden = true;
@@ -52,8 +52,8 @@ window.foldStudio = (() => {
 
   function disconnected(message) {
     byId("home").disabled = byId("chooseScene").disabled = false;
-    byId("chooseScene").title = "重新连接当前场景";
-    const note = message+" 请点「切换场景」重新连接，再核对当前任务。";
+    byId("chooseScene").title = "返回首页";
+    const note = message+" 请点右上角的房子图标返回首页，重新进入后核对当前任务。";
     if (byId("console").hidden) {
       byId("login").hidden = false;
       byId("login").querySelector("p").textContent = note;
@@ -83,7 +83,7 @@ window.foldStudio = (() => {
     const tools = byId("studioControls").content, panel = byId("control");
     byId("landing").open = false;
     document.body.classList.add("taskPage");
-    byId("identity").after(tools.getElementById("chooseScene"));
+    byId("identity").replaceWith(tools.getElementById("chooseScene"));
     byId("cameraPanel").prepend(tools.getElementById("expandCamera"));
     byId("home").onclick = byId("chooseScene").onclick = ()=>location.assign("/");
     byId("expandCamera").onclick = async ()=>{
@@ -104,8 +104,6 @@ window.foldStudio = (() => {
     const session = await request("/join",state);
     scene = sessionStorage.lastChoice = session.scene;
     sessionStorage.removeItem("nextRun");
-    byId("identity").textContent = label(scene);
-    document.title = "叠好 · "+label(scene);
     return session;
   }
   return {request, label, names, guidance, paint, disconnected, restoreCamera, openTask};
