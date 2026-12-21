@@ -23,10 +23,10 @@ window.foldStudio = (() => {
 
   function guidance(v) {
     if (v.reason_code==="PREPARATION_REQUIRED") return "仿真准备检查未通过。请返回场景选择页，重新进入。";
-    if (v.state !== "READY" || v.reason_code) return "";
+    if (v.state !== "READY" || v.reason_code) return;
     if (scene==="C") return "本场将模拟抓持信号缺失。等待双臂确认停稳后，点击「终止任务」查看结果。";
-    if (scene==="B") return "左袖将在抓取时滑脱。观察机械臂如何重新抓稳，再折入右袖、对折下摆。";
-    return "";
+    // An empty hint skips the default folding instructions until B starts.
+    if (scene==="B" && v.stop==="CONFIRMED" && !v.pending_stop) return "";
   }
 
   function paint(v, awaitingUpdate, camera) {

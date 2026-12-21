@@ -330,7 +330,7 @@ function sleeveOnly(v) {
 
 function guidance(v) {
   const scenarioHint = studio?.guidance(v);
-  if (scenarioHint) return scenarioHint;
+  if (scenarioHint !== undefined) return scenarioHint;
   const foldHint = foldGuidance(v);
   if (foldHint) return foldHint;
   const reason = reasons[v.reason_code] || "";

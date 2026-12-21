@@ -73,7 +73,9 @@ def check(browser, site, directory):
         page.wait_for_url("**/task")
         page.wait_for_selector("#START:enabled")
         assert "B · 滑脱重抓" not in page.inner_text("body") and "B · 滑脱重抓" not in page.title()
-        assert "左袖" in page.inner_text("#hint")
+        assert page.inner_text("#state") == "准备就绪"
+        assert page.is_visible("#cameraStop") and page.inner_text("#cameraStop") == "设备已停稳"
+        assert page.is_hidden("#hint") and page.text_content("#hint") == ""
         home = page.get_by_role("button", name="返回首页", exact=True)
         assert home.is_visible() and home.locator("svg").is_visible()
         assert not home.inner_text().strip() and home.get_attribute("title") == "返回首页"
