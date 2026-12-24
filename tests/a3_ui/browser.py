@@ -67,9 +67,15 @@ def station(browser, case):
             print(page.locator("body").inner_text(), errors)
             raise
         finally:
-            page.close()
-            server.shutdown()
-            worker.join()
+            # A final snapshot can still be reading route.fetch() when the UI
+            # reaches its expected state. Keep its page and server alive until
+            # the interceptor has read and fulfilled that response.
+            try:
+                page.unroute_all(behavior="wait")
+            finally:
+                page.close()
+                server.shutdown()
+                worker.join()
 
 
 def button(p, name):
