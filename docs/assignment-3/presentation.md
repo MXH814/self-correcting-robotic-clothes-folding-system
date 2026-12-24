@@ -1,5 +1,9 @@
 # 从课堂到最终提交｜材料主编、演示与反馈
 
+> **12/25 · [成衣折叠工位](station/README.md)**　最终九项材料由马祥珲在两人交付后统一编写与提交。胡知鱼交前端与测试记录，张茗博交工作站与实测记录。下方主编分配及排练是课前存档，课堂文件按原版本留存。
+
+---
+
 [总计划](README.md) · [实验与验收](validation.md) · [协作约定](../../CONTRIBUTING.md)
 
 > **12/20 · [#51](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/51) 合并后**　马祥珲统一负责课件、讲稿、演示包、排练和上传。张茗博保留[工作站记录和原片清单](evidence/zhang/final-ef254a0/README.md)，胡知鱼核对上传文件和回执并记录课堂问答。三人的主讲页码见[课堂安排](#现场十分钟余下两分钟问答)。

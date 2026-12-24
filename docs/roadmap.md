@@ -1,6 +1,8 @@
 # 项目路线图
 
-> **2026-12-13 更新**　当前按 [Assignment 3 三人计划](assignment-3/README.md) 执行。马祥珲负责核心、集成和上传，张茗博负责仿真、实测和录像，胡知鱼负责网页网关、用户验证与课堂材料。先打通 G2，再按独立样本与评价条件推进 G3、G4。详见 [验收与实验](assignment-3/validation.md) 和 [九项交付](assignment-3/presentation.md)。
+> **12/25 · 课堂反馈后的安排**　按[成衣折叠工位交接单](assignment-3/station/README.md)执行。胡知鱼先改操作端，张茗博再联调 Isaac，马祥珲在两人交付后统一完成报告与提交。[首页进度](../README.md#assignment-3-任务清单)随合入记录更新。
+
+> **2026-12-13 课前记录**　当前按 [Assignment 3 三人计划](assignment-3/README.md) 执行。马祥珲负责核心、集成和上传，张茗博负责仿真、实测和录像，胡知鱼负责网页网关、用户验证与课堂材料。先打通 G2，再按独立样本与评价条件推进 G3、G4。详见 [验收与实验](assignment-3/validation.md) 和 [九项交付](assignment-3/presentation.md)。
 
 ## A2 阶段路线图存档（2026 年 11 月）
 

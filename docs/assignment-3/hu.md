@@ -1,5 +1,9 @@
 # 胡知鱼｜让第一次使用的人知道何时等待、介入和归还
 
+> **12/25 · [成衣折叠工位](station/README.md)**　胡知鱼先独立开发[工位界面](station/frontend.md)，以[状态文案](station/states.md)和[字段约定](station/contract.md)为准。12/27 20:00 前交接版本与测试结果，无需另写报告。
+
+---
+
 **[我的本阶段清单](../../README.md#胡知鱼)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
 > **12/20 更新**　[家庭端 #49](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/49) 与[工作站联调 #50](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/50) 已合入。胡知鱼补记旧版 T08 复核，参加[三人排练](presentation.md)，复核提交文件并记录问答。

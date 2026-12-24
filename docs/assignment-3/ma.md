@@ -1,5 +1,9 @@
 # 马祥珲｜让每一次动作都有唯一、可追溯的决定
 
+> **12/25 · [成衣折叠工位](station/README.md)**　马祥珲负责[工序与角色](station/README.md)、[状态文案](station/states.md)和[验收约定](station/receipt.md)。待两人交付后再写完整报告，核对九项材料与提交回执。
+
+---
+
 **[我的本阶段清单](../../README.md#马祥珲)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
 > **12/20 更新**　已复核[工作站联调](evidence/zhang/final-ef254a0/README.md)，并备齐正式课件、讲稿、桌面演示版和备用录像。下一步组织三人计时排练、上传与教室试播。详见[课堂安排](presentation.md)。

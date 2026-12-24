@@ -1,5 +1,9 @@
 # Assignment 3｜自主纠错型机器人叠衣系统 · 三人执行计划
 
+> **12/25 · [成衣折叠工位](station/README.md)**　胡知鱼先按 [H01–H08](station/frontend.md) 开发，张茗博收到合入版本后按 [Z01–Z08](station/workstation.md) 联调，马祥珲待两人交付后统一完成报告、图件和提交。
+
+---
+
 **[查看三人任务清单与完成情况](../../README.md#assignment-3-任务清单)**　[马祥珲](../../README.md#马祥珲) · [张茗博](../../README.md#张茗博) · [胡知鱼](../../README.md#胡知鱼) · [共同交接](../../README.md#共同交接与截止时间)
 
 > **12/20 更新**　[工作站联调](evidence/zhang/final-ef254a0/README.md)已完成。马祥珲统筹[课堂汇报、演示和排练](presentation.md)，张茗博保留工作站和原片，胡知鱼核对上传文件并记录问答。个人清单和共同节点见[仓库首页](../../README.md#assignment-3-任务清单)。

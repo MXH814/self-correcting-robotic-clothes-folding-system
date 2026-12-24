@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>叠好 · 成衣折叠工位开发交接单</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:65px;--teal:#00685d;--ink:#16313b;--line:#c9d9da}body{margin:0;background:#e6eeed;color:var(--ink);font:16.5px/1.64 "Times New Roman","SimSun",serif}nav,.controls,.actions,header,footer{display:flex;align-items:center;justify-content:space-between}nav{position:sticky;top:0;z-index:2;gap:18px;justify-content:center;overflow-x:auto;white-space:nowrap;background:#162f39;padding:11px 12px}nav a,nav button{color:#fff;font-size:15px;text-decoration:none;background:none;border:0;padding:4px}nav button,nav a:hover{color:#aee9d8}button,input,textarea,select{font-family:inherit;font-size:15px;max-width:100%;color:var(--ink)}button,select{cursor:pointer}button,a,input,textarea,select{outline-offset:3px}a{color:var(--teal);text-underline-offset:3px;text-decoration-color:#7dafa6}section{display:flex;flex-direction:column;background:white;width:210mm;min-height:296.8mm;margin:24px auto;box-shadow:0 4px 25px #102e3614;padding:11mm 14mm 9mm}header,footer{font-size:13.7px;line-height:1.3;color:#4f6871}header{padding-bottom:11px;border-bottom:1px solid #b8cccc;margin-bottom:25px}header b{color:var(--teal);letter-spacing:.7px}header b:before{content:"";display:inline-block;margin-right:9px;width:16px;height:9px;background:var(--teal);transform:skewX(-25deg)}footer{padding-top:10px;border-top:1px solid var(--line);margin-top:auto}footer a{text-decoration:none;color:#49656e}footer span{font-weight:700;color:var(--teal)}article{padding-bottom:22px}h1{font-size:31px;line-height:1.2;margin:0 0 14px}h2{font-size:20px;line-height:1.4;margin:21px 0 9px}p{margin:11px 0}p:last-child{margin-bottom:0}h1+p{color:#27494f;margin-top:0}table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}td,th{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere;padding:8px 10px}th{border-top:1.6px solid #70a199;background:#e4f1ee;color:#134742;font-size:14.5px}td:first-child{color:#005f56;font-weight:bold}th:first-child{width:18%}table+p{margin-top:15px}article>p:last-child{font-size:14.8px;padding:11px 14px;color:#264d51;border-left:3px solid #187769;background:#eef6f4}#p1 table:first-of-type th:nth-child(2){width:45%}#p1 table:last-of-type th:nth-child(2){width:50%}#p2 th:first-child{width:27%}#p2 th:nth-child(2){width:28%}#p2 td:first-child,#p3 table:nth-of-type(2) td:first-child{font-size:13.8px}#p3 table:nth-of-type(2) th:first-child{width:46%}#p4 th:first-child,#p5 th:first-child{width:11%}#p4 th:nth-child(2){width:36%}#p5 th:nth-child(2){width:21%}#p3 p,#p6 p{font-size:15.5px}#p1 article>p:last-child{border-left:0;background:none;padding:0}pre{font-family:inherit;background:#edf3f4;padding:11px 13px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14.8px;border-left:2px solid #89a8ac;margin:11px 0}code{font-family:inherit}.log-panel{background:#f0f6f5;padding:13px 14px;margin:15px 0}.controls,.actions{gap:10px;flex-wrap:wrap}.log-panel button{border:none;background:#00675c;padding:7px 14px;color:white}.log-panel p{font-size:13px!important;color:#415d60;margin:8px 0 0}.controls input{flex:1;min-width:90px}.actions{margin-top:10px;color:#00645a}.response{background:#fafcfc}.response td{padding:5px 8px 10px}.response td:first-child{color:inherit;font-weight:normal}.response div{display:flex;gap:10px;align-items:center}.response input{width:auto;min-width:0;flex:1}input,select{padding:6px 9px;background:white;border:1px solid #a2baba;border-radius:2px}.response[data-ok="true"] select{color:#025447;background:#e3f4ed}.response[data-alert="true"] select{color:#783a1d;background:#fff2e5}#p6 pre+ p{font-size:14.7px}#p2 article>p:nth-of-type(2){font-size:15.1px;color:#6d411e;background:#fdf4e8;padding:10px 13px;border-left:3px solid #b36a2e}body{overflow-wrap:anywhere}
+@media screen and (max-width:820px){section{width:100%;min-height:0;margin:12px auto;padding:22px 5vw}nav{justify-content:flex-start;gap:13px}h1{font-size:26px}h2{font-size:19px}header,footer{font-size:12px;gap:10px}header{margin-bottom:20px}}
+@media screen and (max-width:575px){body{font-size:16px}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border-top:1px solid #a7c5c0;padding:8px 0}.response{border:0;padding:0 0 12px}.response td{padding:0}.response div{flex-wrap:wrap}.response input{flex:1;min-width:135px}td{border:0;padding:3px 0}td:first-child,#p2 td:first-child,#p3 table:nth-of-type(2) td:first-child{font-size:15.8px}td+td:before{content:attr(data-label)'　';font-size:13px;color:#566c70}.controls{display:grid;grid-template-columns:1fr}.log-panel{padding:12px}.controls input{width:100%}header b{letter-spacing:0}header span{max-width:50%;text-align:right}pre{font-size:14px}h1{font-size:24px}}
+@page{size:A4;margin:0}
+@media print{html,body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.response,.log-panel{display:none!important}section{width:210mm;height:296.8mm;min-height:0;margin:0;break-after:page;box-shadow:none}section:last-of-type{break-after:auto}section>*{flex-shrink:0}article{font-size:15.7px;line-height:1.53}article>p:last-child{font-size:14.7px!important}#p4 p,#p5 p,#p6 p{font-size:15.2px}#p2 td,#p3 td,#p5 td{padding:7px 9px}#p3 td{font-size:14.8px}}
+@media print{
+section{padding:10mm 13mm 9mm} header{margin-bottom:18px;padding-bottom:8px} h1{font-size:29px;margin-bottom:10px} h2{font-size:19px;margin:14px 0 7px} article{font-size:15px;line-height:1.46;padding-bottom:16px} article p, #p3 p,#p4 p,#p5 p,#p6 p{font-size:15px;line-height:1.48;margin:8px 0}article>p:last-child{padding:9px 12px} table{font-size:14.5px;line-height:1.43}th,td,#p2 td,#p3 td,#p5 td{padding:5.5px 8px} #p2 td:first-child{font-size:13px}#p2 th:first-child{width:26%}#p3 td{font-size:14.3px}#p6 pre{font-size:14px;padding:8px;line-height:1.4} #p6 p,#p6 pre+p{font-size:14.4px}
+}
+@media print{
+#p2 td,#p2 th,#p3 td,#p3 th{padding:4.7px 7px}#p2 table,#p3 table {line-height:1.37}#p2 article>p:nth-of-type(2){font-size:14.4px;padding:7px 10px}#p2 th:first-child{width:25%}#p2 th:nth-child(2){width:25%}#p2 table:last-of-type th:first-child{width:28%}#p2 table:last-of-type th:nth-child(2){width:26%}#p2 h2,#p3 h2,#p6 h2{margin:12px 0 6px}
+#p6 pre{font-family:"Times New Roman","SimSun",serif;font-size:14.5px;line-height:1.5;margin:8px 0}#p6 td,#p6 th{padding:4.5px 7px}#p6 p,#p6 pre+p{font-size:14.5px;line-height:1.45}
+}
+</style></head>
+<body>
+<nav><a href="#p1">分工与边界</a><a href="#p2">状态文案</a><a href="#p3">接口约定</a><a href="#p4">胡知鱼</a><a href="#p5">张茗博</a><a href="#p6">复跑与回填</a><button onclick="window.print()">打印空表</button></nav>
+<section id="p1"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>成衣折叠工位开发交接单</h1>
+<p><strong>第三组 · 2026 年 12 月 25 日</strong>　「叠好」负责整烫与包装之间的一道工序。上游交来一件按要求平铺的上衣。操作员确认来料，双臂完成折叠，系统检查整件成品并保留作业记录。</p>
+<h2>谁先开始，交给谁</h2>
+<table>
+<thead>
+<tr>
+<th>负责人</th>
+<th>这次交付什么</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>胡知鱼</td>
+<td><a href="#p2">状态文案</a>与<a href="#p4">前端验收 H01–H08</a>。在本机完成工位界面，不用等工作站。</td>
+<td>12/27 20:00 前交可运行版本、页面变化和测试结果。</td>
+</tr>
+<tr>
+<td>张茗博</td>
+<td>前端交接后再开始。按<a href="#p5">整件验收 Z01–Z08</a>先接原场景，再尝试传送带。</td>
+<td>12/30 12:00 前交版本、画面、实测记录与复跑入口。</td>
+</tr>
+<tr>
+<td>马祥珲</td>
+<td>本次定下工序、职责、<a href="#p3">接口约定</a>和验收条件。检查前端与联调交接。</td>
+<td>两人交付后统一写报告、更新设计图及打包。</td>
+</tr>
+</tbody>
+</table>
+<p>各自从最新 main 开分支。胡知鱼交接后，张茗博先确认分支包含前端提交。若并行修复，胡知鱼改页面和浏览器测试，张茗博改工作站及联调脚本。两人用<a href="#p6">同一份交接记录</a>注明最终提交号。</p>
+<h2>每一件衣服由谁接手</h2>
+<table>
+<thead>
+<tr>
+<th>工序</th>
+<th>责任和交接条件</th>
+<th>不满足条件时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上游交衣</td>
+<td>整烫后按工位图示放置一件支持的上衣。衣身居中，朝向一致，双袖展开，下摆在工作区内。</td>
+<td>由上游重新整理。当前工位不接散乱衣堆。</td>
+</tr>
+<tr>
+<td>操作员确认</td>
+<td>先看本场景的准备画面，核对衣物与台面，再确认启动。操作员负责判断摆放，服务检查能否启动。</td>
+<td>看不清或不符合时先不启动。不可把人工确认称为自动识别。</td>
+</tr>
+<tr>
+<td>工位运行</td>
+<td>双袖依次折入，双臂翻折下摆。指定滑落时重新定位，最多重抓一次。操作员可按许可暂停或终止。</td>
+<td>无法复核抓持就停车求助。未确认停稳时，保留停止提示。</td>
+</tr>
+<tr>
+<td>成品交接</td>
+<td>操作员核对停稳与质量。合格可交包装，不合格送复核，未评估先查原因。</td>
+<td>未停稳或缺少结论时不提示放行。包装和出料不由本程序控制。</td>
+</tr>
+</tbody>
+</table>
+<h2>为什么把起点放在这里</h2>
+<p>汇报前，小组探索过从任意姿态展开、对齐衣物。到汇报时仍未得到能稳定接续折叠的成熟方案。课堂反馈指出家庭用户逐件整理的额外负担。此次把上料责任写进工序，保留人工摆放的成本。后续比较从上游交衣开始计时，记录等待、干预和返工。</p>
+<p><a href="https://jukiindia.com/pdf/GM-300.pdf">GM300 说明书第 1 页</a>列出了人工铺衣和长袖袖口整理。<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/docs/research/zhangmingbo/02_APS-Net.md">小组展平调研</a>记录了所考察的方法。当前验证限于固定款式 TCLC_018 的仿真工位，产线收益要另行实测。</p>
+</article><footer><a href="#p1">Assignment 3　　分工与边界</a><span>01　/　06</span></footer></section><section id="p2"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>操作员看见什么，能做什么</h1>
+<p><strong>胡知鱼负责界面，张茗博核对仿真反馈。</strong> 页面标题用“叠好 · 成衣折叠工位”，入口用“工位”和“作业记录”。先说明现状，再提示下一步。只显示服务允许的操作。</p>
+<h2>先看停止状态，再看作业阶段</h2>
+<table>
+<thead>
+<tr>
+<th>服务信号</th>
+<th>主提示</th>
+<th>下一步与操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>READY</td>
+<td>请确认来料</td>
+<td>核对衣身、朝向、双袖和下摆。勾选“衣物已摆正，台面无杂物”，再选“开始折叠”。</td>
+</tr>
+<tr>
+<td>VALIDATING</td>
+<td>正在检查启动条件</td>
+<td>继续或交还时改用相应提示。仅按许可取消启动。</td>
+</tr>
+<tr>
+<td>RUNNING</td>
+<td>正在折入左袖</td>
+<td>按 LEFT、RIGHT、FINISH 切换左袖、右袖和翻折下摆。</td>
+</tr>
+<tr>
+<td>RECOVERING</td>
+<td>正在检查抓持情况</td>
+<td>有动作才提示重抓，随后显示“正在复查抓持”。仅当 local_recovery 为 HELD 才显示“已重新夹稳”。</td>
+</tr>
+<tr>
+<td>PAUSED</td>
+<td>作业已暂停</td>
+<td>停稳后按许可显示“继续作业”“请求协助”“终止作业”。继续前仍需检查。</td>
+</tr>
+<tr>
+<td>WAITING_ASSISTANCE</td>
+<td>需要协助</td>
+<td>说明原因。整件仿真确认停稳后可终止作业，重新准备场景。</td>
+</tr>
+<tr>
+<td>ASSISTING</td>
+<td>已由人工接管</td>
+<td>按许可显示“调整衣物”“交还控制”。</td>
+</tr>
+<tr>
+<td>TERMINATED ／ FAILED</td>
+<td>作业已终止 ／ 作业未完成</td>
+<td>分列结束原因与停稳状态。保留记录，不自动启动下一件。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>停止优先。</strong> REQUEST_ACCEPTED 显示“已请求停止”，STOPPING 显示“正在确认停稳”。UNCONFIRMED 显示“尚未确认停稳，请勿触碰衣物”。运行中的 CONFIRMED 仅代表上次检查。NOT_REQUESTED 表示未请求停止。设备失联时突出“设备连接中断”，重连后重新核验，不自动续动。</p>
+<h2>动作结束后，单独判断整件质量</h2>
+<table>
+<thead>
+<tr>
+<th>依据</th>
+<th>主提示</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COMPLETED 且仍在采样</td>
+<td>折叠完成，正在检查成品</td>
+<td>等待测量，暂不显示交接建议。</td>
+</tr>
+<tr>
+<td>PASS</td>
+<td>整件检查合格</td>
+<td>完成且本次停稳才提示“可交接包装”。</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>整件检查未通过</td>
+<td>查看未通过项目，交人工复核。</td>
+</tr>
+<tr>
+<td>NOT_ASSESSED 且未在采样</td>
+<td>整件质量未评估</td>
+<td>说明缺失原因。历史记录不显示采样中。</td>
+</tr>
+</tbody>
+</table>
+<p>结果与回放分列作业结果、整件质量、重抓结果、是否求助、是否人工接管和自主完成评价。没有自主评价资格时不显示成功率。</p>
+</article><footer><a href="#p1">Assignment 3　　状态文案</a><span>02　/　06</span></footer></section><section id="p3"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>接口与异常文案对照</h1>
+<p><strong>保持现有接口。</strong> 以下字段取自 <a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/a3/core/runtime.py">任务服务</a>、<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/a3/gateway/server.py">本机网关</a>和<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/prototypes/a3/fold.js">整件页面</a>。现有功能以 c125e62 为准，分支从最新 main 建立。无需新增工业账号、订单服务或输送带命令。</p>
+<h2>启动、相机和回放</h2>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>程序取值与约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>角色</td>
+<td>工位操作员沿用 HOUSEHOLD。MAINTAINER 只看现有维护信息，不获得作业控制或任意历史读取权限。</td>
+</tr>
+<tr>
+<td>场景</td>
+<td>整件界面要求 view.source 为 simulation 且 task_scope 为 whole_garment。synthetic 标成“操作演练”，局部诊断单列，历史回放只读。</td>
+</tr>
+<tr>
+<td>操作</td>
+<td>/api/v1/snapshot 返回的 view.allowed 决定操作权限。START 的 payload 仅传 profile_version 和布尔值 prepared。QUEUED 只表示已排队。</td>
+</tr>
+<tr>
+<td>身份</td>
+<td>START 与 CANCEL_START 的 task_id、control_generation 均为 null。取消时 payload 带原启动请求号。后续控制带当前 task_id 与 control_generation。同一请求重试复用幂等键，刷新与切页不重发命令。</td>
+</tr>
+<tr>
+<td>相机</td>
+<td>camera/latest 以 X-Task 匹配准备画面 preview 或当前完整任务号，以 X-Frame 区分帧。204 仅表示无新帧。旧任务迟到的图像要丢弃。</td>
+</tr>
+<tr>
+<td>归档</td>
+<td>tasks/{id}/record 与 tasks/{id}/video 对同一任务。等待录像时显示“录像准备中”，确无文件显示“本次无录像”，仍可查事件。</td>
+</tr>
+<tr>
+<td>测量</td>
+<td>只有当前整件作业完成、停稳、fold_sampling 为真、quality_reason 为 NO_REVIEW 且尚未判分时才显示采样中。已判分但缺明细保留原结论。</td>
+</tr>
+</tbody>
+</table>
+<p>整件适配器 isaac-fold/1 不提供 ADJUST。暂停后以 RESUME 或 ASK_HELP 许可为准。演练中即便已接管，也要同时具备 ADJUST 许可与 realign 能力才可发送调整。</p>
+<h2>故障用语按原因选择</h2>
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>操作员文案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GRASP_SENSOR_UNAVAILABLE</td>
+<td>缺少抓持检测输入，无法确认衣物是否夹稳。</td>
+</tr>
+<tr>
+<td>MATERIAL_TRACKING_UNAVAILABLE</td>
+<td>衣料位置追踪中断，无法核对原袖口。</td>
+</tr>
+<tr>
+<td>ORIGINAL_CUFF_UNCONFIRMED</td>
+<td>无法确认夹住的是原袖口。</td>
+</tr>
+<tr>
+<td>GRASP_EVIDENCE_INVALID</td>
+<td>抓持信息异常，请复核本次作业。</td>
+</tr>
+<tr>
+<td>THREE_UNUSABLE</td>
+<td>连续三次未能完成判断，已请求协助。</td>
+</tr>
+<tr>
+<td>REST_TIMEOUT</td>
+<td>停稳确认超时，请勿触碰衣物。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三个连接分别判断。</strong> 相机中断提示“画面暂未更新”，保留最后一帧和来源。会话中断提示“重新连接原作业”，重新绑定后按许可继续或终止。设备失联锁定控制。仅凭停止应答或静止画面都不能判定停稳。</p>
+</article><footer><a href="#p1">Assignment 3　　接口约定</a><span>03　/　06</span></footer></section><section id="p4"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>胡知鱼 · 前端交接与验收</h1>
+<p><strong>交接目标为 12 月 27 日 20:00。</strong> 工位首页先让人看到上衣、双臂和下一步操作。保留相机原始比例，优先保证手指、袖口和下摆入镜。建议用中性底色和克制的青绿色衬托画面中的橙色衣物。配色与布局由胡知鱼设计，告警要有文字，操作区不要随状态上下跳动。</p>
+<h2>开发从这里开始</h2>
+<p>修改 <a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/main/prototypes/a3">prototypes/a3</a>。保留首页进入、确认、暂停、终止、任务回查等行为。先核对<a href="#p2">状态文案</a>和<a href="#p3">字段对照</a>。新加图片或脚本时同步检查网关的 STATIC 白名单。不要把无数据的工位编号、批量产量或倒计时放到首页。</p>
+<pre><code class="language-powershell">python -m a3.gateway --case D --port 8030
+</code></pre>
+<p>在仓库根目录运行。用终端给出的操作端链接访问，按需换 A、B、C 并重启。D 用于演练调整与交还。整件历史另用 fold_history 核对。下列核对项在新版上重新执行，详情可用<a href="#p6">交接记录</a>回填。</p>
+<h2>交给张茗博前逐项核对</h2>
+<div class="log-panel" data-who="胡知鱼"></div><table class="verify">
+<thead>
+<tr>
+<th>编号</th>
+<th>怎么测</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H01</td>
+<td>1366 × 768、1920 × 1080 和窄屏查看工位、告警与记录。</td>
+<td>首屏识别来源和作业状态。暂停和终止容易找到，长编号不挤掉按钮，历史记录可回查。</td>
+</tr>
+<tr>
+<td>H02</td>
+<td>未确认时尝试启动，随后确认、快速双击并刷新。</td>
+<td>未确认不创建任务。确认后只建一件，刷新回到原作业，无重复动作。</td>
+</tr>
+<tr>
+<td>H03</td>
+<td>运行中回首页，暂停后分别查看请求中、已停稳及超时。</td>
+<td>允许的控制仍可达。旧停稳记录不覆盖当前动作。未确认时不提示接管或交接。</td>
+</tr>
+<tr>
+<td>H04</td>
+<td>软件 D 接管、调整、交还。再移除调整许可。</td>
+<td>校验失败仍需重新接管。无许可时，即使控件误启用也不能发出调整命令。</td>
+</tr>
+<tr>
+<td>H05</td>
+<td>模拟首帧等待、断流、旧任务迟到图及恢复。</td>
+<td>有准确的连接提示，旧帧不串入新作业。仿真断流不切换为示例录像。</td>
+</tr>
+<tr>
+<td>H06</td>
+<td>展示采样中、合格、不合格、未评估和已判分缺明细。</td>
+<td>五种情况可区分。无质量数据不显示零分，历史未评估不冒充正在采样。</td>
+</tr>
+<tr>
+<td>H07</td>
+<td>切换作业，打开详情、拖动回放，检查无录像场景。</td>
+<td>回放同一任务，六项结论与详情一致。回看不发控制指令，缺录像仍有事件。</td>
+</tr>
+<tr>
+<td>H08</td>
+<td>请未看过该版的同学指出哪里暂停、何时能继续、哪件能交包装。</td>
+<td>记录身份类别、误读和修改后的复查。若仍误读停稳或质量状态，修正再交接。</td>
+</tr>
+</tbody>
+</table>
+<p>提交前更新依赖旧名称的浏览器测试，保留行为断言。前端 PR 附提交号、启动方式、三张代表画面、控件变化和未通过项。工作站专属场景由张茗博复核。</p>
+</article><footer><a href="#p1">Assignment 3　　胡知鱼</a><span>04　/　06</span></footer></section><section id="p5"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>张茗博 · 新前端与整件仿真联调</h1>
+<p><strong>等前端交接后开始。</strong> 12/28 20:00 前在原场景跑通一件，保留可回退版本。再布置输送工位。12/29 中午选定最终场景，12/30 中午前交回版本、结果和原片。按<a href="#p6">工作站复跑步骤</a>留存相同版本的证据。</p>
+<h2>让来料、停靠与折叠形成连续画面</h2>
+<p>沿现有台面延伸上游输送段。轨道、带面与停靠线要有一致方向，让人能看见上衣相对固定标线移动。优先尝试载板带衣进入、减速、停靠，再由操作员确认。进入折叠后输送段静止，保留双臂撤离和成品检查画面。</p>
+<p>若要证明连续输送，记录同一衣物从入场到首抓的物理步、位姿、基准和无重置过程。若只实现展示段，分别标明展示与实际任务的起点。动态进料引起漂移、遮挡、图龄超限或测量失效时退回静态输送工位，仍不稳定就用原场景。禁止用网页动画替代相机或逐帧移动布料顶点。</p>
+<h2>先按 A、C、B 操作，再检查反例</h2>
+<div class="log-panel" data-who="张茗博"></div><table class="verify">
+<thead>
+<tr>
+<th>编号</th>
+<th>场景</th>
+<th>通过条件与记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Z01</td>
+<td>前端接线</td>
+<td>使用含胡知鱼改动的提交。准备画面转到本任务相机，画面、阶段与命令顺序一致。确认停稳后核对同任务回放。</td>
+</tr>
+<tr>
+<td>Z02</td>
+<td>A 正常整件</td>
+<td>双袖和下摆完成，无重抓、无求助。停稳后整件合格，记录测量、任务号和试次号。</td>
+</tr>
+<tr>
+<td>Z03</td>
+<td>C 缺信号</td>
+<td>保留缺少抓持信号的原因，运动命令为零。确认停稳后由操作员终止，质量未评估。允许只有一张静态观察。</td>
+</tr>
+<tr>
+<td>Z04</td>
+<td>B 指定滑落</td>
+<td>一次重抓，三次新观察确认原袖口夹稳后才接续。检验整件合格，单独保存局部恢复与最终测量。</td>
+</tr>
+<tr>
+<td>Z05</td>
+<td>进料边界</td>
+<td>明确记录连续输送、独立展示、静态工位或原场景。只有连续输送可声明同件进料。未到位不启动折叠。</td>
+</tr>
+<tr>
+<td>Z06</td>
+<td>失联与中断</td>
+<td>复测暂停重连、设备断联、中断重抓、停稳超时、判定超时。重新绑定不自动续动，超时及未证实夹稳不能显示成功。</td>
+</tr>
+<tr>
+<td>Z07</td>
+<td>质量与重复性</td>
+<td>两轮相同配置下复核 A、B 各八点及 C 零运动。逐点最大误差差值均不超过初始衣宽的 1%。同时检查单件质量。</td>
+</tr>
+<tr>
+<td>Z08</td>
+<td>回看与交付</td>
+<td>断流无示例代播。重开记录不派发动作，A、C、B 的任务、录像和测量相符。每项附运行版本、证据索引和遗留问题。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>质量依据</strong>　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tools/simulation/a3/fold_quality.py">轮廓与中心</a>取停稳前最后 1 秒，重合度至少 85%，中心偏差至多 5%。<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tools/simulation/a3/fold_rubric.py">八地标</a>按停稳后 2 秒的 25 组样本核查。合格以本次完整评价为准。</p>
+<p><strong>历史对照</strong>　<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/docs/assignment-3/evidence/zhang/final-ef254a0/README.md">ef254a0 工作站记录</a>用于复核旧场景。新界面和新工位都需新记录。动态进料是增强项，在 Z05 记清实际方式即可。</p>
+</article><footer><a href="#p1">Assignment 3　　张茗博</a><span>05　/　06</span></footer></section><section id="p6"><header><b>叠好　/　成衣折叠工位</b><span>第三组　　开发交接　　2026.12.25</span></header><article><h1>复跑指引与交接记录</h1>
+<p><strong>胡知鱼先交页面，张茗博再交工作站实测。</strong> 所有命令从仓库根目录执行。每批使用新目录，失败日志保留。马祥珲按最终提交号核对，不要求两人另写报告。</p>
+<h2>前端回归</h2>
+<p>本机使用 Python 3.12、Playwright 1.66.0 与 Edge。缺少依赖时在项目虚拟环境安装 playwright、imageio-ffmpeg 和 numpy。浏览器回归跳过性能计时。fold_history 用本地样本检查整件记录，无需工作站。</p>
+<pre><code class="language-powershell">python -B -m unittest discover -s tests/a3_ui
+python -B -m tests.a3_ui.browser --channel msedge --trials 0
+python -B -m tests.a3_ui.fold_history
+python -B -m tests.a3_ui.combined &quot;runs/hu-$(Get-Date -Format yyyyMMdd-HHmmss-fff)/B.json&quot;
+</code></pre>
+<p>优先保留控件标识。改动时一并核对 <a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tests/a3_ui/browser.py">browser.py</a>、<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tests/a3_ui/combined.py">combined.py</a>、<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tests/a3_ui/fold_history.py">fold_history.py</a>、<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tools/simulation/a3/check_t08_home.py">check_t08_home.py</a> 和 <a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tests/a3_adapter/live_browser.cjs">live_browser.cjs</a>。重点查 #enter、#prepared、#START、#cameraFrame、#summary、#inspect、#taskVideo、#saveVideo 及“25 次采样”“整件质量未评估”等断言。修改文案时保留对应行为检查和原始证据。</p>
+<h2>整件工作站</h2>
+<p>先按<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/docs/assignment-3/evidence/zhang/run.md">工作站环境说明</a>准备 Isaac Sim 4.5、DexGarmentLab、外部 Python、NumPy、Node Playwright、Edge 与 FFmpeg。用 PowerShell 7 在干净版本运行，确认 ROBOTICS_ROOT 指向工作站资源目录。</p>
+<pre><code class="language-powershell">$rev = git rev-parse HEAD
+$run = Join-Path $env:ROBOTICS_ROOT (&quot;runs/station-&quot; + (Get-Date -Format yyyyMMdd-HHmmss-fff))
+./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out $run -Batch fold-joint
+python -B -m tools.simulation.a3.verify_fold $run --revision $rev --out &quot;$run/index.json&quot;
+</code></pre>
+<p>人工场按 A、C、B 依次操作。web-joint 只验证局部动作。每场核对本次回放后返回当前作业。另跑两轮 fold-check 和一轮 fold-stress，每轮换新目录并校验。用 <a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/tools/simulation/a3/compare_fold.py">compare_fold</a> 对照两轮。按<a href="https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/main/docs/assignment-3/evidence/zhang/final-ef254a0/README.md">既有复跑示例</a>替换运行提交号与输出路径。<strong>生成索引后仍要查看 A、B 质量和 C 零运动。</strong></p>
+<h2>在 PR 中按项回填</h2>
+<table>
+<thead>
+<tr>
+<th>记录</th>
+<th>必填内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公共</td>
+<td>负责人、运行提交号、日期与环境、H 或 Z 编号、通过／失败／待验证／受阻、证据位置。</td>
+</tr>
+<tr>
+<td>前端补充</td>
+<td>页面与视口、控件和文案变化、测试命令、未覆盖项。描述受阻条件和后续负责人。</td>
+</tr>
+<tr>
+<td>工作站补充</td>
+<td>场景和进料方式、任务号、试次号、时间戳与时钟、停稳依据、动作与质量结果、录像和测量引用。</td>
+</tr>
+</tbody>
+</table>
+<p>原片、会话链接、操作者身份和原始数据库留在本地。公开记录只提交脱敏材料。新版改动影响某项结果时，重新核验该项并标明对应版本。</p>
+</article><footer><a href="#p1">Assignment 3　　复跑与回填</a><span>06　/　06</span></footer></section>
+
+<script>
+"use strict";
+for(const t of document.querySelectorAll("table")){
+  const heads=Array.from(t.querySelectorAll("th"),x=>x.textContent)
+  for(const row of t.tBodies[0].rows) Array.from(row.cells).forEach((c,i)=>c.dataset.label=heads[i])
+}
+for(const panel of document.querySelectorAll(".log-panel")){
+ const who=panel.dataset.who,table=panel.nextElementSibling
+ const key="a3-station-20261225-"+who
+ let initial={}; try{initial=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
+ const rows=Array.from(table.tBodies[0].rows)
+ panel.innerHTML='<div class="controls"><label>运行提交号 <input maxlength="42" placeholder="Git 提交号"></label><label>测试环境 <input maxlength="120" placeholder="日期、设备或场景"></label></div><div class="actions"><b role="status"></b><button type="button">导出交接记录</button></div><p>仅保存在本机浏览器。请先填提交号和环境，修改任一项后须重新确认通过项，原证据保留。请勿写入登录链接或个人信息。打印只显示空表。</p>'
+ const [revision,env]=panel.querySelectorAll("input")
+ revision.value=initial.revision||"";env.value=initial.env||""
+ const cases=rows.map(row=>{
+  const id=row.cells[0].textContent.trim(), name=row.cells[1].textContent.trim()
+  const tr=table.tBodies[0].insertRow(row.sectionRowIndex+1)
+  tr.className="response";const td=tr.insertCell();td.colSpan=3
+  td.innerHTML='<div><select><option>待验证</option><option>通过</option><option>失败</option><option>受阻</option></select><input maxlength="512" placeholder="证据位置、试次号、复测情况或负责人"></div>'
+  const state=td.querySelector("select"),note=td.querySelector("input")
+  state.setAttribute("aria-label",id+" 状态");note.setAttribute("aria-label",id+" 证据")
+  const saved=initial.items?.[id]
+  if(saved){state.value=saved.state;note.value=saved.note}
+  return {id,name,tr,state,note}
+ })
+ function records(){
+  const items={};let ok=0,missing=0
+  for(const {id,tr,state,note} of cases){
+   const value=state.value,reason=note.value.trim()
+   const complete=(value==="通过"&&!!reason&&!!revision.value.trim()&&!!env.value.trim())
+   tr.dataset.ok=String(complete)
+   tr.dataset.alert=String((value==="通过"&&!complete)||value==="失败"||value==="受阻")
+   if(complete)ok+=1
+   if((value==="通过"&&!complete)||(value!=="待验证"&&!reason))missing+=1
+   items[id]={state:value,note:note.value}
+  }
+  panel.querySelector("b").textContent=who+"　有记录的通过项 "+ok+" / "+cases.length+(missing?"　待补记录 "+missing:"")
+  return {revision:revision.value.trim(),env:env.value.trim(),items}
+ }
+ function save(){
+  const snapshot=records()
+  try{localStorage.setItem(key,JSON.stringify(snapshot))}catch(e){panel.querySelector("p").textContent="此浏览器无法保存本地进度，关闭前请先导出记录。"}
+ }
+ function updateRun(){
+  for(const {state} of cases)if(state.value==="通过")state.value="待验证"
+  save()
+ }
+ records();panel.addEventListener("input",updateRun);table.addEventListener("input",save);table.addEventListener("change",save)
+ const plain=s=>s.replace(/[\\`*_{}\[\]<>|#]/g,c=>"\\"+c).replace(/[\r\n]+/g," ")
+ panel.querySelector("button").onclick=()=>{
+  const {revision,env,items}=records()
+  const lines=["# "+who+"的工位验收记录","","提交号　"+plain(revision||"待补"),"","环境　"+plain(env||"待补"),"","| 编号 | 核对项 | 结论 | 依据及后续 |","| --- | --- | --- | --- |"]
+  for(const {id,name} of cases){
+   const item=items[id],info=plain(item.note.trim())
+   const valid=item.state!=="通过"||(revision&&env&&info)
+   lines.push("| "+id+" | "+plain(name)+" | "+(valid?item.state:"待验证（缺少版本、环境或依据）")+" | "+(info||"待补")+" |")
+  }
+  const url=URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"text/markdown;charset=utf-8"}))
+  const a=document.createElement("a");a.href=url;a.download=who+"_工位验收记录.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
+ }
+}
+</script>
+</body></html>

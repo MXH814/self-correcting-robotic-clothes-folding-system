@@ -1,5 +1,9 @@
 # 张茗博｜让每个仿真动作和停止结论都能复核
 
+> **12/25 · [成衣折叠工位](station/README.md)**　张茗博在新版前端合入后再做[整件联调](station/workstation.md)，先保存原场景基线，再尝试传送带。12/30 中午前交[实测结果与版本](station/receipt.md)，无需另写报告。
+
+---
+
 **[我的本阶段清单](../../README.md#张茗博)** · [总计划](README.md) · [接口 v1](interfaces.md) · [12/17 联调检查表](integration-checklist.md) · [验收](validation.md) · [答辩](presentation.md)
 
 > **12/20 更新**　已完成[新版工作站联调与交接](evidence/zhang/final-ef254a0/README.md)。张茗博保留工作站、原片和复现记录，参加[三人排练](presentation.md)，展示后按反馈补测。
