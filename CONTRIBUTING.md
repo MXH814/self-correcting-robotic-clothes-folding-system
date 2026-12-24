@@ -12,6 +12,8 @@
 
 ## 开始协作
 
-克隆仓库后，先阅读 README、最新 SRS 和 docs/roadmap.md。
-当前界面原型可直接在浏览器打开 prototypes/ui/index.html。
-仿真环境和算法运行方式待环境验证通过后补充。
+从最新的 `main` 建工作分支，先看[首页任务清单](README.md#assignment-3-任务清单)与[工位交接单](docs/assignment-3/station/README.md)。按[需求与验收对照](docs/assignment-3/README.md)选择要复测的场景。改动需求时对照[英文 SRS](docs/requirements/SRS_EN.docx)和[项目路线图](docs/roadmap.md)。
+
+- 胡知鱼在 [prototypes/a3/](prototypes/a3/) 开发。从仓库根目录执行 `python -m a3.gateway --case D --port 8030`，打开终端输出的 HOUSEHOLD 链接。[前端自测](docs/assignment-3/station/frontend.md)可在本机完成。
+- 张茗博从包含前端提交的 `main` 开分支。先按[整件联调](docs/assignment-3/station/workstation.md)在原场景复测，再试输送工位。工作站的命令和依赖见[复跑指引](docs/assignment-3/station/receipt.md)。
+- 提交 PR 时附运行提交号、环境和对应检查项的结果。可在本地浏览器打开 [工位验收单](docs/assignment-3/station/handoff-1225.html)导出记录。交接时注明尚未验证的项目。
