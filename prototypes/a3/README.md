@@ -2,6 +2,34 @@
 
 适用于带相机功能的新版工作站。原 `66151f2` 的人工联调记录只有稀疏观测图与事件，无法补出运动过程。新运行单独建目录，不回填旧记录。
 
+## 在同一个 Isaac 窗口切换 A、B、C
+
+这是 Windows 工作站的可选入口。沿用[工作站环境](../../docs/assignment-3/evidence/zhang/live-1217.md)和整件折叠的模型与资源。主进程使用已安装 NumPy 的 Python，仿真由 Isaac Sim 4.5.0 自带的 Python 执行。先关闭独立启动的 Isaac 实例，或继续使用已打开的联动窗口。普通家庭端和原有批量验收命令保持原样。
+
+在仓库根目录执行以下命令，也可以双击[打开 Isaac 原生 B 场景](../../tools/simulation/a3/打开Isaac原生B场景.cmd)。如安装位置不同，请先修改环境变量。
+
+```powershell
+$env:ROBOTICS_ROOT = "E:\Robotics"
+python -B -m tools.simulation.a3.studio_open --present
+```
+
+1. 等待 Isaac 窗口中的 **Open Home** 亮起。**Overview** 和 **Top view** 只改变视角。窗口预载 B 场景，打开家庭端时复用这个进程。
+2. 在家庭端首页点右上角「…」，选择 A 正常折叠、B 滑脱重抓或 C 输入缺失。点「进入叠衣」后等待任务页显示准备画面。换场会复位衣物与双臂，每场使用独立的任务核心、记录和录像目录。
+3. 点「开始折叠」才会启动动作。工作站根据当前场景准备记录、预览帧、配置版本和已确认停稳状态检查准备条件。普通网关仍要求用户手动确认。放大实时画面后仍可使用当前可用的暂停或终止按钮。
+4. B 在左袖抓取时提前松开，观察重抓，随后查看右袖、下摆和「折叠详情」。C 缺少抓持输入，等确认停稳后终止。在上一次任务结束、停稳确认及整件检查返回前不能换场。没有完整测量时保留「未评估」。
+5. 在「回看本次叠衣」下载需要保存的本次 MP4，再点右上角的房子图标返回首页。在「…」里可以查看当前选项或换场。演示结束后从首页「…」结束仿真，再按 Ctrl+C 关闭本机服务。
+
+仅需网页版时，运行 `python -B -m tools.simulation.a3.studio_open`。可加 `--case B` 预选场景，或加 `--no-browser` 后自行打开 `http://127.0.0.1:8030/`。该入口只供受信任的单人工作站使用，仅监听回环地址，使用本机家庭用户身份，不提供维护入口。请勿转发端口。
+
+本机输出默认保存在仓库忽略的 `runs/fold-studio/`，可在启动前通过 `A3_STUDIO_HOME` 指定其他目录。可选的备用实录放在该目录下的 `recordings/A.webm`、`B.webm`、`C.webm`。仅在相应文件存在时显示「看 X 场实录」。这是预录资料，与当前任务的实时画面和 MP4 分开。
+
+无需 GPU 即可运行以下回归。第二条需要 Python Playwright 和 Edge，使用模拟的设备状态，不能代替工作站复测。
+
+```powershell
+python -B -m unittest discover -s tests/a3_ui -p test_studio.py
+python -B -m tests.a3_ui.studio_browser --channel msedge
+```
+
 ## 选择演示范围
 
 - [左袖诊断](../../docs/assignment-3/evidence/zhang/final-ef254a0/README.md)用于本轮人工联调。普通 `web` 只打开正常场，`web-joint` 按 A → C → B 启动。左袖局部复检无法给出整件质量。

@@ -1,5 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
+// Only the optional local Isaac gateway supplies this extension.
+const studio = window.foldStudio;
 const states = {READY:"平铺一件上衣", VALIDATING:"正在检查", RUNNING:"正在折叠", RECOVERING:"正在重新抓取衣袖",
   PAUSED:"任务已暂停", WAITING_ASSISTANCE:"等待帮助", ASSISTING:"你已接管", COMPLETED:"折叠步骤已完成",
   FAILED:"未能完成折叠", TERMINATED:"任务已终止"};
@@ -146,7 +148,8 @@ document.addEventListener("visibilitychange",updateExamplePlayback);
 // Media reads are independent of the control poll. Never resend an intent or
 // refresh the controller heartbeat on behalf of a viewer.
 let cameraSession;
-function stopCamera() {
+function stopCamera(keepSize=false) {
+  if (!keepSize) studio?.restoreCamera();
   clearTimeout(cameraSession?.timer);
   cameraSession = null;
   $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
@@ -162,7 +165,7 @@ function syncCamera(enabled) {
   }
   const task = view.task_id || "preview";
   if (cameraSession?.task === task) return;
-  stopCamera();
+  stopCamera(true);  // Keep the preview zoom when it becomes the live task.
   $("cameraPanel").hidden = false;
   $("cameraInfo").hidden = false;
   $("control").classList.add("withCamera");
@@ -326,6 +329,8 @@ function sleeveOnly(v) {
 }
 
 function guidance(v) {
+  const scenarioHint = studio?.guidance(v);
+  if (scenarioHint !== undefined) return scenarioHint;
   const foldHint = foldGuidance(v);
   if (foldHint) return foldHint;
   const reason = reasons[v.reason_code] || "";
@@ -442,7 +447,7 @@ function paint() {
   $("prepError").hidden = !showError;
   $("prepared").setAttribute("aria-invalid",String(showError));
   setText("hint",missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
-  $("prep").hidden = !ready;
+  $("prep").hidden = !!studio || !ready;
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
   present(v);
@@ -471,6 +476,7 @@ function paint() {
     b.hidden = !(bind || offered || (b.id === "TAKE_CONTROL" && v.state === "WAITING_ASSISTANCE" && !sleeveOnly(v) && !whole(v)));
     b.disabled = mode !== "live" || (!allowed && !bind) || (b.id !== "TERMINATE" && awaitingUpdate);
   }
+  studio?.paint(v,awaitingUpdate,cameraSession);
   paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
@@ -539,6 +545,7 @@ function freeze(message) {
   for (const button of $("actions").children) button.disabled = true;
   sessionStorage.removeItem("token");
   if (token) api("disconnect",{}).catch(()=>{});
+  studio?.disconnected(message);
 }
 
 async function poll() {
@@ -569,13 +576,15 @@ async function act(action) {
   if (action === "ADJUST" && !canAdjust(view)) return;
   if (performance.now()-lastOK > 1500) return freeze("设备状态未及时更新。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
-  const payload = {START:{profile_version:view.profile_version,prepared:$("prepared").checked},
+  const start = {profile_version:view.profile_version};
+  if (!studio) start.prepared = $("prepared").checked;
+  const payload = {START:start,
     ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
   const data = {request_id:id,idempotency_key:id,action,payload,task_id:initial?null:view.task_id,
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
   clearTimeout(timer);
-  if (action === "START") uncheckedStart = payload.prepared ? null : id;
+  if (!studio && action === "START") uncheckedStart = payload.prepared ? null : id;
   busy = true;
   pending = {id,start:performance.now()};
   paint();
@@ -924,8 +933,20 @@ $("leave").onclick = async ()=>{
   location.reload();
 };
 window.addEventListener("offline",()=>freeze("网络已断开。"));
-window.addEventListener("hashchange",()=>location.reload());
-connect();
+if (!studio) {
+  window.addEventListener("hashchange",()=>location.reload());
+  connect();
+} else if (location.pathname === "/task") {
+  studio.openTask().then(session=>{
+    if (!session) return;
+    sessionStorage.token = token = session.token || token;
+    sessionStorage.role = session.role;
+    $("console").hidden = $("tabs").hidden = false;
+    switchTab(false);
+  }).catch(()=>studio.disconnected("无法连接当前场景。"));
+} else {
+  setupScenePicker();
+}
 const info = document.querySelector(".info button");
 info.onclick = () => { $("tooltip").hidden = false; info.focus(); };
 info.onmouseenter = info.onfocus = () => { $("tooltip").hidden = false; };

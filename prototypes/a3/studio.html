@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="/studio.css">
+<script src="/studio.js" defer></script>
+<script src="/choose.js" defer></script>
+<template id="studioControls">
+  <div class="homeTools">
+    <span id="homeSource" role="status">连接工作站…</span>
+    <div class="utility">
+      <button type="button" id="moreOptions" aria-label="更多选项" title="选择场景与更多选项" aria-controls="homeMenu" aria-expanded="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+      <div id="homeMenu" hidden>
+        <fieldset id="sceneList" disabled>
+          <legend>选择场景</legend>
+          <label><input type="radio" name="scenario" value="A" checked><span>A · 正常折叠</span></label>
+          <label><input type="radio" name="scenario" value="B"><span>B · 滑脱重抓</span></label>
+          <label><input type="radio" name="scenario" value="C"><span>C · 输入缺失</span></label>
+        </fieldset>
+        <a id="returnTo" href="/task" hidden>返回当前任务</a>
+        <a id="preview" target="_blank" rel="noopener noreferrer" href="/A.webm">看 A 场实录</a>
+        <button id="release" type="button" hidden>结束仿真</button>
+      </div>
+    </div>
+  </div>
+  <div id="busyLine" hidden role="progressbar" aria-label="准备场景"></div>
+  <p id="readiness" role="status"></p>
+  <button type="button" id="chooseScene" aria-label="返回首页" title="返回首页" disabled>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9v11a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V9"/></svg>
+  </button>
+  <button type="button" id="expandCamera" title="放大仿真画面" aria-controls="camera" aria-pressed="false" aria-label="放大仿真画面"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</template>
