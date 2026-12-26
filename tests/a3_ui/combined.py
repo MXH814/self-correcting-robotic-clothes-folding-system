@@ -38,7 +38,7 @@ def run(out):
                     denied = page.evaluate("view")
                     assert not denied["task_id"] and denied["request_id"] == attempts[0]["request_id"]
                 else:
-                    page.wait_for_selector("#state:text('折叠步骤已完成')")
+                    page.wait_for_selector("#state:text('折叠完成')")
             current = page.evaluate("view")
             page.click("#inspect")
             page.wait_for_selector("#record:visible")
