@@ -147,8 +147,10 @@ dl div,dd,details p,#frame {overflow-wrap:anywhere}
 #feed:has(#device:not([hidden])) #foldSteps {flex:auto;background:transparent}
 @media(min-width:801px) {
   .work:has(#device:not([hidden])) .status {position:relative;padding-top:22px}
-  .work:has(#device:not([hidden])) .status:has(#inspect:not([hidden])) {padding-right:182px}
-  .work:has(#device:not([hidden])) #inspect {position:absolute;top:22px;right:0}
+  .work:has(#device:not([hidden])) .status {display:grid;grid-template-columns:1fr auto;column-gap:24px}
+  .work:has(#device:not([hidden])) .status>* {grid-column:1}
+  .work:has(#device:not([hidden])) #results {grid-column:2;grid-row:1 / span 4;text-align:right}
+  .work:has(#device:not([hidden])) #results #resultNote {margin:0;max-width:320px}
   .work:has(#device:not([hidden])) #consequence[hidden] {display:none!important}
 }
 
