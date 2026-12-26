@@ -243,6 +243,10 @@ def test_browser(browser, folder):
                 }""")
                 click(p, "home")
                 assert "操作演练" in p.inner_text("#homeSource")
+                assert p.is_hidden("#placement") and p.get_attribute("#showGuide", "aria-expanded") == "false"
+                click(p, "showGuide")
+                assert p.is_visible("#placement") and p.get_attribute("#showGuide", "aria-expanded") == "true"
+                p.wait_for_function("()=>document.querySelector('#backToIntro').getBoundingClientRect().bottom <= innerHeight")
                 assert p.locator("#showGuide").evaluate("""btn => {
                     const r = btn.getBoundingClientRect();
                     const cover = document.querySelector('.welcome').getBoundingClientRect();
@@ -251,10 +255,13 @@ def test_browser(browser, folder):
                            r.top >= cover.bottom && r.bottom <= guide.top;
                 }""")
                 click(p, "showGuide")
+                assert p.is_hidden("#placement") and p.get_attribute("#showGuide", "aria-expanded") == "false"
+                p.press("#showGuide", "Enter")
                 assert p.is_visible("#placement")
                 assert p.get_by_role("button", name="进入工位", exact=True).count() == 1
                 assert p.locator("#cover").evaluate("el => el.viewBox.baseVal.width > el.viewBox.baseVal.height")
                 click(p, "backToIntro")
+                assert p.is_hidden("#placement")
                 p.wait_for_function("() => document.activeElement.id === 'enter' && scrollY === 0")
                 click(p, "enter")
                 assert not p.is_checked("#prepared")

@@ -129,6 +129,7 @@ body:has(#landing[open]) #homeSource {display:flex}
 .prototype {color:var(--muted)}
 #enter {gap:22px}
 #showGuide {font-size:16px;justify-self:center}
+#showGuide[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
 #placement {padding:36px max(6%,var(--gap));border-top:1px solid var(--line);background:var(--base);scroll-margin-top:var(--bar)}
 #placement ol {line-height:2;padding:16px 0 16px 24px}
 #placement li::marker {color:var(--teal);font-weight:bold}

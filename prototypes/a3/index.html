@@ -113,13 +113,13 @@
   </div>
   <div class="entry">
     <span class="prototype"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l10 5"/></svg>单件上衣 · 固定台面</span>
-    <button id="showGuide" type="button" aria-controls="placement"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h6q3 0 3 3v14q0-3-3-3H3zM21 4h-6q-3 0-3 3v14q0-3 3-3h6z"/></svg>来料确认要点 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l7 7 7-7"/></svg></button>
+    <button id="showGuide" type="button" aria-controls="placement" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h6q3 0 3 3v14q0-3-3-3H3zM21 4h-6q-3 0-3 3v14q0-3 3-3h6z"/></svg><span id="guideLabel">来料确认要点</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l7 7 7-7"/></svg></button>
     <div id="homeTask" hidden></div>
     <form method="dialog">
       <button id="enter" class="primary"><span id="entryLabel">进入工位</span> <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     </form>
   </div>
-  <section id="placement" tabindex="-1" aria-labelledby="placementTitle">
+  <section id="placement" hidden aria-labelledby="placementTitle">
     <h2 id="placementTitle">启动前检查</h2>
     <ol>
       <li>单件上衣居中，朝向与上游约定一致。</li>

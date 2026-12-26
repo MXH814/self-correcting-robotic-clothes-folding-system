@@ -909,18 +909,29 @@ function updateHome() {
   setText("entryLabel",label);
 }
 
-function scrollHome(destination,focus) {
-  focus.focus({preventScroll:true});
-  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-  if (destination === $("landing")) window.scrollTo({top:0,behavior});
-  else destination.scrollIntoView({behavior});
+function setGuide(expanded) {
+  $("placement").hidden = !expanded;
+  $("showGuide").setAttribute("aria-expanded",String(expanded));
+  setText("guideLabel",expanded ? "收起确认要点" : "来料确认要点");
 }
-$("showGuide").onclick = ()=>scrollHome($("placement"),$("placement"));
-$("backToIntro").onclick = ()=>scrollHome($("landing"),$("enter"));
+$("showGuide").onclick = ()=>{
+  const expand = $("placement").hidden;
+  setGuide(expand);
+  if (expand) {
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    $("placement").scrollIntoView({behavior,block:"nearest"});
+  }
+};
+$("backToIntro").onclick = ()=>{
+  setGuide(false);
+  window.scrollTo(0,0);
+  $("enter").focus({preventScroll:true});
+};
 $("home").onclick = ()=>{
   example.pause();
   $("video").pause();
   $("taskVideo").pause();
+  setGuide(false);
   $("landing").classList.add("returned");
   updateHome();
   $("landing").show();
