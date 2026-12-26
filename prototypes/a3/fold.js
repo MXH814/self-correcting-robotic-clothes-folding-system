@@ -128,7 +128,7 @@ function foldGuidance(v) {
   }
   if (v.state !== "COMPLETED") return "";
   if (measuring(v)) return "请等待测量结果。";
-  if (!assessed(v)) return missingQuality(v)+"。";
+  if (!assessed(v)) return missingQuality(v)+"，请交人工复核。";
   const missing = v.fold_metrics ? "" : "测量明细暂不可用。";
   if (v.result.quality === "FAIL") {
     const items = failures(v);

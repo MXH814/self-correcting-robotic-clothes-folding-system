@@ -220,7 +220,9 @@ def test_camera_and_home(browser):
             assert "请勿触碰衣物" in p.inner_text("#homeTask")
             assert p.is_hidden("#START") and p.is_hidden("#TAKE_CONTROL")
         snapshot["view"] = views[-1]
-        p.wait_for_selector("#homeTask", state="hidden")
+        p.wait_for_selector("#homeTask #state:text('作业已终止')")
+        assert "设备已停稳" in p.inner_text("#homeTask")
+        assert p.is_hidden("#START") and p.is_hidden("#TAKE_CONTROL")
         assert not any(url.endswith("/intents") for _, url in traffic)
     print("camera, landscape and stop warnings OK")
 

@@ -146,8 +146,19 @@ document.addEventListener("visibilitychange",updateExamplePlayback);
 // Media reads are independent of the control poll. Never resend an intent or
 // refresh the controller heartbeat on behalf of a viewer.
 let cameraSession;
+// The workstation sends one static preview (frame "0"), then 204 until it changes.
+// Only a frame painted for this session can be confirmed. A task frame never qualifies.
+function previewReady(v) {
+  return v.state === "READY" && !v.task_id && cameraSession?.task === "preview" && !!cameraSession.frame;
+}
+
+function startConfirmed(v) {
+  return !whole(v) || (previewReady(v) && $("prepared").checked);
+}
+
 function stopCamera() {
   clearTimeout(cameraSession?.timer);
+  if (cameraSession?.task === "preview") $("prepared").checked = false;
   cameraSession = null;
   $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
   $("cameraPanel").hidden = true;
@@ -175,11 +186,15 @@ function syncCamera(enabled) {
 }
 
 async function readCamera(session) {
+  const preview = session.task === "preview" && whole(view);
+  const previous = session.frame;
   try {
     const result = await api("camera/latest",undefined,{"X-Frame":session.frame});
     if (session !== cameraSession) return;
+    if (preview && result && (result.headers.get("X-Task") !== session.task || !result.headers.get("X-Frame")))
+      throw new Error("Invalid preview");
     if (result && result.headers.get("X-Task") === session.task &&
-        result.headers.get("X-Frame") && result.headers.get("X-Frame") !== session.frame) {
+        result.headers.get("X-Frame") && (preview || result.headers.get("X-Frame") !== session.frame)) {
       const image = await createImageBitmap(result.blob);
       try {
         if (session !== cameraSession) return;
@@ -190,6 +205,7 @@ async function readCamera(session) {
       } finally { image.close(); }
       session.frame = result.headers.get("X-Frame");
       session.updated = performance.now();
+      if (preview && previous !== session.frame) $("prepared").checked = false;
       $("cameraFrame").textContent = session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
     }
     const waiting = !awaitingRest(view) && ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
@@ -201,11 +217,19 @@ async function readCamera(session) {
     $("cameraError").hidden = true;
   } catch {
     if (session !== cameraSession) return;
-    setText("cameraState","画面暂未更新");
+    if (preview) {
+      session.frame = "";
+      $("prepared").checked = false;
+      $("cameraFrame").textContent = "";
+      const canvas = $("camera");
+      canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+    }
+    setText("cameraState",preview ? "等待画面" : "画面暂未更新");
     $("cameraState").dataset.live = "false";
-    $("cameraError").textContent = "正在重新连接。请根据设备状态确认是否停稳。";
+    $("cameraError").textContent = preview ? "未能读取准备画面，正在重试。" : "正在重新连接。请根据设备状态确认是否停稳。";
     $("cameraError").hidden = false;
   }
+  if (preview && previous !== session.frame) paint();
   if (session === cameraSession && !(terminal(view) && session.frame && $("cameraError").hidden))
     session.timer = setTimeout(()=>readCamera(session),live(view) ? 75 : 350);
 }
@@ -392,6 +416,7 @@ function guidance(v) {
     const help = graspHelp(v,beforeTermination);
     if (help) return help+"。";
     if (v.reason_code === "LOCAL_HOLD_ONLY") return "";
+    if (v.reason_code === "PROCESS_INTERRUPTED") return "运行中断，请复核衣物状态。";
     if (v.state === "TERMINATED" && v.reason_code === "USER_TERMINATED") return "";
     return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   }
@@ -424,7 +449,8 @@ function present(v) {
   const done = terminal(v), ready = v.state === "READY";
   const waiting = awaitingRest(v);
   const active = ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  const warn = waiting || ["WAITING_ASSISTANCE","FAILED"].includes(v.state) || v.result?.quality === "FAIL";
+  const warn = waiting || ["WAITING_ASSISTANCE","FAILED","TERMINATED"].includes(v.state) ||
+    v.result?.quality === "FAIL" || (whole(v) && done && !assessed(v) && !measuring(v));
   const showingExample = showExample(v);
   const elapsed = v.elapsed_active_sim_s;
   $("elapsedMetric").hidden = !Number.isFinite(elapsed) || (ready && elapsed === 0);
@@ -440,7 +466,7 @@ function present(v) {
   setText("controlBy",moving && v.authority !== "NONE" ? rights[v.authority] || "" : "");
   $("cameraStop").hidden = !cameraSession || !stopped;
   setText("cameraStop",stopped ? "设备已停稳" : "");
-  setText("state",headline(v));
+  setText("state",whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" : headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";
   $("overview").classList.toggle("hasFeed",!!cameraSession && mode === "live");
   if (!$("landing").classList.contains("returned")) $("landing").setAttribute("aria-labelledby",cameraSession ? "cameraTitle" : "landingTitle");
@@ -477,6 +503,9 @@ function permitted(v,action) {
 function paint() {
   if (!view) return;
   const v = view, ready = (v.state === "READY" || terminal(v)) && permitted(v,"START");
+  const waitingPreview = whole(v) && ready && !previewReady(v);
+  $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
+  if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
   // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
   // when this tab submitted an unchecked START and the matching request failed.
   const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
@@ -484,7 +513,8 @@ function paint() {
   const showError = !!missing && !$("prepared").checked;
   $("prepError").hidden = !showError;
   $("prepared").setAttribute("aria-invalid",String(showError));
-  setText("hint",missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
+  setText("hint",waitingPreview ? "画面显示后再确认来料。" :
+    missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
   $("prep").hidden = !ready;
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
@@ -513,7 +543,8 @@ function paint() {
   for (const b of $("actions").children) {
     const allowed = permitted(v,b.id);
     b.hidden = !allowed;
-    b.disabled = mode !== "live" || !allowed || (b.id !== "TERMINATE" && awaitingUpdate);
+    b.disabled = mode !== "live" || !allowed || (b.id !== "TERMINATE" && awaitingUpdate) ||
+      (b.id === "START" && !startConfirmed(v));
   }
   paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
@@ -620,6 +651,7 @@ async function poll() {
 async function act(action) {
   if (mode !== "live" || $(action).disabled || $(action).hidden) return;
   if (!permitted(view,action)) return;
+  if (action === "START" && ($("landing").open || !startConfirmed(view) || busy || pending)) return;
   if (performance.now()-lastOK > 1500) return freeze("设备状态未及时更新。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
   const payload = {START:{profile_version:view.profile_version,prepared:$("prepared").checked},
@@ -918,16 +950,18 @@ $("download").onclick = async ()=>{
 // Keep the same session and controls, including pause and stop, while on the home page.
 const focusPanel = document.querySelector(".work .focus");
 function updateHome() {
-  const active = (mode === "live" && (live(view) || measuring(view))) || awaitingRest(view);
-  if (active && $("homeTask").hidden) {
+  const finished = mode === "live" && terminal(view) && !measuring(view) && !awaitingRest(view);
+  const showTask = (mode === "live" && (live(view) || terminal(view))) || awaitingRest(view);
+  $("homeTask").classList.toggle("finished",finished);
+  if (showTask && $("homeTask").hidden) {
     $("homeTask").append(focusPanel);
     window.scrollTo(0,0);
   }
-  if (!active && !$("homeTask").hidden) document.querySelector(".work").append(focusPanel);
-  $("homeTask").hidden = !active;
+  if (!showTask && !$("homeTask").hidden) document.querySelector(".work").append(focusPanel);
+  $("homeTask").hidden = !showTask;
   if (mode === "history") setText("homeSource","只读回放");
-  $("landing").setAttribute("aria-labelledby",active ? "state" : cameraSession ? "cameraTitle" : "landingTitle");
-  const label = mode === "history" ? "返回作业记录" : active ? "返回当前作业" : "进入工位";
+  $("landing").setAttribute("aria-labelledby",showTask ? "state" : cameraSession ? "cameraTitle" : "landingTitle");
+  const label = mode === "history" ? "返回作业记录" : finished ? "查看作业结果" : showTask ? "返回当前作业" : "进入工位";
   setText("entryLabel",label);
 }
 
