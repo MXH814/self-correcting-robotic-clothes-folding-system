@@ -57,7 +57,6 @@ body:not(:has(#landing[open])) nav [aria-current=true],body:has(#landing[open]) 
 }
 .top>strong {font-size:18px;font-weight:550;white-space:nowrap}
 .brand {display:inline-block;font-size:21px;font-weight:bold;letter-spacing:.04em;line-height:1.1;padding-right:18px;border-right:1px solid #515860;margin-right:18px}
-.limit {font-size:13px;color:var(--muted)}
 .session {margin-left:auto;gap:21px;font-size:14px;flex-direction:row-reverse}
 .strip {gap:1px}
 .updated {font:16px var(--digits);gap:8px}
@@ -197,6 +196,10 @@ dd {color:var(--ink);font-size:16px;font-weight:550;margin-top:3px}
 :is(#ids,#cameraInfo,#detail) dd {font:14px/1.5 Consolas,monospace}
 dl div,dd,details p,#frame {overflow-wrap:anywhere}
 #qualityNote {white-space:pre-line}
+.expandResults {border:none;background:transparent;font-size:14px;color:var(--accent);padding:4px 6px;min-height:36px;margin:-8px 0 6px -6px}
+.expandResults::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.expandResults[aria-expanded=true]::after {transform:rotate(225deg)}
+dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
 
 /* Read-only archive */
 #history {background:var(--panel);padding:var(--gap);min-height:calc(100dvh - var(--bar))}
@@ -269,7 +272,6 @@ dl div,dd,details p,#frame {overflow-wrap:anywhere}
   #actions:has(#TERMINATE:not([hidden])):not(:has(.primary:not([hidden]),#bind:not([hidden]))) {padding-right:146px}
   .user {padding-left:10px}
   .top {gap:10px}
-  .limit {font-size:12px;padding-left:10px}
   .status {font-size:14px}
   .columns,.pastTask {grid-template-columns:168px 96px 90px 80px 1fr 12px;gap:6px}
 }
@@ -294,8 +296,6 @@ dl div,dd,details p,#frame {overflow-wrap:anywhere}
   body:not(:has(#landing[open])) nav [aria-current=true],body:has(#landing[open]) #home {box-shadow:inset 0 -3px var(--accent)}
   .top {height:46px;top:52px;position:absolute;gap:6px}
   .top>strong {font-size:15px}
-  .limit {display:none}
-  #console::after {content:"研究原型 · 禁止用于实体设备";display:block;font-size:12px;padding:10px var(--gap);color:var(--muted)}
   #source,#homeSource {font-size:12px;gap:5px}
   #tooltip {right:0}
   .work,.welcome {display:flex;height:auto;flex-direction:column}

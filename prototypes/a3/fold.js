@@ -66,17 +66,20 @@ function foldResults(id,v) {
     panel = node("div","");
     panel.className = "measures";
     panel.id = id;
-    $(id === "foldReplay" ? "scores" : "summary").after(panel);
+    $(id === "foldReplay" ? "reviewDetails" : "outcomeDetails").append(panel);
   }
   const m = assessed(v) && v.fold_metrics;
   if (id === "foldReplay") {
-    $("original").textContent = localTime(recording.events[0]?.utc)+" · Isaac 整件折叠仿真 · " +
-      (m ? "停稳后八点测量" : assessed(v) ? "已保存评价" : "整件质量未评估") + " · 仅供复核";
+    $("original").textContent = localTime(recording.events[0]?.utc)+" · 整件折叠仿真";
   }
-  panel.replaceChildren();
   panel.hidden = false;
+  // Keep the measurement disclosure and keyboard focus stable across polling.
+  const key = m && JSON.stringify([v.task_id,m]);
+  if (key && panel.measurementKey === key) return;
+  panel.measurementKey = key;
+  panel.replaceChildren();
   if (!m && assessed(v)) {
-    panel.append(node("p","整件质量"+quality[v.result.quality]+"。测量明细暂不可用。"));
+    panel.append(node("p","测量明细暂不可用。"));
     return;
   }
   if (!m) {
@@ -94,9 +97,12 @@ function foldResults(id,v) {
     ["地标平均偏差",pct(m.worst.mean)],["地标最大偏差",pct(m.worst.peak)],["袖口偏差",pct(m.worst.sleeve)],
     ["相邻帧位移",pct(m.worst.step)],["全段位移",pct(m.worst.span)],["布层高度差",m.thickness_mm.toFixed(1)+" mm"]];
   const title = node("h3","整件测量 · 停稳后 25 次采样");
-  const desc = node("p",m.reasons.length ? "未通过项目　"+failures(v)
-                                         : "八个地标的位置和稳定性均满足仿真标准。");
-  desc.dataset.fail = String(m.reasons.length > 0);
+  panel.append(title);
+  if (m.reasons.length) {
+    const desc = node("p","未通过项目　"+failures(v));
+    desc.dataset.fail = "true";
+    panel.append(desc);
+  }
   const list = node("dl","");
   list.className = "grid";
   for (const [label,val] of rows) {
@@ -104,8 +110,11 @@ function foldResults(id,v) {
     pair.append(node("dt",label),node("dd",val));
     list.append(pair);
   }
-  panel.append(title,desc,list,node("p","轮廓与中心取停稳前最后 1 秒，地标取停稳后 2 秒内的最差值。偏差与位移按初始衣宽折算。布层高度差取第 95 与第 5 百分位之差，与下摆两角前后差仅供参考。"),
-    node("p","判定标准　轮廓重合度至少 85%，中心偏差不超过 5%。地标平均、最大、袖口偏差上限分别为 8%、16%、8%，相邻帧和全段位移上限为 1%、2%。"));
+  const criteria = node("details","");
+  criteria.append(node("summary","测量方法与标准"),
+    node("p","轮廓与中心取停稳前最后 1 秒，地标取停稳后 2 秒内的最差值。偏差与位移按初始衣宽折算。布层高度差取第 95 与第 5 百分位之差。布层高度差和下摆两角前后差不参与判定。"),
+    node("p","轮廓重合度至少 85%，中心偏差不超过 5%。地标平均、最大、袖口偏差上限分别为 8%、16%、8%，相邻帧和全段位移上限为 1%、2%。"));
+  panel.append(list,criteria);
 }
 
 function foldGuidance(v) {

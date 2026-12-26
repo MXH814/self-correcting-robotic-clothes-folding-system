@@ -24,7 +24,7 @@ const reasons = {
   SLEEVE_ONLY:"整件上衣还没折完。请终止本次作业。",
   RECHECK_REQUIRED:"正在复查衣袖的位置。", RECOVERY_ACCEPTED:"设备准备重新抓取衣袖。",
   EXECUTING_RECOVERY:"设备正在自行处理，请勿触碰衣物。", HOLD_CHECK_PENDING:"正在检查衣袖是否夹稳。",
-  LOCAL_HOLD_ONLY:"衣袖已重新夹稳，整件的整件质量还需检查。",
+  LOCAL_HOLD_ONLY:"衣袖已重新夹稳，整件还需检查。",
   LOG_WRITE_FAILED:"无法保存记录，操作已锁定。请联系维护人员。",
   UI_DISCONNECTED:"连接已中断。请在详情中核对任务号。",
   OLD_GENERATION:"控制权已变化，请查看最新状态。",
@@ -259,11 +259,24 @@ function fields(id,rows) {
   const key = JSON.stringify(rows);
   if (previousFields.get(id) === key) return;
   previousFields.set(id,key);
-  $(id).replaceChildren(...rows.map(([name,val])=>{
+  $(id).replaceChildren(...rows.map(([name,val,secondary])=>{
     const pair = node("div","");
+    if (secondary) pair.className = "secondaryResult";
     pair.append(node("dt",name),node("dd",value(val)));
     return pair;
   }));
+}
+
+function expandResults(button,expanded) {
+  button.setAttribute("aria-expanded",String(expanded));
+  button.textContent = expanded ? "收起" : "查看全部";
+}
+for (const button of document.querySelectorAll(".expandResults")) {
+  const section = button.closest("details");
+  button.onclick = ()=>expandResults(button,button.getAttribute("aria-expanded") !== "true");
+  section.addEventListener("toggle",()=>{
+    if (!section.open) expandResults(button,false);
+  });
 }
 
 const quality = {PASS:"合格",FAIL:"不合格",NOT_ASSESSED:"未评估"};
@@ -277,13 +290,13 @@ function recoverySummary(recovery,assessment) {
 
 function replayReason(r,record) {
   const cause = r.terminal_reason || record.view.reason_code;
-  if (cause === "REST_TIMEOUT") return "等待设备停稳超时，未能确认设备已停稳";
-  if (cause === "PROCESS_INTERRUPTED") return "运行中断，叠衣未完成";
+  if (cause === "REST_TIMEOUT") return "等待设备停稳超时";
+  if (cause === "PROCESS_INTERRUPTED") return "运行中断";
   if (cause === "ADAPTER_DISCONNECTED") return "折叠时设备连接中断";
   if (r.outcome === "FAILED") return ({
     TIME_EXHAUSTED:"折叠超时", BUDGET_EXHAUSTED:"已达到本次作业的使用上限",
     LOG_WRITE_FAILED:"未能保存作业记录", EXECUTION_UNCERTAIN:"未能确认设备动作是否完成"
-  })[cause] || "折叠未完成，具体原因见作业过程";
+  })[cause] || "";
   if (r.outcome !== "TERMINATED") return "";
   // Only attribute termination to the final help request if it was not resolved.
   const previous = priorEvent(record.view,record.events);
@@ -304,6 +317,8 @@ function results(id,r,record=null) {
   if ((record || !whole(view)) && r.quality === "PASS") notes.push("整件质量合格");
   if ((record || !whole(view)) && r.quality === "FAIL") notes.push("整件质量不合格");
   const recovered = recoverySummary(r.local_recovery,r.quality);
+  if (record && whole(record.view) && r.outcome === "COMPLETED" && !assessed(record.view) && r.local_recovery !== "HELD")
+    notes.push("整件质量未评估");
   if (recovered) notes.push(recovered);
   if (r.manual) notes.push("中途有人接管");
   else if (r.help_requested && !reason) notes.push("中途请求过帮助");
@@ -312,9 +327,19 @@ function results(id,r,record=null) {
   const task = record?.view ?? view;
   const autonomous = task.source === "simulation" && task.evaluation_eligible === false &&
     r.autonomous_success == null ? "本次不评价" : r.autonomous_success;
-  fields(id,[["作业结果",states[r.outcome] || "尚未结束"],["整件质量",quality[r.quality] || "待确认"],
-    ["重抓结果",recovery[r.local_recovery] ?? "暂无结论"],["是否求助",r.help_requested],
-    ["是否人工接管",r.manual],["自主完成评价",autonomous]]);
+  // The third column marks secondary fields. Keep the same six values in both views.
+  const rows = [
+    ["作业结果",states[r.outcome] || "尚未结束"],
+    ["整件质量",quality[r.quality] || "待确认",!["PASS","FAIL"].includes(r.quality)],
+    ["重抓结果",recovery[r.local_recovery] ?? "暂无结论",!recovery[r.local_recovery]],
+    ["是否求助",r.help_requested,!r.help_requested],
+    ["是否人工接管",r.manual,!r.manual],
+    ["自主完成评价",autonomous,autonomous !== true]
+  ];
+  fields(id,rows);
+  const button = document.querySelector(`.expandResults[aria-controls="${id}"]`);
+  button.hidden = !rows.some(row=>row[2]);
+  if (record || button.hidden) expandResults(button,false);
 }
 
 const adjustmentId = "realign";
@@ -367,12 +392,11 @@ function guidance(v) {
     const help = graspHelp(v,beforeTermination);
     if (help) return help+"。";
     if (v.reason_code === "LOCAL_HOLD_ONLY") return "";
-    if (v.state === "TERMINATED" && v.reason_code === "USER_TERMINATED") return "操作员已终止本次作业。";
+    if (v.state === "TERMINATED" && v.reason_code === "USER_TERMINATED") return "";
     return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   }
   if (!v.allowed.length && live(v)) return "当前仅可查看。重连前请核对作业编号，确认原页面已断开。";
-  if (v.state === "READY") return reason || (sleeveOnly(v) ? "本次只测试左袖，不会折完整件上衣。" :
-    "衣身居中、朝向一致，双袖展开，下摆在工作区内。");
+  if (v.state === "READY") return reason || "衣身居中、朝向一致，双袖展开，下摆在工作区内。";
   if (v.state === "RUNNING" || v.state === "RECOVERING") {
     return (v.result?.local_recovery === "HELD" ? "衣袖已重新夹稳。" : "")+"请等待，勿触碰衣物。";
   }
@@ -403,9 +427,9 @@ function present(v) {
   const warn = waiting || ["WAITING_ASSISTANCE","FAILED"].includes(v.state) || v.result?.quality === "FAIL";
   const showingExample = showExample(v);
   const elapsed = v.elapsed_active_sim_s;
-  $("elapsedMetric").hidden = !Number.isFinite(elapsed);
+  $("elapsedMetric").hidden = !Number.isFinite(elapsed) || (ready && elapsed === 0);
   if (Number.isFinite(elapsed)) setText("elapsed",elapsed.toFixed(1));
-  $("retryMetric").hidden = !Number.isInteger(v.attempts);
+  $("retryMetric").hidden = !Number.isInteger(v.attempts) || (ready && v.attempts === 0);
   if (Number.isInteger(v.attempts)) setText("attemptCount",String(v.attempts));
   $("device").hidden = !!cameraSession || showingExample;
   if (!$("device").hidden) paintMeasurements(v);
@@ -426,9 +450,7 @@ function present(v) {
   const source = whole(v) ? "实时仿真 · 整件折叠" : sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
   setText("source",source);
   setText("homeSource",source);
-  $("context").textContent = v.source === "synthetic" ? "模拟操作，不会启动真实设备。" :
-    sleeveOnly(v) ? "只支持左袖动作，无法人工调整。" :
-    whole(v) ? "本次在虚拟环境中折叠一件平铺的上衣。真实衣物的抓取效果还没有验证。" : "正在使用仿真设备。";
+  $("context").textContent = sleeveOnly(v) ? "左袖模式不支持人工调整。" : "";
 
   $("outcomeDetails").hidden = !done;
   if (!done) $("outcomeDetails").open = false;
@@ -478,7 +500,7 @@ function paint() {
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
     ["求助原因",v.help_reason],["关联观察号",v.help_observation_id],
     ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
-     whole(v) ? "已知网格 · 仿真接触垫" : v.evaluation_eligible ? "" : "本次仅供演示"].filter(Boolean).join(" · ")]
+     whole(v) ? "已知网格 · 仿真接触垫" : ""].filter(Boolean).join(" · ")]
   ];
   const awaitingUpdate = busy || !!pending;
   $("home").disabled = awaitingUpdate && !live(v);
@@ -825,7 +847,7 @@ function switchTab(history,inspect=false) {
   if (history) {
     $("overview").classList.remove("hasFeed");
     $("source").textContent = "只读回放";
-    $("context").textContent = "回放期间不会向设备发送操作或维持控制连接。";
+    $("context").textContent = "回放时仅可查看作业记录。";
     $("sync").textContent = "";
     $("updated").parentElement.hidden = true;
     $("historyList").hidden = inspect;

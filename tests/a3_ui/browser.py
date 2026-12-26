@@ -320,7 +320,11 @@ def test_browser(browser, folder):
                 assert "未评估" not in p.inner_text("#control")
                 assert p.is_hidden("#summary") and p.is_hidden("#events")
                 p.click("#outcomeDetails summary")
-                assert "重新夹稳" in p.inner_text("#summary") and "未评估" in p.inner_text("#summary")
+                assert "重新夹稳" in p.inner_text("#summary") and "未评估" not in p.inner_text("#summary")
+                p.click("#outcomeDetails .expandResults")
+                assert "未评估" in p.inner_text("#summary") and p.locator("#summary dd:visible").count() == 6
+                p.click("#outcomeDetails .expandResults")
+                assert "未评估" not in p.inner_text("#summary")
                 quality = "FAIL"
             if case == "C":
                 p.wait_for_function("()=>view.state === 'WAITING_ASSISTANCE'")
@@ -376,6 +380,10 @@ def test_browser(browser, folder):
             p.click("#reviewDetails summary")
             scores = p.inner_text("#scores")
             assert ("不合格" if case == "B" else "合格") in scores
+            assert not {"否", "暂无结论", "待确认", "未评估"}.intersection(
+                p.locator("#scores dd:visible").all_inner_texts())
+            p.click("#reviewDetails .expandResults")
+            assert p.locator("#scores dd:visible").count() == 6
             assert "否" == p.locator("#scores dd").last.inner_text()
             assert ("作业未完成" if case == "C" else "折叠完成") in scores
             before = len(traffic), len(a.sent)

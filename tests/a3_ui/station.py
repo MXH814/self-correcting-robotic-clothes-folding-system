@@ -100,7 +100,10 @@ def operator(browser, folder):
         p.wait_for_selector("#clipNote:text('本次无录像')")
         fit(p, "#seek", "#jump")
         p.click("#reviewDetails summary")
-        assert p.locator("#scores dd").count() == 6
+        assert p.locator("#scores dt:visible").all_inner_texts() == ["作业结果", "是否求助"]
+        assert p.locator("#scores dd:visible").all_inner_texts() == ["作业已终止", "是"]
+        p.click("#reviewDetails .expandResults")
+        assert p.locator("#scores dd:visible").count() == 6
         pos = p.locator("#seek").bounding_box()
         p.mouse.move(pos["x"]+5, pos["y"]+pos["height"]/2)
         p.mouse.down()
