@@ -37,6 +37,9 @@ def operator(browser, folder):
         capture(p, folder, "entry")
         click(p, "enter")
         fit(p, "#source", "#state", "#START")
+        slot = p.locator("#START").bounding_box()
+        assert "示例录像" in p.inner_text("#exampleLabel")
+        assert p.locator("#foldSteps [aria-current=step]").inner_text() == "来料确认"
         p.check("#prepared")
         p.dblclick("#START")
         button(p, "PAUSE")
@@ -46,6 +49,12 @@ def operator(browser, folder):
         assert current and p.evaluate("view.task_id") == current
         assert sum(url.endswith("/intents") for _, url in traffic) == 1
         fit(p, "#source", "#state", "#PAUSE", "#TERMINATE")
+        assert p.locator("#PAUSE").bounding_box() == slot
+        stop_slot = p.locator("#TERMINATE").bounding_box()
+        assert stop_slot["x"]+stop_slot["width"] < slot["x"]
+        assert p.locator("#feed").bounding_box()["width"] > p.locator("#inspector").bounding_box()["width"]
+        assert p.locator("#foldSteps [aria-current=step]").count() == 1
+        assert p.inner_text("#attemptCount") == str(p.evaluate("view.attempts"))
         capture(p, folder, "running")
         click(p, "home")
         fit(p, "#homeSource", "#state", "#PAUSE", "#TERMINATE")
@@ -54,6 +63,12 @@ def operator(browser, folder):
         click(p, "enter")
         state(p, "作业已暂停")
         assert "设备已停稳" in p.inner_text(".focus")
+        assert p.locator("#RESUME").bounding_box() == slot
+        assert p.locator("#TERMINATE").bounding_box() == stop_slot
+        p.click("#technical summary")
+        p.click("#parameters summary")
+        assert p.locator("#TERMINATE").bounding_box() == stop_slot
+        p.click("#technical summary")
         capture(p, folder, "paused")
         click(p, "ASK_HELP")
         button(p, "TAKE_CONTROL")
@@ -160,10 +175,11 @@ def signals(browser, folder):
         assert "可交接包装" not in p.inner_text(".focus") and p.is_disabled("#past")
         v.update(fold_sampling=False)
         state(p, "整件质量未评估")
-        assert "未取得" in p.inner_text("#hint")
+        assert "未取得" in p.inner_text("#hint") and p.is_hidden("#measurePlot")
         v["result"].update(quality="FAIL", quality_reason="SIMULATION_L01_L08")
         state(p, "整件检查未通过")
         assert "人工复核" in p.inner_text("#hint") and "明细暂不可用" in p.inner_text("#hint")
+        assert p.is_hidden("#measurePlot")
         v["result"].update(quality="PASS")
         v.update(pending_stop=True)
         state(p, "正在确认停稳")
@@ -179,6 +195,8 @@ def signals(browser, folder):
                 v.update(archive.view, task_scope="whole_garment", fold_metrics=measurement.values)
                 state(p, title)
                 p.wait_for_function("()=>document.querySelector('#foldSummary').textContent.includes('25 次采样')")
+                assert p.is_visible("#measurePlot") and p.locator("#bars .track").count() == 5
+                assert p.locator('#bars [data-fail="true"]').count() == (grade == "FAIL")
                 if grade == "PASS":
                     p.click("#outcomeDetails summary")
                 else:

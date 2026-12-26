@@ -1,11 +1,56 @@
-#foldSteps {display:flex;align-items:center;background:white;padding:16px;gap:12px}
-#foldSteps span {flex:1;position:relative;padding-top:8px;border-top:4px solid #dce4e7;font-size:14px;color:#566973}
-#foldSteps [data-done=true] {border-color:#58beb5}
-#foldSteps [aria-current=step] {border-color:var(--teal);font-weight:650;color:var(--teal)}
+/* Stage is categorical. The rail connects actual steps without inventing percentages. */
+.product {padding:clamp(8px,1.45vh,22px) var(--gap);gap:20px}
+.product .garment {width:clamp(58px,8vh,87px)}
+#metrics {display:flex;gap:0;min-height:0;border-bottom:1px solid var(--line);padding:0 0 16px}
+#metrics:has(div[hidden]+div[hidden]) {display:none}
+#metrics div {flex:1;padding:0 var(--gap)}
+#metrics div:not([hidden])+div {border-left:1px solid var(--line)}
+#metrics dt {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+#metrics .icon {width:16px;height:16px}
+#metrics dd {font-size:13px;font-weight:400;margin-top:2px}
+#metrics dd span {font-size:23px;font-weight:550;line-height:1.15}
+#process {display:flex;flex-direction:column;flex:auto;padding:14px var(--gap);border-bottom:1px solid var(--line)}
+#processTitle {display:flex;gap:9px;align-items:center;font-size:15px}
+#foldSteps {padding:6px 0 0;list-style:none;display:flex;flex:1;flex-direction:column}
+#foldSteps li {position:relative;flex:1;display:flex;align-items:center;gap:18px;min-height:40px;color:var(--muted);--track:#ced9dd}
+#foldSteps li::before {content:"";width:10px;height:10px;margin-inline:5px;border-radius:50%;border:2px solid var(--track);background:white;z-index:1}
+#foldSteps li:has(~li:not([hidden]))::after {content:"";position:absolute;left:11px;top:50%;height:100%;width:2px;background:var(--track)}
+#foldSteps .garment {width:clamp(39px,5vh,60px);stroke:#516974}
+#foldSteps li[data-status=done] {--track:#229e8e}
+#foldSteps li[data-status=done]::before {content:"✓";font:700 10px/10px "Segoe UI",sans-serif;text-align:center;color:white;background:var(--track)}
+#foldSteps li[data-status=current] {color:var(--teal);font-weight:600}
+#foldSteps li[data-status=current]::before {border-color:var(--teal);box-shadow:0 0 0 4px #d6f3ed;background:var(--teal)}
+#foldSteps li[data-status=current] .fabric {fill:#b2e8df}
+#foldSteps li:is([data-status=hold],[data-status=fail]) {color:#a23d15}
+#foldSteps li:is([data-status=hold],[data-status=fail])::before {border-color:#c35a19;background:#ffdcac}
+#results {padding:6px var(--gap) 10px;border-bottom:1px solid var(--line)}
+#inspector:has(details[open]) :is(.product,#metrics,#process) {display:none}
+#inspector details dl {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px}
+#inspector details dd {font-size:14px}
+#inspector details #ids,#inspector details #cameraInfo {grid-template-columns:1fr}
+#events li {display:flex;align-items:baseline;line-height:1.55;margin-top:8px}
 .measures {border-top:1px solid var(--line);padding-top:16px}
 .measures p {margin-top:8px}
 .measures h3 {color:var(--ink)}
-@media(max-width:500px) {
-  #foldSteps {padding:12px;gap:6px}
-  #foldSteps span {font-size:13px}
+@media(max-height:740px) and (min-width:801px) {
+  .product {padding-block:6px}
+  #metrics {padding-bottom:8px}
+  #process {padding-block:9px}
+  #foldSteps li {min-height:34px}
+  #foldSteps .garment {width:35px}
+}
+@media(max-width:800px) {
+  .product {display:none}
+  #process {padding:12px var(--gap)}
+  #processTitle {display:none}
+  #metrics {padding:10px 0;order:1}
+  #metrics div {display:flex;align-items:center;justify-content:space-between;padding-inline:12px}
+  #metrics dd span {font-size:16px}
+  #foldSteps {flex-direction:row;padding:0;justify-content:center}
+  #foldSteps li {flex-direction:column;gap:4px;text-align:center;font-size:12px;min-width:0}
+  #foldSteps li:has(~li:not([hidden]))::after {left:50%;top:6px;height:2px;width:100%}
+  #foldSteps li::before {width:9px;height:9px}
+  #foldSteps .garment {width:34px}
+  #results {order:-1}
+  #inspector details {order:2}
 }

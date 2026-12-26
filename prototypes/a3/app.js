@@ -123,7 +123,7 @@ function updateExamplePlayback() {
 
 function showExample(v) {
   const visible = v.source === "synthetic" && !exampleFailed;
-  if (visible) setText("exampleLabel",terminal(v) ? "示例录像 · 与本次作业无关" : "示例录像 · 非当前作业");
+
   $("examplePanel").hidden = !visible;
   if (visible && !exampleRequested) {
     exampleRequested = true;
@@ -402,7 +402,13 @@ function present(v) {
   const active = ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
   const warn = waiting || ["WAITING_ASSISTANCE","FAILED"].includes(v.state) || v.result?.quality === "FAIL";
   const showingExample = showExample(v);
+  const elapsed = v.elapsed_active_sim_s;
+  $("elapsedMetric").hidden = !Number.isFinite(elapsed);
+  if (Number.isFinite(elapsed)) setText("elapsed",elapsed.toFixed(1));
+  $("retryMetric").hidden = !Number.isInteger(v.attempts);
+  if (Number.isInteger(v.attempts)) setText("attemptCount",String(v.attempts));
   $("device").hidden = !!cameraSession || showingExample;
+  if (!$("device").hidden) paintMeasurements(v);
   const moving = active || (v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !canAdjust(v));
   const stopped = !waiting && !moving && v.stop === "CONFIRMED";
   $("safety").hidden = !!cameraSession || waiting;
@@ -413,6 +419,7 @@ function present(v) {
   setText("state",headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";
   $("overview").classList.toggle("hasFeed",!!cameraSession && mode === "live");
+  if (!$("landing").classList.contains("returned")) $("landing").setAttribute("aria-labelledby",cameraSession ? "cameraTitle" : "landingTitle");
   const host = $("landing").open && cameraSession ? $("overview") : $("feed");
   if ($("cameraPanel").parentNode !== host) host.prepend($("cameraPanel"));
 
@@ -549,7 +556,10 @@ function freeze(message) {
   $("controlBy").textContent = "操作已锁定";
   setText("state","会话连接中断");
   $("device").hidden = false;
-  $("foldSteps")?.setAttribute("hidden","");
+  paintMeasurements(null);
+  $("process").hidden = $("metrics").hidden = true;
+  setText("source","连接中断");
+  document.querySelector(".updated").hidden = true;
   $("results").hidden = $("prep").hidden = $("consequence").hidden = true;
   setText("hint","");
   $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。请用启动窗口中的完整链接重新连接原作业。";
@@ -568,7 +578,10 @@ async function poll() {
     if (!accept(packet)) throw new Error("STALE_VIEW");
     syncCamera(packet.camera && view.source === "simulation");
     lastOK = performance.now();
-    $("sync").textContent = "上次更新 "+new Date().toLocaleTimeString("zh-CN");
+    const updated = new Date().toLocaleTimeString("zh-CN",{hour12:false});
+    setText("sync","上次更新 "+updated);
+    setText("updated",updated);
+    $("updated").parentElement.hidden = false;
     paint();
     if (live(view) && view.allowed.length && lastOK-lastBeat >= 950) {
       const beat = await api("heartbeat",{});
@@ -645,10 +658,12 @@ function historyRow(item) {
   button.dataset.result = item.outcome;
   const time = node("time",localTime(item.started_at));
   if (item.started_at) time.dateTime = item.started_at;
-  const date = node("span","");
-  date.className = "date";
+  time.className = "date";
   const source = item.sleeve_only ? "仅左袖" : whole(item) ? "整件折叠仿真" : sources[item.source];
-  date.append(time,node("small",[source,duration(item.duration_s)].filter(Boolean).join(" · ")));
+  const origin = node("span",source);
+  const elapsed = node("span",duration(item.duration_s));
+  origin.className = "origin";
+  elapsed.className = "duration";
   const result = node("span",outcomeNames[item.outcome] || "未知");
   result.className = "outcome";
   const notes = [];
@@ -665,7 +680,7 @@ function historyRow(item) {
   const arrow = node("span","›");
   arrow.setAttribute("aria-hidden","true");
   arrow.className = "arrow";
-  button.append(date,result,assistance,arrow);
+  button.append(time,origin,elapsed,result,assistance,arrow);
   button.onclick = ()=>lookup(item.task_id,button);
   row.append(button);
   return row;
@@ -812,6 +827,7 @@ function switchTab(history,inspect=false) {
     $("source").textContent = "只读回放";
     $("context").textContent = "回放期间不会向设备发送操作或维持控制连接。";
     $("sync").textContent = "";
+    $("updated").parentElement.hidden = true;
     $("historyList").hidden = inspect;
     $("record").hidden = true;
     $("task").value = "";
@@ -885,17 +901,19 @@ function updateHome() {
     $("homeTask").append(focusPanel);
     window.scrollTo(0,0);
   }
-  if (!active && !$("homeTask").hidden) document.querySelector(".work").prepend(focusPanel);
+  if (!active && !$("homeTask").hidden) document.querySelector(".work").append(focusPanel);
   $("homeTask").hidden = !active;
   if (mode === "history") setText("homeSource","只读回放");
-  $("landing").setAttribute("aria-labelledby",active ? "state" : "landingTitle");
+  $("landing").setAttribute("aria-labelledby",active ? "state" : cameraSession ? "cameraTitle" : "landingTitle");
   const label = mode === "history" ? "返回作业记录" : active ? "返回当前作业" : "进入工位";
   setText("entryLabel",label);
 }
 
 function scrollHome(destination,focus) {
   focus.focus({preventScroll:true});
-  destination.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  if (destination === $("landing")) window.scrollTo({top:0,behavior});
+  else destination.scrollIntoView({behavior});
 }
 $("showGuide").onclick = ()=>scrollHome($("placement"),$("placement"));
 $("backToIntro").onclick = ()=>scrollHome($("landing"),$("enter"));
@@ -913,7 +931,7 @@ $("home").onclick = ()=>{
 function restorePanel() {
   $("landing").classList.remove("returned");
   if (cameraSession) $("feed").prepend($("cameraPanel"));
-  if (!$("homeTask").hidden) document.querySelector(".work").prepend(focusPanel);
+  if (!$("homeTask").hidden) document.querySelector(".work").append(focusPanel);
   $("homeTask").hidden = true;
 }
 document.querySelector("#landing form").onsubmit = restorePanel;
@@ -922,12 +940,20 @@ $("landing").onclose = ()=>{
   restorePanel();
   updateExamplePlayback();
   window.scrollTo(0,0);
-  if (mode === "live" && view?.state === "READY") $("home").focus({preventScroll:true});
+  if (mode === "live" && view?.state === "READY") $("live").focus({preventScroll:true});
 };
 
-$("past").onclick = ()=>switchTab(true);
+// A navigation click on the overview only switches panels. Never issue a job command.
+function navigate(history) {
+  if ($("landing").open) {
+    restorePanel();
+    $("landing").close();
+  }
+  if ((mode === "history") !== history) switchTab(history);
+}
+$("past").onclick = ()=>navigate(true);
 $("inspect").onclick = ()=>switchTab(true,true);
-$("live").onclick = ()=>{ if (mode === "history") switchTab(false); };
+$("live").onclick = ()=>navigate(false);
 $("leave").onclick = async ()=>{
   example.pause();
   stopCamera();

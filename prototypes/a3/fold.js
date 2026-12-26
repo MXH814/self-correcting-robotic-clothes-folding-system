@@ -29,6 +29,33 @@ function missingQuality(v) {
     "动作前的测量基准不完整或不一致" : "未取得完整的停稳后测量";
 }
 
+// Offline measurements only. Limits correspond to tools/simulation/a3/fold_rubric.py.
+// The service's saved reasons and grade remain authoritative.
+const limits = {mean:.08,peak:.16,sleeve:.08,step:.01,span:.02};
+let lastPlot;
+function paintMeasurements(v) {
+  const m = whole(v) && terminal(v) && assessed(v) && v.fold_metrics;
+  $("measurePlot").hidden = !m;
+  if (!m || JSON.stringify(m) === lastPlot) return;
+  lastPlot = JSON.stringify(m);
+  const ratios = Object.keys(limits).map(key=>m.worst[key]/limits[key]);
+  const range = Math.max(1.25,...ratios);
+  $("bars").replaceChildren(...Object.entries(limits).map(([key,limit],i)=>{
+    const row = node("div","");
+    const track = node("div","");
+    track.className = "track";
+    track.setAttribute("aria-hidden","true");
+    track.style.setProperty("--value",ratios[i]/range*100+"%");
+    track.style.setProperty("--limit",100/range+"%");
+    const failed = m.reasons.includes(key);
+    row.dataset.fail = String(failed);
+    row.append(node("span",measurementNames[key]),track,
+      node("span",(failed ? "超限 " : "")+(100*m.worst[key]).toFixed(2)+"%"),
+      node("span",(100*limit)+"%"));
+    return row;
+  }));
+}
+
 function foldResults(id,v) {
   let panel = $(id);
   if (!whole(v) || !terminal(v)) {
@@ -101,22 +128,27 @@ function foldGuidance(v) {
   return (v.stop === "CONFIRMED" && !v.pending_stop ? "可交接包装。" : "请等待停稳确认。")+missing;
 }
 
+// The controller exposes a stage, not a completion percentage. Keep the
+// current node distinct from a finished step, especially after a stop.
 function paintFold(v) {
-  if ($("foldSteps")) $("foldSteps").hidden = !whole(v);
-  if (!whole(v)) { foldResults("foldSummary",v); return; }
-  if (!$("foldSteps")) {
-    const steps = node("div","");
-    steps.id = "foldSteps";
-    steps.setAttribute("aria-label","整件折叠进度");
-    for (const label of [...Object.values(foldStages),"质量检查"]) steps.append(node("span",label));
-    $("feed").append(steps);
-  }
-  const index = v.state === "READY" ? -1 : v.state === "COMPLETED" ? 3 : Object.keys(foldStages).indexOf(v.stage);
-  Array.from($("foldSteps").children).forEach((el,i)=>{
-    const current = (i===index && !terminal(v)) || (i===3 && measuring(v));
+  const steps = $("foldSteps").children;
+  const completed = v.state === "COMPLETED";
+  const ready = v.state === "READY" || v.validation_origin === "START";
+  const diagnostic = sleeveOnly(v);
+  steps[2].hidden = steps[3].hidden = diagnostic;
+  steps[4].hidden = !whole(v);
+  const stage = ["LEFT","RIGHT","FINISH"].indexOf(v.stage);
+  const index = ready ? 0 : completed ? 4 : stage < 0 ? -1 : stage+1;
+  const paused = awaitingRest(v) || ["FAILED","TERMINATED","PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(v.state);
+  for (let n=0;n<steps.length;n++) {
+    const el = steps[n];
+    const current = n === index && (!terminal(v) || measuring(v));
+    const done = (n < index && !el.hidden) || (n === 4 && whole(v) && completed && assessed(v));
     el.setAttribute("aria-current",current ? "step" : "false");
-    el.dataset.done = String(i<index || (i===3 && assessed(v)));
-  });
+    el.dataset.status = current ? (paused ? "hold" : "current") :
+      done ? (n === 4 && v.result.quality === "FAIL" ? "fail" : "done") :
+      n === index && paused ? "hold" : "pending";
+  }
   foldResults("foldSummary",v);
   if (measuring(v)) $("past").disabled = $("inspect").disabled = true;
 }
