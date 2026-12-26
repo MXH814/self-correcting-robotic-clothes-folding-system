@@ -24,7 +24,7 @@ def page_sources(revision):
     check(re.fullmatch("[0-9a-f]{40}", revision), "invalid page revision")
     hashes = {}
     for name in ("prototypes/a3/index.html", "prototypes/a3/app.js", "prototypes/a3/style.css",
-                 "prototypes/a3/fold.js", "prototypes/a3/fold.css",
+                 "prototypes/a3/fold.js", "prototypes/a3/fold.css", "prototypes/a3/cell.png",
                  "prototypes/a3/shirt.png", "prototypes/a3/shirt-home.png", "a3/gateway/server.py"):
         committed = subprocess.check_output(["git", "cat-file", "blob", revision+"^{commit}:"+name], cwd=ROOT)
         local = (ROOT/name).read_bytes()

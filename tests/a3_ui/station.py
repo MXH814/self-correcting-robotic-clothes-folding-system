@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from .browser import button, click, state, station
 from .fold_history import fixture
 
-SIZES = [(1366, 768), (1920, 1080), (390, 844)]
+SIZES = [(1366, 768), (1920, 1080), (1280, 720), (390, 844)]
 
 
 def fit(page, *controls):
@@ -48,7 +48,7 @@ def operator(browser, folder):
         button(p, "PAUSE")
         assert current and p.evaluate("view.task_id") == current
         assert sum(url.endswith("/intents") for _, url in traffic) == 1
-        fit(p, "#source", "#state", "#PAUSE", "#TERMINATE")
+        fit(p, "#source", "#state", "#PAUSE", "#TERMINATE", "#consequence")
         assert p.locator("#PAUSE").bounding_box() == slot
         stop_slot = p.locator("#TERMINATE").bounding_box()
         assert stop_slot["x"]+stop_slot["width"] < slot["x"]
@@ -57,7 +57,7 @@ def operator(browser, folder):
         assert p.inner_text("#attemptCount") == str(p.evaluate("view.attempts"))
         capture(p, folder, "running")
         click(p, "home")
-        fit(p, "#homeSource", "#state", "#PAUSE", "#TERMINATE")
+        fit(p, "#homeSource", "#state", "#PAUSE", "#TERMINATE", "#consequence")
         click(p, "PAUSE")
         button(p, "RESUME")
         click(p, "enter")

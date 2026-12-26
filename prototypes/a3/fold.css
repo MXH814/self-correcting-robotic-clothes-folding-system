@@ -1,30 +1,23 @@
-/* Stage is categorical. The rail connects actual steps without inventing percentages. */
-.product {padding:clamp(8px,1.45vh,22px) var(--gap);gap:20px}
-.product .garment {width:clamp(58px,8vh,87px)}
-#metrics {display:flex;gap:0;min-height:0;border-bottom:1px solid var(--line);padding:0 0 16px}
+/* Garment reference and live production figures */
+.pattern {flex:1 1 210px;display:grid;place-items:center;min-height:118px;margin:0 var(--gap);position:relative}
+.pattern svg {width:100%;height:100%;position:absolute;max-width:370px;max-height:310px}
+.pattern path {fill:transparent}
+.work:has([data-step=left][aria-current=step]) .leftFold,
+.work:has([data-step=right][aria-current=step]) .rightFold,
+.work:has([data-step=hem][aria-current=step]) .hemFold {fill:var(--part,var(--accent));fill-opacity:.55;stroke:var(--part,var(--accent))}
+.work:has([data-status=hold]) .pattern {--part:var(--warning)}
+.product {display:flex;align-items:center;font-size:17px;padding:0 var(--gap) 20px}
+#metrics {display:flex;gap:0;border-top:1px solid var(--line);padding:clamp(16px,3vh,36px) 0}
 #metrics:has(div[hidden]+div[hidden]) {display:none}
 #metrics div {flex:1;padding:0 var(--gap)}
 #metrics div:not([hidden])+div {border-left:1px solid var(--line)}
-#metrics dt {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-#metrics .icon {width:16px;height:16px}
-#metrics dd {font-size:13px;font-weight:400;margin-top:2px}
-#metrics dd span {font-size:23px;font-weight:550;line-height:1.15}
-#process {display:flex;flex-direction:column;flex:auto;padding:14px var(--gap);border-bottom:1px solid var(--line)}
-#processTitle {display:flex;gap:9px;align-items:center;font-size:15px}
-#foldSteps {padding:6px 0 0;list-style:none;display:flex;flex:1;flex-direction:column}
-#foldSteps li {position:relative;flex:1;display:flex;align-items:center;gap:18px;min-height:40px;color:var(--muted);--track:#ced9dd}
-#foldSteps li::before {content:"";width:10px;height:10px;margin-inline:5px;border-radius:50%;border:2px solid var(--track);background:white;z-index:1}
-#foldSteps li:has(~li:not([hidden]))::after {content:"";position:absolute;left:11px;top:50%;height:100%;width:2px;background:var(--track)}
-#foldSteps .garment {width:clamp(39px,5vh,60px);stroke:#516974}
-#foldSteps li[data-status=done] {--track:#229e8e}
-#foldSteps li[data-status=done]::before {content:"✓";font:700 10px/10px "Segoe UI",sans-serif;text-align:center;color:white;background:var(--track)}
-#foldSteps li[data-status=current] {color:var(--teal);font-weight:600}
-#foldSteps li[data-status=current]::before {border-color:var(--teal);box-shadow:0 0 0 4px #d6f3ed;background:var(--teal)}
-#foldSteps li[data-status=current] .fabric {fill:#b2e8df}
-#foldSteps li:is([data-status=hold],[data-status=fail]) {color:#a23d15}
-#foldSteps li:is([data-status=hold],[data-status=fail])::before {border-color:#c35a19;background:#ffdcac}
-#results {padding:6px var(--gap) 10px;border-bottom:1px solid var(--line)}
-#inspector:has(details[open]) :is(.product,#metrics,#process) {display:none}
+#metrics dt {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+#metrics .icon {width:17px;height:17px}
+#metrics dd {display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--muted);font-weight:400;margin-top:8px}
+#metrics dd span {color:var(--ink);font:clamp(30px,2.7vw,44px)/1.1 var(--digits)}
+#results {padding:10px var(--gap);border-top:1px solid var(--line)}
+#inspector:has(details[open]) :is(.product,#metrics,.pattern) {display:none}
+#inspector details {border-bottom:0;border-top:1px solid var(--line)}
 #inspector details dl {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px}
 #inspector details dd {font-size:14px}
 #inspector details #ids,#inspector details #cameraInfo {grid-template-columns:1fr}
@@ -32,25 +25,43 @@
 .measures {border-top:1px solid var(--line);padding-top:16px}
 .measures p {margin-top:8px}
 .measures h3 {color:var(--ink)}
-@media(max-height:740px) and (min-width:801px) {
-  .product {padding-block:6px}
-  #metrics {padding-bottom:8px}
-  #process {padding-block:9px}
-  #foldSteps li {min-height:34px}
-  #foldSteps .garment {width:35px}
+
+/* Only show steps reported for this task scope. No elapsed-time estimates. */
+#process {grid-row:2;grid-column:1;padding:0 var(--gap);background:var(--panel);border-top:1px solid var(--line)}
+#processTitle {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#foldSteps {display:flex;align-items:center;list-style:none;padding:0;min-height:clamp(62px,9vh,88px);counter-reset:step}
+#foldSteps li {display:flex;align-items:center;gap:10px;color:var(--muted);counter-increment:step}
+#foldSteps li:has(~li:not([hidden])) {flex:1}
+#foldSteps li:has(~li:not([hidden]))::after {content:"";height:2px;flex:1;background:#404a53;margin:0 12px 0 2px}
+#foldSteps li::before {content:counter(step,decimal-leading-zero);font:14px var(--digits);border-radius:50%;border:1px solid #505963;width:29px;height:29px;display:grid;place-items:center}
+#foldSteps li[data-status=done]::before {content:"✓";color:var(--accent);border-color:#459985}
+#foldSteps li[data-status=done]::after {background:#459985}
+#foldSteps li[data-status=current] {color:var(--accent)}
+#foldSteps li[data-status=current]::before {color:#0b241f;background:var(--accent);border-color:transparent}
+#foldSteps li:is([data-status=hold],[data-status=fail]) {color:var(--warning)}
+#foldSteps li:is([data-status=hold],[data-status=fail])::before {border-color:currentColor}
+@media(max-height:740px) {
+  .product {padding-bottom:10px}
+  #metrics {padding:12px 0}
+  #inspector summary {min-height:44px}
+  #inspector .pattern {min-height:90px}
+}
+@media(max-width:1130px) {
+  #foldSteps li {gap:6px;font-size:13px}
+  #foldSteps li::before {width:23px;height:23px;font-size:12px}
+  #foldSteps li:has(~li:not([hidden]))::after {margin:0 6px 0 0}
+}
+@media(max-width:1000px) {
+  #foldSteps {min-height:76px}
+  #foldSteps li {position:relative;flex:1;flex-direction:column;text-align:center;font-size:12px}
+  #foldSteps li:has(~li:not([hidden]))::after {position:absolute;top:12px;left:calc(50% + 20px);width:calc(100% - 40px);height:1px}
 }
 @media(max-width:800px) {
-  .product {display:none}
-  #process {padding:12px var(--gap)}
-  #processTitle {display:none}
-  #metrics {padding:10px 0;order:1}
+  .pattern,.product {display:none}
+  #process {padding-inline:6px}
+  #metrics {padding:11px 0}
   #metrics div {display:flex;align-items:center;justify-content:space-between;padding-inline:12px}
-  #metrics dd span {font-size:16px}
-  #foldSteps {flex-direction:row;padding:0;justify-content:center}
-  #foldSteps li {flex-direction:column;gap:4px;text-align:center;font-size:12px;min-width:0}
-  #foldSteps li:has(~li:not([hidden]))::after {left:50%;top:6px;height:2px;width:100%}
-  #foldSteps li::before {width:9px;height:9px}
-  #foldSteps .garment {width:34px}
+  #metrics dt,#metrics dd {font-size:13px;gap:4px;margin:0}
+  #metrics dd span {font-size:19px}
   #results {order:-1}
-  #inspector details {order:2}
 }

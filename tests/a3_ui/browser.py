@@ -259,7 +259,8 @@ def test_browser(browser, folder):
                 p.press("#showGuide", "Enter")
                 assert p.is_visible("#placement")
                 assert p.get_by_role("button", name="进入工位", exact=True).count() == 1
-                assert p.locator("#cover").evaluate("el => el.viewBox.baseVal.width > el.viewBox.baseVal.height")
+                p.wait_for_function("()=>document.querySelector('#cover').naturalWidth > 0")
+                assert p.locator("#cover").evaluate("el => el.naturalWidth > el.naturalHeight")
                 click(p, "backToIntro")
                 assert p.is_hidden("#placement")
                 p.wait_for_function("() => document.activeElement.id === 'enter' && scrollY === 0")
