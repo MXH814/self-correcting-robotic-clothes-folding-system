@@ -1,4 +1,4 @@
-"""T08 for the household redesign. Render historical records only, never operate Isaac."""
+"""T08 for the garment station. Render historical records only, never operate Isaac."""
 import argparse
 from hashlib import sha256
 import json
@@ -16,7 +16,7 @@ from .verify_rest import check, load
 
 CAPTURE = "66151f23330bb4c40be9beebc7828d160f9e78f4"
 BATCHES = ("joint-66151f2", "precheck-66151f2")
-LABELS = ["叠衣结果", "折叠效果", "重新抓取结果", "是否请求帮助", "是否有人接管", "是否自主叠好"]
+LABELS = ["作业结果", "整件质量", "重抓结果", "是否求助", "是否人工接管", "自主完成评价"]
 
 
 def page_sources(revision):
@@ -24,6 +24,7 @@ def page_sources(revision):
     check(re.fullmatch("[0-9a-f]{40}", revision), "invalid page revision")
     hashes = {}
     for name in ("prototypes/a3/index.html", "prototypes/a3/app.js", "prototypes/a3/style.css",
+                 "prototypes/a3/fold.js", "prototypes/a3/fold.css",
                  "prototypes/a3/shirt.png", "prototypes/a3/shirt-home.png", "a3/gateway/server.py"):
         committed = subprocess.check_output(["git", "cat-file", "blob", revision+"^{commit}:"+name], cwd=ROOT)
         local = (ROOT/name).read_bytes()
@@ -54,7 +55,7 @@ def check_case(browser, row, ledger):
           and result["autonomous_success"] is False and result["manual"] is False,
           "unexpected quality evidence")
     expected = [
-        {"TERMINATED": "任务已终止", "FAILED": "未能完成折叠"}[result["outcome"]], "未评估",
+        {"TERMINATED": "作业已终止", "FAILED": "作业未完成"}[result["outcome"]], "未评估",
         {None: "暂无结论", "HELD": "已重新夹稳", "UNCONFIRMED": "未证实已夹稳"}[result["local_recovery"]],
         "是" if result["help_requested"] else "否", "否", "否",
     ]
