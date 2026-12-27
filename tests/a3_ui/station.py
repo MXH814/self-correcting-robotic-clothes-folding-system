@@ -116,154 +116,183 @@ def operator(browser, folder):
 
 
 def preview_gate(browser, folder):
-    with station(browser, "D") as (p, _, _, traffic, *_):
-        # A decodable test pattern and simulated gateway. Never send a device order.
-        pattern = p.locator("#home").screenshot()
+    """Inject media in Edge only. No intent is forwarded to a controller."""
+    with station(browser, "D") as (p, _, _, traffic, server, keys):
+        p.set_viewport_size({"width": 1366, "height": 768})
+        # An existing Z3 example frame is a decode fixture, not workstation evidence.
+        p.wait_for_function("()=>document.querySelector('#example').readyState >= 2")
+        image = p.locator(".exampleCrop").screenshot()
         v = dict(p.evaluate("view"), source="simulation", task_scope="whole_garment",
-                 task_id=None, state="READY", stop="CONFIRMED", pending_stop=False, allowed=["START"])
+                 task_id=None, profile_version="shirt-1", state="READY", stop="CONFIRMED", allowed=["START"])
+        # Stop the demo poll before installing routes for a new workstation session.
+        p.goto("about:blank")
         packet = dict(view=v, events=[], cursor=0, reset=True, camera=True)
         response = {"status": 204}
         sent = []
 
         def intercept(route):
             sent.append(route.request.post_data_json)
-            route.fulfill(json={"disposition": "QUEUED", "request_id": sent[-1]["request_id"]})
+            route.fulfill(json={"ok": True, "disposition": "QUEUED"})
+
+        def frame(task, data, index="0"):
+            return dict(status=200, headers={"X-Task": task, "X-Frame": index},
+                        content_type="image/png", body=data)
+
+        def wait_reads():
+            for _ in range(2):
+                p.wait_for_event("response", predicate=lambda r: r.url.endswith("/camera/latest"))
+
+        def preview_alpha():
+            return p.evaluate("document.querySelector('#camera').getContext('2d').getImageData(5,5,1,1).data[3]")
+
+        def blocked():
+            assert p.is_disabled("#prepared") and not p.is_checked("#prepared")
+            assert p.is_disabled("#START")
+            # A stale enabled DOM control must not bypass the send-time guard.
+            p.evaluate("""()=>{
+              const b=document.querySelector('#START'), c=document.querySelector('#prepared');
+              b.disabled=false; c.checked=true; b.click(); c.checked=false; b.disabled=true;
+            }""")
+            assert not sent
 
         p.route("**/api/v1/snapshot*", lambda r: r.fulfill(json=packet))
         p.route("**/api/v1/camera/latest", lambda r: r.fulfill(**response))
         p.route("**/api/v1/intents", intercept)
-
-        def wait_camera():
-            # Ensure the response was processed, including asynchronous image decoding.
-            for _ in range(2):
-                p.wait_for_event("response", predicate=lambda r: r.url.endswith("/camera/latest"))
-
-        def blocked():
-            assert p.is_disabled("#prepared") and not p.is_checked("#prepared")
-            assert p.is_disabled("#START") or p.is_hidden("#START")
-            p.evaluate("""()=>{
-              const box = document.querySelector("#prepared"), start = document.querySelector("#START")
-              box.disabled = start.disabled = start.hidden = false
-              box.checked = true
-              start.click()
-              box.checked = false
-              paint()
-            }""")
-            assert not sent and not any(u.endswith("/intents") for _, u in traffic)
-
-        def image(task="preview", frame="0", body=pattern):
-            return dict(status=200, content_type="image/png", body=body,
-                        headers={"X-Task":task, "X-Frame":frame})
-
-        p.reload()
-        p.wait_for_selector("#landing #cameraState:text('等待画面')")
+        p.goto(server.origin+"/#"+keys[0])
+        p.wait_for_selector("#enter:visible")
         click(p, "enter")
-        p.wait_for_selector("#control #cameraState:text('等待画面')")
-        wait_camera()
+        state(p, "等待准备画面")
+        wait_reads()
         blocked()
-        fit(p, "#state", "#hint", "#prepared", "#START")
         capture(p, folder, "preview-wait")
-        click(p, "home")
-        fit(p, "#enter", "#cameraState")
-        click(p, "enter")
-        for response in (image("b"*32), image(frame=""), image(body=b"corrupt")):
-            wait_camera()
+        for response in (frame("old-task", image), frame("preview", b"bad image"), frame("preview", image, "")):
+            wait_reads()
             blocked()
-        response = image()
-        p.wait_for_selector("#cameraState:text('准备画面')")
+        response = frame("preview", image)
         button(p, "prepared")
+        assert preview_alpha() == 255
         assert p.is_disabled("#START") and not p.is_checked("#prepared")
+        capture(p, folder, "preview-ready")
         p.check("#prepared")
         button(p, "START")
         response = {"status": 204}
-        wait_camera()
+        wait_reads()
         assert p.is_checked("#prepared") and p.is_enabled("#START")
-        response = image(frame="1")
-        wait_camera()
-        assert not p.is_checked("#prepared") and p.is_disabled("#START")
+
+        # Hold the next decode open so a previous confirmation cannot win a race with frame 1.
+        p.evaluate("""()=>{
+          const decode = window.createImageBitmap;
+          window.createImageBitmap = async (...args)=>{
+            window.createImageBitmap = decode;
+            await new Promise(resolve=>{ window.releasePreview = resolve; });
+            return decode(...args);
+          };
+        }""")
+        response = frame("preview", image, "1")
+        p.wait_for_function("()=>typeof window.releasePreview === 'function'")
+        response = {"status": 204}
+        try:
+            blocked()
+            assert preview_alpha() == 0
+        finally:
+            p.evaluate("()=>{ window.releasePreview(); delete window.releasePreview; }")
+        button(p, "prepared")
+        assert preview_alpha() == 255 and not p.is_checked("#prepared") and p.is_disabled("#START")
         p.check("#prepared")
-        response = image(frame="2", body=b"invalid replacement")
-        wait_camera()
+        button(p, "START")
+
+        response = frame("old-task", image)
+        wait_reads()
+        blocked()
+        response = frame("preview", image)
+        button(p, "prepared")
+        p.check("#prepared")
+        response = frame("preview", b"bad image")
+        wait_reads()
         blocked()
         packet["camera"] = False
         p.wait_for_selector("#cameraPanel", state="hidden")
         blocked()
         packet["camera"] = True
-        response = image()
+        response = frame("preview", image)
         button(p, "prepared")
         assert not p.is_checked("#prepared")
         p.check("#prepared")
-        v["allowed"] = []
+        v.update(allowed=[])
         p.wait_for_selector("#START", state="hidden")
-        blocked()
-        v["allowed"] = ["START"]
-        button(p, "prepared")
         assert not p.is_checked("#prepared")
+        v.update(allowed=["START"])
+        button(p, "prepared")
+        assert p.is_disabled("#START")
         p.check("#prepared")
-        with p.expect_request("**/api/v1/intents"):
-            p.dblclick("#START")
+        button(p, "START")
+
+        # The new profile can reuse frame number 0, but never the previous confirmation.
+        response = {"status": 204}
+        v.update(profile_version="shirt-2")
+        p.wait_for_function("()=>view.profile_version === 'shirt-2'")
+        wait_reads()
+        blocked()
+        assert preview_alpha() == 0
+        response = frame("preview", image)
+        button(p, "prepared")
+        assert preview_alpha() == 255 and not p.is_checked("#prepared") and p.is_disabled("#START")
+        p.check("#prepared")
+        click(p, "START")
+        p.wait_for_function("()=>!busy")
         assert len(sent) == 1 and sent[0]["action"] == "START"
-        assert sent[0]["payload"] == {"prepared": True, "profile_version": v["profile_version"]}
-    print("Whole start: preview identity, decode, no change, consent and permission OK")
+        assert sent[0]["payload"] == {"prepared": True, "profile_version": "shirt-2"}
+        assert sum(url.endswith("/intents") for _, url in traffic) == 1
+    print("Preview: missing, stale, invalid, static 204, delayed decode, profile switch, "
+          "re-confirmation, permission and single start OK")
 
 
-def home_results(browser, folder):
+def overview_results(browser, folder):
+    """Stay on the overview through sampling, grading, and an interrupted run."""
     with station(browser, "D") as (p, _, _, traffic, *_):
-        # Stay on the overview for each transition. Use a real fixture for the
-        # terminal measurements, without giving the UI any device connection.
+        p.set_viewport_size({"width": 1366, "height": 768})
+        p.wait_for_function("()=>document.querySelector('#example').readyState >= 2")
+        image = p.locator(".exampleCrop").screenshot()
         v = dict(p.evaluate("view"), source="simulation", task_scope="whole_garment",
-                 task_id="a"*32, state="RUNNING", stage="LEFT", stop="CONFIRMED",
-                 authority="AUTO", allowed=["PAUSE","TERMINATE"], pending_stop=False)
-        packet = dict(view=v, events=[], cursor=0, reset=True, camera=False)
+                 task_id="a"*32, state="RUNNING", stage="LEFT", authority="AUTO",
+                 stop="CONFIRMED", allowed=["PAUSE", "TERMINATE"], pending_stop=False)
+        packet = dict(view=v, events=[], cursor=0, reset=True, camera=True)
         p.route("**/api/v1/snapshot*", lambda r: r.fulfill(json=packet))
         p.route("**/api/v1/heartbeat", lambda r: r.fulfill(json={"ok": True}))
-        pattern = p.locator("#home").screenshot()
-        p.route("**/api/v1/camera/latest", lambda r: r.fulfill(
-            status=200, content_type="image/png", body=pattern, headers={"X-Task":v["task_id"],"X-Frame":"1"}))
-        packet["camera"] = True
-        state(p, "正在折入左袖")
+        p.route("**/api/v1/camera/latest", lambda r: r.fulfill(status=200, content_type="image/png",
+                headers={"X-Task": v["task_id"], "X-Frame": "1"}, body=image))
         p.wait_for_selector("#cameraState:text('实时')")
         click(p, "home")
-        fit(p, "#state", "#PAUSE", "#TERMINATE")
-
-        def visible(title, advice):
-            state(p, title)
-            p.wait_for_selector("#homeTask #state")
-            assert advice in p.inner_text("#homeTask") and p.is_visible("#hint")
-            assert p.is_hidden("#START") and p.is_hidden("#PAUSE") and p.is_hidden("#TERMINATE")
-            assert ("可交接包装" in p.inner_text("#homeTask")) == (title == "整件检查合格")
-
-        for grade, title, hint in (("FAIL", "整件检查未通过", "人工复核"), ("PASS", "整件检查合格", "可交接包装"),
+        fit(p, "#homeTask #PAUSE", "#homeTask #TERMINATE")
+        for grade, title, note in (("PASS", "整件检查合格", "可交接包装"),
+                                   ("FAIL", "整件检查未通过", "袖口偏差"),
                                    ("NOT_ASSESSED", "整件质量未评估", "未取得")):
-            with TemporaryDirectory() as tmp:
-                archive, measurement = fixture(Path(tmp), grade)
-                result = archive.view["result"]
-                v.update(archive.view, task_scope="whole_garment", fold_sampling=True, fold_metrics=None,
-                         result=dict(result, quality_reason="NO_REVIEW", quality="NOT_ASSESSED"))
-                visible("折叠完成，正在检查成品", "等待测量")
-                v.update(fold_sampling=False, result=result,
-                         fold_metrics=None if grade == "NOT_ASSESSED" else measurement.values)
-                visible(title, hint)
-                if grade == "FAIL":
-                    assert "袖口偏差" in p.inner_text("#homeTask")
-                    p.wait_for_selector("#overview #cameraState:text('最后画面')")
-                    fit(p, "#homeTask #state", "#hint", "#enter")
-                    # The test image is a UI crop. Never publish it as live imagery.
-                    packet["camera"] = False
-                    p.wait_for_selector("#cameraPanel", state="hidden")
-                fit(p, "#homeTask #state", "#hint", "#enter")
-                capture(p, folder, "home-"+grade.lower())
-        for outcome, title in (("TERMINATED","作业已终止"), ("FAILED","作业未完成")):
-            v.update(state=outcome, reason_code="USER_TERMINATED" if outcome=="TERMINATED" else "TIME_EXHAUSTED",
-                     result=dict(v["result"], outcome=outcome))
-            visible(title, "整件质量未评估")
-            assert "作业记录" in p.inner_text("#hint")
-        v.update(stop="UNCONFIRMED", reason_code="REST_TIMEOUT")
-        visible("尚未确认停稳，请勿触碰衣物", "停稳确认超时")
+            with TemporaryDirectory() as root:
+                archive, measurement = fixture(Path(root), grade)
+            v.update(archive.view, task_scope="whole_garment", fold_metrics=None, fold_sampling=True,
+                     result=dict(archive.view["result"], quality="NOT_ASSESSED", quality_reason="NO_REVIEW"))
+            state(p, "折叠完成，正在检查成品")
+            assert p.is_visible("#homeTask #state") and "可交接包装" not in p.inner_text("#homeTask")
+            v.update(fold_sampling=False, result=archive.view["result"],
+                     fold_metrics=measurement.values if grade != "NOT_ASSESSED" else None)
+            state(p, title)
+            assert note in p.inner_text("#homeTask") and p.inner_text("#enter") == "查看作业结果"
+            if grade != "PASS":
+                assert "人工复核" in p.inner_text("#hint") and "可交接包装" not in p.inner_text("#homeTask")
+            fit(p, "#homeTask #state", "#homeTask #hint", "#enter")
+            capture(p, folder, "overview-"+grade.lower())
+        v.update(state="FAILED", reason_code="PROCESS_INTERRUPTED", fold_metrics=None,
+                 result=dict(v["result"], outcome="FAILED", terminal_reason="PROCESS_INTERRUPTED"))
+        state(p, "作业未完成")
+        assert "运行中断" in p.inner_text("#homeTask") and p.is_hidden("#START")
+        capture(p, folder, "overview-interrupt")
+        click(p, "showGuide")
+        assert p.is_visible("#placement") and p.is_visible("#homeTask #state")
+        click(p, "backToIntro")
         click(p, "enter")
-        assert p.is_visible("#control #state") and p.is_hidden("#landing")
+        assert p.is_visible("#control #state") and "运行中断" in p.inner_text("#hint")
         assert not any(url.endswith("/intents") for _, url in traffic)
-    print("Overview: sampling, pass, fail, no assessment, abort and unconfirmed stop OK")
+    print("Overview: sampling, pass, fail, unassessed and interrupted without new intents OK")
 
 
 def signals(browser, folder):
@@ -291,8 +320,8 @@ def signals(browser, folder):
         p.wait_for_selector("#cameraState:text('实时')")
         response = {"status": 204}
         p.wait_for_selector("#cameraState:text('画面暂未更新')")
-        assert "1" in p.text_content("#cameraFrame") and p.is_hidden("#examplePanel")
         assert p.is_enabled("#PAUSE") and p.is_enabled("#TERMINATE")
+        assert "1" in p.text_content("#cameraFrame") and p.is_hidden("#examplePanel")
         old = v["task_id"]
         v.update(task_id="b"*32, stage="RIGHT")
         state(p, "正在折入右袖")
@@ -372,7 +401,7 @@ if __name__ == "__main__":
         edge = pw.chromium.launch(channel="msedge")
         print("Edge", edge.version)
         operator(edge, args.out)
-        signals(edge, args.out)
         preview_gate(edge, args.out)
-        home_results(edge, args.out)
+        overview_results(edge, args.out)
+        signals(edge, args.out)
         edge.close()

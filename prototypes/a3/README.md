@@ -8,8 +8,8 @@
 
 ## 选择演示范围
 
-- [本轮整件人工联调](../../docs/assignment-3/station/receipt.md)使用 `fold-joint`，按 A → C → B 复核同一作业的画面、动作、停稳、整件结果与回放。
-- [左袖局部诊断](../../docs/assignment-3/evidence/zhang/final-ef254a0/README.md)由 `web-joint` 依次运行 A、C、B，普通 `web` 仅打开正常场。两者均不能给出整件质量。
+- [整件折叠与核验](../../docs/assignment-3/station/receipt.md#整件工作站)是本轮人工联调主流程。用 `fold-joint` 按 A → C → B 启动，搭配 `verify_fold` 和 NumPy。每场先等本场准备画面显示，核对衣物并勾选确认，再启动。A、B 等左袖、右袖和下摆全部完成，再看释放、停稳与八地标结果。C 缺输入不派发，确认停稳后终止。使用仿真接触垫和已知网格。
+- [左袖局部诊断](../../docs/assignment-3/evidence/zhang/final-ef254a0/README.md)使用 `web-joint`，普通 `web` 只打开正常场。左袖复检不代表整件质量。
 - 两种入口均只连接工作站仿真。软件示例仍独立运行，手动调整仅在软件 D 进行。每个工作站任务用独立场景和数据库。
 
 整件仿真初次抓取后持续追踪原袖口。只有同一袖口的材料点被抬起且复检通过，系统才继续搬运。最终折叠质量另用停稳后的 25 组样本判定。基准缺失时保留未评估，重开已评任务时以台账为准。明细缺失不改变原结论。
@@ -26,25 +26,21 @@
 
 终止后可在设备与任务详情按观察号核对原因。用户终止与此前的求助分别记录。C 在首次运动前缺输入，运动计数为零。前两类情况可能在重抓后发生。
 
-## 启动整件人工联调
+## 启动左袖诊断
 
-在[已配置的 Isaac 工作站](../../docs/assignment-3/evidence/zhang/live-1217.md#从新目录复跑)上，从含前端提交的干净仓库根目录用 PowerShell 7 执行。需要 Edge、Node Playwright、外部 Python 的 NumPy 和 Isaac Python 的 Pillow。MP4 使用 `imageio-ffmpeg` 或 PATH 中支持 libx264 的 FFmpeg。
+使用已配置的 [Isaac 工作站](../../docs/assignment-3/evidence/zhang/live-1217.md#从新目录复跑)，在干净的仓库根目录用 PowerShell 7 执行。需要本机 Edge、Node 能加载 Playwright，Isaac Python 能导入 Pillow。MP4 使用 `imageio-ffmpeg` 或 PATH 中支持 libx264 的 FFmpeg。
 
 ```powershell
+$run = Join-Path $PWD ("runs/isaac-camera-" + (Get-Date -Format yyyyMMdd-HHmmss))
 $revision = git rev-parse HEAD
-$run = Join-Path $env:ROBOTICS_ROOT ("runs/station-" + (Get-Date -Format yyyyMMdd-HHmmss-fff))
-./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out $run -Batch fold-joint
-python -B -m tools.simulation.a3.verify_fold $run --revision $revision --out "$run/index.json"
+./tools/simulation/a3/run.ps1 -Root $env:ROBOTICS_ROOT -Out $run -Batch web-joint
+python -S -m tools.simulation.a3.verify_live $run --revision $revision --out "$run/index.json"
 ```
 
-1. Edge 按 A 正常、C 缺输入、B 指定滑落依次打开，每场限时 5 分钟。选“进入工位”，核对“实时仿真 · 整件折叠”。本场准备画面出现后，目视检查来料，再勾选并启动。已有静态画面时，没有新帧也可继续确认。没有有效准备画面时请先检查相机。
-2. A 和 B 等双袖、下摆折叠完成并确认停稳，再核对整件结果和八地标。B 另查原袖口是否重新夹稳。C 缺抓持信号时不发折叠运动命令，停稳后终止，质量未评估。静态画面不能证明停稳。
-3. 运行中返回总览仍可暂停和终止。停留在总览时可直接看到停稳、质检结论和下一步。选择“查看作业结果”返回工位，再打开“回看本次作业”，核对任务号、事件与录像。下载完成后点击“工位”进入下一场。
-4. 各场录像在 `<运行目录>/<场景>/media/<任务号>/replay.mp4`。视频按采集顺序每秒 10 帧，省略等待，首尾各停留 0.5 秒和 1.5 秒。事件时间轴保留原时间。原始帧、录屏、会话链接和数据库只留在本机。
-
-### 可选的左袖局部诊断
-
-单独新建运行目录，使用 `-Batch web-joint` 和 `python -B -m tools.simulation.a3.verify_live $run --revision $revision --out "$run/index.json"`。核对“实时仿真 · 仅左袖”。左袖结束或请求协助后，确认停稳再终止本场。该入口不计入整件联调。
+1. 等待 Edge 依次打开 A 正常、C 缺输入、B 滑脱恢复。每场限时 5 分钟。点击主页的“进入工位”，核对“实时仿真 · 仅左袖”和准备画面。确认衣物和台面后，勾选并点击“开始折叠”。当前仅执行左袖诊断，抬升和释放在画面右侧。
+2. 运动时查看相机。暂停、等待协助及终态会保留最近一次采集。停稳以设备状态为准。C 缺少判定输入，仍有相机图像，零派发时只显示静态观测。缺少质量证据时整件质量仍为“未评估”。
+3. 正常流程下，等到左袖动作结束或需要帮助且已确认停稳，再终止作业。打开“回看本次作业”，点击播放，可拖动、全屏、下载 MP4。视频按采集顺序每秒 10 帧，省略等待，首尾各停留 0.5 秒和 1.5 秒。事件时间轴保留原时间。核对后点击“工位”结束本场，进入下一场。
+4. 工作站会话关闭后可在 `<运行目录>/<场景>/media/<任务号>/replay.mp4` 播放。缺少编码器时可检查帧目录和本机 FFmpeg，网页仍能看事件。切勿提交本机链接、帧、录像、截图或原始数据库。
 
 ### 验收时留存画面
 
