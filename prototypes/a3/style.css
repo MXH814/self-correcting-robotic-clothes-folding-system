@@ -119,8 +119,8 @@ figure {height:100%;display:flex;flex-direction:column}
 
 /* Overview and infeed reference */
 #landing {display:none;position:static;width:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;background:var(--base)}
-#landing[open].returned,#console:has(#START:enabled:not([hidden])) #landing[open] {display:block}
-#landing[open].returned ~ :is(#history,#control,#banner),#console:has(#START:enabled:not([hidden])) #landing[open] ~ #control {display:none}
+#landing[open].returned,#console:has(#START:not([hidden])) #landing[open] {display:block}
+#landing[open].returned ~ :is(#history,#control,#banner),#console:has(#START:not([hidden])) #landing[open] ~ #control {display:none}
 .welcome {height:calc(100dvh - var(--bar) - var(--dock));grid-template-rows:minmax(0,1fr)}
 #overview.hasFeed .schematic {display:none}
 .drawing {background:linear-gradient(#333437,#424247 45%,#333438)}
@@ -167,6 +167,8 @@ figure {height:100%;display:flex;flex-direction:column}
   #prepared:checked {background:var(--accent);border-color:var(--accent)}
   #prepared:checked::after {content:"";width:5px;height:11px;border:solid #122328;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 }
+#prep label:has(:disabled),#prepared:disabled {cursor:not-allowed;color:var(--muted)}
+#prepared:disabled {border-color:#64727e}
 #prepared[aria-invalid=true] {outline:2px solid var(--red)}
 #prepError {font-size:14px}
 #actions {display:flex;align-items:center;gap:12px;justify-content:flex-end}

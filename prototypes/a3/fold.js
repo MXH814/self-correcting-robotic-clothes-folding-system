@@ -120,7 +120,11 @@ function foldResults(id,v) {
 function foldGuidance(v) {
   if (!whole(v)) return "";
   const help = graspHelp(v,beforeTermination);
-  if (terminal(v) && help) return help+"。整件质量未评估。";
+  if (terminal(v) && help) return help+"。整件质量未评估，请复核后重新准备来料。";
+  if (["TERMINATED","FAILED"].includes(v.state) && !assessed(v)) {
+    const why = v.reason_code === "USER_TERMINATED" ? "" : reasons[v.reason_code] || "";
+    return why+"整件质量未评估，请查看作业记录并核对原因。";
+  }
   if (v.state === "WAITING_ASSISTANCE") {
     const why = help ? help+"。" : reasons[v.reason_code] || "无法确认下一步动作。";
     return why+(v.stop === "CONFIRMED" && v.allowed.includes("TERMINATE") ?
@@ -128,7 +132,7 @@ function foldGuidance(v) {
   }
   if (v.state !== "COMPLETED") return "";
   if (measuring(v)) return "请等待测量结果。";
-  if (!assessed(v)) return missingQuality(v)+"。";
+  if (!assessed(v)) return missingQuality(v)+"，请核查测量记录，暂缓交接。";
   const missing = v.fold_metrics ? "" : "测量明细暂不可用。";
   if (v.result.quality === "FAIL") {
     const items = failures(v);
