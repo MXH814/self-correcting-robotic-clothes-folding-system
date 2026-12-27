@@ -225,6 +225,29 @@ def test_camera_and_home(browser):
     print("camera, landscape and stop warnings OK")
 
 
+def observe_recovery(p, adapter, folder):
+    # The software adapter can finish in one 50 ms tick between two 250 ms UI
+    # polls. Hold only its completion feedback until the real command is visible.
+    send = adapter.send
+
+    def hold(order):
+        send(order)
+        if order["operation"] == "RECOVERY":
+            adapter.auto_finish = False
+
+    adapter.send = hold
+    try:
+        start(p)
+        state(p, "正在重新抓取衣袖")
+        assert adapter.executed[-1]["operation"] == "RECOVERY"
+        assert p.is_visible("#state") and p.evaluate("view.attempts") == 1
+        if folder:
+            p.screenshot(path=str(folder/"recover.png"))
+    finally:
+        adapter.auto_finish = True
+        adapter.send = send
+
+
 def test_browser(browser, folder):
     for case in "ABCD":
         with station(browser, case) as (p, a, engine, traffic, server, keys):
@@ -283,7 +306,10 @@ def test_browser(browser, folder):
                 }""")
                 assert "未创建" in p.text_content("#ids")
                 assert not a.executed
-            start(p)
+            if case == "B":
+                observe_recovery(p, a, folder)
+            else:
+                start(p)
             if case == "A":
                 click(p, "PAUSE")
                 button(p, "RESUME")
@@ -304,9 +330,6 @@ def test_browser(browser, folder):
                 print("browser A OK")
                 continue
             if case == "B":
-                state(p, "正在重新抓取衣袖")
-                if folder:
-                    p.screenshot(path=str(folder/"recover.png"))
                 state(p, "折叠完成")
                 detail = "衣袖已重新夹稳，整件效果还未检查"
                 assert detail in p.inner_text("#resultNote")
