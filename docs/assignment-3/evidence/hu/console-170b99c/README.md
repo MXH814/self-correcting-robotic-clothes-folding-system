@@ -21,7 +21,7 @@ Windows、Python 3.12.9、Playwright 1.65.2、Edge 159.0.4402.55。以下 1366 �
 
 ## 复跑
 
-仓库根目录运行 `python -B -m a3.gateway --case D --port 8054` 进入软件演练。整件相机场景使用以下工位测试复现。另执行[交接单的四项前端回归](../../station/receipt.md)和 T08 只读核验。
+仓库根目录运行 `python -B -m a3.gateway --case D --port 8054` 进入软件演练。整件相机场景使用以下工位测试复现。另执行[交接单的四项前端回归](../../../station/receipt.md)和 T08 只读核验。
 
 ```powershell
 python -B -m tests.a3_ui.station --out "runs/console-$(Get-Date -Format yyyyMMdd-HHmmss-fff)"
@@ -30,4 +30,13 @@ python -B -m tools.simulation.a3.check_t08_home
 
 六组检查通过。包括 21 项单元测试、A–D 浏览器演练、18 组历史样本、combined B 的 98 条事件、工位测试及 T08 的 11 件只读回放。T08 控制请求为零。另检查 1280 × 720、1920 × 1080 和 390 × 844 的总览结果与操作入口。
 
-H08 由胡知鱼组织首次试用，待记录身份类别、首次判断、误读与复查。工作站联调由张茗博负责。
+[H08 观察记录](../station-1226/README.md#h08-观察记录)已于 12 月 31 日补齐。1 名同学独立完成首次看图试用，三项判断均正确。工作站联调由张茗博负责。
+
+## 12 月 31 日 · 文案调整前的预览与布局补丁复核
+
+在独立临时目录核对 #54（`6d654cc`）与 #55（`0e87690`）、#56（`ce29a9a`）的组合，文件树为 `d9b253a70e69018c40f53f2e801a4fc6f11feb21`。未修改分支或合入补丁。Windows、Python 3.12.9、Playwright 1.65.2、Edge 159.0.4402.78。
+
+- `python -B -m tests.a3_ui.station` 通过。新帧解码期间无法沿用旧确认启动，切换配置后须重新取得准备画面并勾选，同配置的静态预览收到 204 时保留确认。四种尺寸的固定运行画面、软件 D 暂停与终止、总览结果、断流及质检检查通过。
+- `python -B -m unittest discover -s tests/a3_ui` 首次因临时目录缺少交接样本报错。从同一文件树补齐样本后，21 项全部通过。
+
+以上为本地软件复核，未连接 Isaac，未计入 H08 真人试用。文案修订后的结果见[新版复核记录](../console-1231/README.md)。
