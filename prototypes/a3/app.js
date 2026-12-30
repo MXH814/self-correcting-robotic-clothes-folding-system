@@ -108,7 +108,7 @@ function updateExamplePlayback() {
     !$("landing").getClientRects().length && (terminal(view) || ["READY","RUNNING","RECOVERING"].includes(view?.state));
   toggleExample.hidden = !canPlay;
   toggleExample.classList.toggle("paused",examplePaused);
-  setText("toggleExample",examplePaused ? "播放录像" : "暂停录像");
+  setText("toggleExample",examplePaused ? "继续播放" : "暂停播放");
   if (!canPlay || examplePaused) {
     example.pause();
   } else if (example.readyState >= 2 && example.paused) {
@@ -380,9 +380,15 @@ function disconnected(v) {
   return v.reason_code === "ADAPTER_DISCONNECTED" && (v.stop !== "CONFIRMED" || v.pending_stop);
 }
 
+function pausing(v) {
+  return v.state === "PAUSED" && v.reason_code === "USER_PAUSE" &&
+    (v.stop === "REQUEST_ACCEPTED" || v.stop === "STOPPING" || v.pending_stop);
+}
+
 function headline(v) {
   if (disconnected(v)) return "设备连接中断";
   if (v.stop === "UNCONFIRMED") return "尚未确认停稳，请勿触碰衣物";
+  if (pausing(v)) return "已收到暂停请求，正在确认停稳";
   if (awaitingRest(v)) return v.stop === "REQUEST_ACCEPTED" ? stops.REQUEST_ACCEPTED : stops.STOPPING;
   if (v.state === "VALIDATING") return ({RESUME:"正在检查继续条件",RETURN:"正在检查交还条件"})[v.validation_origin] || states.VALIDATING;
   if (v.state === "RUNNING") return ({LEFT:"正在折入左袖",RIGHT:"正在折入右袖",FINISH:"正在翻折下摆"})[v.stage] || states.RUNNING;
@@ -391,9 +397,14 @@ function headline(v) {
   })[v.reason_code] || states.RECOVERING;
   if (whole(v) && v.state === "COMPLETED") {
     if (measuring(v)) return "折叠完成，正在检查成品";
-    return ({PASS:"整件检查合格",FAIL:"整件检查未通过"})[v.result.quality] || "整件质量未评估";
+    if (v.result.quality === "PASS") return readyForPacking(v) ?
+      "质检合格，可交包装" : "质检合格，等待停稳确认";
+    if (v.result.quality === "FAIL") return "质检未通过，禁止交包装";
+    return "质量未确认，暂缓交包装";
   }
   if (sleeveOnly(v) && v.reason_code === "SLEEVE_ONLY" && v.state === "WAITING_ASSISTANCE") return "左袖动作已结束";
+  if (v.state === "WAITING_ASSISTANCE" && v.source === "synthetic" && permitted(v,"TAKE_CONTROL"))
+    return "等待人工接管";
   return states[v.state];
 }
 
@@ -406,6 +417,7 @@ function guidance(v) {
       const status = terminal(v) ? states[v.state]+"。" : "";
       return status+(v.reason_code === "REST_TIMEOUT" ? reason : "请联系维护人员。");
     }
+    if (pausing(v)) return "暂时无法继续作业，请等待设备停稳，勿触碰衣物。";
     const origin = {START:"已收到启动请求。", RETURN:"正在交还控制。", RESUME:"正在检查继续条件。"};
     const help = graspHelp(v);
     return (origin[v.validation_origin] || (help ? help+"。" : ""))+"停稳前请勿触碰衣物。";
@@ -421,23 +433,26 @@ function guidance(v) {
     return reason || (v.state === "FAILED" ? "请查看最近进展，核对停止原因。" : "");
   }
   if (!v.allowed.length && live(v)) return "当前仅可查看。重连前请核对作业编号，确认原页面已断开。";
-  if (v.state === "READY") return reason || "衣身居中、朝向一致，双袖展开，下摆在工作区内。";
+  if (v.state === "READY") return reason || "核对领口方向，衣身居中、双袖展开，下摆在工作区内。";
   if (v.state === "RUNNING" || v.state === "RECOVERING") {
     return (v.result?.local_recovery === "HELD" ? "衣袖已重新夹稳。" : "")+"请等待，勿触碰衣物。";
   }
   if (v.state === "VALIDATING") return "检查通过后将自动折叠，请勿触碰衣物。";
   if (v.state === "ASSISTING") {
-    if (canAdjust(v)) return "调整完成后，请将双手移出台面，再交还控制。";
-    if (v.allowed.includes("RETURN")) return "当前无法调整衣物，可以交还控制。";
+    if (canAdjust(v)) return "调整完成后，请将双手移出台面，再交还自动控制。";
+    if (v.allowed.includes("RETURN")) return "当前无法调整衣物，可以交还自动控制。";
     return "正在处理调整，请等待。";
   }
   if (v.state === "WAITING_ASSISTANCE") {
     if (sleeveOnly(v)) return reason || "请终止本次作业，重新准备场景。";
     if (!v.allowed.includes("TAKE_CONTROL")) return reason || "暂时无法接管，请勿调整衣物。";
-    return reason || "请先接管，再调整衣物。";
+    return reason || "请先接管作业，再调整衣物。演练不会通知其他人。";
   }
-  if (v.state === "PAUSED") return v.allowed.includes("RESUME") ?
-    "继续作业前将重新检查。" : reason || "请终止作业，重新准备场景。";
+  if (v.state === "PAUSED") {
+    if (!permitted(v,"RESUME")) return reason || "请终止作业，重新准备场景。";
+    if (v.source !== "synthetic") return "继续前会自动复查。仿真不支持人工调整。";
+    return "继续前会自动复查。"+(permitted(v,"ASK_HELP") ? "如需自行调整，请申请人工介入。" : "");
+  }
   return reason;
 }
 
@@ -476,18 +491,20 @@ function present(v) {
   const source = whole(v) ? "实时仿真 · 整件折叠" : sleeveOnly(v) ? "实时仿真 · 仅左袖" : sources[v.source];
   setText("source",source);
   setText("homeSource",source);
-  $("context").textContent = sleeveOnly(v) ? "左袖模式不支持人工调整。" : "";
+  $("context").textContent = whole(v) ? "整件仿真不支持人工调整。" : sleeveOnly(v) ? "左袖模式不支持人工调整。" : "";
 
   $("outcomeDetails").hidden = !done;
   if (!done) $("outcomeDetails").open = false;
   $("inspect").hidden = !done;
-  $("inspect").classList.toggle("primary",done && !v.allowed.includes("START"));
+  $("inspect").classList.toggle("primary",done && !whole(v) && !v.allowed.includes("START"));
+  $("waitForRest").hidden = !pausing(v) || v.stop === "UNCONFIRMED" || disconnected(v);
+  setText("helpText",v.source === "synthetic" ? "申请人工介入" : "请求协助");
   $("consequence").hidden = !permitted(v,"TERMINATE");
-  setText("consequence",stopped ? "终止后无法继续本次作业。" : "终止后无法继续本次作业。停稳前请勿触碰衣物。");
+  setText("consequence",stopped || pausing(v) ? "终止后无法继续本次作业。" : "终止后无法继续本次作业。停稳前请勿触碰衣物。");
   setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
   $("activity").hidden = !events.length;
   setText("startText",done ? "开始下一件" : "开始折叠");
-  setText("takeText",["RETURN_CHECK_FAILED","INSIDE_WORKSPACE_REQUIRED"].includes(v.reason_code) ? "重新接管" : "由我接管");
+  setText("takeText",["RETURN_CHECK_FAILED","INSIDE_WORKSPACE_REQUIRED"].includes(v.reason_code) ? "重新接管" : "接管作业");
 }
 
 function permitted(v,action) {
@@ -609,6 +626,7 @@ function freeze(message) {
   $("controlBy").textContent = "操作已锁定";
   setText("state","会话连接中断");
   $("device").hidden = false;
+  $("waitForRest").hidden = true;
   paintMeasurements(null);
   $("process").hidden = $("metrics").hidden = true;
   setText("source","连接中断");
@@ -953,6 +971,15 @@ function updateHome() {
   const finished = mode === "live" && terminal(view) && !measuring(view) && !awaitingRest(view);
   const showTask = (mode === "live" && (live(view) || terminal(view))) || awaitingRest(view);
   $("homeTask").classList.toggle("finished",finished);
+  if ($("placement").hidden) setGuide(false);
+  $("infeed").hidden = finished;
+  $("homeResult").hidden = !finished;
+  if (finished) {
+    const facts = [["作业状态",states[view.state]],["设备状态",stops[view.stop] || "待确认"]];
+    if (whole(view)) facts.push(["整件质量",quality[view.result?.quality] || "未评估"]);
+    facts.push(["处理建议",guidance(view) || "请查看作业结果。"]);
+    fields("homeFacts",facts);
+  }
   if (showTask && $("homeTask").hidden) {
     $("homeTask").append(focusPanel);
     window.scrollTo(0,0);
@@ -968,7 +995,7 @@ function updateHome() {
 function setGuide(expanded) {
   $("placement").hidden = !expanded;
   $("showGuide").setAttribute("aria-expanded",String(expanded));
-  setText("guideLabel",expanded ? "收起确认要点" : "来料确认要点");
+  setText("guideLabel",expanded ? "收起确认要点" : $("homeTask").classList.contains("finished") ? "下一件来料要求" : "来料确认要点");
 }
 $("showGuide").onclick = ()=>{
   const expand = $("placement").hidden;

@@ -107,7 +107,7 @@ figure {height:100%;display:flex;flex-direction:column}
 #device:has(#measurePlot[hidden]) .panelHead span {display:none}
 #measurePlot {max-width:980px;margin:auto;padding:clamp(14px,4vh,42px) 4%}
 #measurePlot h2 {margin-bottom:18px}
-.plotHeader,#bars>div {display:grid;align-items:center;grid-template-columns:6em 1fr 7.5em 4em;text-align:right;gap:12px}
+.plotHeader,#bars>div {display:grid;align-items:center;grid-template-columns:5em 1fr 5em 3em 8em;text-align:right;gap:12px}
 .plotHeader {font-size:15px;color:var(--muted);padding-bottom:10px}
 #bars>div {min-height:clamp(42px,7vh,80px);border-top:1px solid var(--line)}
 :is(.plotHeader,#bars>div)>:first-child,.plotHeader span:nth-child(2) {text-align:left}
@@ -125,6 +125,11 @@ figure {height:100%;display:flex;flex-direction:column}
 #overview.hasFeed .schematic {display:none}
 .drawing {background:linear-gradient(#333437,#424247 45%,#333438)}
 #cover {position:absolute;width:auto;height:auto;max-width:100%;max-height:100%;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.orientation {fill:var(--ink);font-size:15px}
+#homeFacts {grid-template-columns:1fr;gap:0;padding:0 var(--gap)}
+#homeFacts div {padding:clamp(12px,3vh,32px) 0;border-bottom:1px solid var(--line)}
+#homeFacts dd {font-size:18px;text-wrap:pretty}
+#homeFacts div:last-child dd {font-size:16px}
 .requirements ol {padding:0 var(--gap) 10px;counter-reset:criterion;list-style:none}
 .requirements li {counter-increment:criterion;display:flex;align-items:center;gap:14px;min-height:clamp(48px,8vh,88px);font-size:16px;border-top:1px solid var(--line)}
 .requirements li::before {content:counter(criterion,decimal-leading-zero);color:var(--accent);font:15px var(--digits)}
@@ -177,8 +182,8 @@ figure {height:100%;display:flex;flex-direction:column}
 #prepared[aria-invalid=true] {outline:2px solid var(--red)}
 #prepError {font-size:14px}
 #actions {display:flex;align-items:center;gap:12px;justify-content:flex-end}
-#actions button,#enter {min-height:54px;min-width:144px;font-size:16px;gap:12px}
-#actions .primary,#enter,#actions #CANCEL_START {min-width:188px;font-size:17px}
+#actions button,#waitForRest,#enter {min-height:54px;min-width:144px;font-size:16px;gap:12px}
+#actions .primary,#waitForRest,#enter,#actions #CANCEL_START {min-width:188px;font-size:17px}
 #enter {min-width:220px}
 #actions #bind {min-width:168px}
 #consequence {margin-top:5px;font-size:13px;color:#ffc19d;text-align:right}
@@ -186,7 +191,8 @@ figure {height:100%;display:flex;flex-direction:column}
   .commands,#prep {transform:translateY(-9px)}
   .commands {position:relative;flex:none;display:flex;align-items:center}
   #consequence {position:absolute;top:100%;right:0;white-space:nowrap}
-  #actions:has(#TERMINATE:not([hidden])):not(:has(.primary:not([hidden]),#bind:not([hidden]))) {padding-right:200px}
+  #waitForRest {margin-left:12px}
+  .commands:has(#waitForRest[hidden]) #actions:has(#TERMINATE:not([hidden])):not(:has(.primary:not([hidden]),#bind:not([hidden]))) {padding-right:200px}
 }
 #banner:not(:empty)~#control {height:calc(100dvh - var(--bar) - 66px)}
 details {background:var(--panel);border-bottom:1px solid var(--line);padding:0 var(--gap);font-size:14px;color:var(--muted)}
@@ -273,10 +279,10 @@ dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
 @media(max-width:1100px) {
   :root {--rail:72px;--side:306px;--gap:16px;--head:46px}
   #actions button,#enter {min-width:116px;font-size:15px;padding-inline:9px}
-  #actions .primary,#enter,#actions #CANCEL_START {min-width:134px}
+  #actions .primary,#waitForRest,#enter,#actions #CANCEL_START {min-width:134px}
   .session {gap:10px}
   .brand {display:none}
-  #actions:has(#TERMINATE:not([hidden])):not(:has(.primary:not([hidden]),#bind:not([hidden]))) {padding-right:146px}
+  .commands:has(#waitForRest[hidden]) #actions:has(#TERMINATE:not([hidden])):not(:has(.primary:not([hidden]),#bind:not([hidden]))) {padding-right:146px}
   .user {padding-left:10px}
   .top {gap:10px}
   .status {font-size:14px}
@@ -312,7 +318,6 @@ dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
   .panelHead span,#toggleExample {font-size:12px}
   #toggleExample {min-width:75px;margin-left:0;padding:3px 7px;gap:6px}
   .requirements,#inspector {border:0;overflow:visible}
-  .requirements ol {padding:0 var(--gap) 10px}
   .requirements li {font-size:14px;min-height:clamp(32px,5.7svh,48px)}
   .requirements li:first-child {border:0}
   .requirements li::before,.requirements small {font-size:13px}
@@ -338,19 +343,24 @@ dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
   #hint,#receipt {font-size:13px;margin-top:4px}
   #safety,#cameraStop {font-size:13px}
   #prep label {font-size:14px;min-height:38px}
-  .commands {display:block;min-width:0}
-  #actions {gap:6px;flex-wrap:wrap}
+  .commands {display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  .commands:has(#waitForRest[hidden]) #actions {flex-basis:100%}
+  #waitForRest {margin:0;flex:1;min-width:0;min-height:44px;font-size:14px}
+  #feed:has(#device:not([hidden]) #measurePlot:not([hidden])) {min-height:315px}
+  #examplePanel h2 {display:none}
+  #exampleLabel {margin-left:0;margin-right:auto}
+  #actions {flex:1;gap:6px;flex-wrap:wrap}
   #actions #CANCEL_START,#actions #bind {min-width:0}
   #actions button,#actions .primary {flex:1 0 auto;min-height:44px;min-width:0;font-size:14px;padding-inline:5px;gap:4px}
   #actions button svg {width:16px;height:16px}
-  #consequence {position:static;font-size:12px;white-space:normal;text-align:left;margin-top:6px}
+  #consequence {flex-basis:100%;position:static;font-size:12px;white-space:normal;text-align:left;margin-top:6px}
   .columns {display:none}
   .pastTask {grid-template-columns:auto 1fr auto auto;gap:6px;font-size:14px;padding:12px 0}
   .pastTask .date {grid-column:1/3}
   .pastTask .origin,.pastTask .duration {grid-row:2;font-size:13px}
   .pastTask .assistance {grid-row:3;grid-column:1/-1;font-size:13px}
   .assistance:empty {display:none}
-  .plotHeader,#bars>div {grid-template-columns:5em 1fr 6.5em 3em;gap:6px;font-size:12px}
+  .plotHeader,#bars>div {grid-template-columns:5em 1fr 4em 2.5em 6em;gap:6px;font-size:12px}
   #bars>div {min-height:34px}
   #measurePlot {padding:10px}
   #measurePlot h2 {margin-bottom:8px}
@@ -369,6 +379,8 @@ dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
   .panelHead {padding-inline:10px}
 }
 @media(max-width:370px) {
+  .plotHeader,#bars>div {grid-template-columns:5em 4.5em 3em 1fr;gap:3px}
+  .plotHeader span:nth-child(2),.track {display:none}
   .top {padding:0 6px;gap:4px}
   .top>strong {font-size:13px}
   .mark {display:none}
@@ -399,7 +411,7 @@ dl:has(+.expandResults[aria-expanded=false]) .secondaryResult {display:none}
   #state {font-size:16px}
   .focus,.entry {padding-block:8px}
   #consequence {font-size:12px;margin-top:1px}
-  #actions button {min-height:46px}
+  #actions button,#waitForRest {min-height:46px}
   .commands,#prep {transform:translateY(-6px)}
   #homeTask:not([hidden])+form #enter svg {display:none}
   .entry:has(#homeTask:not([hidden])) {gap:10px}

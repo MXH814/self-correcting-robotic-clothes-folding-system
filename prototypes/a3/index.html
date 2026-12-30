@@ -63,21 +63,29 @@
         <div class="drawing"><img id="cover" src="/cell.png" width="1536" height="1024" alt="两侧机械臂对准工作台上平铺的单件上衣"></div>
       </figure>
     </div>
-    <section class="requirements">
+    <section id="infeed" class="requirements">
       <h2 class="panelHead"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M8 12h8m-4-4v8"/></svg>来料标准</h2>
       <div class="pattern">
         <svg viewBox="0 0 320 212" aria-hidden="true" fill="none" stroke-linejoin="round">
           <use href="#patternBase"/>
           <use href="#patternSeams"/>
+          <g class="orientation">
+            <text x="201" y="23">领口</text>
+            <text x="231" y="185">下摆</text>
+          </g>
           <path stroke="#6fddc0" stroke-width="2" d="M29 93V70m-6 7 6-7 6 7m256 16V70m-6 7 6-7 6 7"/>
         </svg>
       </div>
       <ol>
         <li>衣身居中<small>单件上衣</small></li>
-        <li>朝向一致<small>按上游约定</small></li>
+        <li>核对朝向<small>领口与下摆勿放反</small></li>
         <li>双袖展开<small>衣身无扭结</small></li>
         <li>下摆在工作区内<small>衣物不悬垂</small></li>
       </ol>
+    </section>
+    <section class="requirements" id="homeResult" hidden>
+      <h2 class="panelHead">本件作业结果</h2>
+      <dl id="homeFacts"></dl>
     </section>
   </div>
   <div class="entry">
@@ -91,8 +99,8 @@
   <section id="placement" hidden aria-labelledby="placementTitle">
     <h2 id="placementTitle">启动前检查</h2>
     <ol>
-      <li>单件上衣居中，朝向与上游约定一致。</li>
-      <li>双袖展开，衣身平整，无扭结。</li>
+      <li>单件上衣居中，按工位摆放要求核对领口和下摆的方向。</li>
+      <li>双袖展开，衣身平整无扭结。左右袖按工序示意图标识，镜头视角可能不同。</li>
       <li>下摆在工作区内，台面无杂物，双手已移开。</li>
     </ol>
     <button type="button" id="backToIntro"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5 11l7-7 7 7"/></svg> 回到顶部</button>
@@ -106,7 +114,7 @@
       <div class="panelHead"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3M6 9h1"/></svg>工位画面</h2><span>无相机画面</span></div>
       <section id="measurePlot" hidden aria-labelledby="plotTitle">
         <h2 id="plotTitle">整件测量</h2>
-        <div class="plotHeader"><span>检查项目</span><span>实测值与上限</span><span>实测值</span><span>上限</span></div>
+        <div class="plotHeader"><span>检查项目</span><span>白线为上限</span><span>实测值</span><span>上限</span><span>超出量</span></div>
         <div id="bars"></div>
       </section>
     </aside>
@@ -118,8 +126,8 @@
       </div>
       <figcaption class="panelHead">
         <h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3M6 9h1"/></svg>工位画面</h2>
-        <span id="exampleLabel">示例录像 · 非实时</span>
-        <button type="button" id="toggleExample" aria-controls="example">暂停录像</button>
+        <span id="exampleLabel">示例录像 · 与作业不同步</span>
+        <button type="button" id="toggleExample" aria-controls="example">暂停播放</button>
       </figcaption>
     </figure>
     <figure id="cameraPanel" hidden>
@@ -140,8 +148,8 @@
           <li data-step="quality"><span>整件检查</span></li>
         </ol>
       </section>
-    <aside id="inspector" aria-label="生产信息">
-      <h2 class="panelHead"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l10 5"/></svg>生产信息</h2>
+    <aside id="inspector" aria-label="当前作业信息">
+      <h2 class="panelHead"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l10 5"/></svg>当前作业信息</h2>
       <div class="pattern">
         <svg viewBox="0 0 320 212" aria-hidden="true" fill="none" stroke-linejoin="round">
           <use href="#patternBase"/>
@@ -149,9 +157,13 @@
           <path class="rightFold" d="m222 35 58 36-23 37-36-22q-9-22 1-51Z"/>
           <path class="hemFold" d="M99 128h122l2 56H97Z"/>
           <use href="#patternSeams"/>
+          <g class="orientation" text-anchor="middle">
+            <text x="51" y="133">左袖</text>
+            <text x="269" y="133">右袖</text>
+          </g>
         </svg>
       </div>
-      <div class="product"><span>单件上衣</span><small>固定台面 · 双臂折叠</small></div>
+      <div class="product"><span>单件上衣</span><small>工序示意 · 视角可能不同</small></div>
       <dl id="metrics">
         <div id="elapsedMetric"><dt><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l4 2"/></svg>仿真用时</dt><dd><span id="elapsed"></span> 秒</dd></div>
         <div id="retryMetric"><dt><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>重抓次数</dt><dd><span id="attemptCount"></span> 次</dd></div>
@@ -193,16 +205,17 @@
       <div class="commands">
       <div id="actions">
         <button id="CANCEL_START"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>取消检查</button>
-        <button id="ASK_HELP"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V11a8 8 0 0 1 16 0v5q0 4-5 4h-3M4 11h3v6H4zm16 0h-3v6h3"/></svg>请求协助</button>
-        <button id="RETURN"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 9l5 5M4 9h10a6 5 0 0 1 0 10h-2"/></svg>交还控制</button>
+        <button id="ASK_HELP"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V11a8 8 0 0 1 16 0v5q0 4-5 4h-3M4 11h3v6H4zm16 0h-3v6h3"/></svg><span id="helpText">申请人工介入</span></button>
+        <button id="RETURN"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 9l5 5M4 9h10a6 5 0 0 1 0 10h-2"/></svg>交还自动控制</button>
         <button id="TERMINATE" aria-describedby="consequence" class="danger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>终止作业</button>
         <button id="START" class="primary"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l13-8z"/></svg><span id="startText">开始折叠</span></button>
         <button id="PAUSE" class="primary"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>暂停作业</button>
         <button id="RESUME" class="primary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14L16 12zM19 5v14"/></svg>继续作业</button>
-        <button id="TAKE_CONTROL" class="primary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V6a1.5 1.5 0 0 1 3 0v6-9a1.5 1.5 0 0 1 3 0v9-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v10q0 6-6 6c-4 0-5-1-10-9q0-3 4 0z"/></svg><span id="takeText">由我接管</span></button>
+        <button id="TAKE_CONTROL" class="primary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V6a1.5 1.5 0 0 1 3 0v6-9a1.5 1.5 0 0 1 3 0v9-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v10q0 6-6 6c-4 0-5-1-10-9q0-3 4 0z"/></svg><span id="takeText">接管作业</span></button>
         <button id="ADJUST" class="primary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20m-4-16 4-4 4 4M8 18l4 4 4-4M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>调整衣物</button>
         <button id="bind"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>重新连接原作业</button>
       </div>
+      <button type="button" id="waitForRest" class="primary" hidden disabled>等待停稳</button>
       <p id="consequence" hidden>终止后无法继续本次作业。停稳前请勿触碰衣物。</p>
       </div>
     </section>

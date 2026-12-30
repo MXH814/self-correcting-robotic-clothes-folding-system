@@ -63,6 +63,7 @@ def operator(browser, folder):
         click(p, "enter")
         state(p, "作业已暂停")
         assert "设备已停稳" in p.inner_text(".focus")
+        assert "复查" in p.inner_text("#hint") and p.is_hidden("#waitForRest")
         assert p.locator("#RESUME").bounding_box() == slot
         assert p.locator("#TERMINATE").bounding_box() == stop_slot
         p.click("#technical summary")
@@ -223,21 +224,22 @@ def overview_results(browser, folder):
         p.wait_for_selector("#cameraState:text('实时')")
         click(p, "home")
         fit(p, "#homeTask #PAUSE", "#homeTask #TERMINATE")
-        for grade, title, note in (("PASS", "整件检查合格", "可交接包装"),
-                                   ("FAIL", "整件检查未通过", "袖口偏差"),
-                                   ("NOT_ASSESSED", "整件质量未评估", "未取得")):
+        for grade, title, note in (("PASS", "质检合格，可交包装", "请将本件交给包装工序"),
+                                   ("FAIL", "质检未通过，禁止交包装", "袖口偏差"),
+                                   ("NOT_ASSESSED", "质量未确认，暂缓交包装", "未取得")):
             with TemporaryDirectory() as root:
                 archive, measurement = fixture(Path(root), grade)
             v.update(archive.view, task_scope="whole_garment", fold_metrics=None, fold_sampling=True,
                      result=dict(archive.view["result"], quality="NOT_ASSESSED", quality_reason="NO_REVIEW"))
             state(p, "折叠完成，正在检查成品")
-            assert p.is_visible("#homeTask #state") and "可交接包装" not in p.inner_text("#homeTask")
+            assert p.is_visible("#homeTask #state") and "可交包装" not in p.inner_text("#homeTask")
             v.update(fold_sampling=False, result=archive.view["result"],
                      fold_metrics=measurement.values if grade != "NOT_ASSESSED" else None)
             state(p, title)
             assert note in p.inner_text("#homeTask") and p.inner_text("#enter") == "查看作业结果"
+            assert p.is_hidden("#infeed") and "整件质量" in p.text_content("#homeResult")
             if grade != "PASS":
-                assert "人工复核" in p.inner_text("#hint") and "可交接包装" not in p.inner_text("#homeTask")
+                assert "人工复核" in p.inner_text("#hint") and "可交包装" not in p.inner_text("#homeTask")
             fit(p, "#homeTask #state", "#homeTask #hint", "#enter")
             capture(p, folder, "overview-"+grade.lower())
         v.update(state="FAILED", reason_code="PROCESS_INTERRUPTED", fold_metrics=None,
@@ -270,6 +272,19 @@ def signals(browser, folder):
         fit(p, "#state", "#source", "#PAUSE", "#TERMINATE")
         state(p, "正在折入左袖")
         assert p.is_hidden("#cameraStop")
+
+        v.update(state="PAUSED", reason_code="USER_PAUSE", stop="STOPPING",
+                 pending_stop=True, allowed=["TERMINATE"])
+        state(p, "已收到暂停请求，正在确认停稳")
+        assert p.is_disabled("#waitForRest") and p.is_hidden("#RESUME")
+        fit(p, "#waitForRest", "#TERMINATE", "#hint")
+        capture(p, folder, "pausing")
+        v.update(stop="CONFIRMED", pending_stop=False, allowed=["TERMINATE","RESUME"])
+        state(p, "作业已暂停")
+        assert p.is_hidden("#waitForRest") and p.is_enabled("#RESUME")
+        assert "仿真不支持人工调整" in p.inner_text("#hint")
+        v.update(state="RUNNING", reason_code=None, allowed=["PAUSE","TERMINATE"])
+        state(p, "正在折入左袖")
 
         def send(task, frame):
             response.update(status=200, headers={"X-Task": task, "X-Frame": frame},
@@ -304,6 +319,7 @@ def signals(browser, folder):
         assert p.is_hidden("#TAKE_CONTROL")
         v.update(stop="CONFIRMED", pending_stop=False)
         state(p, "需要协助")
+        assert "不支持人工调整" in p.inner_text("#hint")
         assert "缺少抓持检测输入" in p.inner_text("#hint") and p.is_hidden("#TAKE_CONTROL")
         fit(p, "#state", "#TERMINATE")
         v.update(reason_code="ADAPTER_DISCONNECTED", stop="UNCONFIRMED")
@@ -315,24 +331,27 @@ def signals(browser, folder):
                  result=dict(outcome="COMPLETED", quality_reason="NO_REVIEW", quality="NOT_ASSESSED",
                              local_recovery=None, help_requested=False, manual=False))
         state(p, "折叠完成，正在检查成品")
-        assert "可交接包装" not in p.inner_text(".focus") and p.is_disabled("#past")
+        assert "可交包装" not in p.inner_text(".focus") and p.is_disabled("#past")
         v.update(fold_sampling=False)
-        state(p, "整件质量未评估")
+        state(p, "质量未确认，暂缓交包装")
         assert "未取得" in p.inner_text("#hint") and p.is_hidden("#measurePlot")
         v["result"].update(quality="FAIL", quality_reason="SIMULATION_L01_L08")
-        state(p, "整件检查未通过")
+        state(p, "质检未通过，禁止交包装")
         assert "人工复核" in p.inner_text("#hint") and "明细暂不可用" in p.inner_text("#hint")
         assert p.is_hidden("#measurePlot")
         v["result"].update(quality="PASS")
         v.update(pending_stop=True)
         state(p, "正在确认停稳")
         capture(p, folder, "stop")
-        assert "可交接包装" not in p.inner_text(".focus")
-        v.update(pending_stop=False)
-        state(p, "整件检查合格")
-        assert "可交接包装" in p.inner_text(".focus")
+        assert "可交包装" not in p.inner_text(".focus")
+        v.update(pending_stop=False, stop="NOT_REQUESTED")
+        state(p, "质检合格，等待停稳确认")
+        assert "交给包装" not in p.inner_text("#hint")
+        v.update(stop="CONFIRMED")
+        state(p, "质检合格，可交包装")
+        assert "可交包装" in p.inner_text(".focus")
         # Matched grade and metrics from temporary SQLite fixtures. No camera footage.
-        for grade, title in (("PASS", "整件检查合格"), ("FAIL", "整件检查未通过")):
+        for grade, title in (("PASS", "质检合格，可交包装"), ("FAIL", "质检未通过，禁止交包装")):
             with TemporaryDirectory() as folder_path:
                 archive, measurement = fixture(Path(folder_path), grade)
                 v.update(archive.view, task_scope="whole_garment", fold_metrics=measurement.values)
@@ -343,8 +362,12 @@ def signals(browser, folder):
                 if grade == "PASS":
                     p.click("#outcomeDetails summary")
                 else:
-                    assert "袖口偏差" in p.inner_text("#hint") and "可交接包装" not in p.inner_text(".focus")
-                fit(p, "#source", "#state", "#inspect")
+                    assert "9.00%，上限 8%，超出 1 个百分点" in p.inner_text("#foldSummary")
+                    assert p.locator('#bars [data-fail="true"] span').all_text_contents() == [
+                        "袖口偏差", "9.00%", "8%", "1 个百分点"]
+                    assert "袖口偏差" in p.inner_text("#hint") and "可交包装" not in p.inner_text(".focus")
+                fit(p, "#source", "#state", "#inspect", "#bars")
+                assert p.evaluate("excess(.08001,.08)") == "不足 0.01 个百分点"
                 capture(p, folder, "quality" if grade == "PASS" else "review")
         assert not any(url.endswith("/intents") for _, url in traffic)
     print("Frames: first, gap, stale, restored. Recovery, assistance, disconnect, quality gates OK")

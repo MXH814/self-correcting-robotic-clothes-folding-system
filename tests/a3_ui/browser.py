@@ -234,7 +234,10 @@ def test_browser(browser, folder):
                 p.set_viewport_size({"width":390,"height":844})
                 p.wait_for_function("()=>!document.querySelector('#example').paused")
                 assert p.is_visible("#examplePanel") and p.is_hidden("#cameraPanel")
+                assert "与作业不同步" in p.inner_text("#exampleLabel")
+                assert p.inner_text("#toggleExample") == "暂停播放"
                 click(p, "toggleExample")
+                assert p.inner_text("#toggleExample") == "继续播放"
                 assert p.evaluate("document.querySelector('#example').paused")
                 click(p, "toggleExample")
                 assert not any(url.endswith("/intents") for _, url in traffic)
@@ -347,12 +350,17 @@ def test_browser(browser, folder):
                 assert_task_controls(p)
                 p.set_viewport_size({"width":1366,"height":768})
                 click(p, "PAUSE")
+                button(p, "ASK_HELP")
+                assert p.inner_text("#ASK_HELP") == "申请人工介入"
                 click(p, "ASK_HELP")
+                state(p, "等待人工接管")
+                assert p.inner_text("#takeText") == "接管作业"
                 for i in range(2):
                     click(p, "TAKE_CONTROL")
                     with p.expect_request("**/api/v1/intents") as request:
                         click(p, "ADJUST")
                     assert request.value.post_data_json["payload"] == {"adjustment_id": "realign"}
+                    assert p.inner_text("#RETURN") == "交还自动控制"
                     click(p, "RETURN")
                     assert not p.is_visible("#ADJUST") or p.is_disabled("#ADJUST")
                     if i == 0:
@@ -481,8 +489,8 @@ def timings(browser, n):
         p.wait_for_function("()=>samples.every(x=>x.visible_ms>0)")
         rows = p.evaluate("samples")
         assert len(rows) == 5*n == len({x["id"] for x in rows})
-        expected = {"START":{"正在检查启动条件","正在折入左袖","已请求停止","正在确认停稳"}, "PAUSE":{"作业已暂停"},
-                    "ASK_HELP":{"需要协助"}, "TAKE_CONTROL":{"已由人工接管"}, "TERMINATE":{"作业已终止"}}
+        expected = {"START":{"正在检查启动条件","正在折入左袖","已请求停止","正在确认停稳"}, "PAUSE":{"作业已暂停","已收到暂停请求，正在确认停稳"},
+                    "ASK_HELP":{"等待人工接管"}, "TAKE_CONTROL":{"已由人工接管"}, "TERMINATE":{"作业已终止"}}
         data = []
         for action, row in zip(labels,rows):
             assert row["state"] in expected[action], row

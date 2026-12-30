@@ -32,6 +32,10 @@ function missingQuality(v) {
 // Offline measurements only. Limits correspond to tools/simulation/a3/fold_rubric.py.
 // The service's saved reasons and grade remain authoritative.
 const limits = {mean:.08,peak:.16,sleeve:.08,step:.01,span:.02};
+function excess(value,limit) {
+  const points = (value-limit)*100;
+  return (points < .01 ? "不足 0.01" : Number(points.toFixed(2)))+" 个百分点";
+}
 let lastPlot;
 function paintMeasurements(v) {
   const m = whole(v) && terminal(v) && assessed(v) && v.fold_metrics;
@@ -50,8 +54,9 @@ function paintMeasurements(v) {
     const failed = m.reasons.includes(key);
     row.dataset.fail = String(failed);
     row.append(node("span",measurementNames[key]),track,
-      node("span",(failed ? "超限 " : "")+(100*m.worst[key]).toFixed(2)+"%"),
-      node("span",(100*limit)+"%"));
+      node("span",(100*m.worst[key]).toFixed(2)+"%"),
+      node("span",(100*limit)+"%"),
+      node("span",failed ? excess(m.worst[key],limit) : "—"));
     return row;
   }));
 }
@@ -99,7 +104,12 @@ function foldResults(id,v) {
   const title = node("h3","整件测量 · 停稳后 25 次采样");
   panel.append(title);
   if (m.reasons.length) {
-    const desc = node("p","未通过项目　"+failures(v));
+    const details = m.reasons.map(key=>{
+      if (!Object.hasOwn(limits,key)) return measurementNames[key] || "其他测量项";
+      const limit = limits[key], measured = m.worst[key];
+      return measurementNames[key]+" "+pct(measured)+"，上限 "+(100*limit)+"%，超出 "+excess(measured,limit);
+    });
+    const desc = node("p","未通过项目　"+details.join("。"));
     desc.dataset.fail = "true";
     panel.append(desc);
   }
@@ -112,9 +122,15 @@ function foldResults(id,v) {
   }
   const criteria = node("details","");
   criteria.append(node("summary","测量方法与标准"),
+    node("p","平均偏差反映肩部、领口、袖口和下摆等测量点离目标位置有多远。相邻帧位移看连续两次采样间的最大移动，全段位移看任意两次采样间的最大移动，用于判断衣物是否还在滑动。"),
     node("p","轮廓与中心取停稳前最后 1 秒，地标取停稳后 2 秒内的最差值。偏差与位移按初始衣宽折算。布层高度差取第 95 与第 5 百分位之差。布层高度差和下摆两角前后差不参与判定。"),
     node("p","轮廓重合度至少 85%，中心偏差不超过 5%。地标平均、最大、袖口偏差上限分别为 8%、16%、8%，相邻帧和全段位移上限为 1%、2%。"));
   panel.append(list,criteria);
+}
+
+function readyForPacking(v) {
+  return whole(v) && v.state === "COMPLETED" && v.result?.quality === "PASS" &&
+    v.stop === "CONFIRMED" && !v.pending_stop;
 }
 
 function foldGuidance(v) {
@@ -124,7 +140,7 @@ function foldGuidance(v) {
   if (v.state === "WAITING_ASSISTANCE") {
     const why = help ? help+"。" : reasons[v.reason_code] || "无法确认下一步动作。";
     return why+(v.stop === "CONFIRMED" && v.allowed.includes("TERMINATE") ?
-      "请终止作业，重新准备场景。" : "");
+      "整件仿真不支持人工调整，请终止作业并重新准备场景。" : "");
   }
   if (v.state !== "COMPLETED") return "";
   if (measuring(v)) return "请等待测量结果。";
@@ -134,7 +150,7 @@ function foldGuidance(v) {
     const items = failures(v);
     return (items ? "未通过项目："+items+"。" : missing)+"请交人工复核。";
   }
-  return (v.stop === "CONFIRMED" && !v.pending_stop ? "可交接包装。" : "请等待停稳确认。")+missing;
+  return (readyForPacking(v) ? "请将本件交给包装工序。" : "请等待停稳确认。")+missing;
 }
 
 // The controller exposes a stage, not a completion percentage. Keep the
