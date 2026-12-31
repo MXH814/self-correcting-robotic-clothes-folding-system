@@ -41,9 +41,10 @@ def make_pads(world, arms, mesh):
 
 
 class Whole(Sleeve):
-    def __init__(self, *args, pads):
+    def __init__(self, *args, pads, transfer=None):
         super().__init__(*args)
         self.pads = pads
+        self.transfer = transfer
         self.p.minimum_rest_steps = REST_STEPS
         self.arms = (self.left, self.robot.dexright)
         self.drives = [tuple(x.copy() for x in a._articulation_view.get_gains()) for a in self.arms]
@@ -92,6 +93,8 @@ class Whole(Sleeve):
             self.step()
         for s in SIDES:
             self.expected[s] = self.phys[s].get_dof_position_targets().ravel().copy()
+        if self.transfer:
+            self.transfer.deliver(self)
         for _ in range(6):
             self.step(render=True)
         flat = self.vertices()
@@ -385,6 +388,9 @@ class Whole(Sleeve):
         # Collect one passive sample per five physics steps only after measured
         # rest. No changes to the targets, stage list or existing task video.
         p = self.p
+        if self.transfer and not self.aborted and len(self.times) == SAMPLE_COUNT:
+            self.transfer.advance(self)
+            return
         if self.goal_count < 11 or len(self.times) >= SAMPLE_COUNT or self.aborted:
             return
         if not self.sample_tick:

@@ -266,6 +266,10 @@ async function run() {
       await wait(v=>v.state === "TERMINATED" && v.stop === "CONFIRMED")
     }
     const current = audit.views.at(-1)
+    if (fs.existsSync(path.join(dir,"infeed.json")) && current.result?.quality==="PASS") {
+      const until = Date.now()+26000
+      while (Date.now()<until && !fs.existsSync(path.join(dir,"released"))) await page.waitForTimeout(100)
+    }
     const summary = await page.locator("#summary dd").allTextContents()
     audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
     if (folding) {

@@ -14,7 +14,7 @@ out = Path(sys.argv[1])
 batch = sys.argv[2]
 fold_batch = batch.startswith("fold-")
 station = sys.argv[3] if len(sys.argv) > 3 else "original"
-if station != "original" and (not fold_batch or station != "static"):
+if station != "original" and (not fold_batch or station not in ("static", "line")):
     raise ValueError("INVALID_STATION")
 web_batch = fold_batch or batch in ("web", "web-check", "web-joint")
 plan = here.parents[3] / "docs/assignment-3/evidence/ma/p4-pilot-draft.json"
@@ -64,7 +64,7 @@ def run():
     Real_Ground(env.scene)
     if station != "original":
         from conveyor import build
-        build(env.world.stage)
+        build(env.world.stage, through=station == "line")
     origin = np.array([0., .8, .2])
     zeros = np.zeros(3)
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")
@@ -89,7 +89,8 @@ def run():
     if web_batch:
         from live_media import RESOLUTION
         resolution = RESOLUTION
-    cam = Recording_Camera(camera_position=np.array([0, 4., 6.]),
+    position = [0., 5.27, 7.85] if station == "line" else [0., 4., 6.]
+    cam = Recording_Camera(camera_position=np.array(position),
                            camera_orientation=np.array([0, 60, -90.]), resolution=resolution, frequency=30)
     mesh = cloth.garment_mesh
     tips = [env.world.stage.GetPrimAtPath("/World/DexLeft/" + n) for n in ("fftip", "thtip")]

@@ -1,4 +1,4 @@
-"""Optional Isaac set dressing. SI metres, table at z=0, feed along -Y.
+"""Isaac conveyor. Static layout along -Y, through-feed along -X, table at z=0.
 
 The camera, ground plane, collision material and both robot mounts stay in
 their original frames. No image-space overlays or edits to the cloth.
@@ -8,7 +8,7 @@ PATH = "/World/Infeed"
 SOURCE = "tools/simulation/a3/conveyor.py"
 
 
-def build(stage):
+def build(stage, through=False):
     """Render fixed references around the calibrated work surface."""
     from pxr import Gf, Sdf, UsdGeom, UsdShade
 
@@ -52,6 +52,37 @@ def build(stage):
         shape.CreateHeightAttr(length)
         part(shape, pos, coat)
 
+    if through:
+        # Screen left is +X. Both bases are behind the rear rail at Y=0.
+        box("Deck", (0, .6, -.050), (6., 5., .10), floor)
+        box("Channel", (0, .8, -.026), (4.64, 1.18, .054), dark)
+        box("Belt", (0, .8, -.008), (4.54, 1.04, .020), belt)
+        for i, sign in enumerate((-1, 1)):
+            x, y = sign*.80, .8 + sign*.56
+            cylinder("Foot%d" % i, (x, 0, .022), "Z", .164, .044, dark)
+            cylinder("Post%d" % i, (x, 0, .25), "Z", .118, .456, edge)
+            cylinder("Flange%d" % i, (x, 0, .479), "Z", .144, .042, steel)
+            box("Rail%d" % i, (0, y, .022), (4.60, .076, .044), edge)
+            box("Lip%d" % i, (0, y-sign*.025, .045), (4.6, .015, .009), steel)
+            box("Groove%d" % i, (0, y+sign*.014, .045), (4.58, .008, .003), dark)
+            for j in range(15):
+                cylinder("Fastener%d_%d" % (i,j), ((j-7)*.30, y, .046), "Z", .009, .006, steel)
+            for j, side in enumerate((-1, 1)):
+                tag = "%d_%d" % (i, j)
+                box("Index"+tag, (side*.62, y, .052), (.038, .08, .008), guide)
+                box("Stop"+tag, (side*.62, .80+sign*.462, .003), (.015, .10, .001), line)
+                box("Base"+tag, (side*.566, .80+sign*.505, .003), (.12, .014, .001), line)
+                # Direction indicators on the fixed rail stay visible as the pallet passes.
+                for n in range(3):
+                    for k, tip in enumerate((-1, 1)):
+                        box("Chevron%s_%d_%d" % (tag,n,k),
+                            (side*1.19+.078*n, y+tip*.015, .054),
+                            (.052, .014, .004), guide, tip*43.)
+        for j, x in enumerate((-1.86, 1.86)):
+            for i in range(6):
+                cylinder("Roller%d_%d" % (j,i), (x+(.07*i-.175), .8, -.022), "Y", .026, 1.03, steel)
+        return
+
     # Thin non-colliding skins just above the old grid, well below the 10 mm
     # particle rest offset. The material contact surface is still z=0.
     box("Deck", (0, .6, -.0496), (5., 4., .10), floor)
@@ -83,3 +114,133 @@ def build(stage):
             for k, tilt in enumerate((-1, 1)):
                 box("Arrow%d%d%d" % (i, j, k), (sign*.629 + tilt*.017, y, .003),
                     (.048, .016, .001), guide, tilt*43.)
+
+# The horizontal carrier has two strokes separated by a passive docking interval.
+# The fixed ground plane supports the cloth while the pallet is below the belt.
+DISTANCE = 1.22
+TRAVEL = 198
+VERTICAL = 48
+SETTLE = 54
+END = TRAVEL + VERTICAL + SETTLE
+STRIDE = 6
+PARK = -.024
+LOAD = .012
+HALF = .018
+
+
+def pose(tick, outgoing):
+    if type(tick) is not int or not 0 <= tick <= END:
+        raise ValueError("CARRIER_TICK")
+
+    def ramp(i, length):
+        u = max(0., min(1., i/length))
+        return u*u*u*(10. + u*(-15. + u*6.))
+
+    if outgoing:
+        x = -DISTANCE * ramp(tick - VERTICAL, TRAVEL)
+        z = PARK + (LOAD-PARK)*ramp(tick, VERTICAL)
+    else:
+        x = DISTANCE * (1. - ramp(tick, TRAVEL))
+        z = LOAD + (PARK-LOAD)*ramp(tick - TRAVEL, VERTICAL)
+    return x, .8, z-HALF
+
+
+def carrier(stage):
+    from pxr import Gf, UsdGeom, UsdPhysics, UsdShade
+    tray = UsdGeom.Cube.Define(stage, PATH+"/Carrier")
+    tray.CreateSizeAttr(1.)
+    op = tray.AddTranslateOp()
+    op.Set(Gf.Vec3d(*pose(0, False)))
+    tray.AddScaleOp().Set(Gf.Vec3f(1.18, .972, 2*HALF))
+    prim = tray.GetPrim()
+    UsdShade.MaterialBindingAPI.Apply(prim).Bind(UsdShade.Material.Get(stage, PATH+"/Frame"))
+    UsdPhysics.CollisionAPI.Apply(prim)
+    UsdPhysics.RigidBodyAPI.Apply(prim).CreateKinematicEnabledAttr(True)
+    return op
+
+
+class Transfer:
+    def __init__(self, op):
+        self.op = op
+        self.outgoing = None
+        self.index = 0
+        self._move(0, False)
+
+    def _move(self, tick, outgoing):
+        from pxr import Gf
+        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing))):
+            raise RuntimeError("CARRIER_WRITE")
+
+    def _record(self, scene, tick, outgoing):
+        from .landmarks import landmarks
+        import numpy as np
+        from PIL import Image
+        xyz = scene.vertices()
+        if xyz.shape != (9844, 3) or not np.isfinite(xyz).all():
+            raise RuntimeError("CARRIER_CLOTH")
+        row = dict(step=int(scene.world.current_time_step_index), sim_s=float(scene.world.current_time),
+                   carrier_m=list(self.op.Get()), landmarks_m=landmarks(xyz))
+        if tick % STRIDE == 0:
+            rgb = scene.camera.get_rgb_graph()
+            if rgb is None or rgb.shape != (480,640,3) or np.std(rgb) < 1.:
+                raise RuntimeError("CARRIER_CAMERA")
+            if outgoing:
+                scene.video.capture(rgb, scene.permit.task, kind="outfeed")
+                row["frame"] = scene.video.index
+            else:
+                row["frame"] = tick//STRIDE
+                Image.fromarray(rgb).save(scene.out/"media"/"infeed"/("%04d.jpg" % row["frame"]),quality=91)
+        return row
+
+    def _save(self, scene, rows, outgoing):
+        import json
+        name = "outfeed" if outgoing else "infeed"
+        data = dict(trial=scene.profile["trial_id"], mesh=str(scene.pads.mesh), rows=rows)
+        if outgoing:
+            data.update(task=scene.permit.task, stop=scene.final_proof)
+        path = scene.out/(name+".json")
+        tmp = path.with_suffix(".part")
+        tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
+        tmp.replace(path)
+        first, last = rows[0]["landmarks_m"], rows[-1]["landmarks_m"]
+        shifts = [a[0]-b[0] for a,b in zip(first,last)]
+        print(name, "travel", min(shifts), max(shifts), flush=True)
+        if any(abs(x-DISTANCE) > .035 for x in shifts):
+            raise RuntimeError("CARRIER_DRIFT")
+
+    def deliver(self, scene):
+        (scene.out/"media"/"infeed").mkdir()
+        for _ in range(6):
+            scene.step(render=True)
+        rows = [self._record(scene, 0, False)]
+        for tick in range(1, END+1):
+            self._move(tick, False)
+            scene.step(render=tick % STRIDE == 0)
+            rows.append(self._record(scene, tick, False))
+        self._save(scene, rows, False)
+
+    def advance(self, scene):
+        # One step per gateway polling cycle, after the supervisor's PASS decision.
+        import json
+        if self.index >= END:
+            return
+        p = scene.p
+        if self.outgoing is None:
+            grant = scene.out/"release.json"
+            if not grant.is_file():
+                return
+            if json.loads(grant.read_bytes()) != dict(task=scene.permit.task, stop=scene.final_proof):
+                raise RuntimeError("CARRIER_RELEASE")
+            self.outgoing = []
+        if (not p.locked or p.confirmed != scene.final_proof or p.active or p.queue or
+                not scene.matches(scene.expected) or any(scene.attached(i) for i in (0, 1))):
+            raise RuntimeError("CARRIER_INTERLOCK")
+        if not self.outgoing:
+            self.outgoing.append(self._record(scene, 0, True))
+        self.index += 1
+        self._move(self.index, True)
+        scene.step(render=self.index % STRIDE == 0)
+        self.outgoing.append(self._record(scene, self.index, True))
+        if self.index == END:
+            self._save(scene, self.outgoing, True)
+            (scene.out/"released").write_text(scene.permit.task, encoding="ascii")

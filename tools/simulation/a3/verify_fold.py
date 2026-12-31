@@ -24,7 +24,7 @@ from .verify_rest import check, load, speeds
 from .whole_scene import EXTRA_FILES, PREFLIGHT_STEPS, REST_STEPS
 
 NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
-         "fold-retry": ("B",), "fold-smoke": ("A",),
+         "fold-retry": ("B",), "fold-a-joint": ("A",), "fold-smoke": ("A",),
          "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}
 
 
@@ -497,11 +497,11 @@ def verify(root, revision=None):
           and {d.name for d in root.iterdir() if d.is_dir()} == set(names), "incomplete batch")
     station, gap = launch.get("station"), launch.get("camera_gap", False)
     # Historical batches predate the optional scene switch.
-    check(station in (None, "original", "static"), "unknown station")
+    check(station in (None, "original", "static", "line"), "unknown station")
     check(type(gap) is bool and (not gap or launch["batch"] == "fold-smoke"), "camera test batch")
-    rows = [verify_case(root/name, launch["batch"] == "fold-joint", station=station, gap=gap)
+    rows = [verify_case(root/name, launch["batch"] in ("fold-joint", "fold-a-joint"), station=station, gap=gap)
             for name in names]
-    inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station == "static" else ())
+    inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station in ("static", "line") else ())
     check_ids(rows, revision, inventory=inventory)
     check(all(row["commit"] == launch["commit"] for row in rows), "launch revision")
     rig = load(root/"profile.json")

@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Out,
-      [ValidateSet('probe','abc','pilot','cpu','combined','rest','paired','paired-pad','ipc','web','web-check','web-joint','fold-smoke','fold-retry','fold-check','fold-joint','fold-stress')][string]$Batch='probe',
-      [ValidateSet('original','static')][string]$Station='original',
+      [ValidateSet('probe','abc','pilot','cpu','combined','rest','paired','paired-pad','ipc','web','web-check','web-joint','fold-smoke','fold-retry','fold-check','fold-joint','fold-a-joint','fold-stress')][string]$Batch='probe',
+      [ValidateSet('original','static','line')][string]$Station='original',
       [switch]$CameraGap)
 $ErrorActionPreference = 'Stop'
 $Batch = $Batch.ToLowerInvariant()

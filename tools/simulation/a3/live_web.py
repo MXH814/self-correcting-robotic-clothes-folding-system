@@ -98,6 +98,10 @@ def run(out, name):
                                 end = perf_counter()+310
                                 while proc.poll() is None and perf_counter() < end:
                                     if publish(engine, out, media, profile_digest):
+                                        if (out/"infeed.json").is_file() and media.metrics and media.metrics.quality == "PASS":
+                                            t = media.metrics
+                                            save(out/"release.part",dict(task=t.task,stop=t.stop))
+                                            (out/"release.part").replace(out/"release.json")
                                         break
                                     sleep(.08)
                             if proc.wait(timeout=320 if name.startswith("joint-") else 50):

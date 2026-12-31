@@ -32,7 +32,7 @@ class FrameWriter:
         root.mkdir()
         self.index = 0
 
-    def capture(self, rgb, task=None, moving=False):
+    def capture(self, rgb, task=None, moving=False, *, kind=None):
         from PIL import Image
         if rgb is None or rgb.shape != (*RESOLUTION[::-1], 3):
             return
@@ -43,7 +43,7 @@ class FrameWriter:
                 self.index += 1
                 folder = task_folder(self.root, task)
                 folder.mkdir(exist_ok=True)
-                kind = "motion" if moving else "observation"
+                kind = kind or ("motion" if moving else "observation")
                 path = folder / f"{self.index:08d}-{kind}.jpg"
             tmp = path.with_suffix(".part")
             Image.fromarray(rgb).save(tmp, format="JPEG", quality=90)
