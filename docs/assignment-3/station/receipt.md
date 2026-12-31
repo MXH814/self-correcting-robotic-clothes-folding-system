@@ -17,6 +17,8 @@ python -B -m tests.a3_ui.combined "runs/hu-$(Get-Date -Format yyyyMMdd-HHmmss-ff
 
 ## 整件工作站
 
+[本轮验收及完整复跑命令](../evidence/zhang/station-main/README.md)使用 `970d595`。下面的基础命令未指定 `-Station`，默认沿用原场景。复跑本轮须在各批次加上 `-Station static`，启动前设 `$env:A3_CAPTURE_TRIAL = '1'`。网页断流另外用 `-Batch fold-smoke -CameraGap -Station static`，不与人工操作混跑。五批完成后使用 `python -B -m tools.simulation.a3.station_receipt` 从原始文件核验。
+
 先按[工作站环境说明](../evidence/zhang/run.md)准备 Isaac Sim 4.5、DexGarmentLab、外部 Python、NumPy、Node Playwright、Edge 与 FFmpeg。用 PowerShell 7 在干净版本运行，确认 ROBOTICS_ROOT 指向工作站资源目录。
 
 ```powershell

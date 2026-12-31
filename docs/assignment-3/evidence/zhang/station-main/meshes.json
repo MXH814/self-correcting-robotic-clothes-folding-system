@@ -1,0 +1,69 @@
+[
+  {
+    "batch": "original",
+    "case": "A",
+    "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "e36df7ec58fa58947c32c0f3c80b1192cfa66f358837017d16efbeb4f7eb2115"
+  },
+  {
+    "batch": "first",
+    "case": "A",
+    "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "e36df7ec58fa58947c32c0f3c80b1192cfa66f358837017d16efbeb4f7eb2115"
+  },
+  {
+    "batch": "first",
+    "case": "C",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+  },
+  {
+    "batch": "first",
+    "case": "B",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "2c92cbe610599aa8b94a5590715c3d24901e22a31f36f72942807573630b557f"
+  },
+  {
+    "batch": "repeat",
+    "case": "A",
+    "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "03a1edbb79c1d1f7897e03c7ec92389023e6cb1a7034761bdb818a5e11aa788a"
+  },
+  {
+    "batch": "repeat",
+    "case": "C",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+  },
+  {
+    "batch": "repeat",
+    "case": "B",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "2bb82b7b139ebcc6b22255352e9975f5c131076ba82b1d44574e211d0c7e9fdf"
+  },
+  {
+    "batch": "joint",
+    "case": "A",
+    "flat.npy": "32f6f0d34e1003d0f4581783a234d46d45453bb93a8541e75e3b5335968bf637",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "03a1edbb79c1d1f7897e03c7ec92389023e6cb1a7034761bdb818a5e11aa788a"
+  },
+  {
+    "batch": "joint",
+    "case": "C",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92"
+  },
+  {
+    "batch": "joint",
+    "case": "B",
+    "flat.npy": "71d54fc1f480b9f864b57828364383b09df38c0970593322b1786a1cfef0b68c",
+    "faces.npy": "b320849b572b2a7c350e79b6862493c406b5d072d249c59e5cd21c3424ef1a92",
+    "endpoint.npy": "4665fbc4fcd5d207bf0efdb06d307b34946fd8d120f7df60b25c9a4865d7f6a2"
+  }
+]
