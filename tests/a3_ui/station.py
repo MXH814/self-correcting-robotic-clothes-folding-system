@@ -30,6 +30,31 @@ def capture(page, folder, name):
         page.screenshot(path=folder/(name+".png"))
 
 
+def running_layout(browser, folder, running):
+    # Resize a copy of the actual D snapshot on a separate page. No live
+    # controller is waiting for this viewport sweep to finish before PAUSE.
+    with station(browser, "D") as (p, _, _, traffic, *_):
+        p.set_viewport_size({"width": 1366, "height": 768})
+        slot = p.locator("#START").bounding_box()
+        packet = dict(view=running, events=[], cursor=0, reset=True, camera=False)
+        p.route("**/api/v1/snapshot*", lambda r: r.fulfill(json=packet))
+        p.route("**/api/v1/heartbeat", lambda r: r.fulfill(json={"ok": True}))
+        button(p, "PAUSE")
+        fit(p, "#source", "#state", "#PAUSE", "#TERMINATE", "#consequence")
+        assert p.locator("#PAUSE").bounding_box() == slot
+        stop_slot = p.locator("#TERMINATE").bounding_box()
+        assert stop_slot["x"]+stop_slot["width"] < slot["x"]
+        assert p.locator("#feed").bounding_box()["width"] > p.locator("#inspector").bounding_box()["width"]
+        assert p.locator("#foldSteps [aria-current=step]").count() == 1
+        assert p.inner_text("#attemptCount") == str(p.evaluate("view.attempts"))
+        capture(p, folder, "running")
+        click(p, "home")
+        fit(p, "#homeSource", "#state", "#PAUSE", "#TERMINATE", "#consequence")
+        assert p.evaluate("view.task_id") == running["task_id"]
+        assert p.evaluate("view.state") == "RUNNING"
+        assert not any(url.endswith("/intents") for _, url in traffic)
+
+
 def operator(browser, folder):
     with station(browser, "D") as (p, _, _, traffic, *_):
         click(p, "home")
@@ -43,21 +68,15 @@ def operator(browser, folder):
         p.check("#prepared")
         p.dblclick("#START")
         button(p, "PAUSE")
-        current = p.evaluate("view.task_id")
+        running = p.evaluate("view")
+        assert running["state"] == "RUNNING"
+        current = running["task_id"]
         p.reload()
         button(p, "PAUSE")
         assert current and p.evaluate("view.task_id") == current
         assert sum(url.endswith("/intents") for _, url in traffic) == 1
-        fit(p, "#source", "#state", "#PAUSE", "#TERMINATE", "#consequence")
-        assert p.locator("#PAUSE").bounding_box() == slot
         stop_slot = p.locator("#TERMINATE").bounding_box()
-        assert stop_slot["x"]+stop_slot["width"] < slot["x"]
-        assert p.locator("#feed").bounding_box()["width"] > p.locator("#inspector").bounding_box()["width"]
-        assert p.locator("#foldSteps [aria-current=step]").count() == 1
-        assert p.inner_text("#attemptCount") == str(p.evaluate("view.attempts"))
-        capture(p, folder, "running")
         click(p, "home")
-        fit(p, "#homeSource", "#state", "#PAUSE", "#TERMINATE", "#consequence")
         click(p, "PAUSE")
         button(p, "RESUME")
         click(p, "enter")
@@ -113,7 +132,8 @@ def operator(browser, folder):
         assert int(p.input_value("#seek")) > 0 and p.input_value("#seek") == p.input_value("#jump")
         assert p.evaluate("recording.view.task_id") == current
         assert not any(method == "POST" for method, _ in traffic[before:])
-    print("D: layouts, single start, reload, home controls, history and 409/404 OK")
+    running_layout(browser, folder, running)
+    print("D: fixed running layouts, single start, reload, home controls, history and 409/404 OK")
 
 
 def preview_gate(browser, folder):
