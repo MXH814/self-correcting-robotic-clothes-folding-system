@@ -1,5 +1,6 @@
 """The downstream receipt must refer to the actual final stop and sample."""
 import json
+from math import fsum, nextafter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -7,7 +8,23 @@ import unittest
 import numpy as np
 
 from tools.simulation.a3 import conveyor
-from tools.simulation.a3.verify_fold import FinalSample, verify_transfer
+from tools.simulation.a3.verify_fold import FinalSample, same_score, verify_transfer
+
+
+class TestRecordedMeans(unittest.TestCase):
+    def test_two_python_sums_but_no_general_float_tolerance(self):
+        errors = [.0625] + [2.**-58]*7
+        data = dict(targets_m=[[0.]*3]*8, samples=[dict(positions_m=[[x, 0., 0.] for x in errors])])
+        old = dict(quality="PASS", w0_m=1., worst=dict(mean=.0625/8, peak=.0625))
+        new = dict(old, worst=dict(old["worst"], mean=fsum(errors)/8))
+        self.assertNotEqual(old, new)
+        self.assertTrue(same_score(data, old, new))
+        self.assertTrue(same_score(data, new, old))
+        self.assertFalse(same_score(data, old, dict(new, quality="FAIL")))
+        for key in ("mean", "peak"):
+            changed = dict(new["worst"])
+            changed[key] = nextafter(changed[key], 1.)
+            self.assertFalse(same_score(data, old, dict(new, worst=changed)))
 
 
 class TestReleaseEvidence(unittest.TestCase):

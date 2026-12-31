@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+from math import dist, fsum
 import re
 from pathlib import Path
 from typing import NamedTuple
@@ -295,6 +296,27 @@ def verify_dispatches(profile, device, sent, moves, completed, proofs, messages,
     return leg_order
 
 
+def same_score(data, measured, saved):
+    """Keep exact comparison across the two workstation Python sum implementations."""
+    if measured == saved:
+        return True
+    if measured.get("quality") not in ("PASS", "FAIL"):
+        return False
+    # The 3.10 simulator adds left to right. The newer Studio interpreter
+    # uses compensated float summation. Reproduce both eight-point means
+    # without relaxing any threshold, other metric or the recorded verdict.
+    sequential = compensated = 0.
+    for sample in data["samples"]:
+        errors = [dist(a, b)/measured["w0_m"] for a, b in zip(sample["positions_m"], data["targets_m"])]
+        total = 0.
+        for error in errors:
+            total += error
+        sequential = max(sequential, total/len(errors))
+        compensated = max(compensated, fsum(errors)/len(errors))
+    return any(dict(measured, worst=dict(measured["worst"], mean=mean)) == saved
+               for mean in (sequential, compensated))
+
+
 class FinalSample(NamedTuple):
     task: str
     stop: str
@@ -357,12 +379,13 @@ def verify_completion(folder, profile, ledger, device, feedback, moves, finished
                        ["left", "right", "hem"], contour.ref, times, meshes)
     check(json.loads(json.dumps(rebuilt)) == data, "landmarks changed")
     review, measured = bind_evaluation(raw, ledger, profile["reference"])
+    saved = load(folder/"quality.json")
     evaluation, = [e for e in events if e["event"] == "EVALUATION"]
     check(all(evaluation["details"][k] == v for k, v in review.items())
           and result["quality"] == measured["quality"] and result["quality_reason"] == review["reason"]
-          and measured == load(folder/"quality.json") and measured["quality"] in ("PASS", "FAIL"),
+          and measured["quality"] in ("PASS", "FAIL") and same_score(data, measured, saved),
           "evaluation mismatch")
-    metrics = dict(worst=measured["worst"], reasons=measured["reasons"],
+    metrics = dict(worst=saved["worst"], reasons=measured["reasons"],
                    thickness_mm=data["thickness_mm"], hem_skew_mm=data["hem_skew_mm"],
                    iou=min(o["iou"] for o in samples),
                    centroid_error_w0=max(o["centroid_error_w0"] for o in samples))

@@ -47,6 +47,6 @@ python -B -m tools.simulation.a3.verify_studio $ten --check "$idx/e686532-ten.js
 
 1. 先读根目录的 `profile.json`、`complete.json`，按各作业的准备时间排序，对照 Git 提交中的采集源文件摘要。旧版作业目录下各有 `A/`、`C/` 或 `B/`。十件批次另读 `batch.json`，逐件核对 `<作业目录>/line/profile.json` 的清单摘要、件号、网格和接入步。用上一件 `outfeed.json` 的末步核验下一件交接。
 2. 以各件目录为基准查找索引中的相对文件名。通过试次号和网格绑定进出料轨迹。由 `flat.npy`、`infeed.json` 和首抓的 `*-close.npy` 重建衣物地标与夹点。时间戳采用 UTC，起止时间取作业事件首尾，不含全部输送时间。物理时钟为 60 Hz，首抓步按首个闭合动作的仿真秒数乘 60 取整。
-3. 对照 `events.sqlite3`、`transport.json` 和 `device.json` 复核动作顺序和最终停稳采样。用 `endpoint.npy` 重建 `quality-input.json`，复算并核对 `quality.json`。索引中最差偏差与位移按初始衣宽归一化，轮廓重合度为比例。停稳证据样本数与 25 次质检采样分开记录。
+3. 对照 `events.sqlite3`、`transport.json` 和 `device.json` 复核动作顺序和最终停稳采样。用 `endpoint.npy` 重建 `quality-input.json`，复算并核对 `quality.json`。索引中最差偏差与位移按初始衣宽归一化，轮廓重合度为比例。停稳证据样本数与 25 次质检采样分开记录。工作站的 Python 3.10 和 3.14 对八点平均偏差的求和末位可能不同。复核器分别用顺序求和与补偿求和重算，保存的均值必须精确匹配其中一种结果。其他指标和判定结论必须一致。
 4. 核对 `sampling.json`、`release.json` 和出料轨迹与本件最终停稳号相符。出料第 0 帧可与末次采样同刻，首个运动步必须更晚。核对 `released` 回执内的任务号，十件批次还要复核 `item.json` 中的历史记录、整件测量和送达状态。
 5. 索引列出任务号、试次号、相对录像路径与测量文件的 SHA-256。原片、数据库和会话信息保留在工作站。脚本核对源图序列和文件摘要。另用 FFmpeg 解码原片，旧版三场共 1,015 帧，整批十件共 4,724 帧，每段均与回放源图数加 20 帧首尾停留相符。
