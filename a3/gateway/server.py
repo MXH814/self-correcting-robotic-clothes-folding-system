@@ -15,6 +15,7 @@ from a3.core.guards import SCHEMA, text_id
 ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT / "docs/research/zhangmingbo/pre-abc-evidence-20261109/Z3/Z3_ABC真实检测与恢复.mp4"
 STATIC = {
+    "/cell.png": ("cell.png", "image/png"),
     "/fold.js": ("fold.js", "text/javascript"),
     "/fold.css": ("fold.css", "text/css"),
     "/": ("index.html", "text/html"),

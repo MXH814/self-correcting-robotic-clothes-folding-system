@@ -121,7 +121,7 @@ def exercise(browser, archive, root, item, mode, long_wait=False, expected=None)
                 if entry == "current":
                     page.click("#backToList")
                     page.wait_for_selector("#rows button")
-                    check("折叠效果"+label in page.inner_text("#rows"), "history mismatch")
+                    check("整件质量"+label in page.inner_text("#rows"), "history mismatch")
                     if expected:
                         history = page.inner_text("#rows .assistance")
                         check(expected in history, "missing history reason")
@@ -141,7 +141,7 @@ def exercise(browser, archive, root, item, mode, long_wait=False, expected=None)
 def help_cases(browser, root):
     """Inspect captured help, then reopen the terminated SQLite task in a new Gateway."""
     expected = {"OUTSIDE_CUFF": "无法确认夹住的是原袖口",
-                "MISSING_MATERIAL_POINTS": "缺少追踪衣料位置所需的材料点",
+                "MISSING_MATERIAL_POINTS": "衣料位置追踪中断",
                 "MISSING_SENSOR": "缺少抓持检测输入"}
     rows = json.loads((root/"cases.json").read_bytes())["assistance"]
     check(sorted(item["fault"] for item in rows) == sorted(expected), "case inventory")
