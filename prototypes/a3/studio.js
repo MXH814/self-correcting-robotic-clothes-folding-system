@@ -31,6 +31,7 @@ window.initStudio = function () {
   }
   function describe() {
     const active = info.phase === "active";
+    if (!attached) $("homeSource").textContent = info.warm ? "仿真已连接" : "本机仿真";
     const repeat = active && info.current === current();
     const phase = {warming:"正在启动 Isaac Sim",resetting:"正在准备衣物和机械臂",stopping:"正在关闭仿真"}[info.phase];
     $("entryLabel").textContent = phase ? "请稍候" : active ? (repeat ? "重新准备本场" : "切换到 "+current()) : "进入工位";
@@ -52,6 +53,7 @@ window.initStudio = function () {
     attached = true;
     document.body.classList.remove("choosing");
     picker.hidden = true;
+    picker.setAttribute("aria-busy","false");
     toggle.parentNode.append(picker);
     toggle.hidden = $("applyScene").hidden = false;
     toggle.querySelector("span").textContent = "场景 "+session.scene;
@@ -118,6 +120,7 @@ window.initStudio = function () {
     clearTimeout(checkTimer);
     if (open) {
       controls(false);
+      status.textContent = "正在核对工位状态…";
       update();
     }
   }

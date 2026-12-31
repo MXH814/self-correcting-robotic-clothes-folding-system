@@ -67,3 +67,13 @@ body.choosing {--side:clamp(352px,31vw,560px)}
   .choosing #overview {height:100%;min-height:180px}
   .choosing .sceneOptions small {display:none}
 }
+
+@media(max-width:540px) and (orientation:landscape) {
+  .choosing .welcome {display:flex}
+  .choosing #overview {height:54svh}
+  .choosing .entry {flex-direction:column-reverse}
+  .choosing .entry form {width:100%}
+}
+@media(max-height:390px) {
+  .top #scenePicker {max-height:70dvh}
+}

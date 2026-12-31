@@ -664,7 +664,8 @@ function freeze(message) {
   document.querySelector(".updated").hidden = true;
   $("results").hidden = $("prep").hidden = $("consequence").hidden = true;
   setText("hint","");
-  $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。请用启动窗口中的完整链接重新连接原作业。";
+  $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。"+
+    (window.initStudio ? "请刷新本页，重新连接当前工位。" : "请用启动窗口中的完整链接重新连接原作业。");
   $("past").disabled = $("inspect").disabled = $("live").disabled = $("leave").disabled = true;
   for (const button of $("actions").children) button.disabled = true;
   sessionStorage.removeItem("token");
