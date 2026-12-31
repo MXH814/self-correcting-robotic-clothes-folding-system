@@ -4,7 +4,7 @@
 
 ## Assignment 3 任务清单
 
-**12/31 · [#55](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/55) 和 [#56](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/56) 已合入 [#54](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/54) 的前端分支。** [工位版本 `fb80131`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/fb80131c9083919262d996603db78eb236b31711/prototypes/a3) 已通过软件复测。当前 `main` 仍运行课堂版，下一步复审 #54，合入主线后开展 Isaac 工作站联调。
+**12/31 · [#54](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/54) 已合入 `main`，新版成衣折叠工位可以开始 Isaac 联调。** 张茗博从包含 [`d3749cc`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/d3749cc04cb1ba8c985e201f47a1ee2c8b14bb91) 的最新 `main` 开分支，先在原场景跑通一件，核对实时画面、停稳状态与同一任务的回放，再验证输送进料。
 
 [三人交接单](docs/assignment-3/station/README.md) · [状态与文案](docs/assignment-3/station/states.md) · [接口与异常](docs/assignment-3/station/contract.md) · [复跑与回填](docs/assignment-3/station/receipt.md)
 
@@ -12,22 +12,21 @@
 
 | 阶段 | 负责人 | 下一步 |
 | --- | --- | --- |
-| 前端复审 | [马祥珲](#马祥珲) | 核对 #54 最新提交，合入 `main` 后向张茗博交接版本号。 |
-| 工作站联调 | [张茗博](#张茗博) | 从包含新版前端的 `main` 开分支，按 [Z01–Z08](docs/assignment-3/station/workstation.md) 先接原场景，再验证进料方式。 |
+| 工作站联调 | [张茗博](#张茗博) | 按 [Z01–Z08](docs/assignment-3/station/workstation.md) 验证整件作业、异常处理与回放，提交运行版本和证据索引。 |
 | 界面复查 | [胡知鱼](#胡知鱼) | 根据联调反馈修正界面，记录对应版本和复测结果。 |
-| 报告与提交 | [马祥珲](#马祥珲) | 根据最终版本和实测记录更新设计图、完成报告并核对提交回执。 |
+| 报告与提交 | [马祥珲](#马祥珲) | 整理展平探索和课堂反馈。收到工作站记录后核对结果，更新设计图并完成报告。 |
 
 ### 胡知鱼
 
 - [x] 提交 [工位前端与 H01–H07 自测记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/station-1226/README.md)，覆盖来料确认、暂停、接管、质检和回放。
 - [x] 完成 [H08 首次看图试用](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/station-1226/README.md#h08-观察记录)。1 名首次接触 `170b99c` 的同学答对了三道看图题。[后续文案修订](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/console-1231/README.md) 已做软件回归，未另做真人复测。
-- [ ] 交接后修复联调发现的界面问题，补充复测记录。
+- [ ] 配合工作站联调，修复发现的界面问题并补充复测记录。
 
 ### 张茗博
 
 - [x] [#55](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/55) 更换准备画面或工位配置时撤销旧确认，重新核对来料后才能启动。
 - [x] [#56](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/56) 用同一作业快照检查四种窗口尺寸，保留软件演练中的暂停、求助、终止和回放测试。
-- [ ] 待 #54 合入主线后，在原场景接通实时相机和同任务回放，留存可回退版本（原计划 12/28 20:00）。
+- [ ] 使用新版工位，在原场景接通实时相机和同任务回放，留存可回退版本（原计划 12/28 20:00）。
 - [ ] 选定进料方式，记录连续输送、独立展示、静态工位或原场景的实际范围（原计划 12/29 中午）。
 - [ ] 交付整件 A、C、B 人工联调、两轮自动复测、异常结果与证据索引（原计划 12/30 中午）。原片私下交接。
 
@@ -36,15 +35,16 @@
 - [x] 12/25 [确定工序与操作员职责](docs/assignment-3/station/README.md)，发布[状态文案](docs/assignment-3/station/states.md)、[接口边界](docs/assignment-3/station/contract.md)与两端验收表。
 - [ ] 整理展平探索与课堂反馈记录（原计划 12/26）。
 - [x] 核对前端交接记录，复测 [`fb80131`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/fb80131c9083919262d996603db78eb236b31711)。21 项单测与工位检查通过，11 件历史回放未发出控制请求。
-- [ ] 复审 #54，合入主线后交接工作站版本。
+- [x] [复审并批准 #54](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/54#pullrequestreview-6571242259)，将新版前端合入主线，发布[工作站联调版本](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/d3749cc04cb1ba8c985e201f47a1ee2c8b14bb91/prototypes/a3)。
 - [ ] 收到工作站实测后核对 Z 项、任务号和证据。
 - [ ] 两人交付后完成需求变更、设计与最终报告，复核九项材料、版本和提交回执。
 
 ### 共同交接与截止时间
 
 - [x] 12/31 前端分支已整合 [预览保护](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/792879db528982f0fcd4db9f4bc5487279c1bc36) 和 [布局测试](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/fb80131c9083919262d996603db78eb236b31711)。
-- [ ] #54 合入 `main`，交接前端版本。
-- [ ] 完成新版工位实测和证据交接。
+- [x] 12/31 [#54 合入 `main`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/d3749cc04cb1ba8c985e201f47a1ee2c8b14bb91)，前端代码与通过复测的 `fb80131` 一致。
+- [ ] 在 Isaac 工作站人工操作整件 A、C、B，核对画面、动作、停稳和质检结果。
+- [ ] 完成两轮自动复测，核对重复性和异常处理，按[复跑与回填](docs/assignment-3/station/receipt.md)交接证据。
 - [ ] 复核提交包。
 - [ ] 完成 Canvas 上传并保存提交回执。
 
