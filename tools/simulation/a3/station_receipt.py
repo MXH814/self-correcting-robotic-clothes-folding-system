@@ -2,15 +2,22 @@
 No gateway or desktop. Only the explicitly selected fields leave the run folders.
 """
 import argparse
+from itertools import groupby
 import json
 import re
 import subprocess
 from pathlib import Path
 
+from a3.adapter.fold import STAGES
 from . import compare_fold
 from .verify_fold import digest, verify
 from .verify_live import read_ledger
 from .verify_rest import check, load
+
+
+def stage_sequence(rows):
+    """Collapse adjacent repeats only, preserving any return to an earlier stage."""
+    return [stage for stage, _ in groupby(row["stage"] for row in rows)]
 
 
 def check_trace(trace, case, task, joint):
@@ -35,8 +42,8 @@ def check_trace(trace, case, task, joint):
     phases = trace["phases"]
     check(phases and all(p["task"] == task for p in phases), "phase task")
     if case != "C":
-        stages = dict.fromkeys(p["stage"] for p in phases if p["state"] == "RUNNING")
-        check(list(stages) == ["LEFT", "RIGHT", "FINISH"], "phase order")
+        stages = stage_sequence(p for p in phases if p["state"] == "RUNNING")
+        check(stages == list(STAGES), "phase order")
     check(any(visible and times[0] <= at <= times[-3] for at, _, _, visible in trace["frames"]),
           "no visible task frame")
     if joint:
@@ -97,7 +104,7 @@ def trial(folder, row, joint=False):
                   terminal_reason=result["terminal_reason"], help_requested=result["help_requested"],
                   commands=len(row["moves"]), physics_steps=sum(m["steps"] for m in row["moves"]),
                   retries=sum(m["operation"]=="RECOVERY" for m in row["moves"]),
-                  stages=list(dict.fromkeys(m["stage"] for m in row["moves"])),
+                  stages=stage_sequence(row["moves"]),
                   rest=proof, metrics=measured, quality_reason=result["quality_reason"],
                   observations=verified, events=v["replay"]["count"],
                   dropped_sensor="GRASP_SENSOR_UNAVAILABLE" in reasons,

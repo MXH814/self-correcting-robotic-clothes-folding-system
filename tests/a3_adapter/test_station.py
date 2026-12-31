@@ -43,15 +43,30 @@ class InterruptedCamera(unittest.TestCase):
 
 
 class WorkstationHistory(unittest.TestCase):
+    def trace(self):
+        return dict(preview=dict(visible=True, prepared=True, task="preview", frame="0",
+                                 at=100, label="640 × 480"),
+                    phases=[dict(task="a", state="RUNNING", stage=k)
+                            for k in ("LEFT", "RIGHT", "FINISH")],
+                    frames=[[200, "采集帧 1", "RUNNING", True]],
+                    clicks=[["START", 100], ["inspect", 400], ["saveVideo", 500], ["live", 600]])
+
+    def test_regrasp_can_repeat_left_but_running_stages_cannot_go_back(self):
+        from tools.simulation.a3.station_receipt import check_trace
+
+        trace = self.trace()
+        left, right, finish = trace["phases"]
+        trace["phases"] = [left, dict(left, state="RECOVERING"), left, right, right, finish, finish]
+        check_trace(trace, "B", "a", True)
+        for phases in ([left, right, left, finish], [left, right, finish, right]):
+            trace["phases"] = phases
+            with self.subTest(phases=phases), self.assertRaisesRegex(ValueError, "phase order"):
+                check_trace(trace, "A", "a", False)
+
     def test_trace_requires_same_task_and_an_observed_review_before_returning(self):
         from tools.simulation.a3.station_receipt import check_trace
 
-        trace = dict(preview=dict(visible=True, prepared=True, task="preview", frame="0",
-                                  at=100, label="640 × 480"),
-                     phases=[dict(task="a", state="RUNNING", stage=k)
-                             for k in ("LEFT", "RIGHT", "FINISH")],
-                     frames=[[200, "采集帧 1", "RUNNING", True]],
-                     clicks=[["START", 100], ["inspect", 400], ["saveVideo", 500], ["live", 600]])
+        trace = self.trace()
         check_trace(trace, "A", "a", True)
         for key, value in (("phases", list(reversed(trace["phases"]))),
                            ("frames", [[200, "采集帧 1", "RUNNING", False]]),

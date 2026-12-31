@@ -51,6 +51,17 @@ function observePage() {
   })
 }
 
+function checkStageOrder(phases, task, name) {
+  if (!phases.length || phases.some(r=>r.task!==task)) throw Error("UI_STAGE_ORDER")
+  if (name==="C") return
+  // Regrasp may repeat LEFT. Preserve any return to LEFT after RIGHT.
+  const running = phases.filter(r=>r.state==="RUNNING").map(r=>r.stage)
+  const stages = running.filter((stage,i)=>i===0 || stage!==running[i-1])
+  const expected = ["LEFT","RIGHT","FINISH"]
+  if (stages.length!==expected.length || stages.some((stage,i)=>stage!==expected[i]))
+    throw Error("UI_STAGE_ORDER")
+}
+
 async function verifyDownload(download) {
   const match = /^Isaac-([a-f0-9]{32})\.mp4$/.exec(download.suggestedFilename())
   if (!match) return null
@@ -376,9 +387,7 @@ async function run() {
       const {preview:p,phases} = await page.evaluate(()=>window.trialTrace)
       if (!p?.visible || !p.prepared || p.task!=="preview" || p.frame!=="0" || p.label!=="640 × 480")
         throw Error("INVALID_PREVIEW")
-      const stages = [...new Set(phases.filter(r=>r.state==="RUNNING").map(r=>r.stage))]
-      if (phases.some(r=>r.task!==current.task_id) ||
-          (name!=="C" && stages.join(",")!=="LEFT,RIGHT,FINISH")) throw Error("UI_STAGE_ORDER")
+      checkStageOrder(phases, current.task_id, name)
     }
     if (((!joint || capture) && !audit.downloads.length) ||
         audit.downloads.some(item=>item?.task!==current.task_id)) throw Error("WRONG_DOWNLOAD")
@@ -393,5 +402,5 @@ async function run() {
     await browser.close()
   }
 }
-module.exports = {withCameraBlocked}
+module.exports = {withCameraBlocked, checkStageOrder}
 if (require.main === module) run().catch(e => { console.error(e.message.split("#")[0]); process.exitCode=1 })
