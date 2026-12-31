@@ -169,7 +169,10 @@ window.initStudio = function () {
   });
   window.sceneState = v => {
     if (mode === "live" && attached) {
-      const locked = busy || !!pending || !v.studio_switchable;
+      // Replay stops polling live status. After a confirmed termination the menu
+      // can open immediately, but its actions still wait for server availability.
+      const ended = v.state === "TERMINATED" && v.stop === "CONFIRMED" && !v.pending_stop;
+      const locked = busy || !!pending || (!ended && !v.studio_switchable);
       toggle.disabled = locked;
       toggle.title = locked ? "本场作业结束并停稳后可切换" : "切换场景";
       if (locked && !picker.hidden) menu(false);
