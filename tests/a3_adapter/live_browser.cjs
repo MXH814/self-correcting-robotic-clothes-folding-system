@@ -145,7 +145,7 @@ async function run() {
   if (joint) audit.driver = "observer"
   audit.edge = browser.version()
   const viewport = {width:1366,height:768}
-  const page = await browser.newPage({viewport,acceptDownloads:true,
+  const page = await browser.newPage({viewport:joint ? null : viewport,acceptDownloads:true,
     recordVideo:capture ? {dir:path.join(dir,"private-screen"),size:viewport} : undefined})
   await page.addInitScript(observePage)
   const downloads = []

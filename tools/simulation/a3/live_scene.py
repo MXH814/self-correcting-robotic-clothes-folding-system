@@ -92,13 +92,16 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
         tray = conveyor.carrier(world.stage)
         origin = origin + np.array([conveyor.DISTANCE, 0., 0.])
     failures = []
-    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
+    studio = batch == "fold-studio"
+    if studio:
+        import studio_bridge
+    names = {"fold-studio": (), "web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
              "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
              "fold-retry": ("B",), "fold-a-joint": ("A",),
              "fold-b-joint": ("B",), "fold-c-joint": ("C",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
-    for name in names:
-        directory = out/name
+    episodes = studio_bridge.episodes(out) if studio else ((key, out/key) for key in names)
+    for name, directory in episodes:
         directory.mkdir()
         world.stop()
         if pads:
@@ -129,6 +132,8 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
                     scene.profile["source_sha256"][SOURCE] = sha256((ROOT/SOURCE).read_bytes()).hexdigest()
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
+            if studio:
+                return studio_bridge.serve(scene, faults)
             label = "fold-"+name if folding else name
             scene.serve("joint-"+label if batch.endswith("-joint") else label, faults)
 

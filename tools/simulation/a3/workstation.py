@@ -275,6 +275,9 @@ def run():
 
 
 if __name__ == "__main__":
+    if batch == "fold-studio":
+        import studio_bridge
+        studio_bridge.configure()
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
     render_options = dict(anti_aliasing=0) if web_batch else {}

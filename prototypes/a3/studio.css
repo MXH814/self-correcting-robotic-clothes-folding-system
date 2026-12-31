@@ -1,0 +1,69 @@
+/* Use the browser's layout viewport, including when the operator changes zoom. */
+#cover {width:100%;height:100%;object-fit:contain;mask-image:none}
+.drawing {background:#202730}
+body.choosing :is(#infeed,.info,.user) {display:none}
+body.choosing {--side:clamp(352px,31vw,560px)}
+#scenePicker {display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+.sceneOptions {margin:auto 0 0;display:grid;gap:12px;padding:var(--gap) var(--gap) 0}
+.sceneOptions label {
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  padding:clamp(12px,2.3vh,30px) 14px;border:1px solid #48535e;border-radius:7px;
+  font-size:17px;font-weight:600;background:var(--raised)
+}
+.sceneOptions label:hover {border-color:var(--muted)}
+.sceneOptions input {order:1;width:16px;height:16px;margin:0 0 0 auto;flex:none}
+.sceneOptions b {color:var(--muted);font:600 23px var(--digits)}
+.sceneOptions small {display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:4px}
+.sceneOptions label:has(:checked) {border-color:var(--accent);background:#1a3533}
+.sceneOptions label:has(:checked) b {color:var(--accent)}
+.sceneOptions label:has(:focus-visible) {outline:2px solid white;outline-offset:2px}
+.sceneOptions label:has(:disabled) {cursor:default}
+#sceneStatus {margin:18px var(--gap) auto;line-height:1.65;font-size:14px;color:var(--muted)}
+#scenePicker[aria-busy=true] #sceneStatus {color:var(--accent)}
+.sceneActions {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:var(--gap)}
+.sceneActions button {min-height:38px;min-width:auto;padding:6px 12px;font-size:14px}
+#sceneToggle {flex:none;min-height:34px;min-width:42px;font-size:14px;padding:4px 10px}
+#sceneToggle::after {content:"•••";letter-spacing:2px;font:700 14px "Segoe UI",sans-serif}
+#sceneToggle[aria-expanded=true] {border-color:var(--accent);color:var(--accent)}
+.top #scenePicker {
+  position:absolute;top:calc(100% - 2px);right:var(--gap);width:min(360px,100% - 2 * var(--gap));
+  max-height:calc(100dvh - var(--bar) - 8px);overflow:auto;
+  border:1px solid #535d67;border-radius:8px;box-shadow:0 12px 40px #0008;--gap:16px
+}
+.top #sceneTitle {min-height:40px;height:40px}
+.top .sceneOptions {gap:6px}
+.top .sceneOptions label {font-size:15px;padding:8px 12px}
+.top .sceneOptions b {font-size:17px}
+.top .sceneOptions small {display:none}
+.top #sceneStatus {margin-top:12px}
+@media(max-width:1060px) {
+  .top .user {display:none}
+}
+@media(max-width:800px) {
+  .top .updated {display:none}
+  #overview {height:min(calc(75vw + var(--head)),38svh)}
+  .sceneOptions {gap:6px;padding-top:10px}
+  .sceneOptions label {padding:8px 12px;font-size:15px}
+  .sceneOptions b {font-size:18px}
+  .sceneOptions small {margin:0}
+  #sceneStatus {margin:10px var(--gap)}
+  .sceneActions {margin:0 var(--gap) 8px}
+  .top .sceneActions {margin-top:12px}
+  #sceneToggle {gap:4px;padding:4px 7px}
+}
+@media(max-width:560px) {
+  .top .brand,#sceneToggle span {display:none}
+  #sceneToggle {min-width:34px}
+  .top .session {gap:2px}
+}
+@media(max-height:610px) and (min-width:801px) {
+  .sceneOptions label {padding:7px 12px;font-size:15px}
+  .sceneOptions {gap:6px}
+  #sceneStatus {margin-top:8px}
+  .welcome:has(#scenePicker:not([hidden])) {min-height:350px}
+  #control:not([hidden]) {min-height:390px}
+}
+@media(max-height:480px) and (max-width:800px) and (orientation:landscape) {
+  .choosing #overview {height:100%;min-height:180px}
+  .choosing .sceneOptions small {display:none}
+}

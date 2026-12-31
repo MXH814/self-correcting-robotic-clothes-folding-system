@@ -550,6 +550,7 @@ function permitted(v,action) {
 function paint() {
   if (!view) return;
   const v = view, ready = (v.state === "READY" || terminal(v)) && permitted(v,"START");
+  window.sceneState?.(v);
   const waitingPreview = whole(v) && ready && !previewReady(v);
   $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
   if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
@@ -1090,7 +1091,8 @@ $("leave").onclick = async ()=>{
 };
 window.addEventListener("offline",()=>freeze("网络已断开。"));
 window.addEventListener("hashchange",()=>location.reload());
-connect();
+if (window.initStudio) window.initStudio();
+else connect();
 const info = document.querySelector(".info button");
 info.onclick = () => { $("tooltip").hidden = false; info.focus(); };
 info.onmouseenter = info.onfocus = () => { $("tooltip").hidden = false; };

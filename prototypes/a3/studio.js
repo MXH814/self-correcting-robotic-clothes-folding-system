@@ -1,0 +1,140 @@
+// Loaded only by the local, multi-scene workstation gateway.
+window.initStudio = function () {
+  const picker = $("scenePicker"), toggle = $("sceneToggle");
+  const choices = [...picker.querySelectorAll("input")], entry = $("enter");
+  const current = () => choices.find(el => el.checked).value;
+  const status = $("sceneStatus");
+  let info, attached = false, sending = false, checkTimer;
+  const stay = sessionStorage.pickScene;
+  sessionStorage.removeItem("pickScene");
+  history.replaceState(null,"","/");
+  $("console").hidden = picker.hidden = false;
+  $("landing").classList.add("returned");
+  document.body.classList.add("choosing");
+  $("homeSource").textContent = "本机仿真";
+  entry.disabled = true;
+
+  async function request(path, data) {
+    const options = data ? {
+      method:"POST",
+      headers:{"Content-Type":"application/json", ...(token ? {Authorization:"Bearer "+token} : {})},
+      body:JSON.stringify({nonce:info.nonce,version:info.version,...data})
+    } : {};
+    const res = await fetch("/studio"+path,options);
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }
+  function controls(enabled) {
+    for (const el of choices) el.disabled = !enabled;
+    if (!attached) entry.disabled = !enabled;
+    $("applyScene").disabled = $("stopStudio").disabled = !enabled;
+  }
+  function describe() {
+    const active = info.phase === "active";
+    const repeat = active && info.current === current();
+    const phase = {warming:"正在启动 Isaac Sim",resetting:"正在准备衣物和机械臂",stopping:"正在关闭仿真"}[info.phase];
+    $("entryLabel").textContent = phase ? "请稍候" : active ? (repeat ? "重新准备本场" : "切换到 "+current()) : "进入工位";
+    $("applyScene").textContent = repeat ? "重新准备本场" : "切换到 "+current();
+    $("stopStudio").hidden = !active;
+    $("returnScene").hidden = attached || !active;
+    controls(!sending && info.available);
+    picker.setAttribute("aria-busy",String(!!phase));
+    if (phase) status.textContent = phase+" · "+info.elapsed+" 秒";
+    else if (info.message) status.textContent = info.message;
+    else if (!info.available) status.textContent = "请等待本场作业结束、设备停稳并完成出料后再切换。";
+    else if (active) status.textContent = "当前为 "+info.current+" 场。切换后将开始新的一件，请先下载所需录像。";
+    else status.textContent = "首次进入需要预热 Isaac Sim。切换场景会沿用已启动的仿真环境。";
+  }
+  async function join() {
+    const session = await request("/join",{});
+    if (session.token) sessionStorage.token = token = session.token;
+    sessionStorage.role = session.role;
+    attached = true;
+    document.body.classList.remove("choosing");
+    picker.hidden = true;
+    toggle.parentNode.append(picker);
+    toggle.hidden = $("applyScene").hidden = false;
+    toggle.querySelector("span").textContent = "场景 "+session.scene;
+    entry.disabled = false;
+    $("landing").close();
+    await connect();
+  }
+  async function update() {
+    clearTimeout(checkTimer);
+    try {
+      const next = await request("");
+      if (sending) return;
+      if (attached && info.version !== next.version) {
+        status.textContent = "本场已结束或已在其他页面切换，请刷新页面。";
+        controls(false);
+        return;
+      }
+      if (!info || info.version !== next.version) {
+        for (const el of choices) el.checked = el.value === (next.current || "A");
+      }
+      info = next;
+      if (!attached && info.phase === "active" && stay !== info.version) {
+        await join();
+        return;
+      }
+      describe();
+    } catch {
+      status.textContent = "暂时无法连接本机工位，正在重试…";
+      controls(false);
+    }
+    if (!picker.hidden) checkTimer = setTimeout(update,1000);
+  }
+  async function select(name) {
+    if (!info?.available || sending) return;
+    sending = true;
+    clearTimeout(checkTimer);
+    controls(false);
+    try {
+      await request(name === "off" ? "/off" : "/select",{case:name});
+      sessionStorage.removeItem("token");
+      // Drop the previous task, frames, replay and pending intents together.
+      // The address and the Isaac process remain unchanged.
+      location.replace("/");
+    } catch {
+      sending = false;
+      status.textContent = "场景暂时不可切换，正在更新工位状态。";
+      checkTimer = setTimeout(update,1000);
+    }
+  }
+  picker.onchange = () => { if (info) describe(); };
+  document.querySelector("#landing form").addEventListener("submit",event => {
+    if (attached) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    select(current());
+  },true);
+  $("applyScene").onclick = () => select(current());
+  $("stopStudio").onclick = () => select("off");
+  $("returnScene").onclick = () => location.reload();
+  $("leave").addEventListener("click",() => { sessionStorage.pickScene = info.version; });
+  function menu(open) {
+    picker.hidden = !open;
+    toggle.setAttribute("aria-expanded",String(open));
+    clearTimeout(checkTimer);
+    if (open) {
+      controls(false);
+      update();
+    }
+  }
+  toggle.onclick = () => menu(picker.hidden);
+  document.addEventListener("click",e => {
+    if (attached && !picker.hidden && !picker.contains(e.target) && !toggle.contains(e.target)) menu(false);
+  });
+  document.addEventListener("keydown",e => {
+    if (attached && !picker.hidden && e.key === "Escape") { menu(false); toggle.focus(); }
+  });
+  window.sceneState = v => {
+    if (mode === "live" && attached) {
+      const locked = busy || !!pending || !v.studio_switchable;
+      toggle.disabled = locked;
+      toggle.title = locked ? "本场作业结束并停稳后可切换" : "切换场景";
+      if (locked && !picker.hidden) menu(false);
+    }
+  };
+  update();
+};
