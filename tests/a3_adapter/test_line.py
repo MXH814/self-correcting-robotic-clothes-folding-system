@@ -62,6 +62,28 @@ class ThroughFeed(unittest.TestCase):
                 self.assertIsNone(media.transfer({**view, **update}))
             self.assertEqual(media.transfer(dict(view, task_id="b"*32)), "WAITING")
 
+    def test_failed_delivery_and_timed_out_review_do_not_block_inspection(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"media"
+            (root/"infeed").mkdir(parents=True)
+            (root/"infeed/0000.jpg").touch()
+            media = TaskMedia(root, "")
+            task = "f"*32
+            v = dict(state="COMPLETED", stop="CONFIRMED", task_id=task,
+                     result=dict(quality="NOT_ASSESSED", quality_reason="NO_REVIEW"))
+            self.assertEqual(media.transfer(v), "INSPECTING")
+            media.review_done = True
+            self.assertIsNone(media.transfer(v))
+            media.release = task
+            v["result"] = dict(quality="PASS")
+            failure = root.parent/"delivery-failed"
+            failure.write_text("e"*32)
+            self.assertEqual(media.transfer(v), "OUTFEED")
+            failure.write_text(task)
+            self.assertEqual(media.transfer(v), "BLOCKED")
+            (root.parent/"released").write_text(task)
+            self.assertEqual(media.transfer(v), "BLOCKED")
+
     def test_faster_conveyor_keeps_distance_and_settling(self):
         self.assertLess(conveyor.FAST_END, conveyor.END)
         self.assertEqual(conveyor.FAST_END % conveyor.STRIDE, 0)

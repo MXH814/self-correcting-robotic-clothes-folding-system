@@ -1,14 +1,12 @@
-<section id="scenePicker" class="requirements" aria-labelledby="sceneTitle" hidden>
-  <h2 id="sceneTitle" class="panelHead">选择场景</h2>
-  <div class="sceneOptions" role="radiogroup" aria-labelledby="sceneTitle">
-    <label><input type="radio" name="scene" value="A" checked><b>A</b><span>正常折叠<small>依次折入双袖、对折下摆并质检</small></span></label>
-    <label><input type="radio" name="scene" value="B"><b>B</b><span>滑脱重抓<small>左袖滑脱后自动重抓，继续折叠</small></span></label>
-    <label><input type="radio" name="scene" value="C"><b>C</b><span>输入缺失<small>缺少观测时停机，等待人工处理</small></span></label>
-  </div>
-  <p id="sceneStatus" role="status">正在连接本机工位…</p>
-  <div class="sceneActions">
-    <button type="button" id="returnScene" hidden>返回本场</button>
-    <button type="button" id="stopStudio" hidden>关闭仿真</button>
-    <button type="button" id="applyScene" class="primary" hidden>切换场景</button>
+<section class="requirements" id="lineIntro" aria-labelledby="introTitle">
+  <h2 class="panelHead" id="introTitle">连续折叠</h2>
+  <div class="lineIntroBody">
+    <h3>逐件进料，自动折叠</h3>
+    <ol class="route">
+      <li><strong>上游进料</strong><span>上衣随载板到位，停稳后自动开始。</span></li>
+      <li><strong>双臂折叠</strong><span>依次折入两袖，对折下摆。</span></li>
+      <li><strong>质检出料</strong><span>合格后送往包装工位，下一件自动进入。</span></li>
+    </ol>
+    <p id="studioStatus" role="status">正在连接本机工位…</p>
   </div>
 </section>

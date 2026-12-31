@@ -118,6 +118,7 @@ class Whole(Sleeve):
             # A delivered carrier is not proof that the garment has settled.
             self.profile["dock_span_m"] = self.transfer.dock_span
             self.profile["fast_line"] = self.transfer.fast
+            self.profile["fast_outfeed"] = False
             require(preview is not None and preview.shape == (480, 640, 3)
                     and np.std(preview) > 1., "CARRIER_PREVIEW")
         save(self.out/"profile.json", self.profile)

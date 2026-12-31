@@ -130,7 +130,7 @@ function foldResults(id,v) {
 
 function readyForPacking(v) {
   return whole(v) && v.state === "COMPLETED" && v.result?.quality === "PASS" &&
-    v.stop === "CONFIRMED" && !v.pending_stop;
+    v.stop === "CONFIRMED" && !v.pending_stop && (!v.transfer || v.transfer === "DELIVERED");
 }
 
 function foldGuidance(v) {
@@ -140,7 +140,7 @@ function foldGuidance(v) {
   if (v.state === "WAITING_ASSISTANCE") {
     const why = help ? help+"。" : reasons[v.reason_code] || "无法确认下一步动作。";
     return why+(v.stop === "CONFIRMED" && v.allowed.includes("TERMINATE") ?
-      "整件仿真不支持人工调整，请终止作业并重新准备场景。" : "");
+      (v.line ? "请终止当前作业，检查本件后再继续进料。" : "整件仿真不支持人工调整，请终止作业并重新准备场景。") : "");
   }
   if (v.state !== "COMPLETED") return "";
   if (measuring(v)) return "请等待测量结果。";

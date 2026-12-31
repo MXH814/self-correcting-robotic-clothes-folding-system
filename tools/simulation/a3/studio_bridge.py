@@ -1,4 +1,4 @@
-"""Reuse Isaac's loaded scene. Run a fresh, independently stopped episode per selection."""
+"""Reuse Isaac's loaded scene. Run a fresh, independently stopped episode per garment."""
 
 import json
 import os
@@ -28,8 +28,8 @@ def episodes(root):
                     if cmd == {"stop": True}:
                         return
                     name, run = cmd.get("case"), cmd.get("run")
-                    if name not in ("A", "B", "C") or not re.fullmatch("[a-f0-9]{32}", run):
-                        raise ValueError("Invalid scene")
+                    if name != "line" or not re.fullmatch("[a-f0-9]{32}", run):
+                        raise ValueError("Invalid line item")
                     parent = root / run
                     parent.mkdir()
                     yield name, parent / name

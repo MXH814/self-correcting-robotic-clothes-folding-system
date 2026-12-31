@@ -207,7 +207,9 @@ def validate_stroke(rows, outgoing, *, fast=False):
 class Transfer:
     def __init__(self, op, *, fast=False):
         self.fast = fast
-        self.end_tick = FAST_END if fast else END
+        # A folded bundle shears more easily than a flat shirt. Keep the
+        # fast approach, but carry the stack at the calibrated 4 s travel.
+        self.end_tick = END
         self.op = op
         self.outgoing = None
         self.index = 0
@@ -215,7 +217,7 @@ class Transfer:
 
     def _move(self, tick, outgoing):
         from pxr import Gf
-        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing, fast=self.fast))):
+        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing, fast=self.fast and not outgoing))):
             raise RuntimeError("CARRIER_WRITE")
 
     def _record(self, scene, tick, outgoing):
@@ -236,7 +238,10 @@ class Transfer:
                 row["frame"] = scene.video.index
             else:
                 row["frame"] = tick//STRIDE
-                Image.fromarray(rgb).save(scene.out/"media"/"infeed"/("%04d.jpg" % row["frame"]),quality=91)
+                photo = scene.out/"media"/"infeed"/("%04d.jpg" % row["frame"])
+                tmp = photo.with_suffix(".part")
+                Image.fromarray(rgb).save(tmp, format="JPEG", quality=91)
+                tmp.replace(photo)
         return row
 
     def _save(self, scene, rows, outgoing):
@@ -249,7 +254,7 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        stroke = validate_stroke(rows, outgoing, fast=self.fast)
+        stroke = validate_stroke(rows, outgoing, fast=self.fast and not outgoing)
         if not outgoing:
             self.dock_span = stroke["last_12_span_m"]
         print(name, stroke, flush=True)
@@ -259,7 +264,7 @@ class Transfer:
         for _ in range(6):
             scene.step(render=True)
         rows = [self._record(scene, 0, False)]
-        for tick in range(1, self.end_tick+1):
+        for tick in range(1, (FAST_END if self.fast else END)+1):
             self._move(tick, False)
             scene.step(render=tick % STRIDE == 0)
             rows.append(self._record(scene, tick, False))
@@ -288,5 +293,17 @@ class Transfer:
         scene.step(render=self.index % STRIDE == 0)
         self.outgoing.append(self._record(scene, self.index, True))
         if self.index == self.end_tick:
-            self._save(scene, self.outgoing, True)
-            (scene.out/"released").write_text(scene.permit.task, encoding="ascii")
+            try:
+                self._save(scene, self.outgoing, True)
+            except ValueError as exc:
+                # The last stroke has ended. Preserve the trajectory and video
+                # for inspection but never issue the downstream receipt.
+                if str(exc) != "CARRIER_DRIFT":
+                    raise
+                print("CARRIER_DRIFT", flush=True)
+                marker = scene.out/"delivery-failed"
+            else:
+                marker = scene.out/"released"
+            tmp = marker.with_suffix(".part")
+            tmp.write_text(scene.permit.task, encoding="ascii")
+            tmp.replace(marker)

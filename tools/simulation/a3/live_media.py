@@ -93,6 +93,7 @@ class TaskMedia:
         self.lock = Lock()
         self.infeed = sorted((root / "infeed").glob("????.jpg"))
         self.release = None
+        self.review_done = False
 
     def arrival(self, previous):
         """Each viewer steps through this trial's Isaac arrival before frame zero."""
@@ -111,11 +112,14 @@ class TaskMedia:
             return None
         result = view["result"]
         if result.get("quality_reason") == "NO_REVIEW":
-            return "INSPECTING"
+            return None if self.review_done else "INSPECTING"
         if result.get("quality") != "PASS":
             return None
         if not self.release or self.release != view["task_id"]:
             return "WAITING"
+        failure = self.root.parent/"delivery-failed"
+        if failure.is_file() and failure.read_text(encoding="ascii") == self.release:
+            return "BLOCKED"
         marker = self.root.parent/"released"
         if marker.is_file() and marker.read_text(encoding="ascii") == self.release:
             return "DELIVERED"

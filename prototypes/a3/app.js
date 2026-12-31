@@ -191,6 +191,10 @@ function syncCamera(enabled) {
   $("cameraState").dataset.live = "false";
   $("cameraError").hidden = true;
   cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0};
+  if (task === "preview" && window.autoFold?.firstFrame) {
+    cameraSession.frame = window.autoFold.firstFrame;
+    window.autoFold.firstFrame = "";
+  }
   readCamera(cameraSession);
 }
 
@@ -421,6 +425,7 @@ function headline(v) {
   if (whole(v) && v.state === "COMPLETED") {
     if (v.transfer === "OUTFEED") return "正在送往包装工位";
     if (v.transfer === "DELIVERED") return "已送至包装工位";
+    if (v.transfer === "BLOCKED") return "出料偏移超限，已停线";
     if (v.transfer === "WAITING") return "正在核对出料条件";
     if (measuring(v) || v.transfer === "INSPECTING") return "折叠完成，正在检查成品";
     if (v.result.quality === "PASS") return readyForPacking(v) ?
@@ -452,6 +457,7 @@ function guidance(v) {
   if (v.transfer === "OUTFEED") return "整件质检合格，双臂已撤离。请等待载板到达下游。";
   if (v.transfer === "DELIVERED") return "本件已通过质检，回看可查看从进料到出料的全过程。";
   if (v.transfer === "WAITING") return "出料尚未确认，请等待。";
+  if (v.transfer === "BLOCKED") return "载板上的衣物偏移超过 35 毫米，未确认送达。请先检查本件。";
   const hint = foldGuidance(v);
   if (hint) return hint;
   if (terminal(v)) {
@@ -494,7 +500,7 @@ function present(v) {
   const done = terminal(v), ready = v.state === "READY";
   const waiting = awaitingRest(v);
   const active = ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  const warn = waiting || ["WAITING_ASSISTANCE","FAILED","TERMINATED"].includes(v.state) ||
+  const warn = waiting || v.transfer === "BLOCKED" || ["WAITING_ASSISTANCE","FAILED","TERMINATED"].includes(v.state) ||
     v.result?.quality === "FAIL" || (whole(v) && done && !assessed(v) && !measuring(v));
   const showingExample = showExample(v);
   const elapsed = v.elapsed_active_sim_s;
@@ -549,10 +555,16 @@ function permitted(v,action) {
   return action !== "ADJUST" || canAdjust(v);
 }
 
+function stopLabel(v) {
+  if (v.transfer === "OUTFEED") return "双臂已停稳，载板输送中";
+  if (v.transfer === "BLOCKED") return "出料异常，待核查";
+  return stops[v.stop];
+}
+
 function paint() {
   if (!view) return;
-  const v = view, ready = (v.state === "READY" || terminal(v)) && permitted(v,"START");
-  window.sceneState?.(v);
+  const v = view, ready = (v.state === "READY" || (!window.autoFold && terminal(v))) && permitted(v,"START");
+  window.lineState?.(v);
   const waitingPreview = whole(v) && ready && !previewReady(v);
   if (window.autoFold) {
     setText("hint",ready ? window.autoFold.hint() : guidance(v));
@@ -575,7 +587,7 @@ function paint() {
   if (terminal(v)) results("summary",v.result);
   present(v);
   const previousRest = v.stop === "CONFIRMED" && ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",stages[v.stage] ?? "未开始"],
+  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stopLabel(v)],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",stages[v.stage] ?? "未开始"],
     ["重新抓取",(v.attempts ?? "—")+" 次"+(v.remaining ? "，剩余 "+v.remaining.attempts+" 次" : "")],
     ["模拟剩余时间",v.remaining ? v.remaining.active_sim_s.toFixed(1)+" 秒" : "待确认"]]);
   const metadata = [
@@ -584,7 +596,7 @@ function paint() {
     ["阶段代码",v.stage],["接口版本",v.schema_version],["配置版本",v.profile_version],
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
     ["求助原因",v.help_reason],["关联观察号",v.help_observation_id],
-    ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
+    ["设备配置",[v.line ? "连续输送 · 同侧双臂" : "固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
      whole(v) ? "已知网格 · 仿真接触垫" : ""].filter(Boolean).join(" · ")]
   ];
   const awaitingUpdate = busy || !!pending;
@@ -652,6 +664,7 @@ function freeze(message) {
   stopCamera();
   clearClip();
   mode = "offline";
+  window.lineState?.(view);
   $("examplePanel").hidden = true;
   $("safety").hidden = false;
   example.pause();
@@ -775,7 +788,7 @@ function historyRow(item) {
   if (item.started_at) time.dateTime = item.started_at;
   time.className = "date";
   const source = item.sleeve_only ? "仅左袖" : whole(item) ? "整件折叠仿真" : sources[item.source];
-  const origin = node("span",source);
+  const origin = node("span",item.piece ? "第 "+item.piece+" 件" : source);
   const elapsed = node("span",duration(item.duration_s));
   origin.className = "origin";
   elapsed.className = "duration";
@@ -784,6 +797,8 @@ function historyRow(item) {
   const notes = [];
   if (["PASS","FAIL"].includes(item.quality) || (whole(item) && item.quality === "NOT_ASSESSED"))
     notes.push("整件质量"+quality[item.quality]);
+  if (item.transfer === "DELIVERED") notes.push("已送出");
+  if (item.transfer === "BLOCKED") notes.push("出料异常");
   if (item.interrupted) notes.push("运行中断");
   const recovered = recoverySummary(item.recovery,item.quality);
   if (recovered) notes.push(recovered);
@@ -931,6 +946,7 @@ function switchTab(history,inspect=false) {
   clearTimeout(timer);
   epoch++;
   mode = history ? "history" : "live";
+  window.lineState?.(view);
   setText("banner",history && awaitingRest(view) ? "离开当前作业时还未确认停稳。请勿触碰衣物，请返回当前作业查看。" : "");
   if (history) example.pause();
   $("control").hidden = history;
@@ -1018,7 +1034,7 @@ function updateHome() {
   $("infeed").hidden = finished;
   $("homeResult").hidden = !finished;
   if (finished) {
-    const facts = [["作业状态",states[view.state]],["设备状态",stops[view.stop] || "待确认"]];
+    const facts = [["作业状态",states[view.state]],["设备状态",stopLabel(view) || "待确认"]];
     if (whole(view)) facts.push(["整件质量",quality[view.result?.quality] || "未评估"]);
     facts.push(["处理建议",guidance(view) || "请查看作业结果。"]);
     fields("homeFacts",facts);

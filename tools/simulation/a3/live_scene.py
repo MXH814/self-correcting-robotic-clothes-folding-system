@@ -101,9 +101,23 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
              "fold-b-joint": ("B",), "fold-c-joint": ("C",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
     episodes = studio_bridge.episodes(out) if studio else ((key, out/key) for key in names)
-    for name, directory in episodes:
+    finishes = []
+    for number, (name, directory) in enumerate(episodes, 1):
         directory.mkdir()
         world.stop()
+        if studio:
+            # Two reusable visual bindings, not two physics recipes. The
+            # particle material, loaded garment mesh and grasp points stay put.
+            from pxr import UsdShade
+            if not finishes:
+                finishes.append(cloth.material_prim)
+            elif len(finishes) == 1:
+                cloth.apply_visual_material("Assets/Material/Garment/linen_Blue.usd")
+                finishes.append(cloth.material_prim)
+            else:
+                coat = UsdShade.Material(finishes[(number-1) % 2])
+                for prim in [cloth.garment_mesh_prim, *cloth.garment_submesh]:
+                    UsdShade.MaterialBindingAPI.Apply(prim).Bind(coat)
         if pads:
             pads.park()
         transfer = conveyor.Transfer(tray, fast=studio) if station == "line" else None
@@ -127,6 +141,8 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
             scene = Whole(*args, pads=pads, transfer=transfer) if folding else Sleeve(*args)
             if folding:
                 scene.profile["station"] = station
+                if studio:
+                    scene.profile.update(piece=number, fabric="pumpkin" if number % 2 else "blue")
                 if station != "original":
                     from tools.simulation.a3.conveyor import SOURCE
                     scene.profile["source_sha256"][SOURCE] = sha256((ROOT/SOURCE).read_bytes()).hexdigest()

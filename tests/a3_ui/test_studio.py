@@ -1,15 +1,15 @@
-"""The unified web entry can change episodes, never start motion on its own."""
+"""The local line changes garments only after a confirmed handoff."""
 import json
 import threading
 import unittest
 from http.client import HTTPConnection
 from queue import Queue
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from tools.simulation.a3.studio_http import Studio, StudioHandler
 
 
-class SceneEntry(unittest.TestCase):
+class LineEntry(unittest.TestCase):
     def setUp(self):
         self.station = s = Studio(0)
         self.addCleanup(s.server_close)
@@ -35,36 +35,121 @@ class SceneEntry(unittest.TestCase):
         page = self.request("/")
         self.assertIn('content="width=device-width, initial-scale=1"', page)
         self.assertNotIn("<iframe", page)
-        for scene in "ABC":
-            self.assertEqual(page.count(f'name="scene" value="{scene}"'), 1)
-        self.assertIn('id="sceneToggle"', page)
+        self.assertNotIn('name="scene"', page)
+        self.assertNotIn("选择场景", page)
+        self.assertIn('id="lineBar"', page)
+        self.assertIn("本件后停线", page)
         self.assertIn('id="prepared"', page)
         self.assertEqual(self.request("/studio")["phase"], "idle")
         self.assertIsNone(self.station.process)
 
-    def test_only_local_current_and_explicit_selection(self):
+    def test_only_local_current_and_explicit_start(self):
         v = self.request("/studio")
-        obj = dict(nonce=v["nonce"], version=v["version"], case="C")
-        self.request("/studio/select", obj, 403, origin="http://other.invalid")
-        self.request("/studio/select", dict(obj, nonce="wrong"), 403)
-        self.request("/studio/select", dict(obj, version="stale"), 409)
-        self.request("/studio/select", dict(obj, case="unknown"), 422)
+        obj = dict(nonce=v["nonce"], version=v["version"])
+        self.request("/studio/start", obj, 403, origin="http://other.invalid")
+        self.request("/studio/start", dict(obj, nonce="wrong"), 403)
+        self.request("/studio/start", dict(obj, version="stale"), 409)
+        self.request("/studio/start", dict(obj, case="B"), 422)
+        self.request("/studio/select", dict(obj, case="A"), 404)
+        self.request("/studio/next", obj, 409)
+        self.request("/studio/resume", obj, 409)
+        self.request("/studio/drain", obj, 403)
         self.request("/studio/join", obj, 409)
         self.request("/api/v1/intents", {"action": "START"}, 409)
         self.assertIsNone(self.station.process)
 
-    def test_exclusive_reset_and_fresh_generation(self):
-        # No worker consuming jobs in this deterministic transition test.
+    @staticmethod
+    def isolated():
+        # No worker consuming jobs in these deterministic transition tests.
         s = Studio.__new__(Studio)
         s.gate, s.requests = threading.RLock(), Queue()
         s.version, s.phase, s.closing = "first", "idle", False
         s.process = s.control = None
-        self.assertTrue(s.select("C", "first"))
+        s.archive = {}
+        return s
+
+    def test_exclusive_reset_and_fresh_generation(self):
+        s = self.isolated()
+        self.assertFalse(s.select("A", "first"))
+        self.assertTrue(s.select("line", "first"))
         self.assertNotEqual(s.version, "first")
-        self.assertEqual(s.requests.get_nowait(), ("C", s.version))
-        self.assertFalse(s.select("B", "first"))
-        self.assertFalse(s.select("A", s.version))
+        self.assertEqual(s.piece, 1)
+        self.assertTrue(s.feeding)
+        self.assertEqual(s.requests.get_nowait(), ("line", s.version))
+        self.assertFalse(s.select("line", "first"))
+        self.assertFalse(s.select("line", s.version))
         self.assertTrue(s.requests.empty())
+
+    def operating(self):
+        s = self.isolated()
+        s.phase, s.last_intent, s.measured = "active", 0, True
+        s.driver, s.feeding, s.sent, s.piece = "driver", True, 0, 1
+        s.control, s.engine, s.media = Mock(), Mock(), Mock()
+        s.media.transfer.return_value = "DELIVERED"
+        s.media.metrics.matches.return_value = True
+        s.media.latest.return_value = (390, "frame")
+        v = dict(task_id="garment", allowed=[], state="COMPLETED", stop="CONFIRMED",
+                 result={"quality": "PASS"})
+        s.view = lambda: v
+        return s, v
+
+    def test_one_receipt_one_autofeed_and_no_duplicate(self):
+        s, v = self.operating()
+        self.assertEqual(s.line_state(v)["sent"], 1)
+        for args in (("stale", "driver", "garment", "390"), ("first", "other", "garment", "390"),
+                     ("first", "driver", "different", "390"), ("first", "driver", "garment", "389")):
+            self.assertFalse(s.advance(*args))
+        args = ("first", "driver", "garment", "390")
+        s.media.metrics.matches.return_value = False
+        self.assertFalse(s.advance(*args))
+        s.media.metrics.matches.return_value = True
+        self.assertTrue(s.advance(*args))
+        self.assertEqual((s.piece, s.sent), (2, 1))
+        self.assertFalse(s.advance(*args))
+        self.assertEqual(s.requests.qsize(), 1)
+
+    def test_drain_and_faults_never_advance(self):
+        s, v = self.operating()
+        args = ("first", "driver", "garment", "390")
+        for stage in (None, "INSPECTING", "WAITING", "OUTFEED", "BLOCKED"):
+            s.media.transfer.return_value = stage
+            self.assertFalse(s.advance(*args))
+            self.assertEqual(s.line_state(v)["sent"], 0)
+        self.assertTrue(s.line_state(v)["held"])
+        s.media.transfer.return_value = "DELIVERED"
+        v["pending_stop"] = True
+        self.assertFalse(s.advance(*args))
+        v["pending_stop"] = False
+        self.assertFalse(s.drain("other"))
+        self.assertTrue(s.drain("first"))
+        self.assertFalse(s.advance(*args))
+        self.assertTrue(s.requests.empty())
+
+    @patch("tools.simulation.a3.studio.shutil.disk_usage")
+    @patch("tools.simulation.a3.studio.WORK")
+    def test_low_space_does_not_double_count_or_skip_a_number(self, work, usage):
+        s, v = self.operating()
+        work.exists.return_value = True
+        usage.return_value.free = 1024
+        self.assertFalse(s.advance("first", "driver", "garment", "390"))
+        self.assertFalse(s.feeding)
+        self.assertTrue(s.requests.empty())
+        self.assertEqual((s.piece, s.line_state(v)["sent"]), (1, 1))
+        usage.return_value.free = 4 * 1024**3
+        self.assertTrue(s.select("line", "first"))
+        self.assertEqual((s.piece, s.sent), (2, 1))
+
+    def test_across_item_history_pages_keep_order_and_filter(self):
+        s, _ = self.operating()
+        s.piece = 16
+        s.engine.history.return_value = {"items": []}
+        s.archive = {n: (dict(piece=n, outcome="FAILED" if n == 6 else "COMPLETED"), None)
+                     for n in range(1, 16)}
+        first = s.history({}, None, None)
+        self.assertEqual([r["piece"] for r in first["items"]], list(range(15, 3, -1)))
+        self.assertEqual(first["next_before"], 4)
+        self.assertEqual([r["piece"] for r in s.history({}, None, 4)["items"]], [3, 2, 1])
+        self.assertEqual([r["piece"] for r in s.history({}, "FAILED", None)["items"]], [6])
 
     def test_switch_gate_covers_motion_rest_review_and_actual_delivery(self):
         s = Studio.__new__(Studio)

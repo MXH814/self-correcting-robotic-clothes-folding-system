@@ -1,182 +1,352 @@
-// Loaded only by the local, multi-scene workstation gateway.
+// The attended line has one initiating page, one garment and one lease at a
+// time. A refresh can observe the workcell, but cannot start a fresh garment.
 window.initStudio = function () {
-  const picker = $("scenePicker"), toggle = $("sceneToggle");
-  const choices = [...picker.querySelectorAll("input")], entry = $("enter");
-  const current = () => choices.find(el => el.checked).value;
-  const status = $("sceneStatus");
-  let info, attached = false, sending = false, checkTimer;
-  const stay = sessionStorage.pickScene;
-  const selected = JSON.parse(sessionStorage.getItem("pendingDock") || "null");
-  sessionStorage.removeItem("pendingDock");
-  // A selection arms exactly one scene, never a refresh, spectator or replay.
-  $("prep").remove();
-  $("START").remove();
-  document.querySelector('[data-step="shirt"] span').textContent = "进料停靠";
-  let queued = false;
-  window.autoFold = {
-    armed:false, sent:false,
+  const entry = $("enter"), intro = $("lineIntro"), bar = $("lineBar");
+  const drain = $("drain"), resume = $("resumeLine"), off = $("stopStudio");
+  const arrival = Object.assign(document.createElement("canvas"), {
+    id:"arrival", width:640, height:480, hidden:true
+  });
+  arrival.setAttribute("aria-label","本件上衣从上游进入双臂工位");
+  $("cover").after(arrival);
+  const handoff = node("div","");
+  handoff.id = "handoff";
+  handoff.hidden = true;
+  const heading = node("strong",""), note = node("p","");
+  const lastItem = node("p","");
+  lastItem.className = "lastItem";
+  handoff.append(heading,note,lastItem);
+  $("inspector").append(handoff);
+  let info, ticket, attached = false, sending = false, draining = false;
+  let checkTimer, nextTimer, arrivalTimer, incoming = 0, queued = false;
+  let advancing = false, hold = false, problem = "";
+  const number = n => "第 "+String(n).padStart(2,"0")+" 件";
+  const showCount = line => setText("lineCount",number(line.piece)+" · 已送出 "+line.sent+" 件");
+  const shown = () => !document.hidden && !$("landing").open && mode === "live";
+  const auto = window.autoFold = {
+    armed:false, sent:false, firstFrame:"",
     ready(v) {
-      return this.armed && !this.sent && mode === "live" && !document.hidden &&
-        !$("landing").open && !busy && !pending && whole(v) && permitted(v,"START") &&
-        previewReady(v) && cameraSession.frame === "0" && $("cameraError").hidden &&
-        $("camera").width === 640 && $("camera").height === 480 &&
+      return this.armed && !this.sent && shown() && attached && !busy && !pending &&
+        whole(v) && permitted(v,"START") && previewReady(v) && cameraSession.frame === "0" &&
+        $("cameraError").hidden && $("camera").width === 640 && $("camera").height === 480 &&
         performance.now()-lastOK < 1500;
     },
     schedule(v) {
       if (queued || !this.ready(v)) return;
       const camera = cameraSession;
       queued = true;
-      // Present the decoded dock frame before dispatch, and check the live
-      // permission again in case the operator left or the camera changed.
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         queued = false;
         if (camera === cameraSession && this.ready(view)) act("START");
       }));
     },
     hint() {
-      if (!this.armed) return "本页未启动作业。如需折叠，请在右上角重新准备本场。";
-      if (this.sent) return busy || pending ? "正在核对启动条件。" : "未能启动，请在右上角重新准备本场。";
-      return "衣物到位并确认停稳后，双臂将自动开始折叠。";
+      if (!this.armed) return "当前仅查看，页面不会自动启动折叠。";
+      if (this.sent) return busy || pending ? "正在核对启动条件。" : "尚未启动，请核对设备状态。";
+      return "衣物到位并停稳后，双臂自动开始折叠。";
     }
   };
-  sessionStorage.removeItem("pickScene");
+  $("prep").remove();
+  $("START").remove();
+  document.querySelector('[data-step="shirt"] span').textContent = "进料停靠";
   history.replaceState(null,"","/");
-  $("console").hidden = picker.hidden = false;
+  $("console").hidden = false;
   $("landing").classList.add("returned");
-  document.body.classList.add("choosing");
+  document.body.classList.add("starting");
   $("homeSource").textContent = "本机仿真";
   entry.disabled = true;
 
   async function request(path, data) {
-    const options = data ? {
-      method:"POST",
-      headers:{"Content-Type":"application/json", ...(token ? {Authorization:"Bearer "+token} : {})},
+    const options = {signal:AbortSignal.timeout(5000),cache:"no-store"};
+    if (data) Object.assign(options,{
+      method:"POST",headers:{"Content-Type":"application/json", ...(token ? {Authorization:"Bearer "+token} : {})},
       body:JSON.stringify({nonce:info.nonce,version:info.version,...data})
-    } : {};
+    });
     const res = await fetch("/studio"+path,options);
     if (!res.ok) throw new Error(String(res.status));
     return res.json();
   }
-  function controls(enabled) {
-    for (const el of choices) el.disabled = !enabled;
-    if (!attached) entry.disabled = !enabled;
-    $("applyScene").disabled = $("stopStudio").disabled = !enabled;
+
+  function cancelNext() {
+    clearTimeout(nextTimer);
+    nextTimer = null;
   }
-  function describe() {
-    const active = info.phase === "active";
-    if (!attached) $("homeSource").textContent = info.warm ? "仿真已连接" : "本机仿真";
-    const repeat = active && info.current === current();
-    const phase = {warming:"正在启动 Isaac Sim",resetting:"正在准备衣物和机械臂",stopping:"正在关闭仿真"}[info.phase];
-    $("entryLabel").textContent = phase ? "请稍候" : active ? (repeat ? "重新准备本场" : "切换到 "+current()) : "进料并自动折叠";
-    $("applyScene").textContent = repeat ? "重新准备本场" : "切换到 "+current();
-    $("stopStudio").hidden = !active;
-    $("returnScene").hidden = attached || !active;
-    controls(!sending && info.available);
-    picker.setAttribute("aria-busy",String(!!phase));
-    if (phase) status.textContent = phase+" · "+info.elapsed+" 秒";
-    else if (info.message) status.textContent = info.message;
-    else if (!info.available) status.textContent = "请等待本场作业结束、设备停稳并完成出料后再切换。";
-    else if (active) status.textContent = "当前为 "+info.current+" 场。切换后将自动折叠下一件，请先下载所需录像。";
-    else status.textContent = "首次进入需要预热 Isaac Sim。切换场景会沿用已启动的仿真环境。";
+  function canAdvance(v) {
+    return attached && !sending && !draining && !hold && !busy && !pending && shown() &&
+      auto.armed && auto.sent && v?.line?.feeding && v.line.operator && v.line.available &&
+      v.transfer === "DELIVERED" && v.state === "COMPLETED" && v.result?.quality === "PASS" &&
+      v.stop === "CONFIRMED" && !v.pending_stop && !v.review_pending &&
+      cameraMatches(v) && !!cameraSession.frame && $("cameraError").hidden &&
+      performance.now()-lastOK < 1500;
+  }
+  function lineState(v) {
+    if (!attached || !v?.line) return;
+    const line = v.line;
+    const passive = !auto.armed || !line.operator;
+    const final = line.available && terminal(v);
+    const ready = line.available && v.state === "READY" && (passive || auto.sent && !busy && !pending);
+    const stopped = hold || !line.feeding;
+    const watch = mode === "history" || mode === "offline";
+    const halted = final && (stopped || passive || line.held);
+    const done = v.transfer === "DELIVERED";
+    showCount(line);
+    bar.hidden = false;
+    drain.hidden = stopped || passive || ready || watch;
+    drain.disabled = sending || draining;
+    resume.hidden = off.hidden = watch || !(halted || ready);
+    resume.disabled = off.disabled = busy || !!pending || sending || draining;
+    setText("resumeLine",ready ? "启动折叠" : line.held ? "移出本件并继续" : "继续进料");
+    const infoText = mode === "offline" ? "连接中断" : watch ? "回看中" :
+      line.held ? (v.state === "TERMINATED" ? "已终止" : "异常停线") :
+      halted || ready ? "已停线" : passive ? "仅查看" :
+      stopped ? "本件后停线" : done && !shown() ? "等待返回工位" :
+      done ? "准备下一件" : v.transfer === "OUTFEED" ? "正在出料" :
+      v.state === "PAUSED" ? "已暂停" : "连续运行";
+    setText("lineStatus",problem || infoText);
+    $("lineStatus").dataset.hold = String(!!(line.held || problem));
+    if (!canAdvance(v)) return cancelNext();
+    if (!nextTimer) {
+      const id = v.task_id;
+      nextTimer = setTimeout(()=>{
+        nextTimer = null;
+        if (canAdvance(view) && view.task_id === id)
+          command("/next",{task:id, frame:cameraSession.frame});
+      },2200);
+    }
+  }
+  window.lineState = lineState;
+  document.addEventListener("visibilitychange",()=>lineState(view));
+
+  // Paint the simulator's atomic JPEGs while the new controller is starting.
+  // Continue from the last displayed index on the authenticated camera,
+  // never from a previous item's pixels or its dock confirmation.
+  async function arrive(version) {
+    if (version !== info?.version || attached || info.phase !== "resetting" || !ticket) return;
+    if (!document.hidden) {
+      try {
+        const res = await fetch("/studio/arrival",{headers:{
+          "X-Version":version,"X-Ticket":ticket,"X-Index":String(incoming)
+        },cache:"no-store",signal:AbortSignal.timeout(1600)});
+        if (res.status === 200 && res.headers.get("X-Version") === version &&
+            res.headers.get("X-Frame") === "in"+incoming) {
+          const picture = await createImageBitmap(await res.blob());
+          try {
+            if (attached || version !== info?.version || picture.width !== 640 || picture.height !== 480) return;
+            const canvas = advancing ? $("camera") : arrival;
+            canvas.getContext("2d").drawImage(picture,0,0);
+            incoming++;
+            if (advancing) {
+              setText("cameraState","上游进料");
+              setText("state","上游来料送入中");
+              setText("hint","上衣正在进入折叠工位。");
+            } else {
+              $("cover").hidden = true;
+              arrival.hidden = false;
+              document.querySelector("#overview figcaption span").textContent = "进料实况";
+            }
+          } finally { picture.close(); }
+        }
+      } catch { /* The regular camera can recover every frame after join. */ }
+    }
+    if (version === info?.version && !attached)
+      arrivalTimer = setTimeout(()=>arrive(version),90);
+  }
+
+  function showStage() {
+    const phase = {warming:"正在预热 Isaac Sim",resetting:incoming ? "上游正在进料" : "正在准备来料",
+      stopping:"正在关闭仿真",active:"正在连接工位"}[info.phase];
+    entry.disabled = sending || !info.available || !!phase;
+    intro.setAttribute("aria-busy",String(!!phase));
+    setText("entryLabel",phase ? "请稍候" : "启动流水线");
+    setText("studioStatus",info.message || (phase ? phase+" · "+info.elapsed+" 秒" :
+      "启动后连续运行。需要收尾时，点「本件后停线」。"));
+    if (advancing || ticket) {
+      showCount(info);
+      bar.hidden = false;
+      off.hidden = resume.hidden = true;
+      drain.hidden = !ticket || hold || !info.feeding;
+      drain.disabled = draining;
+      setText("lineStatus",hold || !info.feeding ? "本件后停线" : incoming ? "正在进料" : "等待来料");
+      heading.textContent = number(info.piece)+" · "+(incoming ? "进料中" : "等待来料");
+      note.textContent = (phase || "")+" · "+info.elapsed+" 秒";
+    }
+    if (info.phase === "resetting" && ticket && !arrivalTimer) {
+      intro.querySelector("li").classList.add("current");
+      arrivalTimer = setTimeout(()=>arrive(info.version),0);
+    }
+  }
+  function resetDisplay() {
+    cancelNext();
+    clearTimeout(timer);
+    clearTimeout(cameraSession?.timer);
+    clearTimeout(arrivalTimer);
+    arrivalTimer = null;
+    // Leave the clearly labelled last frame on screen only until the first
+    // real frame of the new tray arrives. It cannot satisfy the start gate.
+    epoch++;
+    mode = "transition";
+    attached = false;
+    cameraSession = null;
+    auto.armed = auto.sent = false;
+    auto.firstFrame = "";
+    incoming = 0;
+    cursor = lastBeat = lastOK = 0;
+    pending = beforeTermination = view = undefined;
+    events = [];
+    clearClip();
+    if ($("landing").open && intro.hidden) {
+      restorePanel();
+      $("landing").close();
+    }
+    for (const id of ["home","leave","live","past","inspect"]) $(id).disabled = true;
+    for (const el of $("actions").children) el.disabled = true;
+    for (const id of ["diagnostic","receipt","banner","cameraStop","cameraFrame","cameraTask"]) setText(id,"");
+    $("cameraError").hidden = $("safety").hidden = true;
+    $("outcomeDetails").open = false;
+    token = undefined;
+    sessionStorage.removeItem("token");
+  }
+  function landing() {
+    advancing = false;
+    resetDisplay();
+    stopCamera();
+    ticket = null;
+    bar.hidden = $("tabs").hidden = $("leave").hidden = handoff.hidden = true;
+    entry.disabled = false;
+    $("cover").hidden = intro.hidden = false;
+    $("homeResult").hidden = true;
+    arrival.hidden = true;
+    intro.querySelector("li").classList.remove("current");
+    document.querySelector("#overview figcaption span").textContent = "仿真示意图";
+    document.body.classList.remove("changing");
+    document.body.classList.add("starting");
+    $("landing").classList.add("returned");
+    setText("homeSource","本机仿真");
+    if (!$("landing").open) $("landing").show();
   }
   async function join() {
-    const ticket = selected?.version === info.version ? selected.ticket : null;
     const session = await request("/join",{ticket});
-    window.autoFold.armed = session.armed === true;
+    if (info.version !== session.version) return;
+    clearTimeout(arrivalTimer);
+    attached = true;
+    ticket = null;
+    auto.armed = session.armed === true;
+    auto.sent = false;
+    auto.firstFrame = incoming ? "in"+(incoming-1) : "";
     if (session.token) sessionStorage.token = token = session.token;
     sessionStorage.role = session.role;
-    attached = true;
-    document.body.classList.remove("choosing");
-    picker.hidden = true;
-    picker.setAttribute("aria-busy","false");
-    toggle.parentNode.append(picker);
-    toggle.hidden = $("applyScene").hidden = false;
-    toggle.querySelector("span").textContent = "场景 "+session.scene;
+    document.body.classList.remove("starting","changing");
+    intro.hidden = handoff.hidden = true;
     entry.disabled = false;
     $("landing").close();
+    $("cover").hidden = false;
+    arrival.hidden = true;
+    document.querySelector("#overview figcaption span").textContent = "仿真示意图";
+    $("home").disabled = $("live").disabled = $("leave").disabled = false;
+    advancing = false;
     await connect();
   }
   async function update() {
     clearTimeout(checkTimer);
     try {
       const next = await request("");
-      if (sending) return;
-      if (attached && info.version !== next.version) {
-        status.textContent = "本场已结束或已在其他页面切换，请刷新页面。";
-        controls(false);
-        return;
-      }
-      if (!info || info.version !== next.version) {
-        for (const el of choices) el.checked = el.value === (next.current || "A");
-      }
+      if (sending || attached) return;
+      if (info && info.version !== next.version) landing();
       info = next;
-      if (!attached && info.phase === "active" && stay !== info.version) {
-        await join();
+      if (info.phase === "active") return await join();
+      if (info.phase === "error" || info.phase === "idle" && advancing) landing();
+      showStage();
+    } catch {
+      const message = "暂时无法连接工位，正在重试…";
+      setText("studioStatus",message);
+      note.textContent = message;
+      entry.disabled = true;
+    }
+    if (!attached) checkTimer = setTimeout(update,info?.phase === "resetting" ? 300 : 950);
+  }
+
+  async function command(path, data={}) {
+    if (sending || draining || busy || pending || !info) return;
+    sending = true;
+    problem = "";
+    cancelNext();
+    clearTimeout(checkTimer);
+    entry.disabled = drain.disabled = resume.disabled = off.disabled = true;
+    try {
+      const next = await request(path,data);
+      hold = false;
+      if (next.armed && next.version === info.version) {
+        auto.armed = true;
+        auto.sent = false;
+        if ($("landing").open) navigate(false);
+        // A previously unclaimed, stationary item needs a fresh authenticated
+        // preview. Do not replay the infeed if it was already seen.
+        const displayed = previewReady(view);
+        const last = arriving() ? cameraSession.frame : "";
+        stopCamera();
+        auto.firstFrame = displayed && next.arrivals ? "in"+(next.arrivals-1) : last;
+        syncCamera(true);
+        lineState(view);
         return;
       }
-      describe();
+      advancing = attached && path !== "/off";
+      const delivered = view?.transfer === "DELIVERED";
+      if (advancing) {
+        lastItem.textContent = number(view.line.piece)+(delivered ?
+          " 已合格送出，录像可在作业记录中回看。" : " 已单独移出，未计入送出数量。");
+      }
+      if (path === "/off") landing();
+      else resetDisplay();
+      info = next;
+      ticket = next.ticket;
+      if (advancing) {
+        handoff.hidden = false;
+        document.body.classList.add("changing");
+        $("cameraState").dataset.live = "false";
+        setText("cameraState","上一件末帧");
+        setText("state",delivered ? "上一件已送至包装工位" : "上一件已移出");
+        setText("hint","等待下一件上衣进入。");
+      }
+      showStage();
     } catch {
-      status.textContent = "暂时无法连接本机工位，正在重试…";
-      controls(false);
-    }
-    if (!picker.hidden) checkTimer = setTimeout(update,1000);
-  }
-  async function select(name) {
-    if (!info?.available || sending) return;
-    sending = true;
-    clearTimeout(checkTimer);
-    controls(false);
-    try {
-      const next = await request(name === "off" ? "/off" : "/select",{case:name});
-      if (next.ticket) sessionStorage.setItem("pendingDock",JSON.stringify({version:next.version,ticket:next.ticket}));
-      sessionStorage.removeItem("token");
-      // Drop the previous task, frames, replay and pending intents together.
-      // The address and the Isaac process remain unchanged.
-      location.replace("/");
-    } catch {
+      if (attached) {
+        // Never retry an ambiguous handoff on a timer.
+        hold = true;
+        const status = await request("").catch(()=>null);
+        problem = status?.message || "进料已暂停";
+        lineState(view);
+      } else {
+        setText("studioStatus","未能启动，正在核对工位状态。");
+      }
+    } finally {
       sending = false;
-      status.textContent = "场景暂时不可切换，正在更新工位状态。";
-      checkTimer = setTimeout(update,1000);
+      if (attached) { entry.disabled = false; lineState(view); }
+      else checkTimer = setTimeout(update,250);
     }
   }
-  picker.onchange = () => { if (info) describe(); };
-  document.querySelector("#landing form").addEventListener("submit",event => {
+  drain.onclick = async ()=>{
+    if (hold || draining || sending) return;
+    cancelNext();
+    draining = drain.disabled = true;
+    hold = true;
+    try {
+      const next = await request("/drain",{ticket});
+      if (info.version === next.version) info.feeding = false;
+    } catch {
+      problem = "本页已停止进料";
+    } finally {
+      draining = false;
+      if (attached) lineState(view);
+      else showStage();
+    }
+  };
+  resume.onclick = ()=>command("/resume",{task:view?.task_id,remove:!!view?.line?.held});
+  off.onclick = ()=>command("/off");
+  document.querySelector("#landing form").addEventListener("submit",event=>{
     if (attached) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    select(current());
+    if (info?.available && !entry.disabled) command("/start");
   },true);
-  $("applyScene").onclick = () => select(current());
-  $("stopStudio").onclick = () => select("off");
-  $("returnScene").onclick = () => location.reload();
-  $("leave").addEventListener("click",() => { sessionStorage.pickScene = info.version; });
-  function menu(open) {
-    picker.hidden = !open;
-    toggle.setAttribute("aria-expanded",String(open));
-    clearTimeout(checkTimer);
-    if (open) {
-      controls(false);
-      status.textContent = "正在核对工位状态…";
-      update();
-    }
-  }
-  toggle.onclick = () => menu(picker.hidden);
-  document.addEventListener("click",e => {
-    if (attached && !picker.hidden && !picker.contains(e.target) && !toggle.contains(e.target)) menu(false);
-  });
-  document.addEventListener("keydown",e => {
-    if (attached && !picker.hidden && e.key === "Escape") { menu(false); toggle.focus(); }
-  });
-  window.sceneState = v => {
-    if (mode === "live" && attached) {
-      // Replay stops polling live status. After a confirmed termination the menu
-      // can open immediately, but its actions still wait for server availability.
-      const ended = v.state === "TERMINATED" && v.stop === "CONFIRMED" && !v.pending_stop;
-      const locked = busy || !!pending || (!ended && !v.studio_switchable);
-      toggle.disabled = locked;
-      toggle.title = locked ? "本场作业结束并停稳后可切换" : "切换场景";
-      if (locked && !picker.hidden) menu(false);
-    }
-  };
+  $("leave").addEventListener("click",()=>{ hold = true; cancelNext(); });
   update();
 };

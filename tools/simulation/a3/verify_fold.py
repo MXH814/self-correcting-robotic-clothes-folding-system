@@ -415,13 +415,15 @@ def verify_transfer(folder, profile, task, view, frames, moves):
           and task == last["task_id"] == end["task"] == released.read_text(encoding="ascii")
           and end["stop"] == last["stop_request_id"]
           and load(folder/"release.json") == dict(task=task, stop=end["stop"]), "release identity")
+    fast_out = profile.get("fast_outfeed", fast) is True  # legacy trials used matching strokes
+    expected = (conveyor.FAST_END if fast_out else conveyor.END) // conveyor.STRIDE + 1
     check(len(outgoing) == expected and frames[-expected:] == outgoing and all(
         int(f.name[:8]) == end["rows"][i*conveyor.STRIDE]["frame"]
         for i,f in enumerate(outgoing)), "departure frames")
     check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
         end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
         rtol=0, atol=1e-6), "departure mismatch")
-    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True, fast=fast)
+    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True, fast=fast_out)
     return proof
 
 

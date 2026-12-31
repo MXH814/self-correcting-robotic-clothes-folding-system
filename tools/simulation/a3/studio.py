@@ -1,4 +1,4 @@
-"""One local Isaac process; one fresh controller, ledger and camera per selected scene."""
+"""One local Isaac process; one controller, ledger, carrier and recording per garment."""
 
 import json
 import os
@@ -19,7 +19,7 @@ from uuid import uuid4
 from a3.adapter import create_adapter, fold
 from a3.adapter.sleeve import PROFILE, read, write
 from a3.core.engine import Engine
-from a3.gateway.server import Gateway
+from a3.gateway.server import Gateway, export, project, with_camera
 from tools.simulation.a3.fold_quality import publish
 from tools.simulation.a3.live_media import TaskMedia, encoder_path
 from tools.simulation.a3.live_web import close_link, release_transfer, save
@@ -29,7 +29,6 @@ ROOT_SIM = Path(__file__).resolve().parent
 WORK = Path(os.environ.get("A3_STUDIO_HOME", ROOT / "runs/fold-studio")).resolve()
 ROBOT = Path(os.environ.get("ROBOTICS_ROOT", "E:/Robotics")).resolve()
 SUPERVISOR = {"role": "HOUSEHOLD", "user_id": "local-home", "session_id": "supervisor"}
-SCENES = {"A": "正常折叠", "B": "滑脱重抓", "C": "输入缺失"}
 FINALS = {"COMPLETED", "TERMINATED", "FAILED"}
 IDLE_S = 20 * 60
 # Max movement of any tracked cloth point over the last 12 infeed ticks, in metres.
@@ -43,7 +42,10 @@ class Studio(Gateway):
         self.nonce = secrets.token_urlsafe(32)
         self.requests = Queue()
         self.phase = "idle"
-        self.ticket = self.owner = None
+        self.ticket = self.owner = self.driver = None
+        self.feeding = False
+        self.piece = self.sent = 0
+        self.archive = {}
         self.dock_seen = False
         self.choice = None
         self.process = self.control = self.output = self.path = None
@@ -78,11 +80,11 @@ class Studio(Gateway):
         )
 
     def claim(self, ticket, session):
-        # Only the page that explicitly selected this episode may auto-start.
+        # Only the initiating page may claim this item, once. No ticket on reload.
         if not ticket or self.ticket != ticket or self.phase != "active":
             return False
         self.ticket = None
-        self.owner = session
+        self.owner = self.driver = session
         return True
 
     def consume_start(self, session):
@@ -110,18 +112,85 @@ class Studio(Gateway):
             if not self.measured:
                 return False
             if v["result"].get("quality") == "PASS":
-                return self.media.transfer(v) == "DELIVERED"
+                return self.media.transfer(v) in ("DELIVERED", "BLOCKED")
         return True
+
+    def line_state(self, v, session=None):
+        stage = self.media.transfer(v) if v else None
+        available = self.switchable(v)
+        held = bool(v and available and v["state"] in FINALS and stage != "DELIVERED")
+        return dict(piece=self.piece, sent=self.sent + int(stage == "DELIVERED"),
+                    feeding=self.feeding and not held, held=held, available=available,
+                    operator=bool(session and session == self.driver))
+
+    def advance(self, version, session, task, frame):
+        """One authenticated, idempotently versioned downstream handoff."""
+        with self.gate:
+            if (self.phase != "active" or version != self.version or not self.feeding
+                    or not session or session != self.driver or not task):
+                return False
+            v = self.view()
+            if (v["task_id"] != task or v["state"] != "COMPLETED" or not self.switchable(v)
+                    or v["result"].get("quality") != "PASS"
+                    or self.media.transfer(v) != "DELIVERED" or not self.media.metrics
+                    or not self.media.metrics.matches(self.engine.record(SUPERVISOR, task))):
+                return False
+            latest = self.media.latest(task)
+            if not latest or str(latest[0]) != frame:
+                return False
+            return self.select("line", version)
+
+    def drain(self, version):
+        """Latch immediately under the same lock as advance; never interrupt a fold."""
+        with self.gate:
+            if version != self.version or self.phase not in ("active", "warming", "resetting"):
+                return False
+            self.feeding = False
+            return True
+
+    def remember(self, folder, media, engine, number, task):
+        # Keep only the index and the media reader in memory. Never merge the
+        # previous garment's events, camera or controller into the next engine.
+        record = engine.record(SUPERVISOR, task)
+        row, = engine.history(SUPERVISOR)["items"]
+        if row["task_id"] != task or record["view"]["task_id"] != task:
+            raise RuntimeError("LINE_RECORD_MISMATCH")
+        row.update(piece=number, transfer=media.transfer(record["view"]))
+        save(folder/"item.json", dict(row=row, record=project(with_camera(record, media)),
+                                     export=export(record)))
+        self.archive[task] = (row, media)
+        try:
+            media.video(task)
+        except (OSError, RuntimeError):
+            print("REPLAY_UNAVAILABLE", flush=True)
+
+    def history(self, principal, outcome, before):
+        # Engine validates both filters. Its private row ids start at 1 on
+        # every item; use stable production numbers for across-item pagination.
+        current = self.engine.history(principal, outcome=outcome, before=before)
+        items = []
+        if current["items"] and (before is None or self.piece < before):
+            row, = current["items"]
+            items.append(dict(row, piece=self.piece, transfer=self.media.transfer(self.view())))
+        for row, _ in reversed(self.archive.values()):
+            if ((before is None or row["piece"] < before)
+                    and (outcome is None or row["outcome"] == outcome)):
+                items.append(row)
+                if len(items) > 12:
+                    break
+        return dict(read_only=True, items=items[:12],
+                    next_before=items[11]["piece"] if len(items) > 12 else None)
 
     def overview(self):
         with self.gate:
             v = self.view() if self.phase == "active" else None
             data = {
                 "station": "line",
+                "continuous": True,
                 "phase": self.phase,
                 "current": self.choice,
                 "version": self.version,
-                "available": self.switchable(v),
+                **self.line_state(v),
                 "message": self.problem,
                 "warm": self.process is not None
                 and self.process.poll() is None
@@ -130,7 +199,7 @@ class Studio(Gateway):
                 "nonce": self.nonce,
             }
             if v is not None:
-                data.update(state=v["state"], prepared=self.starting_ok(v))
+                data.update(state=v["state"], prepared=self.starting_ok(v), arrivals=len(self.media.infeed))
             return data
 
     def select(self, name, version):
@@ -139,9 +208,22 @@ class Studio(Gateway):
                 self.closing
                 or version != self.version
                 or not self.switchable()
-                or (name not in SCENES and name != "off")
+                or name not in ("line", "off")
             ):
                 return False
+            if name == "line":
+                if WORK.exists() and shutil.disk_usage(WORK).free < 2 * 1024**3:
+                    self.feeding = False
+                    self.problem = "磁盘可用空间不足 2 GB，已停止进料。"
+                    return False
+                if self.phase in ("idle", "error"):
+                    self.piece = self.sent = 0
+                    self.archive.clear()
+                elif self.media.transfer(self.view()) == "DELIVERED":
+                    self.sent += 1
+                self.piece += 1
+            self.feeding = name == "line"
+            self.driver = None
             self.problem = ""
             self.version = uuid4().hex
             self.transition = self.last_touch = time.monotonic()
@@ -281,17 +363,18 @@ class Studio(Gateway):
                                 review_deadline = time.monotonic() + 30
                             if publish(self.engine, self.path, self.media, self.fingerprint):
                                 release_transfer(self.engine, self.path, self.media)
-                                self.measured = True
+                                self.measured = self.media.review_done = True
                             elif time.monotonic() >= review_deadline:
                                 # Unavailable evidence stays unassessed; never invent a grade.
                                 self.media.collecting = None
-                                self.measured = True
+                                self.measured = self.media.review_done = True
                                 print("QUALITY_UNAVAILABLE: timed out awaiting evidence", flush=True)
                     if time.monotonic() - self.last_touch > IDLE_S and self.switchable():
                         self.select("off", self.version)
 
     def play(self, name, run):
         self.boot()
+        number = self.piece
         with self.gate:
             self.phase = "resetting"
             self.transition = time.monotonic()
@@ -307,7 +390,7 @@ class Studio(Gateway):
             profile = json.loads(data)
             if (
                 profile["pid"] != self.sim_pid
-                or profile["early_open"] != (name == "B")
+                or profile["early_open"] or profile.get("piece") != number
                 or profile.get("station") != "line"
                 or not 0 <= profile.get("dock_span_m", float("inf")) <= DOCK_SPAN_M
                 or not (folder / "infeed.json").is_file()
@@ -355,10 +438,7 @@ class Studio(Gateway):
                     following = self.next_job()
                     v = self.view()
                     if v["state"] in FINALS and v["task_id"]:
-                        try:
-                            media.video(v["task_id"])
-                        except (OSError, RuntimeError):
-                            print("REPLAY_UNAVAILABLE", flush=True)
+                        self.remember(folder, media, engine, number, v["task_id"])
                 finally:
                     with self.gate:
                         if self.phase == "active":
@@ -387,6 +467,7 @@ class Studio(Gateway):
                     self.shutdown_kit()
                     with self.gate:
                         self.phase = "idle"
+                        self.piece = self.sent = 0
                         self.choice = None
                     if name == "quit":
                         return
@@ -403,14 +484,15 @@ class Studio(Gateway):
                     reason = str(shutdown_error)
                 with self.gate:
                     self.phase = "error"
+                    self.feeding = False
                     self.engine = self.media = None
                     self.problem = {
                         "NO_ISAAC": "请在 Windows 工作站配置 ROBOTICS_ROOT 和 Isaac Sim 4.5.0。",
                         "BUSY": "检测到其他 Isaac 进程。请结束原仿真后重试。",
                         "SPACE": "剩余空间不足，请先为本次仿真预留 2 GB。",
-                        "BAD_PREPARATION": "未收到完整的准备记录，请重新选择场景。",
+                        "BAD_PREPARATION": "未收到完整的准备记录，请检查工位后重新启动流水线。",
                         "WARMUP_TIMEOUT": "预热超时，请重新进入。",
-                    }.get(reason, "仿真连接中断，已停止接收操作。请重新选择场景。")
+                    }.get(reason, "仿真连接中断，已停止接收操作。请检查工位后重新启动流水线。")
 
     def finish(self):
         with self.gate:
