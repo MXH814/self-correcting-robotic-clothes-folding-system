@@ -32,6 +32,8 @@ SUPERVISOR = {"role": "HOUSEHOLD", "user_id": "local-home", "session_id": "super
 SCENES = {"A": "正常折叠", "B": "滑脱重抓", "C": "输入缺失"}
 FINALS = {"COMPLETED", "TERMINATED", "FAILED"}
 IDLE_S = 20 * 60
+# Max movement of any tracked cloth point over the last 12 infeed ticks, in metres.
+DOCK_SPAN_M = .002
 
 
 class Studio(Gateway):
@@ -41,6 +43,8 @@ class Studio(Gateway):
         self.nonce = secrets.token_urlsafe(32)
         self.requests = Queue()
         self.phase = "idle"
+        self.ticket = self.owner = None
+        self.dock_seen = False
         self.choice = None
         self.process = self.control = self.output = self.path = None
         self.version = uuid4().hex
@@ -72,6 +76,21 @@ class Studio(Gateway):
             and (self.path / "media/preview.jpg").is_file()
             and self.media.infeed
         )
+
+    def claim(self, ticket, session):
+        # Only the page that explicitly selected this episode may auto-start.
+        if not ticket or self.ticket != ticket or self.phase != "active":
+            return False
+        self.ticket = None
+        self.owner = session
+        return True
+
+    def consume_start(self, session):
+        if not session or session != self.owner or not self.dock_seen:
+            return False
+        self.owner = None
+        return (self.starting_ok(self.view())
+                and self.preview_digest == sha256((self.path / "media/preview.jpg").read_bytes()).digest())
 
     def switchable(self, view=None):
         if self.closing:
@@ -129,6 +148,8 @@ class Studio(Gateway):
             reusable = self.control is not None
             self.phase = "stopping" if name == "off" else ("resetting" if reusable else "warming")
             self.choice = name if name != "off" else None
+            self.ticket = secrets.token_urlsafe(32) if self.choice else None
+            self.owner, self.dock_seen = None, False
             self.requests.put((name, self.version))
             return True
 
@@ -288,6 +309,7 @@ class Studio(Gateway):
                 profile["pid"] != self.sim_pid
                 or profile["early_open"] != (name == "B")
                 or profile.get("station") != "line"
+                or not 0 <= profile.get("dock_span_m", float("inf")) <= DOCK_SPAN_M
                 or not (folder / "infeed.json").is_file()
                 or not profile.get("prepared")
                 or not profile.get("reference")
@@ -321,6 +343,7 @@ class Studio(Gateway):
                         self.sessions.clear()
                     self.engine, self.path, self.media = engine, folder, media
                     self.fingerprint = digest
+                    self.preview_digest = sha256((folder / "media/preview.jpg").read_bytes()).digest()
                     self.episode_cursor = 0
                     self.last_intent = 0
                     self.media_cursor, self.source = 0, None

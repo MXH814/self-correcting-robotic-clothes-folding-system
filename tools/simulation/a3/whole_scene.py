@@ -113,8 +113,14 @@ class Whole(Sleeve):
                             initial_targets=self.targets().tolist(), seed=PROFILE.seed,
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
                             faces_sha256=sha256((self.out/"faces.npy").read_bytes()).hexdigest())
+        preview = self.camera.get_rgb_graph()
+        if self.transfer:
+            # A delivered carrier is not proof that the garment has settled.
+            self.profile["dock_span_m"] = self.transfer.dock_span
+            require(preview is not None and preview.shape == (480, 640, 3)
+                    and np.std(preview) > 1., "CARRIER_PREVIEW")
         save(self.out/"profile.json", self.profile)
-        self.video.capture(self.camera.get_rgb_graph())
+        self.video.capture(preview)
 
     def positions(self):
         return np.stack([a.get_joint_positions() for a in self.arms])
@@ -385,6 +391,13 @@ class Whole(Sleeve):
             p.active = None
             p.emit("SEGMENT_FINISHED", queue_empty=True, segment_active=False, stage=leg.stage,
                    stage_complete=stage_complete, evidence_ref=p.last)
+
+    def passive_work(self):
+        """Do not spend a blocking IPC wait before each passive physics tick."""
+        if not self.transfer or self.aborted or self.goal_count < 11:
+            return False
+        return (len(self.times) < SAMPLE_COUNT or
+                (self.transfer.outgoing is not None and self.transfer.index < self.transfer.end_tick))
 
     def idle(self):
         # Collect one passive sample per five physics steps only after measured

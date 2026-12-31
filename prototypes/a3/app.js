@@ -161,12 +161,13 @@ function previewReady(v) {
 }
 
 function startConfirmed(v) {
+  if (window.autoFold) return window.autoFold.ready(v);
   return !whole(v) || (previewReady(v) && $("prepared").checked);
 }
 
 function stopCamera() {
   clearTimeout(cameraSession?.timer);
-  if (cameraSession?.task === "preview") $("prepared").checked = false;
+  if (!window.autoFold && cameraSession?.task === "preview") $("prepared").checked = false;
   cameraSession = null;
   $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
   $("cameraPanel").hidden = true;
@@ -195,7 +196,7 @@ function syncCamera(enabled) {
 
 function invalidatePreview(session) {
   session.frame = "";
-  $("prepared").checked = false;
+  if (!window.autoFold) $("prepared").checked = false;
   $("cameraFrame").textContent = "";
   const canvas = $("camera");
   canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
@@ -232,7 +233,7 @@ async function readCamera(session) {
       } finally { image.close(); }
       session.frame = result.headers.get("X-Frame");
       session.updated = performance.now();
-      if (preview && previous !== session.frame) $("prepared").checked = false;
+      if (!window.autoFold && preview && previous !== session.frame) $("prepared").checked = false;
       $("cameraFrame").textContent = arriving() ? "上游 → 折叠工位" : session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
     }
     const waiting = !awaitingRest(view) && ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
@@ -253,7 +254,8 @@ async function readCamera(session) {
   }
   if (preview && previous !== session.frame) paint();
   if (session === cameraSession && !(terminal(view) && !transferring(view) && session.frame && $("cameraError").hidden))
-    session.timer = setTimeout(()=>readCamera(session),arriving() ? 90 : live(view) || transferring(view) ? 75 : 350);
+    session.timer = setTimeout(()=>readCamera(session),arriving() ? (window.autoFold ? 40 : 90) :
+      live(view) || transferring(view) ? (window.autoFold ? 48 : 75) : 350);
 }
 
 function clearClip() {
@@ -511,7 +513,8 @@ function present(v) {
   $("cameraStop").hidden = !cameraSession || !stopped;
   setText("cameraStop",stopped ? "设备已停稳" : "");
   setText("state",ready && arriving() ? "上游来料送入中" :
-    whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" : headline(v));
+    whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" :
+    ready && window.autoFold ? (window.autoFold.armed ? "进料已停稳" : "已停靠") : headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";
   $("overview").classList.toggle("hasFeed",!!cameraSession && mode === "live");
   if (!$("landing").classList.contains("returned")) $("landing").setAttribute("aria-labelledby",cameraSession ? "cameraTitle" : "landingTitle");
@@ -531,7 +534,7 @@ function present(v) {
   setText("helpText",v.source === "synthetic" ? "申请人工介入" : "请求协助");
   $("consequence").hidden = !permitted(v,"TERMINATE");
   setText("consequence",stopped || pausing(v) ? "终止后无法继续本次作业。" : "终止后无法继续本次作业。停稳前请勿触碰衣物。");
-  setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
+  if (!window.autoFold) setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
   $("activity").hidden = !events.length;
   setText("startText",done ? "开始下一件" : "开始折叠");
   setText("takeText",["RETURN_CHECK_FAILED","INSIDE_WORKSPACE_REQUIRED"].includes(v.reason_code) ? "重新接管" : "接管作业");
@@ -552,18 +555,23 @@ function paint() {
   const v = view, ready = (v.state === "READY" || terminal(v)) && permitted(v,"START");
   window.sceneState?.(v);
   const waitingPreview = whole(v) && ready && !previewReady(v);
-  $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
-  if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
-  // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
-  // when this tab submitted an unchecked START and the matching request failed.
-  const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
-    v.request_id === uncheckedStart;
-  const showError = !!missing && !$("prepared").checked;
-  $("prepError").hidden = !showError;
-  $("prepared").setAttribute("aria-invalid",String(showError));
-  setText("hint",waitingPreview ? "画面显示后再确认来料。" :
-    missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
-  $("prep").hidden = !ready;
+  if (window.autoFold) {
+    setText("hint",ready ? window.autoFold.hint() : guidance(v));
+    window.autoFold.schedule(v);
+  } else {
+    $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
+    if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
+    // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
+    // when this tab submitted an unchecked START and the matching request failed.
+    const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
+      v.request_id === uncheckedStart;
+    const showError = !!missing && !$("prepared").checked;
+    $("prepError").hidden = !showError;
+    $("prepared").setAttribute("aria-invalid",String(showError));
+    setText("hint",waitingPreview ? "画面显示后再确认来料。" :
+      missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
+    $("prep").hidden = !ready;
+  }
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
   present(v);
@@ -662,7 +670,8 @@ function freeze(message) {
   $("process").hidden = $("metrics").hidden = true;
   setText("source","连接中断");
   document.querySelector(".updated").hidden = true;
-  $("results").hidden = $("prep").hidden = $("consequence").hidden = true;
+  $("results").hidden = $("consequence").hidden = true;
+  if (!window.autoFold) $("prep").hidden = true;
   setText("hint","");
   $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。"+
     (window.initStudio ? "请刷新本页，重新连接当前工位。" : "请用启动窗口中的完整链接重新连接原作业。");
@@ -699,17 +708,19 @@ async function poll() {
 }
 
 async function act(action) {
-  if (mode !== "live" || $(action).disabled || $(action).hidden) return;
+  const automatic = action === "START" && window.autoFold;
+  if (mode !== "live" || (!automatic && ($(action).disabled || $(action).hidden))) return;
   if (!permitted(view,action)) return;
   if (action === "START" && ($("landing").open || !startConfirmed(view) || busy || pending)) return;
   if (performance.now()-lastOK > 1500) return freeze("设备状态未及时更新。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
-  const payload = {START:{profile_version:view.profile_version,prepared:$("prepared").checked},
+  const payload = {START:{profile_version:view.profile_version,prepared:automatic ? true : $("prepared").checked},
     ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
   const data = {request_id:id,idempotency_key:id,action,payload,task_id:initial?null:view.task_id,
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
   clearTimeout(timer);
+  if (automatic) automatic.sent = true;
   if (action === "START") uncheckedStart = payload.prepared ? null : id;
   busy = true;
   pending = {id,start:performance.now()};
@@ -723,7 +734,7 @@ async function act(action) {
       $("receipt").textContent = receipt.ok ? "已重新连接原作业。" : "无法重新连接，请核对任务号。";
     } else {
       if (receipt.original) $("diagnostic").textContent = "上次处理结果 · "+receipt.original.disposition;
-      if (action === "START") $("prepared").checked = false;
+      if (action === "START" && !automatic) $("prepared").checked = false;
       $("receipt").textContent = receipt.original ? "这一步已提交过，没有重复执行。" : "正在等待设备确认。";
     }
   } catch (e) {

@@ -201,6 +201,8 @@ def validate_stroke(rows, outgoing):
 
 
 class Transfer:
+    end_tick = END
+
     def __init__(self, op):
         self.op = op
         self.outgoing = None
@@ -243,7 +245,10 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        print(name, validate_stroke(rows, outgoing), flush=True)
+        stroke = validate_stroke(rows, outgoing)
+        if not outgoing:
+            self.dock_span = stroke["last_12_span_m"]
+        print(name, stroke, flush=True)
 
     def deliver(self, scene):
         (scene.out/"media"/"infeed").mkdir()

@@ -32,6 +32,11 @@ def studio_page():
 
 
 class StudioHandler(Handler):
+    def session_id(self):
+        auth = self.headers.get("Authorization", "")
+        identity = self.server.principal(auth[7:]) if auth.startswith("Bearer ") else None
+        return identity and identity["session_id"]
+
     def reply(self, code, body, mime="application/json", headers=None):
         if (
             isinstance(body, dict)
@@ -50,7 +55,11 @@ class StudioHandler(Handler):
                     "review_pending": v["state"] == "COMPLETED" and not self.server.measured,
                 },
             }
-        return super().reply(code, body, mime, headers)
+        super().reply(code, body, mime, headers)
+        if (code == 200 and self.path == "/api/v1/camera/latest" and headers
+                and headers.get("X-Task") == "preview" and headers.get("X-Frame") == "0"
+                and self.server.owner and self.session_id() == self.server.owner):
+            self.server.dock_seen = True
 
     def body(self):
         data = super().body()
@@ -58,7 +67,7 @@ class StudioHandler(Handler):
             if data.get("action") == "START":
                 payload = data.get("payload")
                 if (not isinstance(payload, dict) or payload.get("prepared") is not True
-                        or not self.server.starting_ok(self.server.view())):
+                        or not self.server.consume_start(self.session_id())):
                     raise ValueError("INVALID_START")
             self.server.last_intent = self.server.last_touch = time.monotonic()
         return data
@@ -100,13 +109,15 @@ class StudioHandler(Handler):
                         key = next(k for k, person in s.keys.items() if person[0] == "HOUSEHOLD")
                         session = s.login(key)
                     s.last_touch = time.monotonic()
-                    return self.reply(200, dict(**session, scene=s.choice, version=s.version))
+                    identity = identity or s.principal(session["token"])
+                    armed = s.claim(obj.get("ticket"), identity["session_id"])
+                    return self.reply(200, dict(**session, scene=s.choice, version=s.version, armed=armed))
                 name = "off" if self.path.endswith("/off") else obj.get("case")
                 if not isinstance(name, str) or name not in SCENES and self.path != "/studio/off":
                     return self.error(422, "INVALID_SCENE")
                 if not s.select(name, obj["version"]):
                     return self.error(409, "SCENE_LOCKED")
-                return self.reply(202, s.overview())
+                return self.reply(202, dict(s.overview(), ticket=s.ticket))
         if not self.path.startswith("/api/v1/") or self.path.split("?")[0] == "/api/v1/session":
             return self.error(404, "NOT_FOUND")
         with s.gate:

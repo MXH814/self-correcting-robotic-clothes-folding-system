@@ -6,6 +6,39 @@ window.initStudio = function () {
   const status = $("sceneStatus");
   let info, attached = false, sending = false, checkTimer;
   const stay = sessionStorage.pickScene;
+  const selected = JSON.parse(sessionStorage.getItem("pendingDock") || "null");
+  sessionStorage.removeItem("pendingDock");
+  // A selection arms exactly one scene, never a refresh, spectator or replay.
+  $("prep").remove();
+  $("START").remove();
+  document.querySelector('[data-step="shirt"] span').textContent = "进料停靠";
+  let queued = false;
+  window.autoFold = {
+    armed:false, sent:false,
+    ready(v) {
+      return this.armed && !this.sent && mode === "live" && !document.hidden &&
+        !$("landing").open && !busy && !pending && whole(v) && permitted(v,"START") &&
+        previewReady(v) && cameraSession.frame === "0" && $("cameraError").hidden &&
+        $("camera").width === 640 && $("camera").height === 480 &&
+        performance.now()-lastOK < 1500;
+    },
+    schedule(v) {
+      if (queued || !this.ready(v)) return;
+      const camera = cameraSession;
+      queued = true;
+      // Present the decoded dock frame before dispatch, and check the live
+      // permission again in case the operator left or the camera changed.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        queued = false;
+        if (camera === cameraSession && this.ready(view)) act("START");
+      }));
+    },
+    hint() {
+      if (!this.armed) return "本页未启动作业。如需折叠，请在右上角重新准备本场。";
+      if (this.sent) return busy || pending ? "正在核对启动条件。" : "未能启动，请在右上角重新准备本场。";
+      return "衣物到位并确认停稳后，双臂将自动开始折叠。";
+    }
+  };
   sessionStorage.removeItem("pickScene");
   history.replaceState(null,"","/");
   $("console").hidden = picker.hidden = false;
@@ -34,7 +67,7 @@ window.initStudio = function () {
     if (!attached) $("homeSource").textContent = info.warm ? "仿真已连接" : "本机仿真";
     const repeat = active && info.current === current();
     const phase = {warming:"正在启动 Isaac Sim",resetting:"正在准备衣物和机械臂",stopping:"正在关闭仿真"}[info.phase];
-    $("entryLabel").textContent = phase ? "请稍候" : active ? (repeat ? "重新准备本场" : "切换到 "+current()) : "进入工位";
+    $("entryLabel").textContent = phase ? "请稍候" : active ? (repeat ? "重新准备本场" : "切换到 "+current()) : "进料并自动折叠";
     $("applyScene").textContent = repeat ? "重新准备本场" : "切换到 "+current();
     $("stopStudio").hidden = !active;
     $("returnScene").hidden = attached || !active;
@@ -43,11 +76,13 @@ window.initStudio = function () {
     if (phase) status.textContent = phase+" · "+info.elapsed+" 秒";
     else if (info.message) status.textContent = info.message;
     else if (!info.available) status.textContent = "请等待本场作业结束、设备停稳并完成出料后再切换。";
-    else if (active) status.textContent = "当前为 "+info.current+" 场。切换后将开始新的一件，请先下载所需录像。";
+    else if (active) status.textContent = "当前为 "+info.current+" 场。切换后将自动折叠下一件，请先下载所需录像。";
     else status.textContent = "首次进入需要预热 Isaac Sim。切换场景会沿用已启动的仿真环境。";
   }
   async function join() {
-    const session = await request("/join",{});
+    const ticket = selected?.version === info.version ? selected.ticket : null;
+    const session = await request("/join",{ticket});
+    window.autoFold.armed = session.armed === true;
     if (session.token) sessionStorage.token = token = session.token;
     sessionStorage.role = session.role;
     attached = true;
@@ -92,7 +127,8 @@ window.initStudio = function () {
     clearTimeout(checkTimer);
     controls(false);
     try {
-      await request(name === "off" ? "/off" : "/select",{case:name});
+      const next = await request(name === "off" ? "/off" : "/select",{case:name});
+      if (next.ticket) sessionStorage.setItem("pendingDock",JSON.stringify({version:next.version,ticket:next.ticket}));
       sessionStorage.removeItem("token");
       // Drop the previous task, frames, replay and pending intents together.
       // The address and the Isaac process remain unchanged.

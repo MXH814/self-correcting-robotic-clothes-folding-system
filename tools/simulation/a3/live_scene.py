@@ -440,6 +440,9 @@ class Sleeve:
     def restore_drive(self):
         self.left._articulation_view.set_gains(*self.drive, save_to_usd=False)
 
+    def passive_work(self):
+        return False
+
     def idle(self):
         """Hook for passive measurements. No motor commands here."""
 
@@ -453,7 +456,8 @@ class Sleeve:
         while True:
             settling = (p.locked and p.order and p.order["operation"] == "HALT" and not p.confirmed
                         and clock()-p.order["accepted_at"] < 1.)
-            if pipe.poll(0 if settling or p.active else .008):
+            advancing = (p.locked and p.confirmed and self.passive_work())
+            if pipe.poll(0 if settling or p.active or advancing else .008):
                 order = read(pipe)
                 if "close" in order:
                     session = p.caps["device_session"]
