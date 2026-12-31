@@ -40,9 +40,14 @@ def mirror(point):
     return (-point[0], *point[1:])
 
 
-def sequence(regrasp_dx=None):
+def sequence(regrasp_dx=None, *, docked_cuff=None):
     for i, stage in enumerate(("LEFT", "RIGHT")):
         transfer, lower = SLEEVES[i][0], RELEASE[i]
+        if i == 0 and docked_cuff is not None and regrasp_dx is None:
+            # A farther-out cuff leaves more material beyond the fixed pinch.
+            # Allow for its recoil without changing the inspection target.
+            offset = min(.025, max(0., (-.475 - docked_cuff[0])*3.))
+            lower = (lower[0]+offset, lower[1]+.006, lower[2])
         if i == 0 and regrasp_dx is not None:
             # Compensate for an inboard pinch using the measured two pad
             # positions. Constrain the adjustment to the local grasp region.
@@ -72,6 +77,24 @@ def check_path(start, rows, limits):
             and np.all(rows <= limits[:, :, 1]+1e-5), "JOINT_BOUNDS")
     change = np.diff(np.concatenate((start[None], rows)), axis=0)
     require(np.all(np.abs(change)*HZ <= SPEED), "JOINT_RATE")
+
+
+def faster_path(start, rows):
+    """Retime the same IK polyline for the simulated cell, capped by each joint."""
+    path = np.concatenate((start[None], rows))
+    # Spend at least the time needed for the limiting axis for each interval.
+    minimum = np.max(np.abs(np.diff(path, axis=0)) / SPEED, axis=(1, 2))*HZ*1.01
+    clock = np.r_[0., np.cumsum(np.maximum(minimum, 1/1.45))]
+    count = ceil(clock[-1])
+    if count >= len(rows):
+        return rows
+    samples = np.linspace(0., clock[-1], count+1)[1:]
+    upper = np.searchsorted(clock, samples)
+    lower = upper-1
+    alpha = ((samples-clock[lower]) / (clock[upper]-clock[lower]))[:, None, None]
+    result = (path[lower] + alpha*(path[upper]-path[lower])).astype(rows.dtype)
+    result[-1] = rows[-1]
+    return result
 
 
 class Motion:
@@ -123,9 +146,13 @@ class Motion:
             end[i, 6:] = self.postures[hand][i, 6:]
         return np.linspace(start, end, ticks+1, dtype=start.dtype)[1:]
 
-    def plan(self, start, leg):
+    def plan(self, start, leg, *, fast=False):
         rows = (self._fingers(start, leg.sides, leg.hand) if leg.hand
                 else self._move(start, leg.targets))
+        # Keep the calibrated cloth-bearing path and its observation points.
+        # Only free-space approaches and retractions can use the faster timing.
+        if fast and leg.name in ("approach", "hem", "clear"):
+            rows = faster_path(start, rows)
         return np.concatenate((rows, np.repeat(rows[-1:], leg.dwell, axis=0)))
 
     def retry(self, start, patch):

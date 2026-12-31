@@ -2,8 +2,10 @@
 import argparse
 from hashlib import sha256
 import json
+from math import dist, fsum
 import re
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -24,7 +26,8 @@ from .verify_rest import check, load, speeds
 from .whole_scene import EXTRA_FILES, PREFLIGHT_STEPS, REST_STEPS
 
 NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
-         "fold-retry": ("B",), "fold-smoke": ("A",),
+         "fold-retry": ("B",), "fold-a-joint": ("A",),
+         "fold-b-joint": ("B",), "fold-c-joint": ("C",), "fold-smoke": ("A",),
          "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}
 
 
@@ -293,20 +296,45 @@ def verify_dispatches(profile, device, sent, moves, completed, proofs, messages,
     return leg_order
 
 
-def verify_completion(folder, profile, browser, ledger, device, feedback, moves, finished, legs):
+def same_score(data, measured, saved):
+    """Keep exact comparison across the two workstation Python sum implementations."""
+    if measured == saved:
+        return True
+    if measured.get("quality") not in ("PASS", "FAIL"):
+        return False
+    # The 3.10 simulator adds left to right. The newer Studio interpreter
+    # uses compensated float summation. Reproduce both eight-point means
+    # without relaxing any threshold, other metric or the recorded verdict.
+    sequential = compensated = 0.
+    for sample in data["samples"]:
+        errors = [dist(a, b)/measured["w0_m"] for a, b in zip(sample["positions_m"], data["targets_m"])]
+        total = 0.
+        for error in errors:
+            total += error
+        sequential = max(sequential, total/len(errors))
+        compensated = max(compensated, fsum(errors)/len(errors))
+    return any(dict(measured, worst=dict(measured["worst"], mean=mean)) == saved
+               for mean in (sequential, compensated))
+
+
+class FinalSample(NamedTuple):
+    task: str
+    stop: str
+    rest_sim_s: float
+    last_sim_s: float
+
+
+def verify_completion(folder, profile, ledger, device, feedback, moves, finished, legs):
     task, events, view = ledger["task"], ledger["events"], ledger["view"]
     result = view["result"]
     check(view["state"] == ledger["terminal"] == "COMPLETED" and view["stop"] == "CONFIRMED"
           and not view["allowed"] and not view["pending_stop"] and view["evaluation_eligible"] is False
           and result["terminal_reason"] == "DR03_AND_REST" and not result["manual"]
           and not result["help_requested"] and result["autonomous_success"] is not True, "terminal")
-    for terminal in (browser["views"][-1], browser["last"]):
-        check(all(terminal[k] == view[k] for k in ("task_id", "request_id", "sequence_no", "stage",
-              "attempts", "control_generation", "state", "stop", "result", "reason_code", "source",
-              "pending_stop", "authority", "allowed", "method")), "browser terminal")
     completions = [e["details"] for e in events if e["event"] == "SEGMENT_FINISHED"]
     stages = [c["stage"] for c in completions if c["stage_complete"]]
-    check(legs == [(leg.stage, leg.name) for leg in sequence()] and stages == list(STAGES)
+    expected = [(leg.stage, leg.name) for leg in sequence()]
+    check(legs == expected and stages == list(STAGES)
           and finished == [m["command"] for m in moves]
           and all(c["stage"] == m["stage"] and c["command_id"] == m["command"]
                   and (not c["stage_complete"] or m["leg"] == "clear") for c, m in zip(completions, moves)),
@@ -337,7 +365,8 @@ def verify_completion(folder, profile, browser, ledger, device, feedback, moves,
     raw = (folder/"quality-input.json").read_bytes()
     data = json.loads(raw)
     rest = device["stops"][-1]
-    check(rest["order"]["last_command_id"] == finished[-1]
+    check(task == data["task_id"] == device["task"]
+          and rest["order"]["last_command_id"] == finished[-1]
           and rest["order"]["stop_request_id"] == data["stop_request_id"]
           and data["rest_sim_s"] == rest["rows"][-1]["sim_s"] and data["rest_sim_s"] >= times[-1],
           "final proof")
@@ -350,17 +379,19 @@ def verify_completion(folder, profile, browser, ledger, device, feedback, moves,
                        ["left", "right", "hem"], contour.ref, times, meshes)
     check(json.loads(json.dumps(rebuilt)) == data, "landmarks changed")
     review, measured = bind_evaluation(raw, ledger, profile["reference"])
+    saved = load(folder/"quality.json")
     evaluation, = [e for e in events if e["event"] == "EVALUATION"]
     check(all(evaluation["details"][k] == v for k, v in review.items())
           and result["quality"] == measured["quality"] and result["quality_reason"] == review["reason"]
-          and measured == load(folder/"quality.json") and measured["quality"] in ("PASS", "FAIL"),
+          and measured["quality"] in ("PASS", "FAIL") and same_score(data, measured, saved),
           "evaluation mismatch")
-    metrics = browser["last"]["fold_metrics"]
-    check(metrics == dict(worst=measured["worst"], reasons=measured["reasons"],
-                          thickness_mm=data["thickness_mm"], hem_skew_mm=data["hem_skew_mm"],
-                          iou=min(o["iou"] for o in samples),
-                          centroid_error_w0=max(o["centroid_error_w0"] for o in samples)), "browser metrics")
-    return metrics
+    metrics = dict(worst=saved["worst"], reasons=measured["reasons"],
+                   thickness_mm=data["thickness_mm"], hem_skew_mm=data["hem_skew_mm"],
+                   iou=min(o["iou"] for o in samples),
+                   centroid_error_w0=max(o["centroid_error_w0"] for o in samples))
+    # Only a verified device stop and the reconstructed sample series can
+    # authorize the start time of a matching downstream stroke.
+    return metrics, FinalSample(task, rest["order"]["stop_request_id"], data["rest_sim_s"], times[-1])
 
 
 def verify_gap(folder, task, gap, frames):
@@ -387,26 +418,90 @@ def verify_gap(folder, task, gap, frames):
                 frozen_at_ms=frozen["at"], resumed_at_ms=after["at"])
 
 
-def verify_case(folder, joint=False, *, station=None, gap=False):
+def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, batch_item=None):
+    """Bind transport frames and measured cloth to the same station trial."""
+    inbound = load(folder/"infeed.json")
+    check(inbound["trial"] == profile["trial_id"] and view["task_id"] == task, "arrival identity")
+    # Older, single-garment profiles have no manifest. For a batch, require
+    # the independently selected entry even if the item was never released.
+    if batch_item is not None or any(k in profile for k in ("batch_sha256", "batch_size", "piece")):
+        check(batch_item is not None and batch_item["piece"] == profile.get("piece")
+              and batch_item["mesh"] == profile.get("mesh") == inbound["mesh"], "batch mesh")
+    elif "mesh" in profile:
+        check(inbound["mesh"] == profile["mesh"], "arrival mesh")
+    fast = profile.get("fast_line") is True
+    dock_only = profile.get("dock_only") is True
+    dock = conveyor.validate_stroke(inbound["rows"], False, fast=fast, dock_only=dock_only)
+    expected = (len(inbound["rows"])-1) // conveyor.STRIDE + 1
+    intro = sorted((folder/"media"/"infeed").glob("????.jpg"))
+    check(len(intro) == expected and all(
+        p.name == f"{i:04d}.jpg" and p.stat().st_size > 0
+        and inbound["rows"][i*conveyor.STRIDE]["frame"] == i for i,p in enumerate(intro)), "arrival frames")
+    check(np.allclose(inbound["rows"][-1]["landmarks_m"], profile["reference"]["initial_m"],
+                      rtol=0, atol=.003), "arrival mismatch")
+    proof = dict(infeed=dock, intro_frames=expected if moves else 0)
+    shared = sorted((folder/"media/handoff").glob("????.jpg"))
+    if dock_only:
+        arrival = load(folder/"handoff.json")
+        check(profile.get("coupled") and arrival["piece"] == profile["piece"] > 1
+              and arrival["mesh"] == inbound["mesh"] and arrival["trial"] == inbound["trial"]
+              and arrival["rows"][-1]["step"] == profile["previous_step"]
+              and arrival["rows"][-1]["sim_s"] < inbound["rows"][0]["sim_s"], "shared arrival identity")
+        proof["shared"] = conveyor.validate_stroke(arrival["rows"], False, queued=True)
+        check(np.allclose(arrival["rows"][-1]["landmarks_m"], inbound["rows"][0]["landmarks_m"],
+                          rtol=0, atol=.003), "garment changed between handoff and docking")
+        check(len(shared) == conveyor.END//conveyor.STRIDE+1 and all(
+            f.name == f"{i:04d}.jpg" and f.stat().st_size > 0 for i, f in enumerate(shared)), "shared frames")
+        if moves:
+            proof["intro_frames"] += len(shared)
+    else:
+        check(not shared and not (folder/"handoff.json").exists(), "unexpected shared arrival")
+    released = folder/"released"
+    outgoing = [p for p in frames if p.name.endswith("-outfeed.jpg")]
+    if view["state"] != "COMPLETED" or view["result"]["quality"] != "PASS":
+        check(not any(p.exists() for p in (released, folder/"release.json", folder/"outfeed.json"))
+              and not outgoing, "unexpected transfer")
+        return proof
+    end = load(folder/"outfeed.json")
+    last = load(folder/"sampling.json")
+    check(final is not None and view["stop"] == "CONFIRMED" and not view["pending_stop"] and moves
+          and end["trial"] == inbound["trial"] and end["mesh"] == inbound["mesh"]
+          and not (folder/"delivery-failed").exists()
+          and task == final.task == last["task_id"] == end["task"] == released.read_text(encoding="ascii")
+          and final.stop == end["stop"] == last["stop_request_id"]
+          and final.rest_sim_s == last["rest_sim_s"]
+          and load(folder/"release.json") == dict(task=task, stop=final.stop), "release identity")
+    # Tick zero records the stationary stack. Equality with the final
+    # sample is expected. The first moving tick must be later.
+    check(end["rows"] and final.rest_sim_s < final.last_sim_s <= end["rows"][0]["sim_s"],
+          "departure before final sample")
+    fast_out = profile.get("fast_outfeed", fast) is True  # legacy trials used matching strokes
+    expected = (conveyor.FAST_END if fast_out else conveyor.END) // conveyor.STRIDE + 1
+    check(len(outgoing) == expected and frames[-expected:] == outgoing and all(
+        int(f.name[:8]) == end["rows"][i*conveyor.STRIDE]["frame"]
+        for i,f in enumerate(outgoing)), "departure frames")
+    check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
+        end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
+        rtol=0, atol=1e-6), "departure mismatch")
+    proof["outfeed"] = conveyor.validate_stroke(
+        end["rows"], True, fast=fast_out, steady=profile.get("steady_outfeed") is True)
+    return proof
+
+
+def verify_execution(folder, profile, ledger, device, *, batch_item=None):
+    """Rebuild the device, ledger and media evidence independently of the UI driver."""
     name = folder.name
-    profile, device, transport, browser = [load(folder/(f+".json")) for f in
-                                          ("profile", "device", "transport", "browser")]
-    check(profile.get("station") == station, "mixed station")
-    check(("gap" in browser) == gap, "camera test mode")
-    ledger = read_ledger(folder)
+    transport = load(folder/"transport.json")
     task, events, view = ledger["task"], ledger["events"], ledger["view"]
     caps = profile["caps"]
     check(caps == capabilities(caps["device_session"])
           and capability_id(caps) == profile["capabilities_sha256"] == CAPABILITIES_SHA256
           and profile["joint_names"] == [JOINTS, JOINTS] and profile["pid"] != transport["pid"]
-          and profile["trial_id"] == device["trial"] and profile["seed"] == PROFILE.seed
-          and browser["name"] == name and (browser.get("driver") == "observer") == joint
-          and (not joint or browser["replay"]["returned"] is True), "unexpected rig")
-    check(task == device["task"] == browser["replay"]["task_id"] and browser["replay"]["read_only"]
+          and profile["trial_id"] == device["trial"] and profile["seed"] == PROFILE.seed,
+          "unexpected rig")
+    check(task == device["task"] == view["task_id"]
           and all(e["details"]["capabilities"] == caps for e in events if e["event"] == "VALIDATION_ACCEPTED"),
           "run identity")
-    success_path = name in ("A", "B", "pause")
-    requests = check_requests(name, browser, ledger, task, completes=success_path)
     _, _, stops, proofs, sent, _, _, moves, finished, feedback = check_transport(
         name, profile, device, transport, events, task)
     verify_settling(device, profile)
@@ -428,9 +523,9 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
               and recovery[0]["leg"] == "retry" and recovery[0]["stage"] == "LEFT"
               and any(s["last"] == injected[0]["command"] and s["generation"] == recovery[0]["generation"]
                       for s in stops), "slip preflight")
-    metrics = None
-    if success_path:
-        metrics = verify_completion(folder, profile, browser, ledger, device, feedback, moves, finished, legs)
+    metrics = final = None
+    if name in ("A", "B", "pause", "line"):
+        metrics, final = verify_completion(folder, profile, ledger, device, feedback, moves, finished, legs)
         if name == "B":
             verified, = [r for r in events if r["event"] == "RECOVERY_VERIFIED"]
             check(view["result"]["local_recovery"] == "HELD" and verified["details"]["evidence"]["status"]
@@ -441,10 +536,8 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
                   < names.index("VALIDATION_ACCEPTED", names.index("UI_REBOUND")) < names.index("ORDER_SENT"),
                   "automatic resume")
     else:
-        check_terminal_views(browser, ledger, task)
-        check("fold_metrics" not in browser["last"] and not (folder/"quality.json").exists(), "stale grade")
+        check(not (folder/"quality.json").exists(), "stale grade")
         if name == "C":
-            check_joint_assistance(name, browser, events, task, requests[0])
             check(not moves and any(m.get("observation", {}).get("input_error") == "MISSING_SENSOR"
                                      for m in feedback), "C moved")
         elif name == "interrupt":
@@ -460,7 +553,6 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
             check(legs == [("LEFT", name) for name in ("approach", "grasp", "lift")]
                   and len(timed) == 3 and all(d["worker_exit_confirmed"] and d["worker_exit_s"] <= 2.
                                              for d in timed)
-                  and any(v["reason_code"] == "THREE_UNUSABLE" for v in browser["views"])
                   and view["stop"] == "CONFIRMED", "hard scorer deadline")
         elif name == "disconnect":
             check(len(moves) == 1 and not finished and moves[0]["steps"] == 30 and view["state"] == "FAILED"
@@ -476,16 +568,53 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
           and bool(moves) == any("-motion" in f.name for f in frames), "camera capture")
     clip = media/"replay.mp4"
     check(clip.is_file() and clip.stat().st_size > 0, "missing replay")
+    proof = dict(scores=timings, metrics=metrics, cuff=material, moves=moves, stops=stops,
+                 video_sha256=digest(clip))
+    if profile.get("station") == "line":
+        proof["transfer"] = verify_transfer(folder, profile, task, view, frames, moves,
+                                            final=final, batch_item=batch_item)
+    proof["frames"] = len(frames) + proof.get("transfer", {}).get("intro_frames", 0)
+    return proof, frames, final
+
+
+def verify_case(folder, joint=False, *, station=None, gap=False):
+    name = folder.name
+    profile, device, browser = [load(folder/(f+".json")) for f in ("profile", "device", "browser")]
+    check(profile.get("station") == station, "mixed station")
+    check(("gap" in browser) == gap, "camera test mode")
+    ledger = read_ledger(folder)
+    task, events, view = ledger["task"], ledger["events"], ledger["view"]
+    check(browser["name"] == name and (browser.get("driver") == "observer") == joint
+          and (not joint or browser["replay"]["returned"] is True)
+          and task == browser["replay"]["task_id"] and browser["replay"]["read_only"], "browser run")
+    success_path = name in ("A", "B", "pause")
+    requests = check_requests(name, browser, ledger, task, completes=success_path)
+    evidence, frames, _ = verify_execution(folder, profile, ledger, device)
+    if success_path:
+        for terminal in (browser["views"][-1], browser["last"]):
+            check(all(terminal[k] == view[k] for k in ("task_id", "request_id", "sequence_no", "stage",
+                  "attempts", "control_generation", "state", "stop", "result", "reason_code", "source",
+                  "pending_stop", "authority", "allowed", "method")), "browser terminal")
+        check(browser["last"]["fold_metrics"] == evidence["metrics"], "browser metrics")
+    else:
+        check_terminal_views(browser, ledger, task)
+        check("fold_metrics" not in browser["last"], "stale grade")
+        if name == "C":
+            check_joint_assistance(name, browser, events, task, requests[0])
+        if name == "deadline":
+            check(any(v["reason_code"] == "THREE_UNUSABLE" for v in browser["views"]), "deadline view")
+    count = evidence["frames"]
     if not joint:
         video = browser["video"]
         check(video["download"] == "Isaac-"+task+".mp4" and video["width"] == 640 and video["height"] == 480
-              and close(video["duration"], (len(frames)+20)/10), "browser video")
-    evidence = {"gap":verify_gap(folder, task, browser["gap"], frames)} if gap else {}
-    return dict(**evidence, case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
+              and close(video["duration"], (count+20)/10), "browser video")
+    if gap:
+        evidence["gap"] = verify_gap(folder, task, browser["gap"], frames)
+    return dict(**evidence, case=name, task=task, trial=device["trial"], session=profile["caps"]["device_session"],
+                request=requests[0],
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
-                scores=timings, metrics=metrics, cuff=material, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
                 files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
                        if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
 
@@ -497,11 +626,11 @@ def verify(root, revision=None):
           and {d.name for d in root.iterdir() if d.is_dir()} == set(names), "incomplete batch")
     station, gap = launch.get("station"), launch.get("camera_gap", False)
     # Historical batches predate the optional scene switch.
-    check(station in (None, "original", "static"), "unknown station")
+    check(station in (None, "original", "static", "line"), "unknown station")
     check(type(gap) is bool and (not gap or launch["batch"] == "fold-smoke"), "camera test batch")
-    rows = [verify_case(root/name, launch["batch"] == "fold-joint", station=station, gap=gap)
+    rows = [verify_case(root/name, launch["batch"].endswith("-joint"), station=station, gap=gap)
             for name in names]
-    inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station == "static" else ())
+    inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station in ("static", "line") else ())
     check_ids(rows, revision, inventory=inventory)
     check(all(row["commit"] == launch["commit"] for row in rows), "launch revision")
     rig = load(root/"profile.json")

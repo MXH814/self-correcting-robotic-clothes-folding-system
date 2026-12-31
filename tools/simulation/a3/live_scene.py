@@ -86,10 +86,19 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
         offset = np.random.default_rng(PROFILE.seed).uniform(-.003, .003, size=2)
         origin = origin + np.r_[offset, 0.]
         velocity = np.zeros_like(points)
+    if batch == "fold-studio":
+        from tools.simulation.a3.batch_line import run
+        return run(env, robot, cloth, camera, origin, zeros, out, pads, home, drives)
+    tray = None
+    if station == "line":
+        from tools.simulation.a3 import conveyor
+        tray = conveyor.carrier(world.stage)
+        origin = origin + np.array([conveyor.DISTANCE, 0., 0.])
     failures = []
     names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
              "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
-             "fold-retry": ("B",),
+             "fold-retry": ("B",), "fold-a-joint": ("A",),
+             "fold-b-joint": ("B",), "fold-c-joint": ("C",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
     for name in names:
         directory = out/name
@@ -97,6 +106,7 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
         world.stop()
         if pads:
             pads.park()
+        transfer = conveyor.Transfer(tray) if station == "line" else None
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(velocity))
         env.reset()
@@ -114,7 +124,7 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
 
         def start(*args):
             args = (*args, camera, vertices, world, robot, directory)
-            scene = Whole(*args, pads=pads) if folding else Sleeve(*args)
+            scene = Whole(*args, pads=pads, transfer=transfer) if folding else Sleeve(*args)
             if folding:
                 scene.profile["station"] = station
                 if station != "original":
@@ -428,6 +438,9 @@ class Sleeve:
     def restore_drive(self):
         self.left._articulation_view.set_gains(*self.drive, save_to_usd=False)
 
+    def passive_work(self):
+        return False
+
     def idle(self):
         """Hook for passive measurements. No motor commands here."""
 
@@ -441,7 +454,8 @@ class Sleeve:
         while True:
             settling = (p.locked and p.order and p.order["operation"] == "HALT" and not p.confirmed
                         and clock()-p.order["accepted_at"] < 1.)
-            if pipe.poll(0 if settling or p.active else .008):
+            advancing = (p.locked and p.confirmed and self.passive_work())
+            if pipe.poll(0 if settling or p.active or advancing else .008):
                 order = read(pipe)
                 if "close" in order:
                     session = p.caps["device_session"]

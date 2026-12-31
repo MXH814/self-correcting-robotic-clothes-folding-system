@@ -32,7 +32,7 @@ class FrameWriter:
         root.mkdir()
         self.index = 0
 
-    def capture(self, rgb, task=None, moving=False):
+    def capture(self, rgb, task=None, moving=False, *, kind=None):
         from PIL import Image
         if rgb is None or rgb.shape != (*RESOLUTION[::-1], 3):
             return
@@ -43,7 +43,7 @@ class FrameWriter:
                 self.index += 1
                 folder = task_folder(self.root, task)
                 folder.mkdir(exist_ok=True)
-                kind = "motion" if moving else "observation"
+                kind = kind or ("motion" if moving else "observation")
                 path = folder / f"{self.index:08d}-{kind}.jpg"
             tmp = path.with_suffix(".part")
             Image.fromarray(rgb).save(tmp, format="JPEG", quality=90)
@@ -91,6 +91,39 @@ class TaskMedia:
         self.root, self.encoder = root, encoder
         self.metrics = self.collecting = None
         self.lock = Lock()
+        self.infeed = sorted((root / "infeed").glob("????.jpg"))
+        self.release = None
+        self.review_done = False
+
+    def arrival(self, previous):
+        """Each viewer steps through this trial's Isaac arrival before frame zero."""
+        if not self.infeed:
+            return None
+        match = re.fullmatch(r"in([0-9]{1,4})", previous or "")
+        index = int(match[1])+1 if match else 0
+        if previous == "0" or index >= len(self.infeed):
+            return None
+        return "in"+str(index), self.infeed[index]
+
+    def transfer(self, view):
+        if not self.infeed or view.get("state") != "COMPLETED":
+            return None
+        if view.get("pending_stop") or view.get("stop") != "CONFIRMED":
+            return None
+        result = view["result"]
+        if result.get("quality_reason") == "NO_REVIEW":
+            return None if self.review_done else "INSPECTING"
+        if result.get("quality") != "PASS":
+            return None
+        if not self.release or self.release != view["task_id"]:
+            return "WAITING"
+        failure = self.root.parent/"delivery-failed"
+        if failure.is_file() and failure.read_text(encoding="ascii") == self.release:
+            return "BLOCKED"
+        marker = self.root.parent/"released"
+        if marker.is_file() and marker.read_text(encoding="ascii") == self.release:
+            return "DELIVERED"
+        return "OUTFEED"
 
     def latest(self, task):
         if task is None:
@@ -106,6 +139,12 @@ class TaskMedia:
             frames = sorted(folder.glob("????????-*.jpg"))
             if not frames:
                 return None
+            # A no-motion diagnostic retains its single observation. Infeed is
+            # a separate preview until this task actually starts a fold.
+            if self.infeed and any(f.name.endswith("-motion.jpg") for f in frames):
+                # Replay the shared transfer once for this item. The live
+                # operator already watched it during the preceding outfeed.
+                frames = sorted((self.root/"handoff").glob("????.jpg")) + self.infeed + frames
             dest = folder / "replay.mp4"
             if not dest.is_file():
                 self._encode(frames, dest)

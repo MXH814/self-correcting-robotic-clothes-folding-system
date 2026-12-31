@@ -7,7 +7,8 @@ function assessed(v) {
 }
 function measuring(v) {
   return whole(v) && !!v.task_id && v.state === "COMPLETED" && v.stop === "CONFIRMED" &&
-    !v.pending_stop && v.fold_sampling === true && v.result.quality_reason === "NO_REVIEW" && !assessed(v);
+    !v.pending_stop && !assessed(v) && v.result?.quality_reason === "NO_REVIEW" &&
+    (v.review_pending === true || v.transfer === "INSPECTING" || v.fold_sampling === true);
 }
 
 function graspHelp(v,before) {
@@ -92,7 +93,8 @@ function foldResults(id,v) {
   if (!m) {
     const prior = id === "foldReplay" ? priorEvent(v,recording.events) : beforeTermination;
     const help = graspHelp(v,prior);
-    const note = id === "foldSummary" && measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
+    const note = id === "foldSummary" && measuring(v)
+      ? (v.fold_sampling ? "已停稳，正在采集 2 秒仿真数据。" : "已停稳，正在等待测量结果。")
       : help ? help+"。整件质量未评估。"
       : missingQuality(v)+"，整件质量未评估。";
     panel.append(node("p",note));
@@ -132,7 +134,7 @@ function foldResults(id,v) {
 
 function readyForPacking(v) {
   return whole(v) && v.state === "COMPLETED" && v.result?.quality === "PASS" &&
-    v.stop === "CONFIRMED" && !v.pending_stop;
+    v.stop === "CONFIRMED" && !v.pending_stop && (!v.transfer || v.transfer === "DELIVERED");
 }
 
 function foldGuidance(v) {
@@ -142,7 +144,7 @@ function foldGuidance(v) {
   if (v.state === "WAITING_ASSISTANCE") {
     const why = help ? help+"。" : reasons[v.reason_code] || "无法确认下一步动作。";
     return why+(v.stop === "CONFIRMED" && v.allowed.includes("TERMINATE") ?
-      "整件仿真不支持人工调整，请终止作业并重新准备场景。" : "");
+      (v.line ? "请终止当前作业，检查本件后再继续进料。" : "整件仿真不支持人工调整，请终止作业并重新准备场景。") : "");
   }
   if (v.state !== "COMPLETED") return "";
   if (measuring(v)) return "请等待测量结果。";
@@ -167,7 +169,7 @@ function paintFold(v) {
   const stage = ["LEFT","RIGHT","FINISH"].indexOf(v.stage);
   const checking = !ready && !completed && beforeFirstFold(v);
   const first = steps[0].querySelector("span");
-  const label = checking ? "核对抓持信号" : "来料确认";
+  const label = checking ? "核对抓持信号" : window.autoFold ? "进料停靠" : "来料确认";
   if (first.textContent !== label) first.textContent = label;
   const index = ready || checking ? 0 : completed ? 4 : stage < 0 ? -1 : stage+1;
   const paused = awaitingRest(v) || ["FAILED","TERMINATED","PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(v.state);

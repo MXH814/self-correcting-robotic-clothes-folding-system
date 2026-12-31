@@ -115,6 +115,8 @@ def trial(folder, row, joint=False):
     if measured:
         report.update(samples=len(load(folder/"quality-input.json")["samples"]),
                       measured_sha256=digest(folder/"quality-input.json"))
+    if "transfer" in row:
+        report["transfer"] = row["transfer"]
     if "gap" in row:
         report["gap"] = row["gap"]
     if case in ("A", "B", "pause"):
@@ -143,7 +145,7 @@ def main():
         verified = verify(root,commit)
         launch = verified["launch"]
         check(launch["batch"] == batch and launch["camera_gap"] == (name == "gap")
-              and launch["station"] in ("original", "static"), "batch mode")
+              and launch["station"] in ("original", "static", "line"), "batch mode")
         station = station or launch["station"]
         check(station == launch["station"], "station mode")
         rows = []

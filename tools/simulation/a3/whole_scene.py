@@ -41,9 +41,10 @@ def make_pads(world, arms, mesh):
 
 
 class Whole(Sleeve):
-    def __init__(self, *args, pads):
+    def __init__(self, *args, pads, transfer=None):
         super().__init__(*args)
         self.pads = pads
+        self.transfer = transfer
         self.p.minimum_rest_steps = REST_STEPS
         self.arms = (self.left, self.robot.dexright)
         self.drives = [tuple(x.copy() for x in a._articulation_view.get_gains()) for a in self.arms]
@@ -63,7 +64,7 @@ class Whole(Sleeve):
         self.sample_tick = 0
         self.times, self.meshes = [], []
 
-    def prepare(self, early_open):
+    def prepare(self, early_open, *, indexed=False):
         from isaacsim.core.utils.types import ArticulationAction
         from pxr import UsdGeom
         self.slip = early_open
@@ -72,32 +73,44 @@ class Whole(Sleeve):
         counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
         require(np.all(counts == 3), "EXPECTED_TRIANGULATED_ASSET")
         faces = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
-        # Pre-position OPEN grippers before any order, clear of the cloth.
-        original = self.world.step
-        self.world.step = lambda render=True: original(render=False)
-        try:
-            lift = np.array([0., 0., STANDOFF])
-            require(self.robot.dense_move_both_ik(np.array(HOVER)+lift, ORIENTATIONS[0],
-                    np.array(mirror(HOVER))+lift, ORIENTATIONS[1]), "PREPARE_IK")
-        finally:
-            self.world.step = original
-        for _ in range(80):
-            self.step()
-        for a, limits in zip(self.arms, self.motion.limits):
-            # The open hand can settle a few microradians past a joint stop.
-            # Bound the new target only. Never alter the measured state.
-            target = np.clip(a.get_joint_positions(), limits[:, 0]+.001, limits[:, 1]-.001)
-            a.apply_action(ArticulationAction(joint_positions=target))
-        for _ in range(60):
-            self.step()
-        for s in SIDES:
-            self.expected[s] = self.phys[s].get_dof_position_targets().ravel().copy()
+        if not indexed:
+            # Pre-position OPEN grippers before any order, clear of the cloth.
+            original = self.world.step
+            self.world.step = lambda render=True: original(render=False)
+            try:
+                lift = np.array([0., 0., STANDOFF])
+                require(self.robot.dense_move_both_ik(np.array(HOVER)+lift, ORIENTATIONS[0],
+                        np.array(mirror(HOVER))+lift, ORIENTATIONS[1]), "PREPARE_IK")
+            finally:
+                self.world.step = original
+            for _ in range(80):
+                self.step()
+            for a, limits in zip(self.arms, self.motion.limits):
+                # The open hand can settle a few microradians past a joint stop.
+                # Bound the new target only. Never alter the measured state.
+                target = np.clip(a.get_joint_positions(), limits[:, 0]+.001, limits[:, 1]-.001)
+                a.apply_action(ArticulationAction(joint_positions=target))
+            for _ in range(60):
+                self.step()
+            for s in SIDES:
+                self.expected[s] = self.phys[s].get_dof_position_targets().ravel().copy()
+        else:
+            # Keep both wrists where the preceding task proved rest. The
+            # first authorized leg of the new task moves them back to hover.
+            require(not any(self.attached(i) for i in (0,1)), "BATCH_ATTACHED")
+        if self.transfer:
+            self.transfer.deliver(self)
         for _ in range(6):
             self.step(render=True)
         flat = self.vertices()
         require(max(np.linalg.norm(flat-xyz, axis=1).min() for xyz in (PICK, mirror(PICK))) < .04,
                 "PICK_REGION")
         self.contour = Contour(flat, faces)
+        if self.transfer:
+            self.steps = list(sequence(docked_cuff=self.contour.ref["initial_m"][6]))
+            if indexed:
+                from .fold_motion import Leg
+                self.steps.insert(0, Leg("LEFT", "approach", {0: HOVER, 1: mirror(HOVER)}))
         self.flat = flat.copy()
         self.flat.setflags(write=False)
         np.save(self.out/"flat.npy", flat)
@@ -108,8 +121,16 @@ class Whole(Sleeve):
                             initial_targets=self.targets().tolist(), seed=PROFILE.seed,
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
                             faces_sha256=sha256((self.out/"faces.npy").read_bytes()).hexdigest())
+        preview = self.camera.get_rgb_graph()
+        if self.transfer:
+            # A delivered carrier is not proof that the garment has settled.
+            self.profile["dock_span_m"] = self.transfer.dock_span
+            self.profile["fast_line"] = self.transfer.fast
+            self.profile["fast_outfeed"] = False
+            require(preview is not None and preview.shape == (480, 640, 3)
+                    and np.std(preview) > 1., "CARRIER_PREVIEW")
         save(self.out/"profile.json", self.profile)
-        self.video.capture(self.camera.get_rgb_graph())
+        self.video.capture(preview)
 
     def positions(self):
         return np.stack([a.get_joint_positions() for a in self.arms])
@@ -211,7 +232,7 @@ class Whole(Sleeve):
             self.pending = None
         else:
             if self.pending is None:
-                self.pending = self.motion.plan(start, leg)
+                self.pending = self.motion.plan(start, leg, fast=bool(self.transfer and self.transfer.fast))
             self.rows = self.pending[:60]
         check_path(start, self.rows, self.motion.limits)
         obs["proposal"] = dict(profile_version=PROFILE.version, proposal_ref=uuid4().hex,
@@ -381,10 +402,20 @@ class Whole(Sleeve):
             p.emit("SEGMENT_FINISHED", queue_empty=True, segment_active=False, stage=leg.stage,
                    stage_complete=stage_complete, evidence_ref=p.last)
 
+    def passive_work(self):
+        """Do not spend a blocking IPC wait before each passive physics tick."""
+        if not self.transfer or not self.transfer.fast or self.aborted or self.goal_count < 11:
+            return False
+        return (len(self.times) < SAMPLE_COUNT or
+                (self.transfer.outgoing is not None and self.transfer.index < self.transfer.end_tick))
+
     def idle(self):
         # Collect one passive sample per five physics steps only after measured
-        # rest. No changes to the targets, stage list or existing task video.
+        # rest. The conveyor only moves after scoring the complete frozen window.
         p = self.p
+        if self.transfer and not self.aborted and len(self.times) == SAMPLE_COUNT:
+            self.transfer.advance(self)
+            return
         if self.goal_count < 11 or len(self.times) >= SAMPLE_COUNT or self.aborted:
             return
         if not self.sample_tick:

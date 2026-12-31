@@ -47,9 +47,10 @@ class FeedbackClose(unittest.TestCase):
             live_web.close_link(self.link)
         self.assertTrue(self.link.pipe.closed)
 
-    def device(self, message, active=False):
-        port = SimpleNamespace(caps=self.link.caps, locked=not active, active=active, order=None)
-        scene = SimpleNamespace(p=port, emergency=Mock())
+    def device(self, message, active=False, confirmed=None):
+        port = SimpleNamespace(caps=self.link.caps, locked=not active, active=active, order=None,
+                               confirmed=confirmed)
+        scene = SimpleNamespace(p=port, emergency=Mock(), passive_work=Mock(return_value=False))
         for _ in range(12):
             write(self.link.pipe, dict(ping=True))
         write(self.link.pipe, message)
@@ -64,6 +65,11 @@ class FeedbackClose(unittest.TestCase):
 
     def test_idle_device_sends_transport_ack_only(self):
         self.device(dict(close=True, device_session="test")).emergency.assert_not_called()
+
+    def test_confirmed_device_checks_for_passive_work_before_teardown(self):
+        scene = self.device(dict(close=True, device_session="test"), confirmed="last-stop")
+        scene.passive_work.assert_called_once_with()
+        scene.emergency.assert_not_called()
 
     def test_active_device_brakes_before_ack(self):
         self.device(dict(close=True, device_session="test"), active=True).emergency.assert_called_once()

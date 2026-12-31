@@ -51,7 +51,8 @@ const names = {
 const sources = {synthetic:"操作演练",simulation:"实时仿真",replay:"历史回放"};
 const accepted = {TAKE_CONTROL:"已由人工接管", ADJUST:"已收到调整请求", ASK_HELP:"已请求协助",
   PAUSE:"已收到暂停请求", TERMINATE:"已收到终止请求", CANCEL_START:"已取消启动检查"};
-function eventLabel(e) {
+function eventLabel(e,transfer) {
+  if (e.event === "REST_CONFIRMED" && transfer) return "双臂已停稳";
   if (e.event === "INTENT_ACCEPTED" && Object.hasOwn(accepted,e.action)) return accepted[e.action];
   if (e.action === "RETURN") {
     if (e.event === "VALIDATION_STARTED") return "已交还控制，正在检查";
@@ -172,24 +173,35 @@ function cameraMatches(v) {
     cameraSession.scope === v.task_scope && cameraSession.profile === v.profile_version;
 }
 
-// The workstation sends one static preview (frame "0"), then 204 until it changes.
+// The optional line shows this workpiece's pre-start Isaac frames before the docked preview.
+const arriving = () => cameraSession?.task === "preview" && /^in\d+$/.test(cameraSession.frame);
+const transferring = v => ["INSPECTING","WAITING","OUTFEED"].includes(v?.transfer);
 // Only a frame painted for this session can be confirmed. A task frame never qualifies.
 function previewReady(v) {
-  return v.state === "READY" && !v.task_id && cameraMatches(v) && !!cameraSession.frame;
+  return v.state === "READY" && !v.task_id && cameraMatches(v) && !!cameraSession.frame && !arriving();
 }
 
 function startConfirmed(v) {
+  if (window.autoFold) return window.autoFold.ready(v);
   return !whole(v) || (previewReady(v) && $("prepared").checked);
 }
 
 function stopCamera() {
   clearTimeout(cameraSession?.timer);
-  if (cameraSession?.task === "preview") $("prepared").checked = false;
+  if (!window.autoFold && cameraSession?.task === "preview") $("prepared").checked = false;
   cameraSession = null;
   $("camera").getContext("2d").clearRect(0,0,$("camera").width,$("camera").height);
   $("cameraPanel").hidden = true;
   $("overview").classList.remove("hasFeed");
   $("cameraStop").hidden = $("cameraInfo").hidden = true;
+}
+
+function holdDockForStart() {
+  // Retire any in-flight preview read *before* sending START. The backend
+  // can switch to task frames before the next state poll returns its ID.
+  // Late replies must not erase the docked image or supply the new task.
+  clearTimeout(cameraSession.timer);
+  cameraSession = {...cameraSession, timer:null, held:true};
 }
 
 function syncCamera(enabled) {
@@ -199,21 +211,34 @@ function syncCamera(enabled) {
   }
   const task = view.task_id || "preview";
   if (cameraMatches(view)) return;
-  stopCamera();
+  // Preserve only the same garment's displayed arrival or docked preview.
+  // The new task still needs its own camera frame and never inherits consent.
+  const inbound = task === "preview" && window.autoFold?.firstFrame;
+  const docked = !!(view.task_id && cameraSession?.held && cameraSession.task === "preview" &&
+    cameraSession.frame === "0" && cameraSession.profile === view.profile_version &&
+    cameraSession.scope === view.task_scope && cameraSession.piece === view.line?.piece &&
+    $("cameraError").hidden);
+  if (inbound || docked) clearTimeout(cameraSession?.timer);
+  else stopCamera();
   $("cameraPanel").hidden = false;
   $("cameraInfo").hidden = false;
   $("cameraTask").textContent = view.task_id ? task : "准备画面";
   $("cameraFrame").textContent = "";
-  $("cameraState").textContent = "等待画面";
+  $("cameraState").textContent = inbound ? "本件进料实录" : docked ? "准备画面" : "等待画面";
   $("cameraState").dataset.live = "false";
   $("cameraError").hidden = true;
-  cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0};
+  cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0,
+    piece:view.line?.piece, docked};
+  if (inbound) {
+    cameraSession.frame = inbound;
+    window.autoFold.firstFrame = "";
+  }
   readCamera(cameraSession);
 }
 
 function invalidatePreview(session) {
   session.frame = "";
-  $("prepared").checked = false;
+  if (!window.autoFold) $("prepared").checked = false;
   $("cameraFrame").textContent = "";
   const canvas = $("camera");
   canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
@@ -221,11 +246,15 @@ function invalidatePreview(session) {
 
 async function readCamera(session) {
   const preview = session.task === "preview" && whole(view);
+  if (preview && arriving() && $("landing").open) {
+    session.timer = setTimeout(()=>readCamera(session),100);
+    return;
+  }
   const previous = session.frame;
   try {
     const result = await api("camera/latest",undefined,{"X-Frame":previous},headers=>{
       // Revoke consent before waiting for the replacement body or decoding its pixels.
-      if (!preview || !previous || session !== cameraSession) return;
+      if (!preview || !previous || session !== cameraSession || arriving()) return;
       if (headers.get("X-Task") === session.task && headers.get("X-Frame") === previous) return;
       invalidatePreview(session);
       setText("cameraState","等待画面");
@@ -246,11 +275,12 @@ async function readCamera(session) {
       } finally { image.close(); }
       session.frame = result.headers.get("X-Frame");
       session.updated = performance.now();
-      if (preview && previous !== session.frame) $("prepared").checked = false;
-      $("cameraFrame").textContent = session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
+      if (!window.autoFold && preview && previous !== session.frame) $("prepared").checked = false;
+      $("cameraFrame").textContent = arriving() ? "上游 → 折叠工位" : session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
     }
     const waiting = !awaitingRest(view) && ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
-    const label = !session.frame ? "等待画面" : terminal(view) ? "最后画面" :
+    const label = !session.frame ? (session.docked ? "准备画面" : "等待画面") : arriving() ? "本件进料实录" :
+      view.transfer === "OUTFEED" ? "送往包装" : terminal(view) ? "最后画面" :
       !view.task_id ? "准备画面" : waiting ? "画面已暂停" :
       performance.now()-session.updated > 1000 ? "画面暂未更新" : "实时";
     setText("cameraState",label);
@@ -265,8 +295,8 @@ async function readCamera(session) {
     $("cameraError").hidden = false;
   }
   if (preview && previous !== session.frame) paint();
-  if (session === cameraSession && !(terminal(view) && session.frame && $("cameraError").hidden))
-    session.timer = setTimeout(()=>readCamera(session),live(view) ? 75 : 350);
+  if (session === cameraSession && !(terminal(view) && !transferring(view) && session.frame && $("cameraError").hidden))
+    session.timer = setTimeout(()=>readCamera(session),arriving() ? 90 : live(view) || transferring(view) ? 75 : 350);
 }
 
 function clearClip() {
@@ -375,7 +405,8 @@ function results(id,r,record=null) {
   if (reason) notes.push(reason);
   if ((record || !whole(view)) && r.quality === "PASS") notes.push("整件质量合格");
   if ((record || !whole(view)) && r.quality === "FAIL") notes.push("整件质量不合格");
-  const recovered = recoverySummary(r.local_recovery,r.quality);
+  const waiting = !record && measuring(view);
+  const recovered = recoverySummary(r.local_recovery,waiting ? null : r.quality);
   if (record && whole(record.view) && r.outcome === "COMPLETED" && !assessed(record.view) && r.local_recovery !== "HELD")
     notes.push("整件质量未评估");
   if (recovered) notes.push(recovered);
@@ -389,7 +420,7 @@ function results(id,r,record=null) {
   // The third column marks secondary fields. Keep the same six values in both views.
   const rows = [
     ["作业结果",states[r.outcome] || "尚未结束"],
-    ["整件质量",quality[r.quality] || "待确认",!["PASS","FAIL"].includes(r.quality)],
+    ["整件质量",waiting ? "等待测量结果" : quality[r.quality] || "待确认",!assessed(task)],
     ["重抓结果",recovery[r.local_recovery] ?? "暂无结论",!recovery[r.local_recovery]],
     ["是否求助",r.help_requested,!r.help_requested],
     ["是否人工接管",r.manual,!r.manual],
@@ -424,6 +455,8 @@ function headline(v) {
   if (disconnected(v)) return "设备连接中断";
   if (v.stop === "UNCONFIRMED") return "尚未确认停稳，请勿触碰衣物";
   if (pausing(v)) return "已收到暂停请求，正在确认停稳";
+  if (window.autoFold?.sent && v.state === "VALIDATING" && v.validation_origin === "START" && awaitingRest(v))
+    return "进料已到位，正在确认停稳";
   if (awaitingRest(v)) return v.stop === "REQUEST_ACCEPTED" ? stops.REQUEST_ACCEPTED : stops.STOPPING;
   if (v.state === "VALIDATING") return ({RESUME:"正在检查继续条件",RETURN:"正在检查交还条件"})[v.validation_origin] || states.VALIDATING;
   if (v.state === "RUNNING" && beforeFirstFold(v)) return "正在核对抓持信号";
@@ -432,6 +465,10 @@ function headline(v) {
     EXECUTING_RECOVERY:"正在重新抓取衣袖", HOLD_CHECK_PENDING:"正在复查抓持"
   })[v.reason_code] || states.RECOVERING;
   if (whole(v) && v.state === "COMPLETED") {
+    if (v.transfer === "OUTFEED") return "正在送往包装工位";
+    if (v.transfer === "DELIVERED") return "已送至包装工位";
+    if (v.transfer === "BLOCKED") return "出料偏移超限，已停线";
+    if (v.transfer === "WAITING") return "正在核对出料条件";
     if (measuring(v)) return "折叠完成，正在检查成品";
     if (v.result.quality === "PASS") return readyForPacking(v) ?
       "质检合格，可交包装" : "质检合格，等待停稳确认";
@@ -458,6 +495,14 @@ function guidance(v) {
     const help = graspHelp(v);
     return (origin[v.validation_origin] || (help ? help+"。" : ""))+"停稳前请勿触碰衣物。";
   }
+  if (v.state === "READY" && arriving()) return "衣物停靠后，请核对领口方向、双袖和下摆。";
+  if (v.transfer === "OUTFEED") return v.line?.piece < v.line?.total ?
+    "本件质检合格，正送往包装工位。下一件随载板同步进站。" : "整件质检合格，双臂已撤离。请等待载板到达下游。";
+  if (v.transfer === "DELIVERED" && v.line?.finished)
+    return "本批已处理 "+v.line.total+" 件，已送出 "+v.line.sent+" 件。可在作业记录中逐件回看。";
+  if (v.transfer === "DELIVERED") return "本件已通过质检，回看可查看从进料到出料的全过程。";
+  if (v.transfer === "WAITING") return "出料尚未确认，请等待。";
+  if (v.transfer === "BLOCKED") return "载板上的衣物偏移超过 35 毫米，未确认送达。请先检查本件。";
   const hint = foldGuidance(v);
   if (hint) return hint;
   if (terminal(v)) {
@@ -500,7 +545,7 @@ function present(v) {
   const done = terminal(v), ready = v.state === "READY";
   const waiting = awaitingRest(v);
   const active = ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  const warn = waiting || ["WAITING_ASSISTANCE","FAILED","TERMINATED"].includes(v.state) ||
+  const warn = waiting || v.transfer === "BLOCKED" || ["WAITING_ASSISTANCE","FAILED","TERMINATED"].includes(v.state) ||
     v.result?.quality === "FAIL" || (whole(v) && done && !assessed(v) && !measuring(v));
   const showingExample = showExample(v);
   const elapsed = v.elapsed_active_sim_s;
@@ -511,13 +556,16 @@ function present(v) {
   $("device").hidden = !!cameraSession || showingExample;
   if (!$("device").hidden) paintMeasurements(v);
   const moving = active || (v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !canAdjust(v));
-  const stopped = !waiting && !moving && v.stop === "CONFIRMED";
+  const stopped = !waiting && !moving && !arriving() && v.stop === "CONFIRMED" &&
+    !["WAITING","OUTFEED","BLOCKED"].includes(v.transfer);
   $("safety").hidden = !!cameraSession || waiting;
   setText("motion",stopped ? "设备已停稳" : "");
   setText("controlBy",moving && v.authority !== "NONE" ? rights[v.authority] || "" : "");
   $("cameraStop").hidden = !cameraSession || !stopped;
   setText("cameraStop",stopped ? "设备已停稳" : "");
-  setText("state",whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" : headline(v));
+  setText("state",ready && arriving() ? (window.autoFold?.dockOnly ? "正在确认进料停稳" : "上游来料送入中") :
+    whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" :
+    ready && window.autoFold ? (window.autoFold.armed ? "进料已停稳" : "已停靠") : headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";
   $("overview").classList.toggle("hasFeed",!!cameraSession && mode === "live");
   if (!$("landing").classList.contains("returned")) $("landing").setAttribute("aria-labelledby",cameraSession ? "cameraTitle" : "landingTitle");
@@ -537,9 +585,9 @@ function present(v) {
   setText("helpText",v.source === "synthetic" ? "申请人工介入" : "请求协助");
   $("consequence").hidden = !permitted(v,"TERMINATE");
   setText("consequence",stopped || pausing(v) ? "终止后无法继续本次作业。" : "终止后无法继续本次作业。停稳前请勿触碰衣物。");
-  setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
+  if (!window.autoFold) setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
   $("activity").hidden = !events.length;
-  setText("startText",done ? "开始下一件" : "开始折叠");
+  if (!window.autoFold) setText("startText",done ? "开始下一件" : "开始折叠");
   setText("takeText",["RETURN_CHECK_FAILED","INSIDE_WORKSPACE_REQUIRED"].includes(v.reason_code) ? "重新接管" : "接管作业");
 }
 
@@ -553,27 +601,41 @@ function permitted(v,action) {
   return action !== "ADJUST" || canAdjust(v);
 }
 
+function stopLabel(v) {
+  if (v.stop !== "CONFIRMED" || v.pending_stop) return stops[v.stop];
+  if (v.transfer === "WAITING") return "双臂已停稳，等待出料";
+  if (v.transfer === "OUTFEED") return "双臂已停稳，载板输送中";
+  if (v.transfer === "BLOCKED") return "出料异常，待核查";
+  return stops[v.stop];
+}
+
 function paint() {
   if (!view) return;
-  const v = view, ready = (v.state === "READY" || terminal(v)) && permitted(v,"START");
+  const v = view, ready = (v.state === "READY" || (!window.autoFold && terminal(v))) && permitted(v,"START");
+  window.lineState?.(v);
   const waitingPreview = whole(v) && ready && !previewReady(v);
-  $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
-  if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
-  // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
-  // when this tab submitted an unchecked START and the matching request failed.
-  const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
-    v.request_id === uncheckedStart;
-  const showError = !!missing && !$("prepared").checked;
-  $("prepError").hidden = !showError;
-  $("prepared").setAttribute("aria-invalid",String(showError));
-  setText("hint",waitingPreview ? "画面显示后再确认来料。" :
-    missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
-  $("prep").hidden = !ready;
+  if (window.autoFold) {
+    setText("hint",ready ? window.autoFold.hint() : guidance(v));
+    window.autoFold.schedule(v);
+  } else {
+    $("prepared").disabled = !ready || waitingPreview || busy || !!pending;
+    if (whole(v) && (!ready || waitingPreview)) $("prepared").checked = false;
+    // PREPARATION_REQUIRED also covers a profile mismatch. Only blame the checkbox
+    // when this tab submitted an unchecked START and the matching request failed.
+    const missing = ready && v.reason_code === "PREPARATION_REQUIRED" && uncheckedStart &&
+      v.request_id === uncheckedStart;
+    const showError = !!missing && !$("prepared").checked;
+    $("prepError").hidden = !showError;
+    $("prepared").setAttribute("aria-invalid",String(showError));
+    setText("hint",waitingPreview ? "画面显示后再确认来料。" :
+      missing ? (showError ? "准备检查未通过。" : "已勾选，可以重新开始。") : guidance(v));
+    $("prep").hidden = !ready;
+  }
   $("results").hidden = !terminal(v);
   if (terminal(v)) results("summary",v.result);
   present(v);
   const previousRest = v.stop === "CONFIRMED" && ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",beforeFirstFold(v) && !terminal(v) ? "尚未派发折叠动作" : stages[v.stage] ?? "未开始"],
+  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stopLabel(v)],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",beforeFirstFold(v) && !terminal(v) ? "尚未派发折叠动作" : stages[v.stage] ?? "未开始"],
     ["重新抓取",(v.attempts ?? "—")+" 次"+(v.remaining ? "，剩余 "+v.remaining.attempts+" 次" : "")],
     ["模拟剩余时间",v.remaining ? v.remaining.active_sim_s.toFixed(1)+" 秒" : "待确认"]]);
   const metadata = [
@@ -582,7 +644,7 @@ function paint() {
     ["阶段代码",v.stage],["接口版本",v.schema_version],["配置版本",v.profile_version],
     ["状态代码",v.reason_code],["评估代码",v.result?.quality_reason],
     ["求助原因",v.help_reason],["关联观察号",v.help_observation_id],
-    ["设备配置",["固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
+    ["设备配置",[v.line ? "连续输送 · 同侧双臂" : "固定桌面 · 双臂 · 单件上衣",v.evidence_mode === "geometry_diagnostic" ? "几何诊断" : "",
      whole(v) ? "已知网格 · 仿真接触垫" : ""].filter(Boolean).join(" · ")]
   ];
   const awaitingUpdate = busy || !!pending;
@@ -591,8 +653,8 @@ function paint() {
     if ($("landing").classList.contains("returned")) updateHome();
     else if (v.state !== "READY" || (!ready && v.reason_code)) $("landing").close();
   }
-  $("inspect").disabled = !terminal(v) || awaitingUpdate;
-  $("past").disabled = live(v) || awaitingUpdate;
+  $("inspect").disabled = !terminal(v) || awaitingUpdate || transferring(v);
+  $("past").disabled = live(v) || awaitingUpdate || transferring(v);
   for (const b of $("actions").children) {
     const allowed = permitted(v,b.id);
     b.hidden = !allowed;
@@ -602,7 +664,7 @@ function paint() {
   paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
-    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span",eventLabel(e)));
+    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span",eventLabel(e,v.transfer)));
     return li;
   }));
   if (events.length) metadata.push(["事件编号",events.slice(-5).map(e=>e.sequence_no).join("、")]);
@@ -652,6 +714,7 @@ function freeze(message) {
   stopCamera();
   clearClip();
   mode = "offline";
+  window.lineState?.(view);
   $("examplePanel").hidden = true;
   $("safety").hidden = false;
   example.pause();
@@ -669,9 +732,11 @@ function freeze(message) {
   $("process").hidden = $("metrics").hidden = true;
   setText("source","连接中断");
   document.querySelector(".updated").hidden = true;
-  $("results").hidden = $("prep").hidden = $("consequence").hidden = true;
+  $("results").hidden = $("consequence").hidden = true;
+  if (!window.autoFold) $("prep").hidden = true;
   setText("hint","");
-  $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。请用启动窗口中的完整链接重新连接原作业。";
+  $("banner").textContent = message+" 操作已冻结，请勿触碰衣物。"+
+    (window.initStudio ? "请刷新本页，重新连接当前工位。" : "请用启动窗口中的完整链接重新连接原作业。");
   $("past").disabled = $("inspect").disabled = $("live").disabled = $("leave").disabled = true;
   for (const button of $("actions").children) button.disabled = true;
   sessionStorage.removeItem("token");
@@ -707,17 +772,23 @@ async function poll() {
 }
 
 async function act(action) {
-  if (mode !== "live" || $(action).disabled || $(action).hidden) return;
+  const automatic = action === "START" && window.autoFold;
+  if (mode !== "live" || (!automatic && ($(action).disabled || $(action).hidden))) return;
   if (!permitted(view,action)) return;
   if (action === "START" && ($("landing").open || !startConfirmed(view) || busy || pending)) return;
   if (performance.now()-lastOK > 1500) return freeze("设备状态未及时更新。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
-  const payload = {START:{profile_version:view.profile_version,prepared:$("prepared").checked},
-    ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
+  const payload = action === "START" ?
+    {profile_version:view.profile_version,prepared:automatic ? true : $("prepared").checked} :
+    {ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
   const data = {request_id:id,idempotency_key:id,action,payload,task_id:initial?null:view.task_id,
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
   clearTimeout(timer);
+  if (automatic) {
+    holdDockForStart();
+    automatic.sent = true;
+  }
   if (action === "START") uncheckedStart = payload.prepared ? null : id;
   busy = true;
   pending = {id,start:performance.now()};
@@ -731,7 +802,7 @@ async function act(action) {
       $("receipt").textContent = receipt.ok ? "已重新连接原作业。" : "无法重新连接，请核对任务号。";
     } else {
       if (receipt.original) $("diagnostic").textContent = "上次处理结果 · "+receipt.original.disposition;
-      if (action === "START") $("prepared").checked = false;
+      if (action === "START" && !automatic) $("prepared").checked = false;
       $("receipt").textContent = receipt.original ? "这一步已提交过，没有重复执行。" : "正在等待设备确认。";
     }
   } catch (e) {
@@ -772,7 +843,7 @@ function historyRow(item) {
   if (item.started_at) time.dateTime = item.started_at;
   time.className = "date";
   const source = item.sleeve_only ? "仅左袖" : whole(item) ? "整件折叠仿真" : sources[item.source];
-  const origin = node("span",source);
+  const origin = node("span",item.piece ? "第 "+item.piece+" 件" : source);
   const elapsed = node("span",duration(item.duration_s));
   origin.className = "origin";
   elapsed.className = "duration";
@@ -781,6 +852,8 @@ function historyRow(item) {
   const notes = [];
   if (["PASS","FAIL"].includes(item.quality) || (whole(item) && item.quality === "NOT_ASSESSED"))
     notes.push("整件质量"+quality[item.quality]);
+  if (item.transfer === "DELIVERED") notes.push("已送出");
+  if (item.transfer === "BLOCKED") notes.push("出料异常");
   if (item.interrupted) notes.push("运行中断");
   const recovered = recoverySummary(item.recovery,item.quality);
   if (recovered) notes.push(recovered);
@@ -923,11 +996,12 @@ async function lookup(id,selection=null) {
 }
 
 function switchTab(history,inspect=false) {
-  stopCamera();
+  if (history || mode !== "transition" || !window.autoFold?.firstFrame) stopCamera();
   clearClip();
   clearTimeout(timer);
   epoch++;
   mode = history ? "history" : "live";
+  window.lineState?.(view);
   setText("banner",history && awaitingRest(view) ? "离开当前作业时还未确认停稳。请勿触碰衣物，请返回当前作业查看。" : "");
   if (history) example.pause();
   $("control").hidden = history;
@@ -1015,7 +1089,8 @@ function updateHome() {
   $("infeed").hidden = finished;
   $("homeResult").hidden = !finished;
   if (finished) {
-    const facts = [["作业状态",states[view.state]],["设备状态",stops[view.stop] || "待确认"]];
+    const facts = [["作业状态",view.transfer ? headline(view) : states[view.state]],
+                   ["设备状态",stopLabel(view) || "待确认"]];
     if (whole(view)) facts.push(["整件质量",quality[view.result?.quality] || "未评估"]);
     facts.push(["处理建议",guidance(view) || "请查看作业结果。"]);
     fields("homeFacts",facts);
@@ -1100,7 +1175,8 @@ $("leave").onclick = async ()=>{
 };
 window.addEventListener("offline",()=>freeze("网络已断开。"));
 window.addEventListener("hashchange",()=>location.reload());
-connect();
+if (window.initStudio) window.initStudio();
+else connect();
 const info = document.querySelector(".info button");
 info.onclick = () => { $("tooltip").hidden = false; info.focus(); };
 info.onmouseenter = info.onfocus = () => { $("tooltip").hidden = false; };
