@@ -402,8 +402,38 @@ def signals(browser, folder):
         response = {"status": 204}
         p.route("**/api/v1/camera/latest", lambda r: r.fulfill(**response))
         p.wait_for_selector("#cameraState:text('等待画面')")
+        def event(n, kind, task=None, state="RUNNING"):
+            return dict(task_id=task or v["task_id"], event_cursor=n, event=kind,
+                        utc="2026-12-31T00:00:00Z", state=state)
+
+        # C: the first RUNNING / LEFT snapshot precedes any movement.
+        state(p, "正在核对抓持信号")
+        assert p.is_enabled("#PAUSE") and p.is_enabled("#TERMINATE")
+        assert "尚未派发折叠动作" in p.text_content("#facts")
         fit(p, "#state", "#source", "#PAUSE", "#TERMINATE")
+        capture(p, folder, "pre-dispatch")
+        v.update(state="WAITING_ASSISTANCE", reason_code="GRASP_SENSOR_UNAVAILABLE",
+                 allowed=["TERMINATE"], pending_stop=True, stop="REQUEST_ACCEPTED")
+        state(p, "已请求停止")
+        v.update(stop="STOPPING")
+        state(p, "正在确认停稳")
+        v.update(stop="CONFIRMED", pending_stop=False)
+        state(p, "需要协助")
+        assert "缺少抓持检测输入" in p.inner_text("#hint") and p.is_hidden("#TAKE_CONTROL")
+        assert p.inner_text("#foldSteps [aria-current=step]") == "核对抓持信号"
+        capture(p, folder, "missing-signal")
+
+        v.update(task_id="c"*32, state="RUNNING", reason_code=None, allowed=["PAUSE", "TERMINATE"])
+        packet.update(events=[event(1, "ORDER_ACCEPTED"), event(2, "DISPATCH_PREPARED"),
+                              event(3, "ORDER_SENT", state="ASSISTING")], cursor=3, reset=False)
+        state(p, "正在核对抓持信号")
+        assert p.inner_text("#foldSteps [aria-current=step]") == "核对抓持信号"
+        # The first order may already be outside the five visible event rows.
+        packet.update(events=[event(4, "ORDER_SENT")]+[event(i, "OBSERVATION") for i in range(5, 11)],
+                      cursor=10)
         state(p, "正在折入左袖")
+        assert p.inner_text("#foldSteps [aria-current=step]") == "折入左袖"
+        packet.update(events=[])
         assert p.is_hidden("#cameraStop")
 
         v.update(state="PAUSED", reason_code="USER_PAUSE", stop="STOPPING",
@@ -431,6 +461,14 @@ def signals(browser, folder):
         assert "1" in p.text_content("#cameraFrame") and p.is_hidden("#examplePanel")
         old = v["task_id"]
         v.update(task_id="b"*32, stage="RIGHT")
+        packet.update(events=[event(11, "ORDER_SENT", old)], cursor=11)
+        state(p, "正在核对抓持信号")
+        # A reload with a long task history returns a cursor reset and no events.
+        def record(route):
+            packet.update(reset=False)
+            route.fulfill(json=dict(view=v, read_only=True, events=[event(12, "ORDER_SENT")]))
+        p.route("**/api/v1/tasks/*/record", record)
+        packet.update(events=[], cursor=300, reset=True)
         state(p, "正在折入右袖")
         send(old, "2")
         for _ in range(2):
@@ -502,6 +540,23 @@ def signals(browser, folder):
                 fit(p, "#source", "#state", "#inspect", "#bars")
                 assert p.evaluate("excess(.08001,.08)") == "不足 0.01 个百分点"
                 capture(p, folder, "quality" if grade == "PASS" else "review")
+
+        metrics = v["fold_metrics"]
+        metrics.update(reasons=["step"], worst=dict(metrics["worst"], sleeve=.06, step=.0101))
+        for measured, label in ((.0101, "0.01"), (.01009, "不足 0.01")):
+            metrics["worst"]["step"] = measured
+            p.wait_for_function("s=>document.querySelector('#foldSummary').textContent.includes(s)",
+                                arg=f"相邻帧位移 1.01%，上限 1%，超出 {label} 个百分点")
+            assert p.locator('#bars [data-fail="true"] span').all_text_contents() == [
+                "相邻帧位移", "1.01%", "1%", label+" 个百分点"]
+            assert "禁止交包装" in p.inner_text("#state")
+            if measured == .0101:
+                capture(p, folder, "threshold")
+        assert p.evaluate("""Object.values(limits).every(limit=>{
+            const boundary=Number((limit+.0001).toFixed(4));
+            return excess(boundary,limit)==="0.01 个百分点" &&
+                   excess(boundary-1e-12,limit)==="不足 0.01 个百分点";
+        })""")
         assert not any(url.endswith("/intents") for _, url in traffic)
     print("Frames: first, gap, stale, restored. Recovery, assistance, disconnect, quality gates OK")
 

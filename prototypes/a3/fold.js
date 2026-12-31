@@ -34,8 +34,10 @@ function missingQuality(v) {
 // The service's saved reasons and grade remain authoritative.
 const limits = {mean:.08,peak:.16,sleeve:.08,step:.01,span:.02};
 function excess(value,limit) {
-  const points = (value-limit)*100;
-  return (points < .01 ? "不足 0.01" : Number(points.toFixed(2)))+" 个百分点";
+  // Limits are exact whole basis points. Compare against the next basis point
+  // before subtraction so 0.0101 - 0.01 cannot fall just below the cutoff.
+  const cutoff = (Math.round(limit*10000)+1)/10000;
+  return (value < cutoff ? "不足 0.01" : Number(((value-limit)*100).toFixed(2)))+" 个百分点";
 }
 let lastPlot;
 function paintMeasurements(v) {
@@ -165,10 +167,11 @@ function paintFold(v) {
   steps[2].hidden = steps[3].hidden = diagnostic;
   steps[4].hidden = !whole(v);
   const stage = ["LEFT","RIGHT","FINISH"].indexOf(v.stage);
+  const checking = !ready && !completed && beforeFirstFold(v);
   const first = steps[0].querySelector("span");
-  const label = window.autoFold ? "进料停靠" : "来料确认";
+  const label = checking ? "核对抓持信号" : window.autoFold ? "进料停靠" : "来料确认";
   if (first.textContent !== label) first.textContent = label;
-  const index = ready ? 0 : completed ? 4 : stage < 0 ? -1 : stage+1;
+  const index = ready || checking ? 0 : completed ? 4 : stage < 0 ? -1 : stage+1;
   const paused = awaitingRest(v) || ["FAILED","TERMINATED","PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(v.state);
   for (let n=0;n<steps.length;n++) {
     const el = steps[n];

@@ -13,14 +13,14 @@
 | 阶段 | 负责人 | 下一步 |
 | --- | --- | --- |
 | 实测资料交接 | [张茗博](#张茗博) | 按[任务索引](docs/assignment-3/evidence/zhang/station-main/index.csv)私下交接原片和测量文件。 |
-| 界面复查 | [胡知鱼](#胡知鱼) | 修正缺少抓持信号时提前显示折叠动作的提示，补充复测记录。 |
+| 界面复查 | [胡知鱼](#胡知鱼) | [场景 C 的动作提示和质检超出量](docs/assignment-3/evidence/hu/dispatch-1231/README.md)已完成前端修复与本机复测，待复核。 |
 | 报告与提交 | [马祥珲](#马祥珲) | 整理展平探索和课堂反馈，更新设计图与最终报告，核对原片和提交包。 |
 
 ### 胡知鱼
 
 - [x] 提交 [工位前端与 H01–H07 自测记录](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/station-1226/README.md)，覆盖来料确认、暂停、接管、质检和回放。
 - [x] 完成 [H08 首次看图试用](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/station-1226/README.md#h08-观察记录)。1 名首次接触 `170b99c` 的同学答对了三道看图题。[后续文案修订](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/fb80131c9083919262d996603db78eb236b31711/docs/assignment-3/evidence/hu/console-1231/README.md) 已做软件回归，未另做真人复测。
-- [ ] 修正[场景 C 的动作提示](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/blob/bd85c82f1c5ed2023369378e1b460968ed01065b/docs/assignment-3/evidence/zhang/station-main/README.md?plain=1#L51)。两轮自动复测中，尚未下发运动指令时短暂显示“正在折入左袖”。复测时确认首次派发前不会提示正在折叠，缺信号时能显示停稳和求助进度。
+- [x] 修正[场景 C 的动作提示](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/57#pullrequestreview-6572014838)和[质检差额显示](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/54#discussion_r5106696479)。首次派发前显示“正在核对抓持信号”，缺信号时依次提示停稳和求助。已补充[浏览器复测与截图](docs/assignment-3/evidence/hu/dispatch-1231/README.md)。
 
 ### 张茗博
 
