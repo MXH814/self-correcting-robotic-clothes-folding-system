@@ -489,7 +489,7 @@ def timings(browser, n):
         p.wait_for_function("()=>samples.every(x=>x.visible_ms>0)")
         rows = p.evaluate("samples")
         assert len(rows) == 5*n == len({x["id"] for x in rows})
-        expected = {"START":{"正在检查启动条件","正在折入左袖","已请求停止","正在确认停稳"}, "PAUSE":{"作业已暂停","已收到暂停请求，正在确认停稳"},
+        expected = {"START":{"正在检查启动条件","正在核对抓持信号","正在折入左袖","已请求停止","正在确认停稳"}, "PAUSE":{"作业已暂停","已收到暂停请求，正在确认停稳"},
                     "ASK_HELP":{"等待人工接管"}, "TAKE_CONTROL":{"已由人工接管"}, "TERMINATE":{"作业已终止"}}
         data = []
         for action, row in zip(labels,rows):
