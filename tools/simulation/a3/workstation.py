@@ -13,6 +13,9 @@ here = Path(__file__).resolve()
 out = Path(sys.argv[1])
 batch = sys.argv[2]
 fold_batch = batch.startswith("fold-")
+station = sys.argv[3] if len(sys.argv) > 3 else "original"
+if station != "original" and (not fold_batch or station != "static"):
+    raise ValueError("INVALID_STATION")
 web_batch = fold_batch or batch in ("web", "web-check", "web-joint")
 plan = here.parents[3] / "docs/assignment-3/evidence/ma/p4-pilot-draft.json"
 
@@ -59,6 +62,9 @@ def run():
     env.physics.set_gpu_max_rigid_contact_count(262144)
     env.physics.set_gpu_max_rigid_patch_count(262144)
     Real_Ground(env.scene)
+    if station != "original":
+        from conveyor import build
+        build(env.world.stage)
     origin = np.array([0., .8, .2])
     zeros = np.zeros(3)
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")
@@ -73,6 +79,8 @@ def run():
         if fold_batch:
             material["solver_position_iteration_count"] = 16
         profile = dict(model=MODEL, material=material, pad_sha256=digest(here.with_name("pads.py")))
+    if fold_batch:
+        profile["station"] = station
     cloth = Particle_Garment(env.world, pos=origin, ori=zeros, usd_path=str(asset.resolve()),
                              contact_offset=.012, rest_offset=.010, **material)
     robot = Bimanual_Ur10e(env.world, np.array([-.8, 0, .5]), zeros, np.array([.8, 0, .5]), zeros)
@@ -125,7 +133,7 @@ def run():
         return
     if web_batch:
         from live_scene import run_live
-        run_live(env, robot, cloth, cam, vertices, origin, zeros, out, batch)
+        run_live(env, robot, cloth, cam, vertices, origin, zeros, out, batch, station=station)
         return
     if batch in ("rest", "ipc"):
         from rest_scene import measure

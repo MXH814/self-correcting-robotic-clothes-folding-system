@@ -51,7 +51,7 @@ def accept_peer(listener, proc):
     raise TimeoutError("GATEWAY_UNAVAILABLE")
 
 
-def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
+def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, station="original"):
     import numpy as np
     from pxr import UsdGeom, Vt
     from omni.kit.viewport.utility import get_active_viewport
@@ -115,6 +115,11 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch):
         def start(*args):
             args = (*args, camera, vertices, world, robot, directory)
             scene = Whole(*args, pads=pads) if folding else Sleeve(*args)
+            if folding:
+                scene.profile["station"] = station
+                if station != "original":
+                    from tools.simulation.a3.conveyor import SOURCE
+                    scene.profile["source_sha256"][SOURCE] = sha256((ROOT/SOURCE).read_bytes()).hexdigest()
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
             label = "fold-"+name if folding else name
