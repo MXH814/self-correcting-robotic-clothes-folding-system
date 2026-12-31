@@ -713,8 +713,9 @@ async function act(action) {
   if (action === "START" && ($("landing").open || !startConfirmed(view) || busy || pending)) return;
   if (performance.now()-lastOK > 1500) return freeze("设备状态未及时更新。");
   const id = crypto.randomUUID(), initial = ["START","CANCEL_START"].includes(action);
-  const payload = {START:{profile_version:view.profile_version,prepared:automatic ? true : $("prepared").checked},
-    ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
+  const payload = action === "START" ?
+    {profile_version:view.profile_version,prepared:automatic ? true : $("prepared").checked} :
+    {ADJUST:{adjustment_id:adjustmentId},CANCEL_START:{request_id:view.request_id}}[action] || {};
   const data = {request_id:id,idempotency_key:id,action,payload,task_id:initial?null:view.task_id,
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
