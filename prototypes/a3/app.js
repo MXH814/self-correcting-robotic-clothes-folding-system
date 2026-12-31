@@ -175,6 +175,14 @@ function stopCamera() {
   $("cameraStop").hidden = $("cameraInfo").hidden = true;
 }
 
+function holdDockForStart() {
+  // Retire any in-flight preview read *before* sending START. The backend
+  // can switch to task frames before the next state poll returns its ID.
+  // Late replies must not erase the docked image or supply the new task.
+  clearTimeout(cameraSession.timer);
+  cameraSession = {...cameraSession, timer:null, held:true};
+}
+
 function syncCamera(enabled) {
   if (!enabled) {
     if (cameraSession) stopCamera();
@@ -185,9 +193,10 @@ function syncCamera(enabled) {
   // Preserve only the same garment's displayed arrival or docked preview.
   // The new task still needs its own camera frame and never inherits consent.
   const inbound = task === "preview" && window.autoFold?.firstFrame;
-  const docked = window.autoFold?.sent && view.task_id && cameraSession?.task === "preview" &&
+  const docked = !!(view.task_id && cameraSession?.held && cameraSession.task === "preview" &&
     cameraSession.frame === "0" && cameraSession.profile === view.profile_version &&
-    cameraSession.scope === view.task_scope && $("cameraError").hidden;
+    cameraSession.scope === view.task_scope && cameraSession.piece === view.line?.piece &&
+    $("cameraError").hidden);
   if (inbound || docked) clearTimeout(cameraSession?.timer);
   else stopCamera();
   $("cameraPanel").hidden = false;
@@ -197,7 +206,8 @@ function syncCamera(enabled) {
   $("cameraState").textContent = inbound ? "本件进料实录" : docked ? "准备画面" : "等待画面";
   $("cameraState").dataset.live = "false";
   $("cameraError").hidden = true;
-  cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0};
+  cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0,
+    piece:view.line?.piece, docked};
   if (inbound) {
     cameraSession.frame = inbound;
     window.autoFold.firstFrame = "";
@@ -248,7 +258,7 @@ async function readCamera(session) {
       $("cameraFrame").textContent = arriving() ? "上游 → 折叠工位" : session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
     }
     const waiting = !awaitingRest(view) && ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
-    const label = !session.frame ? "等待画面" : arriving() ? "本件进料实录" :
+    const label = !session.frame ? (session.docked ? "准备画面" : "等待画面") : arriving() ? "本件进料实录" :
       view.transfer === "OUTFEED" ? "送往包装" : terminal(view) ? "最后画面" :
       !view.task_id ? "准备画面" : waiting ? "画面已暂停" :
       performance.now()-session.updated > 1000 ? "画面暂未更新" : "实时";
@@ -423,6 +433,8 @@ function headline(v) {
   if (disconnected(v)) return "设备连接中断";
   if (v.stop === "UNCONFIRMED") return "尚未确认停稳，请勿触碰衣物";
   if (pausing(v)) return "已收到暂停请求，正在确认停稳";
+  if (window.autoFold?.sent && v.state === "VALIDATING" && v.validation_origin === "START" && awaitingRest(v))
+    return "进料已到位，正在确认停稳";
   if (awaitingRest(v)) return v.stop === "REQUEST_ACCEPTED" ? stops.REQUEST_ACCEPTED : stops.STOPPING;
   if (v.state === "VALIDATING") return ({RESUME:"正在检查继续条件",RETURN:"正在检查交还条件"})[v.validation_origin] || states.VALIDATING;
   if (v.state === "RUNNING") return ({LEFT:"正在折入左袖",RIGHT:"正在折入右袖",FINISH:"正在翻折下摆"})[v.stage] || states.RUNNING;
@@ -742,7 +754,10 @@ async function act(action) {
     control_generation:initial?null:view.control_generation};
   const stamp = ++epoch;
   clearTimeout(timer);
-  if (automatic) automatic.sent = true;
+  if (automatic) {
+    holdDockForStart();
+    automatic.sent = true;
+  }
   if (action === "START") uncheckedStart = payload.prepared ? null : id;
   busy = true;
   pending = {id,start:performance.now()};
