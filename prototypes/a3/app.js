@@ -475,7 +475,8 @@ function guidance(v) {
     return (origin[v.validation_origin] || (help ? help+"。" : ""))+"停稳前请勿触碰衣物。";
   }
   if (v.state === "READY" && arriving()) return "衣物停靠后，请核对领口方向、双袖和下摆。";
-  if (v.transfer === "OUTFEED") return "整件质检合格，双臂已撤离。请等待载板到达下游。";
+  if (v.transfer === "OUTFEED") return v.line?.piece < v.line?.total ?
+    "本件质检合格，正送往包装工位。下一件随载板同步进站。" : "整件质检合格，双臂已撤离。请等待载板到达下游。";
   if (v.transfer === "DELIVERED" && v.line?.finished)
     return "本批已处理 "+v.line.total+" 件，已送出 "+v.line.sent+" 件。可在作业记录中逐件回看。";
   if (v.transfer === "DELIVERED") return "本件已通过质检，回看可查看从进料到出料的全过程。";

@@ -16,11 +16,8 @@ SOURCE = "tools/simulation/a3/batch_line.py"
 
 
 def slot_x(index, active, incoming_x):
-    """Index all other bays one pitch while a fresh pallet rolls into the cell."""
-    if index == active:
-        return incoming_x
-    pitches = index-active-(index < active)
-    return incoming_x + conveyor.DISTANCE * pitches
+    """A fixed pitch keeps the two neighbours alongside the folding pallet."""
+    return incoming_x + conveyor.DISTANCE * (index-active)
 
 
 def vertices(garment):
@@ -43,14 +40,14 @@ class Pallet:
         self.root = garment.garment.prim.GetAttribute("xformOp:translate")
         self.enabled = garment.particle_system.prim.GetAttribute("particleSystemEnabled")
         self.mesh = garment.garment_mesh.prim.GetPath()
-        self.anchor = None
+        self.anchor = self.approach = None
         self.removed = False
 
     def describe(self):
         return dict(piece=self.index+1, mesh=str(self.mesh),
                     particle_system=self.garment.particle_system_path,
                     carrier=str(self.tray.GetAttr().GetPrim().GetPath()), start_x_m=self.start_x,
-                    fabric="blue" if self.index % 2 else "pumpkin")
+                    fabric="pumpkin")
 
     def secure(self):
         self.anchor = self.root.Get()
@@ -84,12 +81,11 @@ class Batch:
             if i == 0:
                 cloth = first
             else:
-                fabric = "Blue" if i % 2 else "Pumpkin"
                 cloth = Particle_Garment(world, pos=origin + [x, 0., 0.], ori=np.zeros(3),
                             usd_path=first.usd_path, contact_offset=.012, rest_offset=.010,
                             solver_position_iteration_count=16,
-                            visual_material_usd=f"Assets/Material/Garment/linen_{fabric}.usd", **MATERIAL)
-            tray = conveyor.carrier(world.stage, name=f"Carrier{i+1:02d}")
+                            visual_material_usd=first.visual_material_usd, **MATERIAL)
+            tray = conveyor.carrier(world.stage, name=f"Carrier{i+1:02d}", deck=True)
             tray.Set(Gf.Vec3d(x, .8, conveyor.LOAD-conveyor.HALF))
             self.slots.append(Pallet(i, cloth, tray))
 
@@ -128,20 +124,22 @@ class Batch:
         expected = self.loaded if self.previous is None else self.previous+1
         if step != expected:
             raise RuntimeError("BATCH_CLOCK_DISCONTINUITY")
-        if abs(slot.tray.Get()[0]-conveyor.DISTANCE) > 1e-5:
+        arrival_x = 0. if slot.approach else conveyor.DISTANCE
+        if abs(slot.tray.Get()[0]-arrival_x) > 1e-5:
             raise RuntimeError("MISSING_PALLET")
         if slot.index:
-            drift = vertices(slot.garment)-slot.flat + [slot.index*conveyor.DISTANCE, 0., 0.]
+            offset = [slot.start_x-arrival_x, 0., 0.]
+            drift = vertices(slot.garment)-slot.flat + offset
             if np.max(np.abs(drift)) > .0001 or slot.enabled.Get():
                 raise RuntimeError("QUEUE_DRIFT")
             if not slot.enabled.Set(True):
                 raise RuntimeError("BATCH_RELEASE")
-            # Complete the wake-up before either carrier accelerates.
+            # Wake the cloth while the entire train is stopped.
             for i in range(24):
                 self.world.step(render=False)
                 if i in (0, 2, 5, 11, 23):
                     current = vertices(slot.garment)
-                    error = np.max(np.abs(current-slot.flat+[slot.index*conveyor.DISTANCE, 0., 0.]))
+                    error = np.max(np.abs(current-slot.flat+offset))
                     print("UNCLAMP", number, i+1, float(error), flush=True)
                     if error > .06:
                         raise RuntimeError("BATCH_RELEASE_DRIFT")
@@ -198,17 +196,58 @@ class Batch:
 class BatchTransfer(conveyor.Transfer):
     def __init__(self, batch, slot, start):
         self.batch, self.slot, self.start = batch, slot, start
-        super().__init__(slot.tray, fast=True, steady_outfeed=True)
+        self.following = batch.slots[slot.index+1] if slot.index+1 < len(batch.slots) else None
+        self.next_rows = []
+        super().__init__(slot.tray, fast=True, steady_outfeed=True, dock_only=slot.approach is not None)
 
     def _move(self, tick, outgoing):
         super()._move(tick, outgoing)
-        if not outgoing and 0 < tick <= conveyor.FAST_TRAVEL:
+        # The first approach (or replacing an item removed in place) indexes
+        # the train. Thereafter outfeed alone advances it by one pitch.
+        if outgoing or not self.dock_only:
             self.batch.move_queue(self.slot, self.op.Get()[0])
+
+    def _record(self, scene, tick, outgoing):
+        from .landmarks import landmarks
+        row = super()._record(scene, tick, outgoing)
+        if outgoing and self.following:
+            slot = self.following
+            if slot.enabled.Get():
+                raise RuntimeError("UNSECURED_SUCCESSOR")
+            incoming = dict(step=row["step"], sim_s=row["sim_s"], carrier_m=list(slot.tray.Get()),
+                            landmarks_m=landmarks(vertices(slot.garment)))
+            if "frame" in row:
+                incoming["frame"] = row["frame"]
+            self.next_rows.append(incoming)
+        return row
+
+    def _save(self, scene, rows, outgoing):
+        if outgoing and self.following:
+            # Keep the same camera exposures and physics ticks for both loads.
+            # The successor remains pinned until the separate admission check.
+            conveyor.validate_stroke(self.next_rows, False, queued=True)
+            self.following.approach = (scene.out, dict(
+                prior_task=scene.permit.task, prior_trial=scene.profile["trial_id"],
+                piece=self.following.index+1, mesh=str(self.following.mesh), rows=self.next_rows))
+        super()._save(scene, rows, outgoing)
+
+    def deliver(self, scene):
+        if self.dock_only:
+            from shutil import copyfile
+            prior, approach = self.slot.approach
+            shared = scene.out/"media"/"handoff"
+            shared.mkdir()
+            for i, row in enumerate(approach["rows"][::conveyor.STRIDE]):
+                source = prior/"media"/approach["prior_task"]/f'{row["frame"]:08d}-outfeed.jpg'
+                copyfile(source, shared/f"{i:04d}.jpg")
+            (scene.out/"handoff.json").write_text(json.dumps(
+                dict(approach, trial=scene.profile["trial_id"]), allow_nan=False), encoding="utf8")
+        super().deliver(scene)
 
     def metadata(self):
         return dict(**self.slot.describe(), batch_sha256=self.batch.digest, steady_outfeed=self.steady_outfeed,
-                    batch_size=len(self.batch.slots), loaded_step=self.batch.loaded,
-                    first_step=self.start, previous_step=self.batch.previous)
+                    batch_size=len(self.batch.slots), loaded_step=self.batch.loaded, coupled=True,
+                    dock_only=self.dock_only, first_step=self.start, previous_step=self.batch.previous)
 
 
 def run(env, robot, first, camera, origin, zeros, out, pads, home, drives):

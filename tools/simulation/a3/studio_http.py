@@ -32,7 +32,7 @@ def studio_page():
             .replace('<script src="/app.js"', '<link rel="stylesheet" href="/studio.css">\n'
                      '<script src="/studio.js" defer></script>\n<script src="/app.js"')
             .replace('src="/cell.png"', 'src="/line.jpg"')
-            .replace("两侧机械臂对准工作台上平铺的单件上衣", "同侧双臂工位上停靠的橙色上衣和上游等待的蓝色上衣")
+            .replace("两侧机械臂对准工作台上平铺的单件上衣", "黄色上衣随载板从左侧进入同侧双臂工位")
             .replace("工位示意图", "仿真示意图").replace("单件上衣 · 固定台面", "连续进料 · 同侧双臂")).encode("utf8")
 
 

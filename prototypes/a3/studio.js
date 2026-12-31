@@ -36,9 +36,7 @@ window.initStudio = function () {
     waiting.textContent = remaining ? "待进料 "+remaining+" 件" : "上游已空";
     queue.replaceChildren(waiting);
     for (let i=line.piece+1; i<=line.total; i++) {
-      const shirt = node("i","");
-      shirt.className = i % 2 ? "orange" : "blue";
-      queue.append(shirt);
+      queue.append(node("i",""));
     }
   }
   const shown = () => !document.hidden && !$("landing").open && mode === "live";
@@ -120,7 +118,7 @@ window.initStudio = function () {
       line.held ? (v.state === "TERMINATED" ? "已终止" : "异常停线") :
       line.finished ? "本批结束" : halted || ready ? "已停线" : passive ? "仅查看" :
       stopped ? "本件后停线" : done && !shown() ? "等待返回工位" :
-      done ? "准备下一件" : v.transfer === "OUTFEED" ? "正在出料" :
+      done ? "准备下一件" : v.transfer === "OUTFEED" ? (line.piece < line.total ? "进出料同步输送" : "正在出料") :
       v.state === "PAUSED" ? "已暂停" : line.piece === line.total ? "最后一件" : "连续运行";
     setText("lineStatus",problem || infoText);
     $("lineStatus").dataset.hold = String(!!(line.held || problem));
@@ -131,7 +129,7 @@ window.initStudio = function () {
         nextTimer = null;
         if (canAdvance(view) && view.task_id === id)
           command("/next",{task:id, frame:cameraSession.frame});
-      },2200);
+      },350);
     }
   }
   window.lineState = lineState;
@@ -327,7 +325,7 @@ window.initStudio = function () {
         $("cameraState").dataset.live = "false";
         setText("cameraState","上一件末帧");
         setText("state",delivered ? "上一件已送至包装工位" : "上一件已移出");
-        setText("hint","上游还剩 "+(info.total-info.piece+1)+" 件，载板即将前移。");
+        setText("hint",delivered ? "下一件已随载板进入工位，正在核对停靠状态。" : "正在准备下一件。");
       }
       showStage();
     } catch {

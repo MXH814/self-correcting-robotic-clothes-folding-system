@@ -187,7 +187,56 @@ def pose(tick, outgoing, *, fast=False, steady=False):
     return x, .8, z-HALF
 
 
-def carrier(stage, *, name="Carrier"):
+class DeckDrive:
+    """Move a visible deck with its kinematic lift, even when the lift retracts."""
+
+    def __init__(self, stage, name, lift):
+        from pxr import Gf, UsdGeom, UsdShade
+
+        self.lift = lift
+        path = PATH+"/"+name+"Deck"
+        self.deck = UsdGeom.Xform.Define(stage, path).AddTranslateOp()
+
+        def panel(label, size, pos, color):
+            cube = UsdGeom.Cube.Define(stage, path+"/"+label)
+            cube.CreateSizeAttr(1.)
+            cube.AddTranslateOp().Set(Gf.Vec3d(*pos))
+            cube.AddScaleOp().Set(Gf.Vec3f(*size))
+            UsdShade.MaterialBindingAPI.Apply(cube.GetPrim()).Bind(UsdShade.Material.Get(stage, PATH+"/"+color))
+
+        # The top remains flush with the fixed work surface during folding.
+        # Only the original kinematic lift participates in PhysX contacts.
+        panel("Plate", (1.18, .972, .018), (0., 0., -.009), "Frame")
+        for n, sign in enumerate((-1, 1)):
+            panel(f"Edge{n}", (.012, .935, .001), (.575*sign, 0., .0005), "Aluminium")
+            panel(f"Mark{n}", (.09, .012, .001), (.516*sign, -.463, .0005), "Guide")
+        self.Set(lift.Get())
+
+    def Get(self):
+        return self.lift.Get()
+
+    def GetAttr(self):
+        return self.lift.GetAttr()
+
+    def Set(self, pose_m):
+        from pxr import Gf
+        x, y, z = pose_m
+        top = max(.005, z+HALF) if z >= PARK-HALF else z+HALF
+        return self.lift.Set(pose_m) and self.deck.Set(Gf.Vec3d(x, y, top))
+
+
+def dock_pose(tick):
+    return pose(FAST_TRAVEL+tick, False, fast=True)
+
+
+def queued_pose(tick):
+    # The queued garment stays secured at loading height while its neighbour
+    # lifts, travels one pitch and settles at the downstream sensor.
+    x, y, _ = pose(tick, True, steady=True)
+    return x+DISTANCE, y, LOAD-HALF
+
+
+def carrier(stage, *, name="Carrier", deck=False):
     from pxr import Gf, UsdGeom, UsdPhysics, UsdShade
     tray = UsdGeom.Cube.Define(stage, PATH+"/"+name)
     tray.CreateSizeAttr(1.)
@@ -198,13 +247,25 @@ def carrier(stage, *, name="Carrier"):
     UsdShade.MaterialBindingAPI.Apply(prim).Bind(UsdShade.Material.Get(stage, PATH+"/Frame"))
     UsdPhysics.CollisionAPI.Apply(prim)
     UsdPhysics.RigidBodyAPI.Apply(prim).CreateKinematicEnabledAttr(True)
+    if deck:
+        tray.MakeInvisible()
+        return DeckDrive(stage, name, op)
     return op
 
 
-def validate_stroke(rows, outgoing, *, fast=False, steady=False):
+def validate_stroke(rows, outgoing, *, fast=False, steady=False, dock_only=False, queued=False):
     """Reject missing physics ticks, wrong-way travel and an empty moving pallet."""
     import numpy as np
-    end = FAST_END if fast else END
+    if dock_only or queued:
+        if outgoing or (dock_only and queued):
+            raise ValueError("CARRIER_MODE")
+        end = VERTICAL + SETTLE if dock_only else END
+        expected = dock_pose if dock_only else queued_pose
+    else:
+        end = FAST_END if fast else END
+
+        def expected(tick):
+            return pose(tick, outgoing, fast=fast, steady=steady)
     if len(rows) != end+1:
         raise ValueError("CARRIER_LENGTH")
     steps = np.asarray([r["step"] for r in rows])
@@ -216,7 +277,7 @@ def validate_stroke(rows, outgoing, *, fast=False, steady=False):
             or not np.allclose(steps/60, times, atol=.0001, rtol=0)):
         raise ValueError("CARRIER_CLOCK")
     if carrier_m.shape != (end+1, 3) or not np.allclose(
-            carrier_m, [pose(i, outgoing, fast=fast, steady=steady) for i in range(end+1)], atol=1e-6, rtol=0):
+            carrier_m, [expected(i) for i in range(end+1)], atol=1e-6, rtol=0):
         raise ValueError("CARRIER_PATH")
     if cloth.shape != (end+1, 8, 3) or not np.isfinite(cloth).all():
         raise ValueError("CARRIER_CLOTH")
@@ -229,8 +290,9 @@ def validate_stroke(rows, outgoing, *, fast=False, steady=False):
 
 
 class Transfer:
-    def __init__(self, op, *, fast=False, steady_outfeed=False):
+    def __init__(self, op, *, fast=False, steady_outfeed=False, dock_only=False):
         self.fast = fast
+        self.dock_only = dock_only
         self.steady_outfeed = steady_outfeed
         # A folded bundle shears more easily than a flat shirt. Keep the
         # fast approach, but carry the stack at the calibrated 4 s travel.
@@ -242,7 +304,8 @@ class Transfer:
 
     def _move(self, tick, outgoing):
         from pxr import Gf
-        position = pose(tick, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed)
+        position = dock_pose(tick) if self.dock_only and not outgoing else pose(
+            tick, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed)
         if not self.op.Set(Gf.Vec3d(*position)):
             raise RuntimeError("CARRIER_WRITE")
 
@@ -280,7 +343,8 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        stroke = validate_stroke(rows, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed)
+        stroke = validate_stroke(rows, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed,
+                                 dock_only=self.dock_only and not outgoing)
         if not outgoing:
             self.dock_span = stroke["last_12_span_m"]
         print(name, stroke, flush=True)
@@ -290,7 +354,8 @@ class Transfer:
         for _ in range(6):
             scene.step(render=True)
         rows = [self._record(scene, 0, False)]
-        for tick in range(1, (FAST_END if self.fast else END)+1):
+        end = VERTICAL + SETTLE if self.dock_only else FAST_END if self.fast else END
+        for tick in range(1, end+1):
             self._move(tick, False)
             scene.step(render=tick % STRIDE == 0)
             rows.append(self._record(scene, tick, False))

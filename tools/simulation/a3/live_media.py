@@ -142,7 +142,9 @@ class TaskMedia:
             # A no-motion diagnostic retains its single observation. Infeed is
             # a separate preview until this task actually starts a fold.
             if self.infeed and any(f.name.endswith("-motion.jpg") for f in frames):
-                frames = self.infeed + frames
+                # Replay the shared transfer once for this item. The live
+                # operator already watched it during the preceding outfeed.
+                frames = sorted((self.root/"handoff").glob("????.jpg")) + self.infeed + frames
             dest = folder / "replay.mp4"
             if not dest.is_file():
                 self._encode(frames, dest)
