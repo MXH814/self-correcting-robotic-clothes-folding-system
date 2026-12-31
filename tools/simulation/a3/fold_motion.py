@@ -79,6 +79,24 @@ def check_path(start, rows, limits):
     require(np.all(np.abs(change)*HZ <= SPEED), "JOINT_RATE")
 
 
+def faster_path(start, rows):
+    """Retime the same IK polyline for the simulated cell, capped by each joint."""
+    path = np.concatenate((start[None], rows))
+    # Spend at least the time needed for the limiting axis for each interval.
+    minimum = np.max(np.abs(np.diff(path, axis=0)) / SPEED, axis=(1, 2))*HZ*1.01
+    clock = np.r_[0., np.cumsum(np.maximum(minimum, 1/1.45))]
+    count = ceil(clock[-1])
+    if count >= len(rows):
+        return rows
+    samples = np.linspace(0., clock[-1], count+1)[1:]
+    upper = np.searchsorted(clock, samples)
+    lower = upper-1
+    alpha = ((samples-clock[lower]) / (clock[upper]-clock[lower]))[:, None, None]
+    result = (path[lower] + alpha*(path[upper]-path[lower])).astype(rows.dtype)
+    result[-1] = rows[-1]
+    return result
+
+
 class Motion:
     """Make proposals from the last read-back targets. No SDK writes in planning."""
 
@@ -128,9 +146,11 @@ class Motion:
             end[i, 6:] = self.postures[hand][i, 6:]
         return np.linspace(start, end, ticks+1, dtype=start.dtype)[1:]
 
-    def plan(self, start, leg):
+    def plan(self, start, leg, *, fast=False):
         rows = (self._fingers(start, leg.sides, leg.hand) if leg.hand
                 else self._move(start, leg.targets))
+        if fast and not leg.hand:
+            rows = faster_path(start, rows)
         return np.concatenate((rows, np.repeat(rows[-1:], leg.dwell, axis=0)))
 
     def retry(self, start, patch):

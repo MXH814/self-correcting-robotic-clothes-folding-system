@@ -254,8 +254,7 @@ async function readCamera(session) {
   }
   if (preview && previous !== session.frame) paint();
   if (session === cameraSession && !(terminal(view) && !transferring(view) && session.frame && $("cameraError").hidden))
-    session.timer = setTimeout(()=>readCamera(session),arriving() ? (window.autoFold ? 40 : 90) :
-      live(view) || transferring(view) ? (window.autoFold ? 48 : 75) : 350);
+    session.timer = setTimeout(()=>readCamera(session),arriving() ? 90 : live(view) || transferring(view) ? 75 : 350);
 }
 
 function clearClip() {
@@ -536,7 +535,7 @@ function present(v) {
   setText("consequence",stopped || pausing(v) ? "终止后无法继续本次作业。" : "终止后无法继续本次作业。停稳前请勿触碰衣物。");
   if (!window.autoFold) setText("prepLabel",done ? "下一件衣物已摆正，台面无杂物" : "衣物已摆正，台面无杂物");
   $("activity").hidden = !events.length;
-  setText("startText",done ? "开始下一件" : "开始折叠");
+  if (!window.autoFold) setText("startText",done ? "开始下一件" : "开始折叠");
   setText("takeText",["RETURN_CHECK_FAILED","INSIDE_WORKSPACE_REQUIRED"].includes(v.reason_code) ? "重新接管" : "接管作业");
 }
 

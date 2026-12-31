@@ -106,7 +106,7 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
         world.stop()
         if pads:
             pads.park()
-        transfer = conveyor.Transfer(tray) if station == "line" else None
+        transfer = conveyor.Transfer(tray, fast=studio) if station == "line" else None
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(velocity))
         env.reset()

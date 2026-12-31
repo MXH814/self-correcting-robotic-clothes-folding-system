@@ -137,14 +137,17 @@ TRAVEL = 240
 VERTICAL = 48
 SETTLE = 54
 END = TRAVEL + VERTICAL + SETTLE
+FAST_TRAVEL = 198
+FAST_END = FAST_TRAVEL + VERTICAL + SETTLE
 STRIDE = 6
 PARK = -.024
 LOAD = .009
 HALF = .018
 
 
-def pose(tick, outgoing):
-    if type(tick) is not int or not 0 <= tick <= END:
+def pose(tick, outgoing, *, fast=False):
+    travel = FAST_TRAVEL if fast else TRAVEL
+    if type(tick) is not int or not 0 <= tick <= travel + VERTICAL + SETTLE:
         raise ValueError("CARRIER_TICK")
 
     def ramp(i, length):
@@ -152,11 +155,11 @@ def pose(tick, outgoing):
         return u*u*u*(10. + u*(-15. + u*6.))
 
     if outgoing:
-        x = -DISTANCE * ramp(tick - VERTICAL, TRAVEL)
+        x = -DISTANCE * ramp(tick - VERTICAL, travel)
         z = PARK + (LOAD-PARK)*ramp(tick, VERTICAL)
     else:
-        x = DISTANCE * (1. - ramp(tick, TRAVEL))
-        z = LOAD + (PARK-LOAD)*ramp(tick - TRAVEL, VERTICAL)
+        x = DISTANCE * (1. - ramp(tick, travel))
+        z = LOAD + (PARK-LOAD)*ramp(tick - travel, VERTICAL)
     return x, .8, z-HALF
 
 
@@ -174,10 +177,11 @@ def carrier(stage):
     return op
 
 
-def validate_stroke(rows, outgoing):
+def validate_stroke(rows, outgoing, *, fast=False):
     """Reject missing physics ticks, wrong-way travel and an empty moving pallet."""
     import numpy as np
-    if len(rows) != END+1:
+    end = FAST_END if fast else END
+    if len(rows) != end+1:
         raise ValueError("CARRIER_LENGTH")
     steps = np.asarray([r["step"] for r in rows])
     times = np.asarray([r["sim_s"] for r in rows])
@@ -187,10 +191,10 @@ def validate_stroke(rows, outgoing):
             or not np.allclose(np.diff(times), 1/60, atol=1e-7, rtol=0)
             or not np.allclose(steps/60, times, atol=.0001, rtol=0)):
         raise ValueError("CARRIER_CLOCK")
-    if carrier_m.shape != (END+1, 3) or not np.allclose(
-            carrier_m, [pose(i, outgoing) for i in range(END+1)], atol=1e-6, rtol=0):
+    if carrier_m.shape != (end+1, 3) or not np.allclose(
+            carrier_m, [pose(i, outgoing, fast=fast) for i in range(end+1)], atol=1e-6, rtol=0):
         raise ValueError("CARRIER_PATH")
-    if cloth.shape != (END+1, 8, 3) or not np.isfinite(cloth).all():
+    if cloth.shape != (end+1, 8, 3) or not np.isfinite(cloth).all():
         raise ValueError("CARRIER_CLOTH")
     delta = cloth[:, :, :2] - cloth[0, :, :2]
     drift = np.linalg.norm(delta - (carrier_m[:, None, :2]-carrier_m[0, :2]), axis=2)
@@ -201,9 +205,9 @@ def validate_stroke(rows, outgoing):
 
 
 class Transfer:
-    end_tick = END
-
-    def __init__(self, op):
+    def __init__(self, op, *, fast=False):
+        self.fast = fast
+        self.end_tick = FAST_END if fast else END
         self.op = op
         self.outgoing = None
         self.index = 0
@@ -211,7 +215,7 @@ class Transfer:
 
     def _move(self, tick, outgoing):
         from pxr import Gf
-        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing))):
+        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing, fast=self.fast))):
             raise RuntimeError("CARRIER_WRITE")
 
     def _record(self, scene, tick, outgoing):
@@ -245,7 +249,7 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        stroke = validate_stroke(rows, outgoing)
+        stroke = validate_stroke(rows, outgoing, fast=self.fast)
         if not outgoing:
             self.dock_span = stroke["last_12_span_m"]
         print(name, stroke, flush=True)
@@ -255,7 +259,7 @@ class Transfer:
         for _ in range(6):
             scene.step(render=True)
         rows = [self._record(scene, 0, False)]
-        for tick in range(1, END+1):
+        for tick in range(1, self.end_tick+1):
             self._move(tick, False)
             scene.step(render=tick % STRIDE == 0)
             rows.append(self._record(scene, tick, False))
@@ -264,7 +268,7 @@ class Transfer:
     def advance(self, scene):
         # One step per gateway polling cycle, after the supervisor's PASS decision.
         import json
-        if self.index >= END:
+        if self.index >= self.end_tick:
             return
         p = scene.p
         if self.outgoing is None:
@@ -283,6 +287,6 @@ class Transfer:
         self._move(self.index, True)
         scene.step(render=self.index % STRIDE == 0)
         self.outgoing.append(self._record(scene, self.index, True))
-        if self.index == END:
+        if self.index == self.end_tick:
             self._save(scene, self.outgoing, True)
             (scene.out/"released").write_text(scene.permit.task, encoding="ascii")

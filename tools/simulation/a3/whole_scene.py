@@ -117,6 +117,7 @@ class Whole(Sleeve):
         if self.transfer:
             # A delivered carrier is not proof that the garment has settled.
             self.profile["dock_span_m"] = self.transfer.dock_span
+            self.profile["fast_line"] = self.transfer.fast
             require(preview is not None and preview.shape == (480, 640, 3)
                     and np.std(preview) > 1., "CARRIER_PREVIEW")
         save(self.out/"profile.json", self.profile)
@@ -222,7 +223,7 @@ class Whole(Sleeve):
             self.pending = None
         else:
             if self.pending is None:
-                self.pending = self.motion.plan(start, leg)
+                self.pending = self.motion.plan(start, leg, fast=bool(self.transfer and self.transfer.fast))
             self.rows = self.pending[:60]
         check_path(start, self.rows, self.motion.limits)
         obs["proposal"] = dict(profile_version=PROFILE.version, proposal_ref=uuid4().hex,
@@ -394,7 +395,7 @@ class Whole(Sleeve):
 
     def passive_work(self):
         """Do not spend a blocking IPC wait before each passive physics tick."""
-        if not self.transfer or self.aborted or self.goal_count < 11:
+        if not self.transfer or not self.transfer.fast or self.aborted or self.goal_count < 11:
             return False
         return (len(self.times) < SAMPLE_COUNT or
                 (self.transfer.outgoing is not None and self.transfer.index < self.transfer.end_tick))

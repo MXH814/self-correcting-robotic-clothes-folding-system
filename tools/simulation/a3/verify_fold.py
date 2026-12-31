@@ -392,8 +392,9 @@ def verify_transfer(folder, profile, task, view, frames, moves):
     """Bind transport frames and measured cloth to the same station trial."""
     inbound = load(folder/"infeed.json")
     check(inbound["trial"] == profile["trial_id"], "arrival identity")
-    dock = conveyor.validate_stroke(inbound["rows"], False)
-    expected = conveyor.END // conveyor.STRIDE + 1
+    fast = profile.get("fast_line") is True
+    dock = conveyor.validate_stroke(inbound["rows"], False, fast=fast)
+    expected = (conveyor.FAST_END if fast else conveyor.END) // conveyor.STRIDE + 1
     intro = sorted((folder/"media"/"infeed").glob("????.jpg"))
     check(len(intro) == expected and all(
         p.name == f"{i:04d}.jpg" and p.stat().st_size > 0
@@ -420,7 +421,7 @@ def verify_transfer(folder, profile, task, view, frames, moves):
     check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
         end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
         rtol=0, atol=1e-6), "departure mismatch")
-    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True)
+    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True, fast=fast)
     return proof
 
 
