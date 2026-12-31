@@ -20,6 +20,7 @@ from a3.adapter import create_adapter, fold
 from a3.adapter.sleeve import PROFILE, read, write
 from a3.core.engine import Engine
 from a3.gateway.server import Gateway, export, project, with_camera
+from tools.simulation.a3.conveyor import BATCH_SIZE, DISTANCE
 from tools.simulation.a3.fold_quality import publish
 from tools.simulation.a3.live_media import TaskMedia, encoder_path
 from tools.simulation.a3.live_web import close_link, release_transfer, save
@@ -35,6 +36,32 @@ IDLE_S = 20 * 60
 DOCK_SPAN_M = .002
 
 
+def read_batch(raw, pid):
+    """Keep one immutable identity for each load, from boot until shutdown."""
+    batch = json.loads(raw)
+    items = batch["items"]
+    loaded = batch["loaded_step"]
+    if (batch["pid"] != pid or type(loaded) is not int or loaded < 1
+            or len(items) != BATCH_SIZE
+            or any(r["piece"] != i or r["start_x_m"] != i*DISTANCE
+                   for i, r in enumerate(items, 1))):
+        raise RuntimeError("BAD_PREPARATION")
+    for key in ("carrier", "mesh", "particle_system"):
+        paths = {r[key] for r in items}
+        if len(paths) != BATCH_SIZE or not all(p.startswith("/World/") for p in paths):
+            raise RuntimeError("BAD_PREPARATION")
+    return items, loaded, sha256(raw).hexdigest()
+
+
+def matches_load(profile, number, items, loaded, digest, last_step):
+    previous = last_step if number > 1 else None
+    return (1 <= number <= BATCH_SIZE and profile.get("batch_size") == BATCH_SIZE
+            and profile.get("batch_sha256") == digest and profile.get("loaded_step") == loaded
+            and profile.get("previous_step") == previous
+            and profile.get("first_step") == (loaded if previous is None else previous+1)
+            and all(profile.get(k) == value for k, value in items[number-1].items()))
+
+
 class Studio(Gateway):
     def __init__(self, port):
         super().__init__(None, port=port)
@@ -43,7 +70,7 @@ class Studio(Gateway):
         self.requests = Queue()
         self.phase = "idle"
         self.ticket = self.owner = self.driver = None
-        self.feeding = False
+        self.feeding = self.remove_previous = False
         self.piece = self.sent = 0
         self.archive = {}
         self.dock_seen = False
@@ -119,15 +146,17 @@ class Studio(Gateway):
         stage = self.media.transfer(v) if v else None
         available = self.switchable(v)
         held = bool(v and available and v["state"] in FINALS and stage != "DELIVERED")
-        return dict(piece=self.piece, sent=self.sent + int(stage == "DELIVERED"),
-                    feeding=self.feeding and not held, held=held, available=available,
+        finished = bool(self.piece == BATCH_SIZE and v and available and v["state"] in FINALS)
+        return dict(piece=self.piece, total=BATCH_SIZE, finished=finished,
+                    sent=self.sent + int(stage == "DELIVERED"),
+                    feeding=self.feeding and not held and not finished, held=held, available=available,
                     operator=bool(session and session == self.driver))
 
     def advance(self, version, session, task, frame):
         """One authenticated, idempotently versioned downstream handoff."""
         with self.gate:
             if (self.phase != "active" or version != self.version or not self.feeding
-                    or not session or session != self.driver or not task):
+                    or self.piece >= BATCH_SIZE or not session or session != self.driver or not task):
                 return False
             v = self.view()
             if (v["task_id"] != task or v["state"] != "COMPLETED" or not self.switchable(v)
@@ -202,7 +231,7 @@ class Studio(Gateway):
                 data.update(state=v["state"], prepared=self.starting_ok(v), arrivals=len(self.media.infeed))
             return data
 
-    def select(self, name, version):
+    def select(self, name, version, *, remove=False):
         with self.gate:
             if (
                 self.closing
@@ -212,6 +241,15 @@ class Studio(Gateway):
             ):
                 return False
             if name == "line":
+                if self.phase == "active":
+                    v = self.view()
+                    if self.piece >= BATCH_SIZE or v["state"] not in FINALS or not v["task_id"]:
+                        return False
+                    held = self.media.transfer(v) != "DELIVERED"
+                    if remove != held:
+                        return False
+                elif remove:
+                    return False
                 if WORK.exists() and shutil.disk_usage(WORK).free < 2 * 1024**3:
                     self.feeding = False
                     self.problem = "磁盘可用空间不足 2 GB，已停止进料。"
@@ -219,10 +257,11 @@ class Studio(Gateway):
                 if self.phase in ("idle", "error"):
                     self.piece = self.sent = 0
                     self.archive.clear()
-                elif self.media.transfer(self.view()) == "DELIVERED":
+                elif not remove:
                     self.sent += 1
                 self.piece += 1
             self.feeding = name == "line"
+            self.remove_previous = remove
             self.driver = None
             self.problem = ""
             self.version = uuid4().hex
@@ -318,6 +357,9 @@ class Studio(Gateway):
         if ack.get("status") != "ready":
             raise RuntimeError("RESET_FAILED")
         self.sim_pid = ack["pid"]
+        raw = (self.output/"batch.json").read_bytes()
+        self.manifest, self.loaded, self.batch_digest = read_batch(raw, self.sim_pid)
+        self.last_step = self.loaded
         print("ISAAC_READY", self.sim_pid, flush=True)
 
     def shutdown_kit(self):
@@ -378,7 +420,7 @@ class Studio(Gateway):
         with self.gate:
             self.phase = "resetting"
             self.transition = time.monotonic()
-        write(self.control, {"case": name, "run": run})
+        write(self.control, {"case": name, "run": run, "remove": self.remove_previous})
         msg = read(self.control, 60)
         if not msg.get("channel", "").startswith("\\\\.\\pipe\\fold-episode-"):
             raise RuntimeError("RESET_FAILED")
@@ -390,7 +432,8 @@ class Studio(Gateway):
             profile = json.loads(data)
             if (
                 profile["pid"] != self.sim_pid
-                or profile["early_open"] or profile.get("piece") != number
+                or profile["early_open"]
+                or not matches_load(profile, number, self.manifest, self.loaded, self.batch_digest, self.last_step)
                 or profile.get("station") != "line"
                 or not 0 <= profile.get("dock_span_m", float("inf")) <= DOCK_SPAN_M
                 or not (folder / "infeed.json").is_file()
@@ -453,8 +496,11 @@ class Studio(Gateway):
                 save(folder / "transport.json", {"pid": os.getpid(), "trace": link.trace})
             finally:
                 close_link(link)
-        if read(self.control, 15) != {"done": run}:
+        ack = read(self.control, 15)
+        if (ack.get("done") != run or type(ack.get("last_step")) is not int
+                or ack["last_step"] <= profile["first_step"]):
             raise RuntimeError("RESET_FAILED")
+        self.last_step = ack["last_step"]
         return following
 
     def worker(self):

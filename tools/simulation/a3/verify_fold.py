@@ -423,7 +423,8 @@ def verify_transfer(folder, profile, task, view, frames, moves):
     check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
         end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
         rtol=0, atol=1e-6), "departure mismatch")
-    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True, fast=fast_out)
+    proof["outfeed"] = conveyor.validate_stroke(
+        end["rows"], True, fast=fast_out, steady=profile.get("steady_outfeed") is True)
     return proof
 
 

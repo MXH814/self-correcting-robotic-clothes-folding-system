@@ -182,17 +182,24 @@ function syncCamera(enabled) {
   }
   const task = view.task_id || "preview";
   if (cameraMatches(view)) return;
-  stopCamera();
+  // Preserve only the same garment's displayed arrival or docked preview.
+  // The new task still needs its own camera frame and never inherits consent.
+  const inbound = task === "preview" && window.autoFold?.firstFrame;
+  const docked = window.autoFold?.sent && view.task_id && cameraSession?.task === "preview" &&
+    cameraSession.frame === "0" && cameraSession.profile === view.profile_version &&
+    cameraSession.scope === view.task_scope && $("cameraError").hidden;
+  if (inbound || docked) clearTimeout(cameraSession?.timer);
+  else stopCamera();
   $("cameraPanel").hidden = false;
   $("cameraInfo").hidden = false;
   $("cameraTask").textContent = view.task_id ? task : "准备画面";
   $("cameraFrame").textContent = "";
-  $("cameraState").textContent = "等待画面";
+  $("cameraState").textContent = inbound ? "本件进料实录" : docked ? "准备画面" : "等待画面";
   $("cameraState").dataset.live = "false";
   $("cameraError").hidden = true;
   cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0};
-  if (task === "preview" && window.autoFold?.firstFrame) {
-    cameraSession.frame = window.autoFold.firstFrame;
+  if (inbound) {
+    cameraSession.frame = inbound;
     window.autoFold.firstFrame = "";
   }
   readCamera(cameraSession);
@@ -455,6 +462,8 @@ function guidance(v) {
   }
   if (v.state === "READY" && arriving()) return "衣物停靠后，请核对领口方向、双袖和下摆。";
   if (v.transfer === "OUTFEED") return "整件质检合格，双臂已撤离。请等待载板到达下游。";
+  if (v.transfer === "DELIVERED" && v.line?.finished)
+    return "本批已处理 "+v.line.total+" 件，已送出 "+v.line.sent+" 件。可在作业记录中逐件回看。";
   if (v.transfer === "DELIVERED") return "本件已通过质检，回看可查看从进料到出料的全过程。";
   if (v.transfer === "WAITING") return "出料尚未确认，请等待。";
   if (v.transfer === "BLOCKED") return "载板上的衣物偏移超过 35 毫米，未确认送达。请先检查本件。";
@@ -941,7 +950,7 @@ async function lookup(id,selection=null) {
 }
 
 function switchTab(history,inspect=false) {
-  stopCamera();
+  if (history || mode !== "transition" || !window.autoFold?.firstFrame) stopCamera();
   clearClip();
   clearTimeout(timer);
   epoch++;

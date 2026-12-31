@@ -15,7 +15,7 @@ def configure():
     shared = bytes.fromhex(data["key"])
 
 
-def episodes(root):
+def episodes(root, world):
     from a3.adapter.sleeve import read, write
 
     global control
@@ -32,8 +32,8 @@ def episodes(root):
                         raise ValueError("Invalid line item")
                     parent = root / run
                     parent.mkdir()
-                    yield name, parent / name
-                    write(control, {"done": run})
+                    yield name, parent / name, cmd.get("remove") is True
+                    write(control, {"done": run, "last_step": int(world.current_time_step_index)})
             except EOFError:
                 return
 

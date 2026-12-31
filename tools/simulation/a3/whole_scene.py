@@ -64,7 +64,7 @@ class Whole(Sleeve):
         self.sample_tick = 0
         self.times, self.meshes = [], []
 
-    def prepare(self, early_open):
+    def prepare(self, early_open, *, indexed=False):
         from isaacsim.core.utils.types import ArticulationAction
         from pxr import UsdGeom
         self.slip = early_open
@@ -73,26 +73,31 @@ class Whole(Sleeve):
         counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
         require(np.all(counts == 3), "EXPECTED_TRIANGULATED_ASSET")
         faces = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
-        # Pre-position OPEN grippers before any order, clear of the cloth.
-        original = self.world.step
-        self.world.step = lambda render=True: original(render=False)
-        try:
-            lift = np.array([0., 0., STANDOFF])
-            require(self.robot.dense_move_both_ik(np.array(HOVER)+lift, ORIENTATIONS[0],
-                    np.array(mirror(HOVER))+lift, ORIENTATIONS[1]), "PREPARE_IK")
-        finally:
-            self.world.step = original
-        for _ in range(80):
-            self.step()
-        for a, limits in zip(self.arms, self.motion.limits):
-            # The open hand can settle a few microradians past a joint stop.
-            # Bound the new target only. Never alter the measured state.
-            target = np.clip(a.get_joint_positions(), limits[:, 0]+.001, limits[:, 1]-.001)
-            a.apply_action(ArticulationAction(joint_positions=target))
-        for _ in range(60):
-            self.step()
-        for s in SIDES:
-            self.expected[s] = self.phys[s].get_dof_position_targets().ravel().copy()
+        if not indexed:
+            # Pre-position OPEN grippers before any order, clear of the cloth.
+            original = self.world.step
+            self.world.step = lambda render=True: original(render=False)
+            try:
+                lift = np.array([0., 0., STANDOFF])
+                require(self.robot.dense_move_both_ik(np.array(HOVER)+lift, ORIENTATIONS[0],
+                        np.array(mirror(HOVER))+lift, ORIENTATIONS[1]), "PREPARE_IK")
+            finally:
+                self.world.step = original
+            for _ in range(80):
+                self.step()
+            for a, limits in zip(self.arms, self.motion.limits):
+                # The open hand can settle a few microradians past a joint stop.
+                # Bound the new target only. Never alter the measured state.
+                target = np.clip(a.get_joint_positions(), limits[:, 0]+.001, limits[:, 1]-.001)
+                a.apply_action(ArticulationAction(joint_positions=target))
+            for _ in range(60):
+                self.step()
+            for s in SIDES:
+                self.expected[s] = self.phys[s].get_dof_position_targets().ravel().copy()
+        else:
+            # Keep both wrists where the preceding task proved rest. The
+            # first authorized leg of the new task moves them back to hover.
+            require(not any(self.attached(i) for i in (0,1)), "BATCH_ATTACHED")
         if self.transfer:
             self.transfer.deliver(self)
         for _ in range(6):
@@ -103,6 +108,9 @@ class Whole(Sleeve):
         self.contour = Contour(flat, faces)
         if self.transfer:
             self.steps = list(sequence(docked_cuff=self.contour.ref["initial_m"][6]))
+            if indexed:
+                from .fold_motion import Leg
+                self.steps.insert(0, Leg("LEFT", "approach", {0: HOVER, 1: mirror(HOVER)}))
         self.flat = flat.copy()
         self.flat.setflags(write=False)
         np.save(self.out/"flat.npy", flat)

@@ -38,6 +38,8 @@ class LineEntry(unittest.TestCase):
         self.assertNotIn('name="scene"', page)
         self.assertNotIn("选择场景", page)
         self.assertIn('id="lineBar"', page)
+        self.assertIn("一次装入 10 件上衣", page)
+        self.assertEqual(self.request("/studio")["total"], 10)
         self.assertIn("本件后停线", page)
         self.assertIn('id="prepared"', page)
         self.assertEqual(self.request("/studio")["phase"], "idle")
@@ -93,6 +95,40 @@ class LineEntry(unittest.TestCase):
         s.view = lambda: v
         return s, v
 
+    def test_batch_rejects_a_reused_mesh_and_an_unrelated_clock(self):
+        from tools.simulation.a3.conveyor import DISTANCE
+        from tools.simulation.a3.studio import matches_load, read_batch
+
+        rows = [dict(piece=i, mesh=f"/World/g{i}", carrier=f"/World/c{i}",
+                     particle_system=f"/World/p{i}", start_x_m=i*DISTANCE) for i in range(1, 11)]
+        manifest = dict(pid=81, loaded_step=183, items=rows)
+        raw = json.dumps(manifest).encode()
+        batch = read_batch(raw, 81)
+        first = dict(rows[0], batch_size=10, loaded_step=183, first_step=183, batch_sha256=batch[2],
+                     previous_step=None)
+        second = dict(first, **rows[1], previous_step=2340, first_step=2341)
+        self.assertTrue(matches_load(first, 1, *batch, 183))
+        self.assertTrue(matches_load(second, 2, *batch, 2340))
+        for change in (dict(first_step=183), dict(previous_step=2341), dict(batch_sha256="stale"),
+                       dict(mesh=rows[0]["mesh"]), dict(batch_size=11), dict(loaded_step=2)):
+            self.assertFalse(matches_load(dict(second, **change), 2, *batch, 2340))
+        self.assertFalse(matches_load(second, 2, *batch, 2339))
+        with self.assertRaisesRegex(RuntimeError, "BAD_PREPARATION"):
+            read_batch(raw, 82)
+        for key in ("mesh", "particle_system", "carrier", "piece", "start_x_m"):
+            bad = rows[:-1] + [dict(rows[-1], **{key: rows[0][key]})]
+            with self.assertRaisesRegex(RuntimeError, "BAD_PREPARATION"):
+                read_batch(json.dumps(dict(manifest, items=bad)).encode(), 81)
+
+    def test_no_removal_of_delivered_item_and_no_implicit_disposal(self):
+        s, v = self.operating()
+        self.assertFalse(s.select("line", "first", remove=True))
+        s.media.transfer.return_value = "BLOCKED"
+        self.assertFalse(s.select("line", "first"))
+        v.update(state="READY", task_id=None, allowed=["START"])
+        self.assertFalse(s.select("line", "first", remove=True))
+        self.assertTrue(s.requests.empty())
+
     def test_one_receipt_one_autofeed_and_no_duplicate(self):
         s, v = self.operating()
         self.assertEqual(s.line_state(v)["sent"], 1)
@@ -107,6 +143,30 @@ class LineEntry(unittest.TestCase):
         self.assertEqual((s.piece, s.sent), (2, 1))
         self.assertFalse(s.advance(*args))
         self.assertEqual(s.requests.qsize(), 1)
+
+    def test_tenth_ends_batch_and_rejects_both_automatic_and_manual_eleventh(self):
+        s, v = self.operating()
+        s.piece, s.sent = 10, 9
+        s.media.transfer.return_value = "OUTFEED"
+        self.assertFalse(s.line_state(v)["finished"])
+        s.media.transfer.return_value = "DELIVERED"
+        status = s.line_state(v)
+        self.assertEqual((status["piece"], status["total"], status["sent"]), (10, 10, 10))
+        self.assertTrue(status["finished"])
+        self.assertFalse(status["feeding"])
+        self.assertFalse(s.advance("first", "driver", "garment", "390"))
+        self.assertFalse(s.select("line", "first"))
+        self.assertTrue(s.requests.empty())
+        self.assertTrue(s.select("off", "first"))
+
+    def test_removed_item_is_never_a_delivery(self):
+        s, v = self.operating()
+        v.update(state="TERMINATED", result=dict(quality="NOT_ASSESSED"))
+        s.media.transfer.return_value = None
+        self.assertFalse(s.advance("first", "driver", "garment", "390"))
+        self.assertTrue(s.select("line", "first", remove=True))
+        self.assertTrue(s.remove_previous)
+        self.assertEqual((s.piece, s.sent), (2, 0))
 
     def test_drain_and_faults_never_advance(self):
         s, v = self.operating()

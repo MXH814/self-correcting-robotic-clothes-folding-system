@@ -24,7 +24,7 @@ def save(path, data):
     path.write_text(json.dumps(data, allow_nan=False, separators=(",",":")), encoding="utf8")
 
 
-def measure(env, robot, out, ipc=False, live=None, before_step=None):
+def measure(env, robot, out, ipc=False, live=None, before_step=None, cached_templates=None):
     import numpy as np
     from pxr import UsdGeom
     from isaacsim.core.utils.types import ArticulationAction
@@ -65,12 +65,14 @@ def measure(env, robot, out, ipc=False, live=None, before_step=None):
         return data
 
     # Capture the two original upstream postures before starting any timed trial.
-    templates = {}
-    for posture in ("close","open"):
-        robot.set_both_hand_state(posture,posture)
-        templates[posture] = targets()
-    for _ in range(55):
-        step()
+    templates = cached_templates
+    if templates is None:
+        templates = {}
+        for posture in ("close","open"):
+            robot.set_both_hand_state(posture,posture)
+            templates[posture] = targets()
+        for _ in range(55):
+            step()
     expected = targets()
     def stop_drive(order):
         # Replace the in-flight target, never set actual positions/velocities or pause physics.

@@ -8,7 +8,7 @@ PATH = "/World/Infeed"
 SOURCE = "tools/simulation/a3/conveyor.py"
 
 
-def build(stage, through=False):
+def build(stage, through=False, *, batch=False):
     """Render fixed references around the calibrated work surface."""
     from pxr import Gf, Sdf, UsdGeom, UsdShade
 
@@ -54,6 +54,15 @@ def build(stage, through=False):
 
     if through:
         # Screen left is +X. Both bases are behind the rear rail at Y=0.
+        if batch:
+            length = (BATCH_SIZE+1)*DISTANCE-2.27
+            for side in (-1, 1):
+                x = side*(2.27 + .5*length)
+                tag = "Input" if side > 0 else "Output"
+                box(tag+"Channel", (x,.8,-.026), (length,1.18,.054), dark)
+                box(tag+"Belt", (x,.8,-.008), (length,1.04,.020), belt)
+                for k,y in enumerate((.24,1.36)):
+                    box(tag+"Rail"+str(k), (x,y,.022), (length,.076,.044), edge)
         box("Deck", (0, .6, -.0494), (6., 5., .10), floor)
         box("Channel", (0, .8, -.026), (4.64, 1.18, .054), dark)
         box("Belt", (0, .8, -.008), (4.54, 1.04, .020), belt)
@@ -132,6 +141,7 @@ def build(stage, through=False):
 
 # The horizontal carrier has two strokes separated by a passive docking interval.
 # The fixed ground plane supports the cloth while the pallet is below the belt.
+BATCH_SIZE = 10
 DISTANCE = 1.20
 TRAVEL = 240
 VERTICAL = 48
@@ -145,7 +155,21 @@ LOAD = .009
 HALF = .018
 
 
-def pose(tick, outgoing, *, fast=False):
+def _steady(tick, travel):
+    """Cosine ramps for the first and last quarter with a constant-speed middle.
+
+    A multi-layer bundle slips near top speed. Cover 1.2 m in the same
+    four seconds, peaking at 0.4 m/s instead of 0.5625 m/s, without jumps
+    in speed or acceleration at the joins.
+    """
+    from math import pi, sin
+    u = max(0., min(1., tick/travel))
+    t = min(u, 1.-u)
+    distance = (t - sin(4*pi*t)/(4*pi)) / 1.5 if t < .25 else (t-.125)/.75
+    return distance if u <= .5 else 1.-distance
+
+
+def pose(tick, outgoing, *, fast=False, steady=False):
     travel = FAST_TRAVEL if fast else TRAVEL
     if type(tick) is not int or not 0 <= tick <= travel + VERTICAL + SETTLE:
         raise ValueError("CARRIER_TICK")
@@ -155,7 +179,7 @@ def pose(tick, outgoing, *, fast=False):
         return u*u*u*(10. + u*(-15. + u*6.))
 
     if outgoing:
-        x = -DISTANCE * ramp(tick - VERTICAL, travel)
+        x = -DISTANCE * (_steady if steady else ramp)(tick - VERTICAL, travel)
         z = PARK + (LOAD-PARK)*ramp(tick, VERTICAL)
     else:
         x = DISTANCE * (1. - ramp(tick, travel))
@@ -163,9 +187,9 @@ def pose(tick, outgoing, *, fast=False):
     return x, .8, z-HALF
 
 
-def carrier(stage):
+def carrier(stage, *, name="Carrier"):
     from pxr import Gf, UsdGeom, UsdPhysics, UsdShade
-    tray = UsdGeom.Cube.Define(stage, PATH+"/Carrier")
+    tray = UsdGeom.Cube.Define(stage, PATH+"/"+name)
     tray.CreateSizeAttr(1.)
     op = tray.AddTranslateOp()
     op.Set(Gf.Vec3d(*pose(0, False)))
@@ -177,7 +201,7 @@ def carrier(stage):
     return op
 
 
-def validate_stroke(rows, outgoing, *, fast=False):
+def validate_stroke(rows, outgoing, *, fast=False, steady=False):
     """Reject missing physics ticks, wrong-way travel and an empty moving pallet."""
     import numpy as np
     end = FAST_END if fast else END
@@ -192,7 +216,7 @@ def validate_stroke(rows, outgoing, *, fast=False):
             or not np.allclose(steps/60, times, atol=.0001, rtol=0)):
         raise ValueError("CARRIER_CLOCK")
     if carrier_m.shape != (end+1, 3) or not np.allclose(
-            carrier_m, [pose(i, outgoing, fast=fast) for i in range(end+1)], atol=1e-6, rtol=0):
+            carrier_m, [pose(i, outgoing, fast=fast, steady=steady) for i in range(end+1)], atol=1e-6, rtol=0):
         raise ValueError("CARRIER_PATH")
     if cloth.shape != (end+1, 8, 3) or not np.isfinite(cloth).all():
         raise ValueError("CARRIER_CLOTH")
@@ -205,8 +229,9 @@ def validate_stroke(rows, outgoing, *, fast=False):
 
 
 class Transfer:
-    def __init__(self, op, *, fast=False):
+    def __init__(self, op, *, fast=False, steady_outfeed=False):
         self.fast = fast
+        self.steady_outfeed = steady_outfeed
         # A folded bundle shears more easily than a flat shirt. Keep the
         # fast approach, but carry the stack at the calibrated 4 s travel.
         self.end_tick = END
@@ -217,7 +242,8 @@ class Transfer:
 
     def _move(self, tick, outgoing):
         from pxr import Gf
-        if not self.op.Set(Gf.Vec3d(*pose(tick, outgoing, fast=self.fast and not outgoing))):
+        position = pose(tick, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed)
+        if not self.op.Set(Gf.Vec3d(*position)):
             raise RuntimeError("CARRIER_WRITE")
 
     def _record(self, scene, tick, outgoing):
@@ -254,7 +280,7 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        stroke = validate_stroke(rows, outgoing, fast=self.fast and not outgoing)
+        stroke = validate_stroke(rows, outgoing, fast=self.fast and not outgoing, steady=self.steady_outfeed)
         if not outgoing:
             self.dock_span = stroke["last_12_span_m"]
         print(name, stroke, flush=True)

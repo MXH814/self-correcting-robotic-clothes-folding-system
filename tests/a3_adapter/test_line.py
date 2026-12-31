@@ -24,6 +24,47 @@ class ThroughFeed(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "CARRIER_DRIFT"):
                 conveyor.validate_stroke(rows, outgoing)
 
+    def test_loaded_outfeed_limits_peak_speed_without_delaying_delivery(self):
+        rows = []
+        for i in range(conveyor.END+1):
+            x, y, z = conveyor.pose(i, True, steady=True)
+            rows.append(dict(step=i, sim_s=i/60, carrier_m=[x, y, z], landmarks_m=[[x, y, .02]]*8))
+        x = [r["carrier_m"][0] for r in rows]
+        self.assertEqual(x[0], 0)
+        self.assertAlmostEqual(x[-1], -conveyor.DISTANCE)
+        speed = [60*(a-b) for a, b in zip(x, x[1:])]
+        self.assertGreaterEqual(min(speed), 0.)
+        self.assertAlmostEqual(max(speed), .4)
+        self.assertAlmostEqual(max(abs(a-b) for a, b in zip(speed, speed[1:])), .01046, places=4)
+        conveyor.validate_stroke(rows, True, steady=True)
+        with self.assertRaisesRegex(ValueError, "CARRIER_PATH"):
+            conveyor.validate_stroke(rows, True)
+        rows[233]["landmarks_m"][1][0] += .0351
+        with self.assertRaisesRegex(ValueError, "CARRIER_DRIFT"):
+            conveyor.validate_stroke(rows, True, steady=True)
+
+    def test_all_ten_pallets_advance_without_jumps_or_overlaps(self):
+        from tools.simulation.a3.batch_line import slot_x
+        pitch = conveyor.DISTANCE
+        positions = [(i+1)*pitch for i in range(conveyor.BATCH_SIZE)]
+        self.assertEqual(len(positions), 10)
+        for active in range(10):
+            self.assertAlmostEqual(positions[active], pitch)
+            for tick in range(conveyor.FAST_END+1):
+                x = conveyor.pose(tick, False, fast=True)[0]
+                next_positions = [slot_x(i, active, x) for i in range(10)]
+                if tick == 0:
+                    for a, b in zip(positions, next_positions):
+                        self.assertAlmostEqual(a, b)
+                self.assertTrue(all(b-a > 1.18 for a, b in zip(next_positions, next_positions[1:])))
+                self.assertTrue(all(b-a <= 1e-6 for a, b in zip(positions, next_positions)))
+                positions = next_positions
+            self.assertEqual(positions[active], 0.)
+            for tick in range(conveyor.END+1):
+                positions[active] = conveyor.pose(tick, True)[0]
+                self.assertTrue(all(b-a > 1.18 for a, b in zip(positions, positions[1:])))
+        self.assertTrue(all(x < 0 for x in positions))
+
     def test_arrival_is_local_to_this_trial_and_excludes_the_docked_preview(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)/"media"

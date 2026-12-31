@@ -20,7 +20,27 @@ window.initStudio = function () {
   let checkTimer, nextTimer, arrivalTimer, incoming = 0, queued = false;
   let advancing = false, hold = false, problem = "";
   const number = n => "第 "+String(n).padStart(2,"0")+" 件";
-  const showCount = line => setText("lineCount",number(line.piece)+" · 已送出 "+line.sent+" 件");
+  const queue = node("div","");
+  queue.id = "queue";
+  queue.setAttribute("role","img");
+  const waiting = node("span","");
+  $("cameraState").before(queue);
+  // A read-only indication of the physical upstream rack. A removed item
+  // advances the index but never contributes to the delivery counter.
+  function showCount(line) {
+    const remaining = line.total-line.piece;
+    setText("lineCount", "第 "+line.piece+" / "+line.total+" 件 · 已送出 "+line.sent+" 件");
+    if (queue.dataset.piece === String(line.piece)) return;
+    queue.dataset.piece = String(line.piece);
+    queue.setAttribute("aria-label","上游排队 "+remaining+" 件");
+    waiting.textContent = remaining ? "待进料 "+remaining+" 件" : "上游已空";
+    queue.replaceChildren(waiting);
+    for (let i=line.piece+1; i<=line.total; i++) {
+      const shirt = node("i","");
+      shirt.className = i % 2 ? "orange" : "blue";
+      queue.append(shirt);
+    }
+  }
   const shown = () => !document.hidden && !$("landing").open && mode === "live";
   const auto = window.autoFold = {
     armed:false, sent:false, firstFrame:"",
@@ -73,6 +93,7 @@ window.initStudio = function () {
   function canAdvance(v) {
     return attached && !sending && !draining && !hold && !busy && !pending && shown() &&
       auto.armed && auto.sent && v?.line?.feeding && v.line.operator && v.line.available &&
+      !v.line.finished && v.line.piece < v.line.total &&
       v.transfer === "DELIVERED" && v.state === "COMPLETED" && v.result?.quality === "PASS" &&
       v.stop === "CONFIRMED" && !v.pending_stop && !v.review_pending &&
       cameraMatches(v) && !!cameraSession.frame && $("cameraError").hidden &&
@@ -90,17 +111,18 @@ window.initStudio = function () {
     const done = v.transfer === "DELIVERED";
     showCount(line);
     bar.hidden = false;
-    drain.hidden = stopped || passive || ready || watch;
+    drain.hidden = stopped || passive || ready || watch || line.piece === line.total;
     drain.disabled = sending || draining;
-    resume.hidden = off.hidden = watch || !(halted || ready);
+    off.hidden = watch || !(halted || ready || line.finished);
+    resume.hidden = off.hidden || line.finished;
     resume.disabled = off.disabled = busy || !!pending || sending || draining;
     setText("resumeLine",ready ? "启动折叠" : line.held ? "移出本件并继续" : "继续进料");
     const infoText = mode === "offline" ? "连接中断" : watch ? "回看中" :
       line.held ? (v.state === "TERMINATED" ? "已终止" : "异常停线") :
-      halted || ready ? "已停线" : passive ? "仅查看" :
+      line.finished ? "本批结束" : halted || ready ? "已停线" : passive ? "仅查看" :
       stopped ? "本件后停线" : done && !shown() ? "等待返回工位" :
       done ? "准备下一件" : v.transfer === "OUTFEED" ? "正在出料" :
-      v.state === "PAUSED" ? "已暂停" : "连续运行";
+      v.state === "PAUSED" ? "已暂停" : line.piece === line.total ? "最后一件" : "连续运行";
     setText("lineStatus",problem || infoText);
     $("lineStatus").dataset.hold = String(!!(line.held || problem));
     if (!canAdvance(v)) return cancelNext();
@@ -141,7 +163,7 @@ window.initStudio = function () {
             } else {
               $("cover").hidden = true;
               arrival.hidden = false;
-              document.querySelector("#overview figcaption span").textContent = "进料实况";
+              $("cover").closest("figure").querySelector("figcaption span").textContent = "进料实况";
             }
           } finally { picture.close(); }
         }
@@ -152,18 +174,18 @@ window.initStudio = function () {
   }
 
   function showStage() {
-    const phase = {warming:"正在预热 Isaac Sim",resetting:incoming ? "上游正在进料" : "正在准备来料",
+    const phase = {warming:"正在启动 Isaac 并装入 10 件上衣",resetting:incoming ? "上游正在进料" : "正在接入载板",
       stopping:"正在关闭仿真",active:"正在连接工位"}[info.phase];
     entry.disabled = sending || !info.available || !!phase;
     intro.setAttribute("aria-busy",String(!!phase));
     setText("entryLabel",phase ? "请稍候" : "启动流水线");
     setText("studioStatus",info.message || (phase ? phase+" · "+info.elapsed+" 秒" :
-      "启动后连续运行。需要收尾时，点「本件后停线」。"));
+      "本批结束后自动停线。也可提前点「本件后停线」。"));
     if (advancing || ticket) {
       showCount(info);
       bar.hidden = false;
       off.hidden = resume.hidden = true;
-      drain.hidden = !ticket || hold || !info.feeding;
+      drain.hidden = !ticket || hold || !info.feeding || info.piece === info.total;
       drain.disabled = draining;
       setText("lineStatus",hold || !info.feeding ? "本件后停线" : incoming ? "正在进料" : "等待来料");
       heading.textContent = number(info.piece)+" · "+(incoming ? "进料中" : "等待来料");
@@ -216,7 +238,7 @@ window.initStudio = function () {
     $("homeResult").hidden = true;
     arrival.hidden = true;
     intro.querySelector("li").classList.remove("current");
-    document.querySelector("#overview figcaption span").textContent = "仿真示意图";
+    $("cover").closest("figure").querySelector("figcaption span").textContent = "仿真示意图";
     document.body.classList.remove("changing");
     document.body.classList.add("starting");
     $("landing").classList.add("returned");
@@ -232,6 +254,7 @@ window.initStudio = function () {
     auto.armed = session.armed === true;
     auto.sent = false;
     auto.firstFrame = incoming ? "in"+(incoming-1) : "";
+    if (incoming && !advancing) $("camera").getContext("2d").drawImage(arrival,0,0);
     if (session.token) sessionStorage.token = token = session.token;
     sessionStorage.role = session.role;
     document.body.classList.remove("starting","changing");
@@ -240,7 +263,7 @@ window.initStudio = function () {
     $("landing").close();
     $("cover").hidden = false;
     arrival.hidden = true;
-    document.querySelector("#overview figcaption span").textContent = "仿真示意图";
+    $("cover").closest("figure").querySelector("figcaption span").textContent = "仿真示意图";
     $("home").disabled = $("live").disabled = $("leave").disabled = false;
     advancing = false;
     await connect();
@@ -282,7 +305,8 @@ window.initStudio = function () {
         // preview. Do not replay the infeed if it was already seen.
         const displayed = previewReady(view);
         const last = arriving() ? cameraSession.frame : "";
-        stopCamera();
+        clearTimeout(cameraSession?.timer);
+        cameraSession = null;
         auto.firstFrame = displayed && next.arrivals ? "in"+(next.arrivals-1) : last;
         syncCamera(true);
         lineState(view);
@@ -304,7 +328,7 @@ window.initStudio = function () {
         $("cameraState").dataset.live = "false";
         setText("cameraState","上一件末帧");
         setText("state",delivered ? "上一件已送至包装工位" : "上一件已移出");
-        setText("hint","等待下一件上衣进入。");
+        setText("hint","上游还剩 "+(info.total-info.piece+1)+" 件，载板即将前移。");
       }
       showStage();
     } catch {

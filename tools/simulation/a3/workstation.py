@@ -64,7 +64,7 @@ def run():
     Real_Ground(env.scene)
     if station != "original":
         from conveyor import build
-        build(env.world.stage, through=station == "line")
+        build(env.world.stage, through=station == "line", batch=batch == "fold-studio")
     origin = np.array([0., .8, .2])
     zeros = np.zeros(3)
     asset = Path("Assets/Garment/Tops/Collar_Lsleeve_FrontClose/TCLC_018/TCLC_018_obj.usd")

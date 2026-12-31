@@ -86,41 +86,27 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
         offset = np.random.default_rng(PROFILE.seed).uniform(-.003, .003, size=2)
         origin = origin + np.r_[offset, 0.]
         velocity = np.zeros_like(points)
+    if batch == "fold-studio":
+        from tools.simulation.a3.batch_line import run
+        return run(env, robot, cloth, camera, origin, zeros, out, pads, home, drives)
     tray = None
     if station == "line":
         from tools.simulation.a3 import conveyor
         tray = conveyor.carrier(world.stage)
         origin = origin + np.array([conveyor.DISTANCE, 0., 0.])
     failures = []
-    studio = batch == "fold-studio"
-    if studio:
-        import studio_bridge
-    names = {"fold-studio": (), "web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
+    names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
              "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
              "fold-retry": ("B",), "fold-a-joint": ("A",),
              "fold-b-joint": ("B",), "fold-c-joint": ("C",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
-    episodes = studio_bridge.episodes(out) if studio else ((key, out/key) for key in names)
-    finishes = []
-    for number, (name, directory) in enumerate(episodes, 1):
+    for name in names:
+        directory = out/name
         directory.mkdir()
         world.stop()
-        if studio:
-            # Two reusable visual bindings, not two physics recipes. The
-            # particle material, loaded garment mesh and grasp points stay put.
-            from pxr import UsdShade
-            if not finishes:
-                finishes.append(cloth.material_prim)
-            elif len(finishes) == 1:
-                cloth.apply_visual_material("Assets/Material/Garment/linen_Blue.usd")
-                finishes.append(cloth.material_prim)
-            else:
-                coat = UsdShade.Material(finishes[(number-1) % 2])
-                for prim in [cloth.garment_mesh_prim, *cloth.garment_submesh]:
-                    UsdShade.MaterialBindingAPI.Apply(prim).Bind(coat)
         if pads:
             pads.park()
-        transfer = conveyor.Transfer(tray, fast=studio) if station == "line" else None
+        transfer = conveyor.Transfer(tray) if station == "line" else None
         mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
         mesh.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(velocity))
         env.reset()
@@ -141,15 +127,11 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
             scene = Whole(*args, pads=pads, transfer=transfer) if folding else Sleeve(*args)
             if folding:
                 scene.profile["station"] = station
-                if studio:
-                    scene.profile.update(piece=number, fabric="pumpkin" if number % 2 else "blue")
                 if station != "original":
                     from tools.simulation.a3.conveyor import SOURCE
                     scene.profile["source_sha256"][SOURCE] = sha256((ROOT/SOURCE).read_bytes()).hexdigest()
             scene.prepare("release" in faults)
             scene.sensor_available = "missing" not in faults
-            if studio:
-                return studio_bridge.serve(scene, faults)
             label = "fold-"+name if folding else name
             scene.serve("joint-"+label if batch.endswith("-joint") else label, faults)
 

@@ -32,7 +32,7 @@ def studio_page():
             .replace('<script src="/app.js"', '<link rel="stylesheet" href="/studio.css">\n'
                      '<script src="/studio.js" defer></script>\n<script src="/app.js"')
             .replace('src="/cell.png"', 'src="/line.jpg"')
-            .replace("两侧机械臂对准工作台上平铺的单件上衣", "传送带同侧的两只机械臂和工作区内的上衣")
+            .replace("两侧机械臂对准工作台上平铺的单件上衣", "同侧双臂工位上停靠的橙色上衣和上游等待的蓝色上衣")
             .replace("工位示意图", "仿真示意图").replace("单件上衣 · 固定台面", "连续进料 · 同侧双臂")).encode("utf8")
 
 
@@ -196,9 +196,8 @@ class StudioHandler(Handler):
                             s.ticket = None
                             s.feeding = True
                             return self.reply(200, dict(s.overview(), armed=True))
-                        if obj.get("task") == v["task_id"] and (
-                                s.media.transfer(v) == "DELIVERED" or obj.get("remove") is True):
-                            ok = s.select("line", version)
+                        if obj.get("task") == v["task_id"]:
+                            ok = s.select("line", version, remove=obj.get("remove") is True)
                 else:
                     ok = bool(session_id) and s.select("off", version)
                 if not ok:

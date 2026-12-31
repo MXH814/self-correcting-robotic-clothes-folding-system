@@ -98,3 +98,11 @@ body.changing :is(#hint,#state) {display:block}
   .starting .entry {flex-direction:column-reverse}
   .starting .entry form {width:100%}
 }
+
+#queue {display:flex;gap:5px;align-items:center;min-width:0;margin:0 auto}
+#queue span {color:var(--muted);font-size:13px;white-space:nowrap;margin-right:4px}
+#queue i {width:16px;height:14px;clip-path:polygon(32% 0,43% 14%,57% 14%,68% 0,100% 24%,87% 50%,75% 41%,75% 100%,25% 100%,25% 41%,13% 50%,0 24%);background:#ed9254}
+#queue i.blue {background:#51b3de}
+@media(max-width:1000px) {#queue i {width:12px;height:11px} #queue {gap:3px}}
+@media(max-width:860px) and (min-width:801px), (max-width:500px) {#queue i {display:none}}
+@media(max-width:370px) {#queue span {font-size:11px}}
