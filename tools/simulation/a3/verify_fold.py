@@ -11,7 +11,7 @@ from a3.adapter.fold import CAPABILITIES_SHA256, STAGES, capabilities
 from a3.adapter.sleeve import JOINTS, PROFILE, TIME_MARGIN_S
 from a3.core.assembly import capability_id
 from a3.core.guards import goal_matches, observation_error, proposal_error, scene_error
-from . import cuff
+from . import conveyor, cuff
 from .landmarks import landmarks
 from .fold_motion import SETTLE_TICKS, check_path, sequence
 from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, bind_evaluation, endpoint, sane
@@ -363,10 +363,36 @@ def verify_completion(folder, profile, browser, ledger, device, feedback, moves,
     return metrics
 
 
-def verify_case(folder, joint=False):
+def verify_gap(folder, task, gap, frames):
+    """Only the isolated A driver may interrupt the camera endpoint."""
+    before, frozen, after = [gap[k] for k in ("before", "frozen", "after")]
+    check(folder.name == "A" and gap["task"] == task and gap["intents"] == 1
+          and all(s["task"] == s["id"] == task and s["visible"] and s["controls"]
+                  and not s["otherVideo"] and s["state"] == "RUNNING"
+                  for s in (before, frozen, after)), "wrong task during stream interruption")
+    check(before["live"] and not frozen["live"] and after["live"]
+          and "画面暂未更新" in frozen["text"] and before["at"] < frozen["at"] < after["at"]
+          and 0 < before["frame"] == frozen["frame"] < after["frame"] <= len(frames)
+          and before["sha256"] == frozen["sha256"] != after["sha256"]
+          and re.fullmatch("[a-f0-9]{64}", before["sha256"])
+          and re.fullmatch("[a-f0-9]{64}", after["sha256"]), "freeze or recovery")
+    dropped = gap["dropped"]
+    check(dropped and all(
+        d["task"] == task and type(d["frame"]) is int and before["frame"] < d["frame"] <= after["frame"]
+        and d["sha256"] == digest(frames[d["frame"]-1]) for d in dropped),
+        "no matching live frames withheld")
+    # Polling while frozen can request the same JPEG more than once.
+    return dict(frozen_frame=frozen["frame"], resumed_frame=after["frame"],
+                withheld=len(dropped), unique_frames=len({d["frame"] for d in dropped}),
+                frozen_at_ms=frozen["at"], resumed_at_ms=after["at"])
+
+
+def verify_case(folder, joint=False, *, station=None, gap=False):
     name = folder.name
     profile, device, transport, browser = [load(folder/(f+".json")) for f in
                                           ("profile", "device", "transport", "browser")]
+    check(profile.get("station") == station, "mixed station")
+    check(("gap" in browser) == gap, "camera test mode")
     ledger = read_ledger(folder)
     task, events, view = ledger["task"], ledger["events"], ledger["view"]
     caps = profile["caps"]
@@ -454,7 +480,8 @@ def verify_case(folder, joint=False):
         video = browser["video"]
         check(video["download"] == "Isaac-"+task+".mp4" and video["width"] == 640 and video["height"] == 480
               and close(video["duration"], (len(frames)+20)/10), "browser video")
-    return dict(case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
+    evidence = {"gap":verify_gap(folder, task, browser["gap"], frames)} if gap else {}
+    return dict(**evidence, case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
@@ -468,10 +495,17 @@ def verify(root, revision=None):
     names = NAMES[launch["batch"]]
     check((root/"complete.json").is_file() and (not revision or launch["commit"] == revision)
           and {d.name for d in root.iterdir() if d.is_dir()} == set(names), "incomplete batch")
-    rows = [verify_case(root/name, launch["batch"] == "fold-joint") for name in names]
-    check_ids(rows, revision, inventory=SOURCES+EXTRA_FILES)
+    station, gap = launch.get("station"), launch.get("camera_gap", False)
+    # Historical batches predate the optional scene switch.
+    check(station in (None, "original", "static"), "unknown station")
+    check(type(gap) is bool and (not gap or launch["batch"] == "fold-smoke"), "camera test batch")
+    rows = [verify_case(root/name, launch["batch"] == "fold-joint", station=station, gap=gap)
+            for name in names]
+    inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station == "static" else ())
+    check_ids(rows, revision, inventory=inventory)
     check(all(row["commit"] == launch["commit"] for row in rows), "launch revision")
     rig = load(root/"profile.json")
+    check(rig.get("station") == launch.get("station"), "workstation scene")
     sources = rows[0]["source_sha256"]
     check(rig["source"] == "simulation" and rig["vertices"] == 9844 and rig["joints"] == [JOINTS, JOINTS]
           and rig["target_source"] == "fold_motion.py table m"

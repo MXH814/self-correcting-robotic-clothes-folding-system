@@ -1,14 +1,11 @@
-// Regression driver for the actual household page. No direct access to Engine or device.
+// Exercise the actual browser UI. No direct access to Engine or device.
 const {chromium} = require("playwright")
 const {createHash} = require("node:crypto")
 const fs = require("node:fs"), path = require("node:path")
-const [scenario, dir] = process.argv.slice(2)
+const [scenario = "", dir] = process.argv.slice(2)
 const joint = scenario.startsWith("joint-")
 const folding = /^(joint-)?fold-/.test(scenario)
 const name = scenario.replace(/^joint-/, "").replace(/^fold-/, "")
-if (!(joint ? ["A","C","B"] : ["A","C","B","pause","deadline","timeout","interrupt","disconnect"]).includes(name))
-  throw Error("Unknown scenario")
-const url = fs.readFileSync(0, "utf8")
 const audit = {name, intents: [], views: []}
 const capture = process.env.A3_CAPTURE_TRIAL === "1" && ["A","C","B"].includes(name)
 const digest = bytes => createHash("sha256").update(bytes).digest("hex")
@@ -16,10 +13,16 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex")
 // Observation only. Never click, play, seek or submit on the operator's behalf.
 function observePage() {
   const now = () => Math.round(performance.now())
-  const trace = window.trialTrace = {clicks:[],frames:[],player:[],details:[]}
+  const trace = window.trialTrace = {clicks:[],frames:[],player:[],details:[],phases:[]}
   document.addEventListener("click",e=>{
     const id = e.target.closest("button,a")?.id
     if (id) trace.clicks.push([id,now()])
+    if (id==="START" && typeof cameraSession!=="undefined") {
+      const canvas = document.getElementById("camera")
+      trace.preview = {at:now(), task:cameraSession?.task, frame:cameraSession?.frame,
+        label:document.getElementById("cameraFrame")?.textContent,
+        visible:!!canvas?.getClientRects().length, prepared:!!document.getElementById("prepared")?.checked}
+    }
   },true)
   document.addEventListener("toggle",e=>{
     if (e.target.open && e.target.id) trace.details.push([e.target.id,now()])
@@ -29,6 +32,12 @@ function observePage() {
     const player = document.getElementById("taskVideo")
     const frame = document.getElementById("cameraFrame")
     if (!player || !frame) return
+    const headline = document.getElementById("state")
+    if (headline) new MutationObserver(()=>{
+      if (typeof view==="undefined" || !view?.task_id || !headline.getClientRects().length) return
+      trace.phases.push({at:now(), task:view.task_id, state:view.state, stage:view.stage,
+        title:headline.textContent, frame:frame.textContent})
+    }).observe(headline,{childList:true})
     const mark = type => trace.player.push([type,now(),Math.round(player.currentTime*1000)])
     for (const type of ["canplay","playing","seeked","ended"]) player.addEventListener(type,()=>mark(type))
     document.addEventListener("fullscreenchange",()=>mark(document.fullscreenElement ? "full" : "exit"))
@@ -42,6 +51,17 @@ function observePage() {
   })
 }
 
+function checkStageOrder(phases, task, name) {
+  if (!phases.length || phases.some(r=>r.task!==task)) throw Error("UI_STAGE_ORDER")
+  if (name==="C") return
+  // Regrasp may repeat LEFT. Preserve any return to LEFT after RIGHT.
+  const running = phases.filter(r=>r.state==="RUNNING").map(r=>r.stage)
+  const stages = running.filter((stage,i)=>i===0 || stage!==running[i-1])
+  const expected = ["LEFT","RIGHT","FINISH"]
+  if (stages.length!==expected.length || stages.some((stage,i)=>stage!==expected[i]))
+    throw Error("UI_STAGE_ORDER")
+}
+
 async function verifyDownload(download) {
   const match = /^Isaac-([a-f0-9]{32})\.mp4$/.exec(download.suggestedFilename())
   if (!match) return null
@@ -51,7 +71,76 @@ async function verifyDownload(download) {
   return {task:match[1],bytes:saved.length,sha256:digest(saved)}
 }
 
+async function withCameraBlocked(page, state, inspect) {
+  const pattern = "**/api/v1/camera/latest"
+  async function suppress(route) {
+    const response = await route.fetch()
+    const h = response.headers()
+    const entry = response.status() === 200 ?
+      {task:h["x-task"], frame:Number(h["x-frame"]), sha256:digest(await response.body())} : null
+    await route.fulfill({status:204})
+    if (entry) state.dropped.push(entry)
+  }
+  await page.route(pattern, suppress)
+  try {
+    await inspect()
+  } finally {
+    // The isolated page has exactly one route. Removing it while route.fetch()
+    // is in flight can forward that request and then race our 204 response.
+    await page.unrouteAll({behavior:"wait"})
+  }
+}
+
+// Camera-only interruption in an isolated automatic A. Leave the gateway,
+// device, control session and task recorder on their normal paths.
+async function checkCameraGap(page, dir, audit) {
+  const task = audit.views.at(-1).task_id
+  const state = audit.gap = {task, dropped:[], intents:audit.intents.length}
+  async function snapshot(tag) {
+    const shot = await page.evaluate(()=>{
+      const canvas = document.getElementById("camera")
+      const status = document.getElementById("cameraState")
+      const shown = el=>!!el.getClientRects().length && getComputedStyle(el).visibility==="visible"
+      return {at:Math.round(performance.now()), frame:Number(cameraSession.frame),
+        task:cameraSession.task, id:view.task_id, state:view.state, text:status.textContent,
+        live:status.dataset.live==="true", visible:shown(canvas) && shown(status),
+        otherVideo:[...document.querySelectorAll("video")].some(v=>shown(v) || !v.paused),
+        controls:["PAUSE","TERMINATE"].every(id=>{
+          const b=document.getElementById(id)
+          return shown(b) && !b.disabled
+        }), pixels:canvas.toDataURL()}
+    })
+    const {pixels,...sample} = shot
+    state[tag] = {...sample, sha256:digest(pixels)}
+    await page.screenshot({path:path.join(dir,"media","camera-"+tag+".png")})
+  }
+  await page.waitForFunction(()=>view.state==="RUNNING" && Number(cameraSession?.frame)>=8 &&
+    document.getElementById("cameraState").dataset.live==="true",null,{timeout:10000})
+  await withCameraBlocked(page, state, async ()=>{
+    const until = Date.now()+2500
+    while (!state.dropped.length && Date.now()<until) await page.waitForTimeout(25)
+    if (!state.dropped.length) throw Error("NO_FRAME_INTERCEPTED")
+    await snapshot("before")
+    await page.waitForFunction(()=>document.getElementById("cameraState").textContent.includes("画面暂未更新"),
+      null,{timeout:4000})
+    await snapshot("frozen")
+  })
+  await page.waitForFunction(frame=>Number(cameraSession?.frame)>frame &&
+    document.getElementById("cameraState").dataset.live==="true",state.before.frame,{timeout:6000})
+  await snapshot("after")
+  const {before,frozen,after} = state
+  if (![before,frozen,after].every(s=>s.id===task && s.task===task && s.state==="RUNNING" &&
+      s.visible && !s.otherVideo && s.controls) || !before.live || frozen.live || !after.live ||
+      before.sha256!==frozen.sha256 || before.frame!==frozen.frame || after.sha256===frozen.sha256 ||
+      audit.intents.length!==state.intents || audit.camera.video ||
+      state.dropped.some(s=>s.task!==task || s.frame<=before.frame))
+    throw Error("CAMERA_GAP")
+}
+
 async function run() {
+  if (!(joint ? ["A","C","B"] : ["A","C","B","pause","deadline","timeout","interrupt","disconnect"]).includes(name))
+    throw Error("Unknown scenario")
+  const url = fs.readFileSync(0, "utf8")
   const browser = await chromium.launch({channel:"msedge", headless:!joint})
   if (joint) audit.driver = "observer"
   audit.edge = browser.version()
@@ -127,6 +216,8 @@ async function run() {
       await page.click("#START")
     }
     await wait(v=>v.task_id)
+    if (folding && !joint && name==="A" && process.env.A3_CAMERA_GAP==="1")
+      await checkCameraGap(page, dir, audit)
     if (name === "pause") {
       await page.click("#PAUSE")
       await wait(v=>v.state === "PAUSED" && v.stop === "CONFIRMED")
@@ -177,7 +268,7 @@ async function run() {
     const current = audit.views.at(-1)
     const summary = await page.locator("#summary dd").allTextContents()
     audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
-    if (folding && !joint) {
+    if (folding) {
       if (await page.evaluate(()=>window.staleRestShown)) throw Error("STALE_REST_DISPLAY")
       audit.measurements = await page.textContent("#foldSummary")
       if (current.state === "COMPLETED") {
@@ -194,6 +285,7 @@ async function run() {
       throw Error("Stale reconnect message")
     if (name === "interrupt" && !(await page.textContent("#summary")).includes("未证实"))
       throw Error("Pending recovery after termination")
+    const intentCount = audit.intents.length
     if (!joint) await page.click("#inspect")
     await page.waitForSelector("#record:visible", {timeout:remaining()})
     const record = await page.evaluate("recording")
@@ -209,12 +301,12 @@ async function run() {
       if (record.result.quality !== current.result.quality ||
           record.result.local_recovery !== current.result.local_recovery ||
           record.result.autonomous_success === true ||
-          (!joint && (await page.textContent("#foldReplay")) !== audit.measurements))
+          (await page.textContent("#foldReplay")) !== audit.measurements)
         throw Error("REPLAY_GRADE")
       audit.replay.quality = record.result.quality
     }
     if (!joint) {
-      const before = audit.intents.length
+      const before = intentCount
       await page.waitForFunction(()=>document.querySelector("#taskVideo").readyState>=2)
       audit.video = await page.locator("#taskVideo").evaluate(async video=>{
         video.muted = true
@@ -240,6 +332,27 @@ async function run() {
       const received = page.waitForEvent("download")
       await page.click("#saveVideo")
       await received
+      if (folding && ["A","C","B"].includes(name)) {
+        // Return to the stopped job and open it afresh. A retained tab or an
+        // old download link cannot stand in for a new read-only lookup.
+        await page.click("#live")
+        await page.waitForSelector("#control:visible")
+        const lookup = page.waitForResponse(r=>new URL(r.url()).pathname===
+          "/api/v1/tasks/"+current.task_id+"/record" && r.status()===200)
+        await page.click("#inspect")
+        await lookup
+        await page.waitForSelector("#record:visible")
+        await page.waitForFunction(()=>document.getElementById("taskVideo").readyState>=2)
+        const reopened = audit.reopened = await page.evaluate(()=>({
+          task:recording.view.task_id, readOnly:recording.read_only, events:recording.events.length,
+          download:document.getElementById("saveVideo").download, quality:recording.result.quality,
+          measurements:document.getElementById("foldReplay").textContent
+        }))
+        if (reopened.task!==current.task_id || !reopened.readOnly || reopened.events!==audit.replay.count ||
+            reopened.download!==audit.video.download || reopened.quality!==audit.replay.quality ||
+            reopened.measurements!==audit.measurements || audit.intents.length!==before)
+          throw Error("HISTORY_REOPEN")
+      }
       if (name==="C") {
         if (!(await page.textContent("#clipNote")).includes("静止画面")) throw Error("STATIC_CAPTURE")
         await page.setViewportSize({width:390,height:844})
@@ -270,6 +383,12 @@ async function run() {
       audit.replay.returned = true
     }
     audit.downloads = await Promise.all(downloads)
+    if (folding && ["A","C","B"].includes(name)) {
+      const {preview:p,phases} = await page.evaluate(()=>window.trialTrace)
+      if (!p?.visible || !p.prepared || p.task!=="preview" || p.frame!=="0" || p.label!=="640 × 480")
+        throw Error("INVALID_PREVIEW")
+      checkStageOrder(phases, current.task_id, name)
+    }
     if (((!joint || capture) && !audit.downloads.length) ||
         audit.downloads.some(item=>item?.task!==current.task_id)) throw Error("WRONG_DOWNLOAD")
     if ((!joint || capture) && (!camera.preview || camera.tasks.length!==1 ||
@@ -283,4 +402,5 @@ async function run() {
     await browser.close()
   }
 }
-run().catch(e => { console.error(e.message.split("#")[0]); process.exitCode=1 })
+module.exports = {withCameraBlocked, checkStageOrder}
+if (require.main === module) run().catch(e => { console.error(e.message.split("#")[0]); process.exitCode=1 })

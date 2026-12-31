@@ -1,0 +1,47 @@
+[
+  {
+    "case": "A",
+    "task": "2189344d7a544405a52a10db0e992cdc",
+    "video_sha256": "6cad6b60a5a54dfac9b713638450eda9e0ea53911f0ac17c696d613c5173f764",
+    "source": "isolated Edge playback of downloaded bytes, automated",
+    "duration_s": 37.3,
+    "seek_s": [
+      0,
+      18.65,
+      37.25
+    ],
+    "play": true,
+    "fullscreen": true,
+    "exit_fullscreen": true
+  },
+  {
+    "case": "C",
+    "task": "747b7b821c124ae0bdc0f22d46d5d2ff",
+    "video_sha256": "ab548609fb3f1bac30d1f7e7ac6a6976e758f10d0af78091e9c554bf80b93af7",
+    "source": "isolated Edge playback of downloaded bytes, automated",
+    "duration_s": 2.1,
+    "seek_s": [
+      0,
+      1.05,
+      2.049999
+    ],
+    "play": true,
+    "fullscreen": true,
+    "exit_fullscreen": true
+  },
+  {
+    "case": "B",
+    "task": "36fb131734554b12a9653eb110a763a4",
+    "video_sha256": "6175446c95dd0821c54cd8df161e01ee6c995c7e589617f3ef86d1b0b99b408e",
+    "source": "isolated Edge playback of downloaded bytes, automated",
+    "duration_s": 38.9,
+    "seek_s": [
+      0,
+      19.45,
+      38.85
+    ],
+    "play": true,
+    "fullscreen": true,
+    "exit_fullscreen": true
+  }
+]
