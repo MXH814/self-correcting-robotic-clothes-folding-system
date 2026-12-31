@@ -69,7 +69,7 @@ let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy =
 let beforeTermination;
 let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
-async function api(path, data, extra={}) {
+async function api(path, data, extra={}, onHeaders) {
   const clip = path.endsWith("/video");
   const abort = new AbortController(), timeout = setTimeout(()=>abort.abort(),clip ? 10000 : 1800);
   try {
@@ -81,6 +81,7 @@ async function api(path, data, extra={}) {
     }
     const response = await fetch("/api/v1/"+path,options);
     if (response.status === 204) return null;
+    onHeaders?.(response.headers);
     if (response.ok && (clip || path === "camera/latest"))
       return {headers:response.headers, blob:await response.blob()};
     if (response.ok && path === "archive/z3") return await response.blob();
@@ -146,10 +147,15 @@ document.addEventListener("visibilitychange",updateExamplePlayback);
 // Media reads are independent of the control poll. Never resend an intent or
 // refresh the controller heartbeat on behalf of a viewer.
 let cameraSession;
+function cameraMatches(v) {
+  return cameraSession?.task === (v.task_id || "preview") &&
+    cameraSession.scope === v.task_scope && cameraSession.profile === v.profile_version;
+}
+
 // The workstation sends one static preview (frame "0"), then 204 until it changes.
 // Only a frame painted for this session can be confirmed. A task frame never qualifies.
 function previewReady(v) {
-  return v.state === "READY" && !v.task_id && cameraSession?.task === "preview" && !!cameraSession.frame;
+  return v.state === "READY" && !v.task_id && cameraMatches(v) && !!cameraSession.frame;
 }
 
 function startConfirmed(v) {
@@ -172,7 +178,7 @@ function syncCamera(enabled) {
     return;
   }
   const task = view.task_id || "preview";
-  if (cameraSession?.task === task) return;
+  if (cameraMatches(view)) return;
   stopCamera();
   $("cameraPanel").hidden = false;
   $("cameraInfo").hidden = false;
@@ -181,15 +187,30 @@ function syncCamera(enabled) {
   $("cameraState").textContent = "等待画面";
   $("cameraState").dataset.live = "false";
   $("cameraError").hidden = true;
-  cameraSession = {task, frame:"", updated:0};
+  cameraSession = {task, scope:view.task_scope, profile:view.profile_version, frame:"", updated:0};
   readCamera(cameraSession);
+}
+
+function invalidatePreview(session) {
+  session.frame = "";
+  $("prepared").checked = false;
+  $("cameraFrame").textContent = "";
+  const canvas = $("camera");
+  canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
 }
 
 async function readCamera(session) {
   const preview = session.task === "preview" && whole(view);
   const previous = session.frame;
   try {
-    const result = await api("camera/latest",undefined,{"X-Frame":session.frame});
+    const result = await api("camera/latest",undefined,{"X-Frame":previous},headers=>{
+      // Revoke consent before waiting for the replacement body or decoding its pixels.
+      if (!preview || !previous || session !== cameraSession) return;
+      if (headers.get("X-Task") === session.task && headers.get("X-Frame") === previous) return;
+      invalidatePreview(session);
+      setText("cameraState","等待画面");
+      paint();
+    });
     if (session !== cameraSession) return;
     if (preview && result && (result.headers.get("X-Task") !== session.task || !result.headers.get("X-Frame")))
       throw new Error("Invalid preview");
@@ -217,13 +238,7 @@ async function readCamera(session) {
     $("cameraError").hidden = true;
   } catch {
     if (session !== cameraSession) return;
-    if (preview) {
-      session.frame = "";
-      $("prepared").checked = false;
-      $("cameraFrame").textContent = "";
-      const canvas = $("camera");
-      canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
-    }
+    if (preview) invalidatePreview(session);
     setText("cameraState",preview ? "等待画面" : "画面暂未更新");
     $("cameraState").dataset.live = "false";
     $("cameraError").textContent = preview ? "未能读取准备画面，正在重试。" : "正在重新连接。请根据设备状态确认是否停稳。";

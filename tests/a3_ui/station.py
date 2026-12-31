@@ -124,7 +124,7 @@ def preview_gate(browser, folder):
         p.wait_for_function("()=>document.querySelector('#example').readyState >= 2")
         image = p.locator(".exampleCrop").screenshot()
         v = dict(p.evaluate("view"), source="simulation", task_scope="whole_garment",
-                 task_id=None, state="READY", stop="CONFIRMED", allowed=["START"])
+                 task_id=None, profile_version="shirt-1", state="READY", stop="CONFIRMED", allowed=["START"])
         # Stop the demo poll before installing routes for a new workstation session.
         p.goto("about:blank")
         packet = dict(view=v, events=[], cursor=0, reset=True, camera=True)
@@ -142,6 +142,9 @@ def preview_gate(browser, folder):
         def wait_reads():
             for _ in range(2):
                 p.wait_for_event("response", predicate=lambda r: r.url.endswith("/camera/latest"))
+
+        def preview_alpha():
+            return p.evaluate("document.querySelector('#camera').getContext('2d').getImageData(5,5,1,1).data[3]")
 
         def blocked():
             assert p.is_disabled("#prepared") and not p.is_checked("#prepared")
@@ -168,7 +171,7 @@ def preview_gate(browser, folder):
             blocked()
         response = frame("preview", image)
         button(p, "prepared")
-        assert p.evaluate("document.querySelector('#camera').getContext('2d').getImageData(5,5,1,1).data[3]") == 255
+        assert preview_alpha() == 255
         assert p.is_disabled("#START") and not p.is_checked("#prepared")
         capture(p, folder, "preview-ready")
         p.check("#prepared")
@@ -176,6 +179,29 @@ def preview_gate(browser, folder):
         response = {"status": 204}
         wait_reads()
         assert p.is_checked("#prepared") and p.is_enabled("#START")
+
+        # Hold the next decode open so a previous confirmation cannot win a race with frame 1.
+        p.evaluate("""()=>{
+          const decode = window.createImageBitmap;
+          window.createImageBitmap = async (...args)=>{
+            window.createImageBitmap = decode;
+            await new Promise(resolve=>{ window.releasePreview = resolve; });
+            return decode(...args);
+          };
+        }""")
+        response = frame("preview", image, "1")
+        p.wait_for_function("()=>typeof window.releasePreview === 'function'")
+        response = {"status": 204}
+        try:
+            blocked()
+            assert preview_alpha() == 0
+        finally:
+            p.evaluate("()=>{ window.releasePreview(); delete window.releasePreview; }")
+        button(p, "prepared")
+        assert preview_alpha() == 255 and not p.is_checked("#prepared") and p.is_disabled("#START")
+        p.check("#prepared")
+        button(p, "START")
+
         response = frame("old-task", image)
         wait_reads()
         blocked()
@@ -200,11 +226,26 @@ def preview_gate(browser, folder):
         button(p, "prepared")
         assert p.is_disabled("#START")
         p.check("#prepared")
+        button(p, "START")
+
+        # The new profile can reuse frame number 0, but never the previous confirmation.
+        response = {"status": 204}
+        v.update(profile_version="shirt-2")
+        p.wait_for_function("()=>view.profile_version === 'shirt-2'")
+        wait_reads()
+        blocked()
+        assert preview_alpha() == 0
+        response = frame("preview", image)
+        button(p, "prepared")
+        assert preview_alpha() == 255 and not p.is_checked("#prepared") and p.is_disabled("#START")
+        p.check("#prepared")
         click(p, "START")
         p.wait_for_function("()=>!busy")
-        assert len(sent) == 1 and sent[0]["action"] == "START" and sent[0]["payload"]["prepared"]
+        assert len(sent) == 1 and sent[0]["action"] == "START"
+        assert sent[0]["payload"] == {"prepared": True, "profile_version": "shirt-2"}
         assert sum(url.endswith("/intents") for _, url in traffic) == 1
-    print("Preview: missing, stale, invalid, static 204, re-confirmation, permission and single start OK")
+    print("Preview: missing, stale, invalid, static 204, delayed decode, profile switch, "
+          "re-confirmation, permission and single start OK")
 
 
 def overview_results(browser, folder):
