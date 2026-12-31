@@ -152,10 +152,12 @@ function cameraMatches(v) {
     cameraSession.scope === v.task_scope && cameraSession.profile === v.profile_version;
 }
 
-// The workstation sends one static preview (frame "0"), then 204 until it changes.
+// The optional line shows this workpiece's pre-start Isaac frames before the docked preview.
+const arriving = () => cameraSession?.task === "preview" && /^in\d+$/.test(cameraSession.frame);
+const transferring = v => ["INSPECTING","WAITING","OUTFEED"].includes(v?.transfer);
 // Only a frame painted for this session can be confirmed. A task frame never qualifies.
 function previewReady(v) {
-  return v.state === "READY" && !v.task_id && cameraMatches(v) && !!cameraSession.frame;
+  return v.state === "READY" && !v.task_id && cameraMatches(v) && !!cameraSession.frame && !arriving();
 }
 
 function startConfirmed(v) {
@@ -201,11 +203,15 @@ function invalidatePreview(session) {
 
 async function readCamera(session) {
   const preview = session.task === "preview" && whole(view);
+  if (preview && arriving() && $("landing").open) {
+    session.timer = setTimeout(()=>readCamera(session),100);
+    return;
+  }
   const previous = session.frame;
   try {
     const result = await api("camera/latest",undefined,{"X-Frame":previous},headers=>{
       // Revoke consent before waiting for the replacement body or decoding its pixels.
-      if (!preview || !previous || session !== cameraSession) return;
+      if (!preview || !previous || session !== cameraSession || arriving()) return;
       if (headers.get("X-Task") === session.task && headers.get("X-Frame") === previous) return;
       invalidatePreview(session);
       setText("cameraState","等待画面");
@@ -227,10 +233,11 @@ async function readCamera(session) {
       session.frame = result.headers.get("X-Frame");
       session.updated = performance.now();
       if (preview && previous !== session.frame) $("prepared").checked = false;
-      $("cameraFrame").textContent = session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
+      $("cameraFrame").textContent = arriving() ? "上游 → 折叠工位" : session.task === "preview" ? $("camera").width+" × "+$("camera").height : "采集帧 "+session.frame;
     }
     const waiting = !awaitingRest(view) && ["PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(view.state);
-    const label = !session.frame ? "等待画面" : terminal(view) ? "最后画面" :
+    const label = !session.frame ? "等待画面" : arriving() ? "本件进料实录" :
+      view.transfer === "OUTFEED" ? "送往包装" : terminal(view) ? "最后画面" :
       !view.task_id ? "准备画面" : waiting ? "画面已暂停" :
       performance.now()-session.updated > 1000 ? "画面暂未更新" : "实时";
     setText("cameraState",label);
@@ -245,8 +252,8 @@ async function readCamera(session) {
     $("cameraError").hidden = false;
   }
   if (preview && previous !== session.frame) paint();
-  if (session === cameraSession && !(terminal(view) && session.frame && $("cameraError").hidden))
-    session.timer = setTimeout(()=>readCamera(session),live(view) ? 75 : 350);
+  if (session === cameraSession && !(terminal(view) && !transferring(view) && session.frame && $("cameraError").hidden))
+    session.timer = setTimeout(()=>readCamera(session),arriving() ? 90 : live(view) || transferring(view) ? 75 : 350);
 }
 
 function clearClip() {
@@ -411,7 +418,10 @@ function headline(v) {
     EXECUTING_RECOVERY:"正在重新抓取衣袖", HOLD_CHECK_PENDING:"正在复查抓持"
   })[v.reason_code] || states.RECOVERING;
   if (whole(v) && v.state === "COMPLETED") {
-    if (measuring(v)) return "折叠完成，正在检查成品";
+    if (v.transfer === "OUTFEED") return "正在送往包装工位";
+    if (v.transfer === "DELIVERED") return "已送至包装工位";
+    if (v.transfer === "WAITING") return "正在核对出料条件";
+    if (measuring(v) || v.transfer === "INSPECTING") return "折叠完成，正在检查成品";
     if (v.result.quality === "PASS") return readyForPacking(v) ?
       "质检合格，可交包装" : "质检合格，等待停稳确认";
     if (v.result.quality === "FAIL") return "质检未通过，禁止交包装";
@@ -437,6 +447,10 @@ function guidance(v) {
     const help = graspHelp(v);
     return (origin[v.validation_origin] || (help ? help+"。" : ""))+"停稳前请勿触碰衣物。";
   }
+  if (v.state === "READY" && arriving()) return "衣物停靠后，请核对领口方向、双袖和下摆。";
+  if (v.transfer === "OUTFEED") return "整件质检合格，双臂已撤离。请等待载板到达下游。";
+  if (v.transfer === "DELIVERED") return "本件已通过质检，回看可查看从进料到出料的全过程。";
+  if (v.transfer === "WAITING") return "出料尚未确认，请等待。";
   const hint = foldGuidance(v);
   if (hint) return hint;
   if (terminal(v)) {
@@ -490,13 +504,14 @@ function present(v) {
   $("device").hidden = !!cameraSession || showingExample;
   if (!$("device").hidden) paintMeasurements(v);
   const moving = active || (v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !canAdjust(v));
-  const stopped = !waiting && !moving && v.stop === "CONFIRMED";
+  const stopped = !waiting && !moving && !arriving() && v.transfer !== "OUTFEED" && v.stop === "CONFIRMED";
   $("safety").hidden = !!cameraSession || waiting;
   setText("motion",stopped ? "设备已停稳" : "");
   setText("controlBy",moving && v.authority !== "NONE" ? rights[v.authority] || "" : "");
   $("cameraStop").hidden = !cameraSession || !stopped;
   setText("cameraStop",stopped ? "设备已停稳" : "");
-  setText("state",whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" : headline(v));
+  setText("state",ready && arriving() ? "上游来料送入中" :
+    whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" : headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";
   $("overview").classList.toggle("hasFeed",!!cameraSession && mode === "live");
   if (!$("landing").classList.contains("returned")) $("landing").setAttribute("aria-labelledby",cameraSession ? "cameraTitle" : "landingTitle");
@@ -570,8 +585,8 @@ function paint() {
     if ($("landing").classList.contains("returned")) updateHome();
     else if (v.state !== "READY" || (!ready && v.reason_code)) $("landing").close();
   }
-  $("inspect").disabled = !terminal(v) || awaitingUpdate;
-  $("past").disabled = live(v) || awaitingUpdate;
+  $("inspect").disabled = !terminal(v) || awaitingUpdate || transferring(v);
+  $("past").disabled = live(v) || awaitingUpdate || transferring(v);
   for (const b of $("actions").children) {
     const allowed = permitted(v,b.id);
     b.hidden = !allowed;

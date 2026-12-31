@@ -91,6 +91,35 @@ class TaskMedia:
         self.root, self.encoder = root, encoder
         self.metrics = self.collecting = None
         self.lock = Lock()
+        self.infeed = sorted((root / "infeed").glob("????.jpg"))
+        self.release = None
+
+    def arrival(self, previous):
+        """Each viewer steps through this trial's Isaac arrival before frame zero."""
+        if not self.infeed:
+            return None
+        match = re.fullmatch(r"in([0-9]{1,4})", previous or "")
+        index = int(match[1])+1 if match else 0
+        if previous == "0" or index >= len(self.infeed):
+            return None
+        return "in"+str(index), self.infeed[index]
+
+    def transfer(self, view):
+        if not self.infeed or view.get("state") != "COMPLETED":
+            return None
+        if view.get("pending_stop") or view.get("stop") != "CONFIRMED":
+            return None
+        result = view["result"]
+        if result.get("quality_reason") == "NO_REVIEW":
+            return "INSPECTING"
+        if result.get("quality") != "PASS":
+            return None
+        if self.release != view["task_id"]:
+            return "WAITING"
+        marker = self.root.parent/"released"
+        if marker.is_file() and marker.read_text(encoding="ascii") == self.release:
+            return "DELIVERED"
+        return "OUTFEED"
 
     def latest(self, task):
         if task is None:
@@ -106,6 +135,10 @@ class TaskMedia:
             frames = sorted(folder.glob("????????-*.jpg"))
             if not frames:
                 return None
+            # A no-motion diagnostic retains its single observation. Infeed is
+            # a separate preview until this task actually starts a fold.
+            if self.infeed and any(f.name.endswith("-motion.jpg") for f in frames):
+                frames = self.infeed + frames
             dest = folder / "replay.mp4"
             if not dest.is_file():
                 self._encode(frames, dest)

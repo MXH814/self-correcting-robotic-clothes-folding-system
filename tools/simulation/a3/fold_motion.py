@@ -40,9 +40,14 @@ def mirror(point):
     return (-point[0], *point[1:])
 
 
-def sequence(regrasp_dx=None):
+def sequence(regrasp_dx=None, *, docked_cuff=None):
     for i, stage in enumerate(("LEFT", "RIGHT")):
         transfer, lower = SLEEVES[i][0], RELEASE[i]
+        if i == 0 and docked_cuff is not None and regrasp_dx is None:
+            # A farther-out cuff leaves more material beyond the fixed pinch.
+            # Allow for its recoil without changing the inspection target.
+            offset = min(.025, max(0., (-.475 - docked_cuff[0])*3.))
+            lower = (lower[0]+offset, lower[1]+.006, lower[2])
         if i == 0 and regrasp_dx is not None:
             # Compensate for an inboard pinch using the measured two pad
             # positions. Constrain the adjustment to the local grasp region.

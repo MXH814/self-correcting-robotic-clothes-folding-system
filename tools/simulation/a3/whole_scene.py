@@ -101,6 +101,8 @@ class Whole(Sleeve):
         require(max(np.linalg.norm(flat-xyz, axis=1).min() for xyz in (PICK, mirror(PICK))) < .04,
                 "PICK_REGION")
         self.contour = Contour(flat, faces)
+        if self.transfer:
+            self.steps = list(sequence(docked_cuff=self.contour.ref["initial_m"][6]))
         self.flat = flat.copy()
         self.flat.setflags(write=False)
         np.save(self.out/"flat.npy", flat)

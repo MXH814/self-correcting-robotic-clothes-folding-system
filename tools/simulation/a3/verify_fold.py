@@ -476,16 +476,17 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
           and bool(moves) == any("-motion" in f.name for f in frames), "camera capture")
     clip = media/"replay.mp4"
     check(clip.is_file() and clip.stat().st_size > 0, "missing replay")
+    intro = sorted((folder/"media"/"infeed").glob("????.jpg")) if station == "line" and moves else []
     if not joint:
         video = browser["video"]
         check(video["download"] == "Isaac-"+task+".mp4" and video["width"] == 640 and video["height"] == 480
-              and close(video["duration"], (len(frames)+20)/10), "browser video")
+              and close(video["duration"], (len(intro)+len(frames)+20)/10), "browser video")
     evidence = {"gap":verify_gap(folder, task, browser["gap"], frames)} if gap else {}
     return dict(**evidence, case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
-                scores=timings, metrics=metrics, cuff=material, frames=len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
+                scores=timings, metrics=metrics, cuff=material, frames=len(intro)+len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
                 files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
                        if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
 

@@ -82,6 +82,9 @@ def with_camera(packet, media, *, read_record=None):
               and view["stop"] == "CONFIRMED" and not view.get("pending_stop")
               and view["result"].get("quality_reason") == "NO_REVIEW" and time.perf_counter() < collecting[1]):
             view["fold_sampling"] = True
+    transfer = getattr(media, "transfer", None)
+    if transfer and (stage := transfer(view)):
+        view["transfer"] = stage
     return dict(packet, view=view, camera=True)
 
 
@@ -249,7 +252,11 @@ class Handler(BaseHTTPRequestHandler):
             view = packet["view"]
             if view["source"] != "simulation" or view.get("reason_code") == "DEVICE_BUSY":
                 return self.error(403, "TASK_NOT_VISIBLE")
-            frame = media.latest(view["task_id"])
+            frame = None
+            if not view["task_id"] and hasattr(media, "arrival"):
+                frame = media.arrival(self.headers.get("X-Frame"))
+            if not frame:
+                frame = media.latest(view["task_id"])
             if not frame:
                 return self.reply(204, b"")
             index, photo = frame
@@ -264,6 +271,8 @@ class Handler(BaseHTTPRequestHandler):
             if view["source"] != "simulation" or view["task_id"] != task:
                 return self.error(403, "TASK_NOT_VISIBLE")
             if view["state"] not in ("COMPLETED", "TERMINATED", "FAILED") or view.get("pending_stop"):
+                return self.error(409, "VIDEO_PENDING")
+            if hasattr(media, "transfer") and media.transfer(view) in ("INSPECTING","WAITING","OUTFEED"):
                 return self.error(409, "VIDEO_PENDING")
             clip = media.video(task)
             if not clip:

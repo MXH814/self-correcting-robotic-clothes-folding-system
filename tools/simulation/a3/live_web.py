@@ -98,10 +98,15 @@ def run(out, name):
                                 end = perf_counter()+310
                                 while proc.poll() is None and perf_counter() < end:
                                     if publish(engine, out, media, profile_digest):
-                                        if (out/"infeed.json").is_file() and media.metrics and media.metrics.quality == "PASS":
-                                            t = media.metrics
-                                            save(out/"release.part",dict(task=t.task,stop=t.stop))
+                                        item = media.metrics
+                                        if media.infeed and item and item.quality == "PASS":
+                                            reviewer = dict(role="HOUSEHOLD", user_id="local-home",
+                                                            session_id="supervisor")
+                                            if not item.matches(engine.record(reviewer, item.task)):
+                                                raise RuntimeError("TRANSFER_REVIEW")
+                                            save(out/"release.part", dict(task=item.task, stop=item.stop))
                                             (out/"release.part").replace(out/"release.json")
+                                            media.release = item.task
                                         break
                                     sleep(.08)
                             if proc.wait(timeout=320 if name.startswith("joint-") else 50):

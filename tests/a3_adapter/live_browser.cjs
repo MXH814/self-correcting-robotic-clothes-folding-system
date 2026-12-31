@@ -210,7 +210,8 @@ async function run() {
     if (!joint) {
       await page.click("#enter")
       if (audit.intents.length) throw Error("Unexpected intent on entry")
-      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0)
+      await page.waitForFunction(()=>document.querySelector("#cameraFrame").textContent.length>0 &&
+        !document.getElementById("prepared").disabled)
       if (name==="A") await page.locator("#control").screenshot({path:path.join(dir,"media","live.png")})
       await page.check("#prepared")
       await page.click("#START")
@@ -265,11 +266,9 @@ async function run() {
       if (!joint) await page.click("#TERMINATE")
       await wait(v=>v.state === "TERMINATED" && v.stop === "CONFIRMED")
     }
+    if (audit.views.at(-1).transfer && audit.views.at(-1).result?.quality==="PASS")
+      await wait(v=>v.transfer==="DELIVERED")
     const current = audit.views.at(-1)
-    if (fs.existsSync(path.join(dir,"infeed.json")) && current.result?.quality==="PASS") {
-      const until = Date.now()+26000
-      while (Date.now()<until && !fs.existsSync(path.join(dir,"released"))) await page.waitForTimeout(100)
-    }
     const summary = await page.locator("#summary dd").allTextContents()
     audit.liveFrames = await page.evaluate(()=>window.renderedFrames?.size || 0)
     if (folding) {

@@ -78,6 +78,21 @@ def build(stage, through=False):
                         box("Chevron%s_%d_%d" % (tag,n,k),
                             (side*1.19+.078*n, y+tip*.015, .054),
                             (.052, .014, .004), guide, tip*43.)
+        # Each handoff bay has fixed rails and a pair of photo-eye housings.
+        amber = material("Amber", (.94, .45, .08))
+        for i, sign in enumerate((1, -1)):
+            x = sign*1.61
+            accent = amber if i == 0 else guide
+            for j, y in enumerate((.18, 1.42)):
+                name = "%d_%d" % (i,j)
+                box("Foot"+name, (x,y,.019), (.15,.112,.038), dark)
+                box("Column"+name, (x,y,.115), (.085,.080,.20), edge)
+                box("Band"+name, (x,y,.198), (.089,.084,.025), accent)
+                box("Cap"+name, (x,y,.226), (.096,.086,.032), steel)
+                cylinder("Sensor"+name, (x,y+(.043 if j == 0 else -.043),.14), "Y", .026,.023,dark)
+                for k in range(2):
+                    box("Bay%s_%d" % (name,k), (sign*(1.42+k*.04), .24 if j == 0 else 1.36, .054),
+                        (.02,.08,.004), accent)
         for j, x in enumerate((-1.86, 1.86)):
             for i in range(6):
                 cylinder("Roller%d_%d" % (j,i), (x+(.07*i-.175), .8, -.022), "Y", .026, 1.03, steel)
