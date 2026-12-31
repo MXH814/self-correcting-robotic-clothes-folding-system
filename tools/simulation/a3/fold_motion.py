@@ -149,7 +149,9 @@ class Motion:
     def plan(self, start, leg, *, fast=False):
         rows = (self._fingers(start, leg.sides, leg.hand) if leg.hand
                 else self._move(start, leg.targets))
-        if fast and not leg.hand:
+        # Keep the calibrated cloth-bearing path and its observation points.
+        # Only free-space approaches and retractions can use the faster timing.
+        if fast and leg.name in ("approach", "hem", "clear"):
             rows = faster_path(start, rows)
         return np.concatenate((rows, np.repeat(rows[-1:], leg.dwell, axis=0)))
 
