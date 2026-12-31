@@ -381,6 +381,29 @@ class Studio(Gateway):
         if proc is None or proc.poll() is not None:
             self.process = None
 
+    def review_tick(self, deadline):
+        """Advance the current review under gate. Once closed, ignore late files."""
+        if self.measured:
+            return None
+        v = self.view()
+        if v["state"] != "COMPLETED" or v["stop"] != "CONFIRMED" or v.get("pending_stop"):
+            return deadline
+        now = time.monotonic()
+        if deadline is None:
+            deadline = now + 30
+        if now >= deadline:
+            self.media.metrics = None
+            print("QUALITY_UNAVAILABLE: timed out awaiting evidence", flush=True)
+        elif not publish(self.engine, self.path, self.media, self.fingerprint):
+            return deadline
+        elif self.media.metrics is not None:
+            release_transfer(self.engine, self.path, self.media)
+        # Both the snapshot and the authenticated video route read this same
+        # completion state. Invalid or missing data can never unlock outfeed.
+        self.media.collecting = None
+        self.media.review_done = self.measured = True
+        return None
+
     def next_job(self):
         review_deadline = None
         while True:
@@ -394,23 +417,7 @@ class Studio(Gateway):
                 with self.gate:
                     if self.phase != "active":
                         continue
-                    if not self.measured:
-                        v = self.view()
-                        if (
-                            v["state"] == "COMPLETED"
-                            and v["stop"] == "CONFIRMED"
-                            and not v.get("pending_stop")
-                        ):
-                            if review_deadline is None:
-                                review_deadline = time.monotonic() + 30
-                            if publish(self.engine, self.path, self.media, self.fingerprint):
-                                release_transfer(self.engine, self.path, self.media)
-                                self.measured = self.media.review_done = True
-                            elif time.monotonic() >= review_deadline:
-                                # Unavailable evidence stays unassessed; never invent a grade.
-                                self.media.collecting = None
-                                self.measured = self.media.review_done = True
-                                print("QUALITY_UNAVAILABLE: timed out awaiting evidence", flush=True)
+                    review_deadline = self.review_tick(review_deadline)
                     if time.monotonic() - self.last_touch > IDLE_S and self.switchable():
                         self.select("off", self.version)
 

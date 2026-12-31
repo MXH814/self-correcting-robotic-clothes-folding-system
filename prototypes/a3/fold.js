@@ -7,7 +7,8 @@ function assessed(v) {
 }
 function measuring(v) {
   return whole(v) && !!v.task_id && v.state === "COMPLETED" && v.stop === "CONFIRMED" &&
-    !v.pending_stop && v.fold_sampling === true && v.result.quality_reason === "NO_REVIEW" && !assessed(v);
+    !v.pending_stop && !assessed(v) && v.result?.quality_reason === "NO_REVIEW" &&
+    (v.review_pending === true || v.transfer === "INSPECTING" || v.fold_sampling === true);
 }
 
 function graspHelp(v,before) {
@@ -90,7 +91,8 @@ function foldResults(id,v) {
   if (!m) {
     const prior = id === "foldReplay" ? priorEvent(v,recording.events) : beforeTermination;
     const help = graspHelp(v,prior);
-    const note = id === "foldSummary" && measuring(v) ? "已停稳，正在采集 2 秒仿真数据。"
+    const note = id === "foldSummary" && measuring(v)
+      ? (v.fold_sampling ? "已停稳，正在采集 2 秒仿真数据。" : "已停稳，正在等待测量结果。")
       : help ? help+"。整件质量未评估。"
       : missingQuality(v)+"，整件质量未评估。";
     panel.append(node("p",note));
@@ -163,6 +165,9 @@ function paintFold(v) {
   steps[2].hidden = steps[3].hidden = diagnostic;
   steps[4].hidden = !whole(v);
   const stage = ["LEFT","RIGHT","FINISH"].indexOf(v.stage);
+  const first = steps[0].querySelector("span");
+  const label = window.autoFold ? "进料停靠" : "来料确认";
+  if (first.textContent !== label) first.textContent = label;
   const index = ready ? 0 : completed ? 4 : stage < 0 ? -1 : stage+1;
   const paused = awaitingRest(v) || ["FAILED","TERMINATED","PAUSED","WAITING_ASSISTANCE","ASSISTING"].includes(v.state);
   for (let n=0;n<steps.length;n++) {

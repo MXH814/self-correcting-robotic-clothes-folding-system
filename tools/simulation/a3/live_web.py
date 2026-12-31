@@ -112,6 +112,7 @@ def run(out, name):
                                 while proc.poll() is None and perf_counter() < end:
                                     if publish(engine, out, media, profile_digest):
                                         release_transfer(engine, out, media)
+                                        media.review_done = True
                                         break
                                     sleep(.08)
                             if proc.wait(timeout=320 if name.startswith("joint-") else 50):

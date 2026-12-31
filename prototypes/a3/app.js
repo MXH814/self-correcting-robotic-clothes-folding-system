@@ -51,7 +51,8 @@ const names = {
 const sources = {synthetic:"操作演练",simulation:"实时仿真",replay:"历史回放"};
 const accepted = {TAKE_CONTROL:"已由人工接管", ADJUST:"已收到调整请求", ASK_HELP:"已请求协助",
   PAUSE:"已收到暂停请求", TERMINATE:"已收到终止请求", CANCEL_START:"已取消启动检查"};
-function eventLabel(e) {
+function eventLabel(e,transfer) {
+  if (e.event === "REST_CONFIRMED" && transfer) return "双臂已停稳";
   if (e.event === "INTENT_ACCEPTED" && Object.hasOwn(accepted,e.action)) return accepted[e.action];
   if (e.action === "RETURN") {
     if (e.event === "VALIDATION_STARTED") return "已交还控制，正在检查";
@@ -384,7 +385,8 @@ function results(id,r,record=null) {
   if (reason) notes.push(reason);
   if ((record || !whole(view)) && r.quality === "PASS") notes.push("整件质量合格");
   if ((record || !whole(view)) && r.quality === "FAIL") notes.push("整件质量不合格");
-  const recovered = recoverySummary(r.local_recovery,r.quality);
+  const waiting = !record && measuring(view);
+  const recovered = recoverySummary(r.local_recovery,waiting ? null : r.quality);
   if (record && whole(record.view) && r.outcome === "COMPLETED" && !assessed(record.view) && r.local_recovery !== "HELD")
     notes.push("整件质量未评估");
   if (recovered) notes.push(recovered);
@@ -398,7 +400,7 @@ function results(id,r,record=null) {
   // The third column marks secondary fields. Keep the same six values in both views.
   const rows = [
     ["作业结果",states[r.outcome] || "尚未结束"],
-    ["整件质量",quality[r.quality] || "待确认",!["PASS","FAIL"].includes(r.quality)],
+    ["整件质量",waiting ? "等待测量结果" : quality[r.quality] || "待确认",!assessed(task)],
     ["重抓结果",recovery[r.local_recovery] ?? "暂无结论",!recovery[r.local_recovery]],
     ["是否求助",r.help_requested,!r.help_requested],
     ["是否人工接管",r.manual,!r.manual],
@@ -446,7 +448,7 @@ function headline(v) {
     if (v.transfer === "DELIVERED") return "已送至包装工位";
     if (v.transfer === "BLOCKED") return "出料偏移超限，已停线";
     if (v.transfer === "WAITING") return "正在核对出料条件";
-    if (measuring(v) || v.transfer === "INSPECTING") return "折叠完成，正在检查成品";
+    if (measuring(v)) return "折叠完成，正在检查成品";
     if (v.result.quality === "PASS") return readyForPacking(v) ?
       "质检合格，可交包装" : "质检合格，等待停稳确认";
     if (v.result.quality === "FAIL") return "质检未通过，禁止交包装";
@@ -532,7 +534,8 @@ function present(v) {
   $("device").hidden = !!cameraSession || showingExample;
   if (!$("device").hidden) paintMeasurements(v);
   const moving = active || (v.state === "ASSISTING" && !v.allowed.includes("RETURN") && !canAdjust(v));
-  const stopped = !waiting && !moving && !arriving() && v.transfer !== "OUTFEED" && v.stop === "CONFIRMED";
+  const stopped = !waiting && !moving && !arriving() && v.stop === "CONFIRMED" &&
+    !["WAITING","OUTFEED","BLOCKED"].includes(v.transfer);
   $("safety").hidden = !!cameraSession || waiting;
   setText("motion",stopped ? "设备已停稳" : "");
   setText("controlBy",moving && v.authority !== "NONE" ? rights[v.authority] || "" : "");
@@ -577,6 +580,8 @@ function permitted(v,action) {
 }
 
 function stopLabel(v) {
+  if (v.stop !== "CONFIRMED" || v.pending_stop) return stops[v.stop];
+  if (v.transfer === "WAITING") return "双臂已停稳，等待出料";
   if (v.transfer === "OUTFEED") return "双臂已停稳，载板输送中";
   if (v.transfer === "BLOCKED") return "出料异常，待核查";
   return stops[v.stop];
@@ -637,7 +642,7 @@ function paint() {
   paintFold(v);
   $("events").replaceChildren(...events.slice(-5).reverse().map(e=>{
     const li = node("li","");
-    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span",eventLabel(e)));
+    li.append(node("time",new Date(e.utc).toLocaleTimeString("zh-CN")),node("span",eventLabel(e,v.transfer)));
     return li;
   }));
   if (events.length) metadata.push(["事件编号",events.slice(-5).map(e=>e.sequence_no).join("、")]);
@@ -1058,7 +1063,8 @@ function updateHome() {
   $("infeed").hidden = finished;
   $("homeResult").hidden = !finished;
   if (finished) {
-    const facts = [["作业状态",states[view.state]],["设备状态",stopLabel(view) || "待确认"]];
+    const facts = [["作业状态",view.transfer ? headline(view) : states[view.state]],
+                   ["设备状态",stopLabel(view) || "待确认"]];
     if (whole(view)) facts.push(["整件质量",quality[view.result?.quality] || "未评估"]);
     facts.push(["处理建议",guidance(view) || "请查看作业结果。"]);
     fields("homeFacts",facts);

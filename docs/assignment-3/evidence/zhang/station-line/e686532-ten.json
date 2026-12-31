@@ -1,0 +1,841 @@
+{
+  "schema": 1,
+  "run": "20261231-195550-5a3355bb",
+  "commit": "e686532e63b36714a3260d7fcb69d91969c1b6f2",
+  "physics_hz": 60,
+  "feed": "batch",
+  "rows": [
+    {
+      "case": "line",
+      "piece": 1,
+      "task_id": "77796a231a934909aaf2dc541ff248c6",
+      "trial_id": "232b431bba61463bb32c8aceb2fc11f6",
+      "first_event_utc": "2026-12-31T11:57:05.572973+00:00",
+      "last_event_utc": "2026-12-31T11:58:10.655824+00:00",
+      "mesh": "/World/Garment/garment/mesh",
+      "infeed": {
+        "first_step": 459,
+        "last_step": 759,
+        "start_sim_s": 7.650000398978591,
+        "end_sim_s": 12.650000659748912,
+        "max_slip_mm": 4.061468,
+        "last_12_span_mm": 0.33697
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 13.816667387261987,
+        "sim_s": 14.700000766664743,
+        "step": 882,
+        "command": "096b50490a3c4220a94a178755cbe633"
+      },
+      "motion_commands": 30,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "532d262e4f3c4173af310a17c23f900c",
+        "confirmed_utc": "2026-12-31T11:58:09.087693+00:00",
+        "step": 2412,
+        "sim_s": 40.20000209659338,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 42.21666886843741,
+        "worst": {
+          "mean": 0.040883028856671805,
+          "peak": 0.06766528615592586,
+          "sleeve": 0.06766528615592586,
+          "step": 0.0008555023765632684,
+          "span": 0.004544097604870042
+        },
+        "reasons": [],
+        "thickness_mm": 40.80473909403795,
+        "hem_skew_mm": 6.709486451793145,
+        "iou": 0.9253077101718532,
+        "centroid_error_w0": 0.017861372769103875
+      },
+      "outfeed": {
+        "first_step": 2533,
+        "last_step": 2875,
+        "start_sim_s": 42.21666886843741,
+        "end_sim_s": 47.916669165715575,
+        "max_slip_mm": 26.952007,
+        "last_12_span_mm": 0.885252
+      },
+      "delivered": true,
+      "video": "media/77796a231a934909aaf2dc541ff248c6/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 391,
+      "replay_source_images": 442,
+      "handoff": {
+        "previous_outfeed_step": null,
+        "first_step": 183
+      },
+      "sha256": {
+        "infeed.json": "555f2f52213c21009985aff60a65b1525ad2365415c56521c689e595567c4be1",
+        "flat.npy": "09c350b64f4ed50603219fbb36ec3b151aa2ba6a31271a7ef1114b8422d32f6d",
+        "device.json": "d269025f8c8d50a9f44162fc5e00f32c82894caf5adf6424d3e95e063328e6d7",
+        "096b50490a3c4220a94a178755cbe633-close.npy": "e8cc4834b643da74a3a437ab80521c74cd6ca3635ace7f6ac827a120ede864dc",
+        "sampling.json": "8d7ad131ab77f1564dfc4e1c909b97f67019c49489a3d940c3800a5cd7095ea1",
+        "quality-input.json": "cd2cfe7416ecee9ce540219873ec773ae72deae1572eac58fb8f8669f14e07e9",
+        "endpoint.npy": "deabd54b1d6a22370ed202d22f8601ccd8a021cd1da0a7aabbe36e47aba4b9a0",
+        "quality.json": "af3f8645ba0abae32d74e62d0c4ae26f74be2277813c5dbb7e2549359bd5a8f2",
+        "release.json": "0b2364a703676bd68ade35145b6569718625b243691995a9ca22c67b7f29b303",
+        "outfeed.json": "5360b5f8d138ce07ed30d7a3e1a0a29f27f1e84a69f8918fe0a89bdc0e8585f3",
+        "released": "08e6941a803b69b16084493fcf0fd7ce32eaf3b04150c2954fce23eac2f7f141",
+        "media/77796a231a934909aaf2dc541ff248c6/replay.mp4": "d84c209501cdc3658ec1b30f71bc1fd9c71ee184231584f774fab5a88145c23e"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 2,
+      "task_id": "aa5ecf6f5fb944148c597927c6b74783",
+      "trial_id": "573e405133774be6b6be99d935dce291",
+      "first_event_utc": "2026-12-31T11:58:31.831492+00:00",
+      "last_event_utc": "2026-12-31T11:59:39.480785+00:00",
+      "mesh": "/World/Garment/garment_1/mesh",
+      "infeed": {
+        "first_step": 2906,
+        "last_step": 3206,
+        "start_sim_s": 48.43333585932851,
+        "end_sim_s": 53.43333612009883,
+        "max_slip_mm": 7.28897,
+        "last_12_span_mm": 0.209189
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 54.600002847611904,
+        "sim_s": 56.43333627656102,
+        "step": 3386,
+        "command": "9a7268940633407e8b3d787411a506d0"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "b5184f49cd0d4ffe93b2c7677fc70641",
+        "confirmed_utc": "2026-12-31T11:59:37.820295+00:00",
+        "step": 4915,
+        "sim_s": 81.91667093895376,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 83.93333771079779,
+        "worst": {
+          "mean": 0.03256492869669517,
+          "peak": 0.07631857483288891,
+          "sleeve": 0.039867353349500215,
+          "step": 0.0007017854204465575,
+          "span": 0.007722464574846221
+        },
+        "reasons": [],
+        "thickness_mm": 40.87331690590654,
+        "hem_skew_mm": 12.184189743346785,
+        "iou": 0.917694159969828,
+        "centroid_error_w0": 0.027002182722969392
+      },
+      "outfeed": {
+        "first_step": 5036,
+        "last_step": 5378,
+        "start_sim_s": 83.93333771079779,
+        "end_sim_s": 89.63333800807595,
+        "max_slip_mm": 23.936392,
+        "last_12_span_mm": 0.377795
+      },
+      "delivered": true,
+      "video": "media/aa5ecf6f5fb944148c597927c6b74783/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 402,
+      "replay_source_images": 453,
+      "handoff": {
+        "previous_outfeed_step": 2875,
+        "first_step": 2876
+      },
+      "sha256": {
+        "infeed.json": "1537e31d6da824365f0b985d752621e144ed80e240a935eaf87944d34095ee9f",
+        "flat.npy": "f62546b552225e63ac3793f8e0272ad571392c9d79c5ed0af52e398a06f71c7f",
+        "device.json": "08d123514f039e29de15fe187fa9d99cecf445df5ff74883e2c37ce816e076c1",
+        "9a7268940633407e8b3d787411a506d0-close.npy": "894a7bdaf4aad551785c5c553b9b78fa0db779038584153d972c6c73ca53ef4b",
+        "sampling.json": "5fb5f38fa8cba39020372d408a9578e2f543a7b4e8a97618c8fce55e6abbd2a7",
+        "quality-input.json": "33ff6892c89edfb3ccd6cc7cf09f07dd8683e2f3183a343c80a93ab1b7653fcf",
+        "endpoint.npy": "b8dc6ccf0f0bc2f54280e91550349a976fb0e8013d3d467d53ab162495d86b98",
+        "quality.json": "6b06043bb8ec31777d04c88f8dc92d9d4aef9e38c116f49a323e2e00245ec666",
+        "release.json": "7d31dff80fea1d5401d1e5ee0ce14018b67d1f0c6a781d5e50d69d6147884678",
+        "outfeed.json": "4530f52bc83eb41bd44e7c7c915825be34bfc89dec54bbe8c7b657b757814f20",
+        "released": "d438f4937c8a0e33baf0cc0d6632347a1c985a93c26aab04bea3bbfce6927e98",
+        "media/aa5ecf6f5fb944148c597927c6b74783/replay.mp4": "421876ba6e239e21baa578e6eaacbb863ec7b75264d6bc7f0b7d12f62991c5a0"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 3,
+      "task_id": "404ae57e0b3246a3baa0fa6b1124e7cb",
+      "trial_id": "cac9b458358248d7bc12a5a1289742e3",
+      "first_event_utc": "2026-12-31T12:00:03.255442+00:00",
+      "last_event_utc": "2026-12-31T12:01:11.868643+00:00",
+      "mesh": "/World/Garment/garment_2/mesh",
+      "infeed": {
+        "first_step": 5409,
+        "last_step": 5709,
+        "start_sim_s": 90.15000470168889,
+        "end_sim_s": 95.1500049624592,
+        "max_slip_mm": 16.460453,
+        "last_12_span_mm": 0.139334
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 96.31667168997228,
+        "sim_s": 98.1500051189214,
+        "step": 5889,
+        "command": "51ccfeb55e834fab82624be5ca94367f"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "48e4e47b9adc448a89531f035c5fa476",
+        "confirmed_utc": "2026-12-31T12:01:10.199940+00:00",
+        "step": 7418,
+        "sim_s": 123.63333978131413,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 125.65000655315816,
+        "worst": {
+          "mean": 0.04067603573151673,
+          "peak": 0.07130961978239353,
+          "sleeve": 0.04728252057740901,
+          "step": 0.001152236147803229,
+          "span": 0.008343705470352637
+        },
+        "reasons": [],
+        "thickness_mm": 41.316982845745365,
+        "hem_skew_mm": 5.19753365152642,
+        "iou": 0.9321852077353513,
+        "centroid_error_w0": 0.02154962291798599
+      },
+      "outfeed": {
+        "first_step": 7539,
+        "last_step": 7881,
+        "start_sim_s": 125.65000655315816,
+        "end_sim_s": 131.35000685043633,
+        "max_slip_mm": 28.212352,
+        "last_12_span_mm": 0.677454
+      },
+      "delivered": true,
+      "video": "media/404ae57e0b3246a3baa0fa6b1124e7cb/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 403,
+      "replay_source_images": 454,
+      "handoff": {
+        "previous_outfeed_step": 5378,
+        "first_step": 5379
+      },
+      "sha256": {
+        "infeed.json": "6e86ab8aa3566fb6b34e0db29e7eb200f3fa83e31cfdda36738375b15ea21682",
+        "flat.npy": "9074abff2fd969f000df528629f165796893a5b5e72e63ec8f9f9bfc924a8c0d",
+        "device.json": "7dad729cf850ed69af67aa4b3c68334df238cd2ccf597d5eeb71af67b925a60f",
+        "51ccfeb55e834fab82624be5ca94367f-close.npy": "82c0875b087ccb2449ae03bc26f28e447b58d722b74ed13fb36155caf0629e1d",
+        "sampling.json": "ef90ecaeebf66e3238dcd10cbd8e10b66188e42543d7f4c9c0bd778bc628a3eb",
+        "quality-input.json": "8d412f33d593e94f73d85bd0a78e780f6aff20696d4d2255544246e45734f93c",
+        "endpoint.npy": "5f22e33d4922c67162c9a566e169cf0b7d8f7b554c1c21c90d87beb056bda845",
+        "quality.json": "8d3f24c0af3bf05dbe62054a2e4b9c3d2a16427489648119b67d32ba02400bc8",
+        "release.json": "91545ec7cfac54298655a598d1cf3d45e165c1a0b8a6ccc69063f3363236ee3b",
+        "outfeed.json": "0c54bdeaa703c6c97c189519dcdd9ac9e4d8ed407a71f53384b4030039e6d381",
+        "released": "7afee2de6ced548a16ba7c01c37630a57c13c576f67168b87ebb5939fd76aed1",
+        "media/404ae57e0b3246a3baa0fa6b1124e7cb/replay.mp4": "6d3bf61414b424478c372c045dd4e776b75177ceae1ae71e27e88a3d440dae8f"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 4,
+      "task_id": "1fa26c75273c4310aeb082c20117c385",
+      "trial_id": "c1bb0f9382c54b6fa669df179fe9a4f6",
+      "first_event_utc": "2026-12-31T12:01:32.282840+00:00",
+      "last_event_utc": "2026-12-31T12:02:40.645992+00:00",
+      "mesh": "/World/Garment/garment_3/mesh",
+      "infeed": {
+        "first_step": 7912,
+        "last_step": 8212,
+        "start_sim_s": 131.86667354404926,
+        "end_sim_s": 136.86667380481958,
+        "max_slip_mm": 5.348088,
+        "last_12_span_mm": 0.370845
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 138.03334053233266,
+        "sim_s": 139.86667396128178,
+        "step": 8392,
+        "command": "ec6c08b24f89477f92b384821071dbb8"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "26439b983b594e89a65488a6ff55ca9d",
+        "confirmed_utc": "2026-12-31T12:02:39.002287+00:00",
+        "step": 9922,
+        "sim_s": 165.3666752912104,
+        "verified_samples": 10
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 167.38334206305444,
+        "worst": {
+          "mean": 0.040992832967221275,
+          "peak": 0.07057600767790081,
+          "sleeve": 0.06574948267019408,
+          "step": 0.0016260543609035413,
+          "span": 0.010399476057450136
+        },
+        "reasons": [],
+        "thickness_mm": 41.38288438507626,
+        "hem_skew_mm": 12.754922526845514,
+        "iou": 0.9311205024358749,
+        "centroid_error_w0": 0.019755800053637404
+      },
+      "outfeed": {
+        "first_step": 10043,
+        "last_step": 10385,
+        "start_sim_s": 167.38334206305444,
+        "end_sim_s": 173.0833423603326,
+        "max_slip_mm": 26.385508,
+        "last_12_span_mm": 0.594963
+      },
+      "delivered": true,
+      "video": "media/1fa26c75273c4310aeb082c20117c385/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 402,
+      "replay_source_images": 453,
+      "handoff": {
+        "previous_outfeed_step": 7881,
+        "first_step": 7882
+      },
+      "sha256": {
+        "infeed.json": "0801c6575c0dfa73ea66c3915563278a607c7081818d80e4ea6ebac837ee9c7e",
+        "flat.npy": "1194be86994cdc3bd876e90064c33018105346ed0fa4fa6578a00236df309947",
+        "device.json": "7fe77fc7851e72b67cb98d0d0e71d90b12c375ff7c16ef975918e6069e72b70a",
+        "ec6c08b24f89477f92b384821071dbb8-close.npy": "f38cfd8fb7c3236d3231c992d7fa0e2da449c0b009614f1c1383f8646f742cca",
+        "sampling.json": "1fe1aeb23f7577504d41434a5f74c841ec603ed8dddc7c46fae6dbe61ec589ae",
+        "quality-input.json": "76b07131aa8fb8960cfbb1659d553c81ad11d46b2bb0b02a2c3d7891a6af358f",
+        "endpoint.npy": "0439940009ef7e9ea1c7766e298c65937ffa35b8531f9f47d120cc8159c53219",
+        "quality.json": "0c4c8d6a71551394ffb47b70e6f6b0f5354ce8062e4067d84582a3b45189e912",
+        "release.json": "801910c399d002d490221ddd861c117dab3af191de58577f849f05da7dbd9795",
+        "outfeed.json": "be282393cff710169b9164c7e65c092d701d7454eaa2ce9e647216e08c281618",
+        "released": "ebe507fc27d7c4d740ac931d695223d4b8749b6a4c54396ac6ed148c7790f650",
+        "media/1fa26c75273c4310aeb082c20117c385/replay.mp4": "89b8ff217558d62791fd28da8ac9c7a682f7ac6f620ccb99ae4d58f1ef8bdc17"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 5,
+      "task_id": "0b4c0d93ce6f473982c2f672a0f1770f",
+      "trial_id": "c1802a4f35a54151affdb93dbde70ba8",
+      "first_event_utc": "2026-12-31T12:03:00.768699+00:00",
+      "last_event_utc": "2026-12-31T12:04:10.775182+00:00",
+      "mesh": "/World/Garment/garment_4/mesh",
+      "infeed": {
+        "first_step": 10416,
+        "last_step": 10716,
+        "start_sim_s": 173.60000905394554,
+        "end_sim_s": 178.60000931471586,
+        "max_slip_mm": 10.61215,
+        "last_12_span_mm": 0.254773
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 179.88334271498024,
+        "sim_s": 181.71667614392936,
+        "step": 10903,
+        "command": "0ad518754e2a44479fb11b88e3a60ec8"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "36e903e1daff49a2a841800bd6965b95",
+        "confirmed_utc": "2026-12-31T12:04:09.046519+00:00",
+        "step": 12433,
+        "sim_s": 207.216677473858,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 209.23334424570203,
+        "worst": {
+          "mean": 0.03535065964981341,
+          "peak": 0.0623505028430406,
+          "sleeve": 0.044235766812152404,
+          "step": 0.002099827770823601,
+          "span": 0.010057903129462706
+        },
+        "reasons": [],
+        "thickness_mm": 41.514928320160166,
+        "hem_skew_mm": 2.0324917944165577,
+        "iou": 0.9348138586557926,
+        "centroid_error_w0": 0.020445227907085972
+      },
+      "outfeed": {
+        "first_step": 12554,
+        "last_step": 12896,
+        "start_sim_s": 209.23334424570203,
+        "end_sim_s": 214.9333445429802,
+        "max_slip_mm": 28.121229,
+        "last_12_span_mm": 0.705981
+      },
+      "delivered": true,
+      "video": "media/0b4c0d93ce6f473982c2f672a0f1770f/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 403,
+      "replay_source_images": 454,
+      "handoff": {
+        "previous_outfeed_step": 10385,
+        "first_step": 10386
+      },
+      "sha256": {
+        "infeed.json": "68185bf0d56a68ae30d0476c1d6764825f9b4482a3bef4c4412f3711ef7fe755",
+        "flat.npy": "fb5771aba9f64abedcb48024b016ca15adee6e1a1379d2a9dc8cbb4ff26a7b91",
+        "device.json": "1b01171528290dc85fb38b92596aae9f4f66e8ff0613103eb5be40a5f822b7c3",
+        "0ad518754e2a44479fb11b88e3a60ec8-close.npy": "0c32b9970b50fd76c62182cd0266e0898e3d7dbc3accce9d2751aca2f51837b7",
+        "sampling.json": "db2aa894e255a2e43f8e246a80ba15839e9421ea0f1a237a4d5f63e418b04d01",
+        "quality-input.json": "bbadd40b6d7b982a1759ce089664941d8a2e6003a2243713e3fabc4630eb3ca5",
+        "endpoint.npy": "79562ad2ab9df8629d3db4649bb60c1ba93e05f4d6f048a913b376df6f415053",
+        "quality.json": "847da25d44c64db958e8ea6c9103b7ed403378356a782a6f588e812fc92baaac",
+        "release.json": "7e454657c2b8200187b2fe23bcea497925063e85281c7289d94182e7e8aed52e",
+        "outfeed.json": "b46f768a5fcce90a6f6748d940e708a262a962c33a250e8e0c57c394470295b9",
+        "released": "60c97de02d3c8ca6bdccd47a4985b0053a24a0039f3f53e1a5f5c4ece0d0814b",
+        "media/0b4c0d93ce6f473982c2f672a0f1770f/replay.mp4": "972c86169111bf42889be032517764bd879250dbca6f37d9ed789a42acba2415"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 6,
+      "task_id": "160488a52d974abaac4ede68d2c6f5e5",
+      "trial_id": "4e66f7b3b7c242319f45e407450d71a1",
+      "first_event_utc": "2026-12-31T12:04:31.059449+00:00",
+      "last_event_utc": "2026-12-31T12:05:39.513779+00:00",
+      "mesh": "/World/Garment/garment_5/mesh",
+      "infeed": {
+        "first_step": 12927,
+        "last_step": 13227,
+        "start_sim_s": 215.45001123659313,
+        "end_sim_s": 220.45001149736345,
+        "max_slip_mm": 5.857257,
+        "last_12_span_mm": 0.69377
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 221.61667822487652,
+        "sim_s": 223.45001165382564,
+        "step": 13407,
+        "command": "f94bd85a7a3a48d689818140e45f8d29"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "dfe194d3c9df48e4b25d31fe7b0c44a6",
+        "confirmed_utc": "2026-12-31T12:05:37.846929+00:00",
+        "step": 14936,
+        "sim_s": 248.93334631621838,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 250.9500130880624,
+        "worst": {
+          "mean": 0.03369790914488444,
+          "peak": 0.05837243896202284,
+          "sleeve": 0.04235341574240438,
+          "step": 0.0009278747732365802,
+          "span": 0.007145375619065696
+        },
+        "reasons": [],
+        "thickness_mm": 41.15627436189868,
+        "hem_skew_mm": 4.596871307964934,
+        "iou": 0.9250796248137217,
+        "centroid_error_w0": 0.019333362019186607
+      },
+      "outfeed": {
+        "first_step": 15057,
+        "last_step": 15399,
+        "start_sim_s": 250.9500130880624,
+        "end_sim_s": 256.65001338534057,
+        "max_slip_mm": 26.688762,
+        "last_12_span_mm": 0.51845
+      },
+      "delivered": true,
+      "video": "media/160488a52d974abaac4ede68d2c6f5e5/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 402,
+      "replay_source_images": 453,
+      "handoff": {
+        "previous_outfeed_step": 12896,
+        "first_step": 12897
+      },
+      "sha256": {
+        "infeed.json": "3f40073d3f014475dfde7e0f26d7c32b6d3f33624a8aea7721d2cfc4d24f449d",
+        "flat.npy": "e8351233f6b8e3e4b2b92e1edb8bc4e7508568d57f5e26244fe6c2bc254fa845",
+        "device.json": "4f6f6f77366113e5375e92b86e869ba204c61616c3d0e99c43ae159549237f67",
+        "f94bd85a7a3a48d689818140e45f8d29-close.npy": "18aaa3de93447ee027ca7ba561b26400057ff4981bc3c3b8042abe644a52420c",
+        "sampling.json": "3901b152e6b33ea9891b32b4378490a23fae8d099343c26e14e3b4004fb2d798",
+        "quality-input.json": "b46f803c30e68c2d9fa09b2bedfe4d60d7552cc34d5121a377a7808f970ff6b2",
+        "endpoint.npy": "2063a640ee22beae92d996090d2a1bc867aeb240e10f1a38f26e9c90eb88743d",
+        "quality.json": "b81ff196422c848d2eaddbe56ad299b7cfc4b214aaa0eefbbd51bd4bcb51f672",
+        "release.json": "74cea107e8eca8338cb00a5e94c0a860137bc177f3aaf13e0ce4487bc238fc99",
+        "outfeed.json": "2f4ae35388eef203c8a7afa0d6a41cfbaed80a6ef897c19230a5b13640a59938",
+        "released": "98bdb56620f0435d596d48a39d7dd312066e80fec1c9c2c60989db2dda8e2e3c",
+        "media/160488a52d974abaac4ede68d2c6f5e5/replay.mp4": "2a199fd627070dcc3c20cd7c98ee0a3db892e62412bf92c1c09e6b8d447c8cec"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 7,
+      "task_id": "707cceca4ede49b0bf71b5ee31cb18b0",
+      "trial_id": "800cd8279f3243e08acdcfacc8239c6a",
+      "first_event_utc": "2026-12-31T12:06:00.255959+00:00",
+      "last_event_utc": "2026-12-31T12:07:08.109684+00:00",
+      "mesh": "/World/Garment/garment_6/mesh",
+      "infeed": {
+        "first_step": 15430,
+        "last_step": 15730,
+        "start_sim_s": 257.1666800789535,
+        "end_sim_s": 262.1666803397238,
+        "max_slip_mm": 5.376373,
+        "last_12_span_mm": 0.3901
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 263.4500137399882,
+        "sim_s": 265.2833471689373,
+        "step": 15917,
+        "command": "34c6140dc10a40e3964c2dd8cb832c2e"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "4e1a35f597f74387986512e94deb4ae8",
+        "confirmed_utc": "2026-12-31T12:07:06.444962+00:00",
+        "step": 17446,
+        "sim_s": 290.76668183133006,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 292.7833486031741,
+        "worst": {
+          "mean": 0.031109033821658853,
+          "peak": 0.052235402722747175,
+          "sleeve": 0.034168327319652754,
+          "step": 0.0012647270959119166,
+          "span": 0.0071575118013798905
+        },
+        "reasons": [],
+        "thickness_mm": 42.116824567355636,
+        "hem_skew_mm": 3.5329229367491166,
+        "iou": 0.9271347136485808,
+        "centroid_error_w0": 0.019600630010298055
+      },
+      "outfeed": {
+        "first_step": 17567,
+        "last_step": 17909,
+        "start_sim_s": 292.7833486031741,
+        "end_sim_s": 298.48334890045226,
+        "max_slip_mm": 29.971487,
+        "last_12_span_mm": 0.694039
+      },
+      "delivered": true,
+      "video": "media/707cceca4ede49b0bf71b5ee31cb18b0/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 402,
+      "replay_source_images": 453,
+      "handoff": {
+        "previous_outfeed_step": 15399,
+        "first_step": 15400
+      },
+      "sha256": {
+        "infeed.json": "e9f0f190ae0a4a0ef824b878e740323484d3d455e78dd11833dec6e865bdab8c",
+        "flat.npy": "70e10f960194f4b8ee58bb073821af2aaa504a02b54acf01aa4ca68b18968cde",
+        "device.json": "3be690da4e9554fa23870bdada3307b9a0dd4471ffedea5e8fca08b7be8a5c12",
+        "34c6140dc10a40e3964c2dd8cb832c2e-close.npy": "5e17d405188001b32b12408a10d01c348385f3d45344245c62f15bc4ccd8a2b8",
+        "sampling.json": "fb2850f05068e1e31e424b4cf5a5d5afc4937b0e9248e6d83513ff8b6cd4bbe1",
+        "quality-input.json": "5deb5b1eb72b8683f73987f33b9c5e4bd9078c253fea05e9d4855fb950e21a60",
+        "endpoint.npy": "c873c47a615f691cbbdbf7a1bb1e81c943daeb3d5c9be60b468ac18ba7c783a4",
+        "quality.json": "b642209bdb5f49ffda8ac73d7fa799c1213b2f0f942845d38460e79c7622c01d",
+        "release.json": "d73fbb42e7b6a40e49ed80c7cece8edee6a869e3ac4f4e21b88323fad7409944",
+        "outfeed.json": "bfbe954ff1f8cd60737af4492937e8122b151fcd4cc30c6740c97f2b8def28dd",
+        "released": "7afb402f781b10e2a77a2ad38f3f8bdf4d625fa042b9a498d7467fa20aebff83",
+        "media/707cceca4ede49b0bf71b5ee31cb18b0/replay.mp4": "8c8f5691f3b1e7857e1c881e98870d3674d65d7809f3d115d64af0b8869d8d36"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 8,
+      "task_id": "32d8664b1a9b4968bd008ebd3379f143",
+      "trial_id": "8f31a96552fa430a9151c38aae372155",
+      "first_event_utc": "2026-12-31T12:07:28.719061+00:00",
+      "last_event_utc": "2026-12-31T12:08:37.062352+00:00",
+      "mesh": "/World/Garment/garment_7/mesh",
+      "infeed": {
+        "first_step": 17940,
+        "last_step": 18240,
+        "start_sim_s": 299.0000155940652,
+        "end_sim_s": 304.0000158548355,
+        "max_slip_mm": 11.853138,
+        "last_12_span_mm": 0.261018
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 305.4833492655307,
+        "sim_s": 307.3166826944798,
+        "step": 18439,
+        "command": "520da8fe78674f049c3edf1322df6b4b"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "cbeb322e098b4b178b9facb96f40aab7",
+        "confirmed_utc": "2026-12-31T12:08:35.386879+00:00",
+        "step": 19969,
+        "sim_s": 332.81668402440846,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 334.8333507962525,
+        "worst": {
+          "mean": 0.04262040343271248,
+          "peak": 0.07655170348510387,
+          "sleeve": 0.07655170348510387,
+          "step": 0.0029716792530536796,
+          "span": 0.01200146866450827
+        },
+        "reasons": [],
+        "thickness_mm": 42.116122061013684,
+        "hem_skew_mm": 8.902945048653521,
+        "iou": 0.9337820300003018,
+        "centroid_error_w0": 0.019056712435503175
+      },
+      "outfeed": {
+        "first_step": 20090,
+        "last_step": 20432,
+        "start_sim_s": 334.8333507962525,
+        "end_sim_s": 340.53335109353065,
+        "max_slip_mm": 33.147158,
+        "last_12_span_mm": 0.507269
+      },
+      "delivered": true,
+      "video": "media/32d8664b1a9b4968bd008ebd3379f143/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 403,
+      "replay_source_images": 454,
+      "handoff": {
+        "previous_outfeed_step": 17909,
+        "first_step": 17910
+      },
+      "sha256": {
+        "infeed.json": "80bce1e128c96ec3cfa915e1d904cd4b3b1dea5c3db5bc56931bd031fff2f4a6",
+        "flat.npy": "357691773d8275d5bee3ca5249c5b969432dcd78bd60167bc9ee43a2d95d3d2d",
+        "device.json": "fc859fab78445564a0fad68505d78e25112f0dd428bd4f694418d5b01416e92f",
+        "520da8fe78674f049c3edf1322df6b4b-close.npy": "f9e3ae600286cea56f06c3c4a036f7c3bd8e31910b90d3ca9b58c85297994fd8",
+        "sampling.json": "272182493ad7aedf88932a625d146fe6f75cb5e98a6c0b887f6cb701d66697f7",
+        "quality-input.json": "2302d86a1af8f297229558274d32cb3811777a1c7d02f5671855d8ba54f2fcf4",
+        "endpoint.npy": "46a62049054b2c8916bb0e249cdd0af25421ac88ebda39549504f245f47bbeea",
+        "quality.json": "f83f7e65c87eefcbe94917573ccb581657ebd329b43ae2aa72318f9eae4bcb71",
+        "release.json": "d32cea90d4070bdbe2b2f7c617d9ba2b5eff85c3e118f4382dcafb405f1bee7a",
+        "outfeed.json": "e78395c15f6ac652233d7469d1b05829733df972863b27a31ab5806e6cce9dc0",
+        "released": "f8d54a2489522c0b49c73e96581383b4573e5fa440b9bc93ead05cd9a70072cd",
+        "media/32d8664b1a9b4968bd008ebd3379f143/replay.mp4": "cef835cc9cdd020712071f41d8b403de83f7b0ffb0dd9bcdbd196f06289231d2"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 9,
+      "task_id": "0517371ad70e42229081b534a3f3baa7",
+      "trial_id": "5e3826ba8bfe434c86b520ece75befe7",
+      "first_event_utc": "2026-12-31T12:08:57.704680+00:00",
+      "last_event_utc": "2026-12-31T12:10:03.307074+00:00",
+      "mesh": "/World/Garment/garment_8/mesh",
+      "infeed": {
+        "first_step": 20463,
+        "last_step": 20763,
+        "start_sim_s": 341.0500177871436,
+        "end_sim_s": 346.0500180479139,
+        "max_slip_mm": 4.974588,
+        "last_12_span_mm": 0.270966
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 347.216684775427,
+        "sim_s": 349.0500182043761,
+        "step": 20943,
+        "command": "3b22ee7e06ea4e218bd5f79074451682"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "f668f46b188e4f0c955233af252a5e08",
+        "confirmed_utc": "2026-12-31T12:10:01.636135+00:00",
+        "step": 22473,
+        "sim_s": 374.55001953430474,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 376.56668630614877,
+        "worst": {
+          "mean": 0.036917937868654084,
+          "peak": 0.06356829310678705,
+          "sleeve": 0.04516862590419809,
+          "step": 0.002074953713404075,
+          "span": 0.013820930106750045
+        },
+        "reasons": [],
+        "thickness_mm": 41.58522313332182,
+        "hem_skew_mm": 10.353463417684283,
+        "iou": 0.9384357443303821,
+        "centroid_error_w0": 0.015485406508379445
+      },
+      "outfeed": {
+        "first_step": 22594,
+        "last_step": 22936,
+        "start_sim_s": 376.56668630614877,
+        "end_sim_s": 382.26668660342693,
+        "max_slip_mm": 32.322239,
+        "last_12_span_mm": 0.761507
+      },
+      "delivered": true,
+      "video": "media/0517371ad70e42229081b534a3f3baa7/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 403,
+      "replay_source_images": 454,
+      "handoff": {
+        "previous_outfeed_step": 20432,
+        "first_step": 20433
+      },
+      "sha256": {
+        "infeed.json": "4e1c14279ad585ac49a0f472cff8f92e8c7b66bf4a0a9f002017460cd3ae1488",
+        "flat.npy": "1370df259a8bf0a87748c60cba24bd0fce485791b79c9e9979a2f22269396120",
+        "device.json": "b71ec04d48fa9a495ffc88e0baa36dfd2bf22d25ab7b041c351b0feac12ad6b0",
+        "3b22ee7e06ea4e218bd5f79074451682-close.npy": "04c4d8f0efe77c34e8faeddb3002484d5b505f481fb645f9f38444691c0070ee",
+        "sampling.json": "a0a94b59a72b5cc565096abb7e0280f9f052dfa3bc037156fbd6bf17ead1fa72",
+        "quality-input.json": "6f9f30bb05324c015edd2dba8a2e1e2f59f7a8614ec8258bc27c03c6b6fd9a04",
+        "endpoint.npy": "61800ea51ed7347751bd0e9dca694f67d9132a9fd7df5c594e48c533f2cd1937",
+        "quality.json": "747d8642636a02d392771e0e309d6ec74e14c8ec2d6114cce1dcf61541e9d38d",
+        "release.json": "c3ade09d5e99724e530bdb195a29d74a79a0c05d96d0aa4d1252e5f2feaf8634",
+        "outfeed.json": "83e535bca28f57552ac5fee1f605d9c019fa1c014e4167bd561fe03e2bcdee16",
+        "released": "fa87a62072880d3823a86d736c6ac03c092e4f641cd3031beab93593245705b0",
+        "media/0517371ad70e42229081b534a3f3baa7/replay.mp4": "fc4b59f54c777f051a83e9b7b55023d0958c71d3467a9d3ca53f9114819d7945"
+      }
+    },
+    {
+      "case": "line",
+      "piece": 10,
+      "task_id": "1f220ed891f64cf393ef1295da1256cf",
+      "trial_id": "cfb44be9ae9a4c4c9c5c792ab2bc0dcc",
+      "first_event_utc": "2026-12-31T12:10:24.139942+00:00",
+      "last_event_utc": "2026-12-31T12:11:32.868334+00:00",
+      "mesh": "/World/Garment/garment_9/mesh",
+      "infeed": {
+        "first_step": 22967,
+        "last_step": 23267,
+        "start_sim_s": 382.78335329703987,
+        "end_sim_s": 387.7833535578102,
+        "max_slip_mm": 9.550804,
+        "last_12_span_mm": 0.464934
+      },
+      "first_grasp": {
+        "first_motion_sim_s": 388.95002028532326,
+        "sim_s": 390.7833537142724,
+        "step": 23447,
+        "command": "c712e7f7d4214e8da5789eb82e139547"
+      },
+      "motion_commands": 31,
+      "retries": 0,
+      "recovery": null,
+      "final_stop": {
+        "stop_request_id": "6db78e946ecd46f6b45f920f22a8770f",
+        "confirmed_utc": "2026-12-31T12:11:31.146336+00:00",
+        "step": 24977,
+        "sim_s": 416.283355044201,
+        "verified_samples": 9
+      },
+      "state": "COMPLETED",
+      "reason": "DR03_AND_REST",
+      "quality": "PASS",
+      "measurement": {
+        "count": 25,
+        "last_sim_s": 418.30002181604505,
+        "worst": {
+          "mean": 0.03888440625671223,
+          "peak": 0.07691374204381972,
+          "sleeve": 0.04779090537355721,
+          "step": 0.0012722498409562667,
+          "span": 0.009701122219040199
+        },
+        "reasons": [],
+        "thickness_mm": 41.55435895847057,
+        "hem_skew_mm": 4.701106644847242,
+        "iou": 0.9374381726070925,
+        "centroid_error_w0": 0.014802652486623446
+      },
+      "outfeed": {
+        "first_step": 25098,
+        "last_step": 25440,
+        "start_sim_s": 418.30002181604505,
+        "end_sim_s": 424.0000221133232,
+        "max_slip_mm": 34.212066,
+        "last_12_span_mm": 1.455265
+      },
+      "delivered": true,
+      "video": "media/1f220ed891f64cf393ef1295da1256cf/replay.mp4",
+      "infeed_images": 51,
+      "task_images": 403,
+      "replay_source_images": 454,
+      "handoff": {
+        "previous_outfeed_step": 22936,
+        "first_step": 22937
+      },
+      "sha256": {
+        "infeed.json": "42b548a9078becd67c1dcc14d3b45b6dcf44d0b24ab8b8f0666a4770affe547c",
+        "flat.npy": "b583e8b0cfe5a36c115b9d9e1ea4a25c6dd6be6955b03f76c877e04eb5c99314",
+        "device.json": "e446f55f390135da3fe8665190f5fe062514dfa68b6740a13293a1e8560598c2",
+        "c712e7f7d4214e8da5789eb82e139547-close.npy": "84826d618b5c4167948e9a74b385229d94a4419edfc09f35357caba1341f9377",
+        "sampling.json": "11f222b2c5f59a626e8968db827b6208b6691598d2d960fa427ae3d74b8b807a",
+        "quality-input.json": "efcba2caa35a77bb0f5aa55ea12bc8f511f81b3033c36310eef640e633fdfe89",
+        "endpoint.npy": "bf224551bd8a82bc554312d35e1db05a224eda7722980eadc04bc502ec446952",
+        "quality.json": "eb4d41d4a165cccd2cfc7c88f36f6612cbcb661c43938b517d96b239eb63f21e",
+        "release.json": "2064ef289f1a77d0289d8e890504dfd705fbcde2462b9d44d225d2280a19b168",
+        "outfeed.json": "6b4c0c701d77e06c2bf15936f6d3be1c49eb97b25cf17f8e6b2721422090dcce",
+        "released": "290812807a296decd6926582d2a4a703523ad05d521b5cb352c7fc0069079f6b",
+        "media/1f220ed891f64cf393ef1295da1256cf/replay.mp4": "e541267319a9a1f0d55bbfc669dad874e4b1f23a614c0ecf29d6abb67f7f21a0"
+      }
+    }
+  ],
+  "batch_sha256": "5141efe614c39f54b7c8d82ff4efc6ec5f12f6655413f635fd6a2d961f195da7",
+  "loaded_step": 183
+}

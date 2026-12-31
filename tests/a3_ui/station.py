@@ -317,6 +317,78 @@ def overview_results(browser, folder):
     print("Overview: sampling, pass, fail, unassessed and interrupted without new intents OK")
 
 
+def conveyor_status(browser, folder):
+    """The arms may already be stationary while the pallet is in motion."""
+    with station(browser, "D") as (p, _, _, traffic, *_):
+        with TemporaryDirectory() as root:
+            archive, measurement = fixture(Path(root), "PASS")
+        v = dict(p.evaluate("view"), **archive.view)
+        v.update(task_scope="whole_garment", transfer="OUTFEED", fold_metrics=measurement.values)
+        event = dict(event="REST_CONFIRMED", event_cursor=1, sequence_no=1, task_id=v["task_id"],
+                     utc="2026-12-31T09:20:40+00:00")
+        packet = dict(view=v, events=[event], cursor=1, reset=True, camera=True)
+        p.route("**/api/v1/snapshot*", lambda r: r.fulfill(json=packet))
+        p.route("**/api/v1/camera/latest", lambda r: r.fulfill(status=204))
+
+        def transporting():
+            state(p, "正在送往包装工位")
+            for target in ("#facts", "#events", "#homeTask", "#control"):
+                text = p.text_content(target)
+                assert not any(s in text for s in ("设备已停稳", "已确认停稳", "可交包装", "允许取件")), text
+            assert "双臂已停稳，载板输送中" in p.text_content("#facts")
+            assert p.is_hidden("#cameraStop") and p.is_disabled("#inspect") and p.is_disabled("#past")
+
+        transporting()
+        click(p, "home")
+        p.wait_for_selector("#homeResult")
+        transporting()
+        assert "双臂已停稳，载板输送中" in p.inner_text("#homeFacts")
+        capture(p, folder, "overview-outfeed")
+        click(p, "enter")
+        p.wait_for_selector("#control #state")
+        transporting()
+        v.update(transfer="DELIVERED")
+        state(p, "已送至包装工位")
+        assert p.inner_text("#cameraStop") == "设备已停稳" and p.is_enabled("#inspect")
+        click(p, "home")
+        assert "已确认停稳" in p.inner_text("#homeFacts")
+        click(p, "enter")
+        passed = v["result"]
+        v.update(transfer="INSPECTING", review_pending=True, fold_metrics=None,
+                 result=dict(passed, quality="NOT_ASSESSED", quality_reason="NO_REVIEW"))
+        state(p, "折叠完成，正在检查成品")
+        assert p.is_disabled("#inspect") and p.is_disabled("#past")
+        assert "请等待测量结果" in p.inner_text("#hint")
+        assert "正在等待测量结果" in p.text_content("#foldSummary")
+        assert "等待测量结果" in p.text_content("#summary")
+        assert "人工复核" not in p.text_content("#control")
+        v.update(fold_sampling=True)
+        p.locator("#foldSummary").filter(has_text="正在采集").wait_for(state="attached")
+        assert "请等待测量结果" in p.inner_text("#hint")
+        v.update(transfer="OUTFEED", review_pending=False, fold_sampling=False,
+                 result=passed, fold_metrics=measurement.values)
+        transporting()
+        assert "25 次采样" in p.text_content("#foldSummary")
+        v.update(transfer=None, fold_metrics=None,
+                 result=dict(passed, quality="NOT_ASSESSED", quality_reason="NO_REVIEW"))
+        state(p, "质量未确认，暂缓交包装")
+        assert "请交人工复核" in p.inner_text("#hint")
+        assert "未评估" in p.text_content("#foldSummary")
+        assert p.is_enabled("#inspect") and p.is_enabled("#past")
+        # Repainting the generic stepper must preserve automatic docking.
+        assert p.evaluate("""() => {
+          const first = document.querySelector('[data-step="shirt"] span');
+          window.autoFold = {};
+          paintFold({...view, state:'READY', task_id:null});
+          const auto = first.textContent;
+          delete window.autoFold;
+          paintFold(view);
+          return [auto, first.textContent];
+        }""") == ["进料停靠", "来料确认"]
+        assert not any(url.endswith("/intents") for _, url in traffic)
+    print("Conveyor: moving pallet, overview, delivery and unassessed replay OK")
+
+
 def signals(browser, folder):
     with station(browser, "D") as (p, _, _, traffic, *_):
         # A tiny UI crop serves as a test pattern, never as a production frame.
@@ -446,5 +518,6 @@ if __name__ == "__main__":
         operator(edge, args.out)
         preview_gate(edge, args.out)
         overview_results(edge, args.out)
+        conveyor_status(edge, args.out)
         signals(edge, args.out)
         edge.close()

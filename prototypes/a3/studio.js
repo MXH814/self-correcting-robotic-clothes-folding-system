@@ -67,7 +67,6 @@ window.initStudio = function () {
   };
   $("prep").remove();
   $("START").remove();
-  document.querySelector('[data-step="shirt"] span').textContent = "进料停靠";
   history.replaceState(null,"","/");
   $("console").hidden = false;
   $("landing").classList.add("returned");
