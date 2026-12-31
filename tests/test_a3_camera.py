@@ -29,6 +29,14 @@ ERRORS = {"OUTSIDE_CUFF": "ORIGINAL_CUFF_UNCONFIRMED",
           "MISSING_SENSOR": "GRASP_SENSOR_UNAVAILABLE"}
 
 
+def delay_at_least(seconds):
+    # On Windows the fixture's sleep may finish a few milliseconds early.
+    # Measure the injected delay against the same clock as the trace.
+    deadline = perf_counter() + seconds
+    while (remaining := deadline - perf_counter()) > 0:
+        sleep(max(remaining, .001))
+
+
 class Rig:
     def __init__(self, path, journal, scorer, fault=None):
         self.sim = 1.
@@ -69,7 +77,7 @@ class Rig:
         frame = np.zeros((*RESOLUTION[::-1], 3), dtype=np.uint8)
         frame[:, :, 1] = 160
         scene.camera = SimpleNamespace(get_rgb_graph=lambda:frame)
-        scene.video = SimpleNamespace(capture=lambda *_:sleep(self.delay))
+        scene.video = SimpleNamespace(capture=lambda *_:delay_at_least(self.delay))
         pad = [-.47, .60, .21]
         scene.pads = SimpleNamespace(pads=[SimpleNamespace(Get=lambda:pad)])
         mesh = np.full((9844, 3), [0., .8, .026])
@@ -106,7 +114,7 @@ class Rig:
         self.emit("HEARTBEAT")
         if delayed:
             # Occupy the real scorer's single worker before it can enter inference.
-            rt.executor._supervisor.submit(sleep, .72)
+            rt.executor._supervisor.submit(delay_at_least, .72)
         rt._observation(observation)
         while rt.pending:
             self.emit("HEARTBEAT")
