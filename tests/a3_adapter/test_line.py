@@ -61,3 +61,29 @@ class ThroughFeed(unittest.TestCase):
                            dict(result=dict(quality="NOT_ASSESSED"))):
                 self.assertIsNone(media.transfer({**view, **update}))
             self.assertEqual(media.transfer(dict(view, task_id="b"*32)), "WAITING")
+
+    def test_faster_conveyor_keeps_distance_and_settling(self):
+        self.assertLess(conveyor.FAST_END, conveyor.END)
+        self.assertEqual(conveyor.FAST_END % conveyor.STRIDE, 0)
+        for outgoing in (True, False):
+            rows = []
+            for i in range(conveyor.FAST_END+1):
+                p = conveyor.pose(i, outgoing, fast=True)
+                rows.append(dict(step=i, sim_s=i/60, carrier_m=p, landmarks_m=[p]*8))
+            proof = conveyor.validate_stroke(rows, outgoing, fast=True)
+            self.assertAlmostEqual(proof["travel_m"], conveyor.DISTANCE)
+            self.assertEqual(proof["last_12_span_m"], 0.)
+            with self.assertRaisesRegex(ValueError, "CARRIER_LENGTH"):
+                conveyor.validate_stroke(rows, outgoing)
+
+    def test_retiming_respects_joint_speed_and_endpoint(self):
+        import numpy as np
+        from tools.simulation.a3.fold_motion import check_path, faster_path
+        start = np.zeros((2, 30), dtype=np.float32)
+        rows = np.repeat(start[None], 60, axis=0)
+        rows[:, 0, 1] = np.cumsum([.04]*15 + [.015]*45)
+        rows[:, 1, 4] = np.cumsum([.012]*45 + [.04]*15)
+        fast = faster_path(start, rows)
+        self.assertLess(len(fast), len(rows))
+        self.assertTrue(np.array_equal(fast[-1], rows[-1]))
+        check_path(start, fast, np.tile([-2., 2.], (2, 30, 1)))

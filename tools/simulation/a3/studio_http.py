@@ -57,7 +57,7 @@ class StudioHandler(Handler):
             }
         super().reply(code, body, mime, headers)
         if (code == 200 and self.path == "/api/v1/camera/latest" and headers
-                and headers.get("X-Task") == "preview" and headers.get("X-Frame") == "0"
+                and headers.get("X-Task") == "preview" and str(headers.get("X-Frame")) == "0"
                 and self.server.owner and self.session_id() == self.server.owner):
             self.server.dock_seen = True
 
