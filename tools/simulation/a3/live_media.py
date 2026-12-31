@@ -114,7 +114,7 @@ class TaskMedia:
             return "INSPECTING"
         if result.get("quality") != "PASS":
             return None
-        if self.release != view["task_id"]:
+        if not self.release or self.release != view["task_id"]:
             return "WAITING"
         marker = self.root.parent/"released"
         if marker.is_file() and marker.read_text(encoding="ascii") == self.release:

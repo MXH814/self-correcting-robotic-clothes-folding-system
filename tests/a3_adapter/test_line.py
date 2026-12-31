@@ -1,0 +1,63 @@
+"""Through-feed physics, review gating and media are independent of the desktop."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from tools.simulation.a3 import conveyor
+from tools.simulation.a3.live_media import TaskMedia
+
+
+class ThroughFeed(unittest.TestCase):
+    def test_same_direction_continuous_dock_and_material_motion(self):
+        self.assertEqual(conveyor.pose(conveyor.END, False), conveyor.pose(0, True))
+        for outgoing in (False, True):
+            rows = []
+            for i in range(conveyor.END+1):
+                x, y, z = conveyor.pose(i, outgoing)
+                rows.append(dict(step=i, sim_s=i/60, carrier_m=[x, y, z],
+                                 landmarks_m=[[x, y, .02]]*8))
+            self.assertAlmostEqual(conveyor.validate_stroke(rows, outgoing)["travel_m"],
+                                   conveyor.DISTANCE)
+            with self.assertRaisesRegex(ValueError, "CARRIER_CLOCK"):
+                conveyor.validate_stroke(rows[:25]+[rows[24]]+rows[26:], outgoing)
+            rows[-1]["landmarks_m"] = rows[0]["landmarks_m"]
+            with self.assertRaisesRegex(ValueError, "CARRIER_DRIFT"):
+                conveyor.validate_stroke(rows, outgoing)
+
+    def test_arrival_is_local_to_this_trial_and_excludes_the_docked_preview(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"media"
+            self.assertIsNone(TaskMedia(root, "").arrival(""))
+            (root/"infeed").mkdir(parents=True)
+            for name in ("0000", "0001"):
+                (root/"infeed"/(name+".jpg")).write_bytes(name.encode())
+            (root/"preview.jpg").write_bytes(b"docked")
+            media = TaskMedia(root, "")
+            self.assertEqual(media.arrival("")[0], "in0")
+            self.assertEqual(media.arrival("in0")[0], "in1")
+            self.assertIsNone(media.arrival("in1"))
+            self.assertIsNone(media.arrival("0"))
+            self.assertEqual(media.latest(None)[0], 0)
+
+    def test_delivery_requires_pass_confirmed_rest_and_same_task(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"media"
+            (root/"infeed").mkdir(parents=True)
+            (root/"infeed/0000.jpg").touch()
+            media = TaskMedia(root, "")
+            task = "a"*32
+            view = dict(state="COMPLETED", stop="CONFIRMED", task_id=task,
+                        result=dict(quality="PASS"))
+            self.assertEqual(media.transfer(view), "WAITING")
+            media.release = task
+            self.assertEqual(media.transfer(view), "OUTFEED")
+            arrived = root.parent/"released"
+            arrived.write_text("b"*32)
+            self.assertEqual(media.transfer(view), "OUTFEED")
+            arrived.write_text(task)
+            self.assertEqual(media.transfer(view), "DELIVERED")
+            for update in (dict(stop="UNCONFIRMED"), dict(pending_stop=True),
+                           dict(state="TERMINATED"), dict(result=dict(quality="FAIL")),
+                           dict(result=dict(quality="NOT_ASSESSED"))):
+                self.assertIsNone(media.transfer({**view, **update}))
+            self.assertEqual(media.transfer(dict(view, task_id="b"*32)), "WAITING")

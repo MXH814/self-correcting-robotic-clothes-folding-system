@@ -95,6 +95,7 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
     names = {"web": ("manual",), "web-check": tuple(CASES), "web-joint": ("A", "C", "B"),
              "fold-smoke": ("A",), "fold-check": ("A", "C", "B"), "fold-joint": ("A", "C", "B"),
              "fold-retry": ("B",), "fold-a-joint": ("A",),
+             "fold-b-joint": ("B",), "fold-c-joint": ("C",),
              "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}[batch]
     for name in names:
         directory = out/name

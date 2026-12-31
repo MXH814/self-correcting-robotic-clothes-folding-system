@@ -24,7 +24,8 @@ from .verify_rest import check, load, speeds
 from .whole_scene import EXTRA_FILES, PREFLIGHT_STEPS, REST_STEPS
 
 NAMES = {"fold-joint": ("A", "C", "B"), "fold-check": ("A", "C", "B"),
-         "fold-retry": ("B",), "fold-a-joint": ("A",), "fold-smoke": ("A",),
+         "fold-retry": ("B",), "fold-a-joint": ("A",),
+         "fold-b-joint": ("B",), "fold-c-joint": ("C",), "fold-smoke": ("A",),
          "fold-stress": ("interrupt", "timeout", "disconnect", "pause", "deadline")}
 
 
@@ -387,6 +388,42 @@ def verify_gap(folder, task, gap, frames):
                 frozen_at_ms=frozen["at"], resumed_at_ms=after["at"])
 
 
+def verify_transfer(folder, profile, task, view, frames, moves):
+    """Bind transport frames and measured cloth to the same station trial."""
+    inbound = load(folder/"infeed.json")
+    check(inbound["trial"] == profile["trial_id"], "arrival identity")
+    dock = conveyor.validate_stroke(inbound["rows"], False)
+    expected = conveyor.END // conveyor.STRIDE + 1
+    intro = sorted((folder/"media"/"infeed").glob("????.jpg"))
+    check(len(intro) == expected and all(
+        p.name == f"{i:04d}.jpg" and p.stat().st_size > 0
+        and inbound["rows"][i*conveyor.STRIDE]["frame"] == i for i,p in enumerate(intro)), "arrival frames")
+    check(np.allclose(inbound["rows"][-1]["landmarks_m"], profile["reference"]["initial_m"],
+                      rtol=0, atol=.003), "arrival mismatch")
+    proof = dict(infeed=dock, intro_frames=expected if moves else 0)
+    released = folder/"released"
+    outgoing = [p for p in frames if p.name.endswith("-outfeed.jpg")]
+    if view["state"] != "COMPLETED" or view["result"]["quality"] != "PASS":
+        check(not any(p.exists() for p in (released, folder/"release.json", folder/"outfeed.json"))
+              and not outgoing, "unexpected transfer")
+        return proof
+    end = load(folder/"outfeed.json")
+    last = load(folder/"sampling.json")
+    check(view["stop"] == "CONFIRMED" and not view["pending_stop"] and moves
+          and end["trial"] == inbound["trial"] and end["mesh"] == inbound["mesh"]
+          and task == last["task_id"] == end["task"] == released.read_text(encoding="ascii")
+          and end["stop"] == last["stop_request_id"]
+          and load(folder/"release.json") == dict(task=task, stop=end["stop"]), "release identity")
+    check(len(outgoing) == expected and frames[-expected:] == outgoing and all(
+        int(f.name[:8]) == end["rows"][i*conveyor.STRIDE]["frame"]
+        for i,f in enumerate(outgoing)), "departure frames")
+    check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
+        end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
+        rtol=0, atol=1e-6), "departure mismatch")
+    proof["outfeed"] = conveyor.validate_stroke(end["rows"], True)
+    return proof
+
+
 def verify_case(folder, joint=False, *, station=None, gap=False):
     name = folder.name
     profile, device, transport, browser = [load(folder/(f+".json")) for f in
@@ -476,17 +513,20 @@ def verify_case(folder, joint=False, *, station=None, gap=False):
           and bool(moves) == any("-motion" in f.name for f in frames), "camera capture")
     clip = media/"replay.mp4"
     check(clip.is_file() and clip.stat().st_size > 0, "missing replay")
-    intro = sorted((folder/"media"/"infeed").glob("????.jpg")) if station == "line" and moves else []
+    transfer = verify_transfer(folder, profile, task, view, frames, moves) if station == "line" else None
+    count = len(frames) + (transfer["intro_frames"] if transfer else 0)
     if not joint:
         video = browser["video"]
         check(video["download"] == "Isaac-"+task+".mp4" and video["width"] == 640 and video["height"] == 480
-              and close(video["duration"], (len(intro)+len(frames)+20)/10), "browser video")
+              and close(video["duration"], (count+20)/10), "browser video")
     evidence = {"gap":verify_gap(folder, task, browser["gap"], frames)} if gap else {}
+    if transfer:
+        evidence["transfer"] = transfer
     return dict(**evidence, case=name, task=task, trial=device["trial"], session=caps["device_session"], request=requests[0],
                 request_ids=requests, source_sha256=profile["source_sha256"], commit=profile["commit"],
                 state=view["state"], stop=view["stop"], quality=view["result"]["quality"],
                 recovery=view["result"]["local_recovery"], replay_events=browser["replay"]["count"],
-                scores=timings, metrics=metrics, cuff=material, frames=len(intro)+len(frames), video_sha256=digest(clip), moves=moves, stops=stops,
+                scores=timings, metrics=metrics, cuff=material, frames=count, video_sha256=digest(clip), moves=moves, stops=stops,
                 files={f.relative_to(folder).as_posix(): digest(f) for f in sorted(folder.rglob("*"))
                        if f.suffix in (".json", ".npy", ".png", ".sqlite3", ".mp4", ".jpg")})
 
@@ -500,7 +540,7 @@ def verify(root, revision=None):
     # Historical batches predate the optional scene switch.
     check(station in (None, "original", "static", "line"), "unknown station")
     check(type(gap) is bool and (not gap or launch["batch"] == "fold-smoke"), "camera test batch")
-    rows = [verify_case(root/name, launch["batch"] in ("fold-joint", "fold-a-joint"), station=station, gap=gap)
+    rows = [verify_case(root/name, launch["batch"].endswith("-joint"), station=station, gap=gap)
             for name in names]
     inventory = SOURCES + EXTRA_FILES + ((conveyor.SOURCE,) if station in ("static", "line") else ())
     check_ids(rows, revision, inventory=inventory)

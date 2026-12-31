@@ -174,6 +174,32 @@ def carrier(stage):
     return op
 
 
+def validate_stroke(rows, outgoing):
+    """Reject missing physics ticks, wrong-way travel and an empty moving pallet."""
+    import numpy as np
+    if len(rows) != END+1:
+        raise ValueError("CARRIER_LENGTH")
+    steps = np.asarray([r["step"] for r in rows])
+    times = np.asarray([r["sim_s"] for r in rows])
+    carrier_m = np.asarray([r["carrier_m"] for r in rows])
+    cloth = np.asarray([r["landmarks_m"] for r in rows])
+    if (steps.dtype.kind not in "iu" or not np.all(np.diff(steps) == 1)
+            or not np.allclose(np.diff(times), 1/60, atol=1e-7, rtol=0)
+            or not np.allclose(steps/60, times, atol=.0001, rtol=0)):
+        raise ValueError("CARRIER_CLOCK")
+    if carrier_m.shape != (END+1, 3) or not np.allclose(
+            carrier_m, [pose(i, outgoing) for i in range(END+1)], atol=1e-6, rtol=0):
+        raise ValueError("CARRIER_PATH")
+    if cloth.shape != (END+1, 8, 3) or not np.isfinite(cloth).all():
+        raise ValueError("CARRIER_CLOTH")
+    delta = cloth[:, :, :2] - cloth[0, :, :2]
+    drift = np.linalg.norm(delta - (carrier_m[:, None, :2]-carrier_m[0, :2]), axis=2)
+    if drift.max() > .035:
+        raise ValueError("CARRIER_DRIFT")
+    return dict(travel_m=float(-delta[-1, :, 0].mean()), max_slip_m=float(drift.max()),
+                last_12_span_m=float(np.linalg.norm(cloth[-12:]-cloth[-1], axis=2).max()))
+
+
 class Transfer:
     def __init__(self, op):
         self.op = op
@@ -217,11 +243,7 @@ class Transfer:
         tmp = path.with_suffix(".part")
         tmp.write_text(json.dumps(data, allow_nan=False), encoding="utf8")
         tmp.replace(path)
-        first, last = rows[0]["landmarks_m"], rows[-1]["landmarks_m"]
-        shifts = [a[0]-b[0] for a,b in zip(first,last)]
-        print(name, "travel", min(shifts), max(shifts), flush=True)
-        if any(abs(x-DISTANCE) > .035 for x in shifts):
-            raise RuntimeError("CARRIER_DRIFT")
+        print(name, validate_stroke(rows, outgoing), flush=True)
 
     def deliver(self, scene):
         (scene.out/"media"/"infeed").mkdir()

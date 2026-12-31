@@ -388,7 +388,7 @@ class Whole(Sleeve):
 
     def idle(self):
         # Collect one passive sample per five physics steps only after measured
-        # rest. No changes to the targets, stage list or existing task video.
+        # rest. The conveyor only moves after scoring the complete frozen window.
         p = self.p
         if self.transfer and not self.aborted and len(self.times) == SAMPLE_COUNT:
             self.transfer.advance(self)
