@@ -9,6 +9,7 @@ import numpy as np
 
 from tools.simulation.a3 import conveyor
 from tools.simulation.a3.verify_fold import FinalSample, same_score, verify_transfer
+from tools.simulation.a3.verify_studio import verify_handoff
 
 
 class TestRecordedMeans(unittest.TestCase):
@@ -129,3 +130,42 @@ class TestReleaseEvidence(unittest.TestCase):
         self.profile.pop("mesh")
         with self.assertRaisesRegex(ValueError, "batch mesh"):
             inspect()
+
+
+class TestSharedHandoff(unittest.TestCase):
+    def test_cross_check_pair_clock_pitch_mesh_and_shared_images(self):
+        with TemporaryDirectory() as tmp:
+            previous, current = Path(tmp)/"first", Path(tmp)/"second"
+            (previous/"media/id1").mkdir(parents=True)
+            (current/"media/handoff").mkdir(parents=True)
+            prior = dict(piece=1, task_id="id1", trial_id="trial1", mesh="mesh1")
+            incoming, sent = [], []
+            for tick in range(conveyor.END+1):
+                pair = dict(step=tick, sim_s=tick/60)
+                if tick % conveyor.STRIDE == 0:
+                    frame = tick//conveyor.STRIDE
+                    pair["frame"] = frame
+                    (previous/f"media/id1/{frame:08d}-outfeed.jpg").write_bytes(bytes([frame]))
+                    (current/f"media/handoff/{frame:04d}.jpg").write_bytes(bytes([frame]))
+                incoming.append(dict(pair, carrier_m=conveyor.queued_pose(tick)))
+                sent.append(dict(pair, carrier_m=conveyor.pose(tick, True, steady=True)))
+            (previous/"outfeed.json").write_text(json.dumps(dict(rows=sent)), encoding="utf8")
+            shared = dict(prior_task="id1", prior_trial="trial1", piece=2, mesh="mesh2", rows=incoming)
+
+            def verify():
+                row = dict(handoff={}, sha256={})
+                (current/"handoff.json").write_text(json.dumps(shared), encoding="utf8")
+                verify_handoff(previous, current, prior, row)
+                return row["handoff"]
+
+            self.assertEqual(verify()["shared_steps"], conveyor.END+1)
+            for target, changes in [(shared, dict(mesh="mesh1")), (shared, dict(prior_task="foreign")),
+                                    (incoming[44], dict(step=43)), (incoming[44], dict(carrier_m=[0, 0, 0]))]:
+                original = target.copy()
+                target.update(changes)
+                with self.assertRaises(ValueError):
+                    verify()
+                target.update(original)
+            (current/"media/handoff/0005.jpg").write_bytes(b"wrong")
+            with self.assertRaisesRegex(ValueError, "different handoff exposure"):
+                verify()

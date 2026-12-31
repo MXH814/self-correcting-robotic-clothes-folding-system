@@ -73,6 +73,7 @@ class Studio(Gateway):
         self.feeding = self.remove_previous = False
         self.piece = self.sent = 0
         self.archive = {}
+        self.encoder_thread = None
         self.dock_seen = False
         self.choice = None
         self.process = self.control = self.output = self.path = None
@@ -188,10 +189,24 @@ class Studio(Gateway):
         save(folder/"item.json", dict(row=row, record=project(with_camera(record, media)),
                                      export=export(record)))
         self.archive[task] = (row, media)
+        # The immutable frames and ledger are complete. Encode this item's
+        # MP4 alongside preparation of the next one. TaskMedia serializes
+        # concurrent replay requests and atomically publishes the result.
+        self.finish_encoding()
+        self.encoder_thread = threading.Thread(target=self.encode_replay, args=(media, task), daemon=True)
+        self.encoder_thread.start()
+
+    @staticmethod
+    def encode_replay(media, task):
         try:
             media.video(task)
         except (OSError, RuntimeError):
             print("REPLAY_UNAVAILABLE", flush=True)
+
+    def finish_encoding(self):
+        if self.encoder_thread is not None:
+            self.encoder_thread.join()
+            self.encoder_thread = None
 
     def history(self, principal, outcome, before):
         # Engine validates both filters. Its private row ids start at 1 on
@@ -228,7 +243,8 @@ class Studio(Gateway):
                 "nonce": self.nonce,
             }
             if v is not None:
-                data.update(state=v["state"], prepared=self.starting_ok(v), arrivals=len(self.media.infeed))
+                data.update(state=v["state"], prepared=self.starting_ok(v), arrivals=len(self.media.infeed),
+                            dock_only=bool(self.path and (self.path / "handoff.json").is_file()))
             return data
 
     def select(self, name, version, *, remove=False):
@@ -363,6 +379,7 @@ class Studio(Gateway):
         print("ISAAC_READY", self.sim_pid, flush=True)
 
     def shutdown_kit(self):
+        self.finish_encoding()
         proc, channel = self.process, self.control
         self.control = None
         if channel:

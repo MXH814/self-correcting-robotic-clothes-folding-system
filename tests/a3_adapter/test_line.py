@@ -47,23 +47,64 @@ class ThroughFeed(unittest.TestCase):
         from tools.simulation.a3.batch_line import slot_x
         pitch = conveyor.DISTANCE
         positions = [(i+1)*pitch for i in range(conveyor.BATCH_SIZE)]
-        self.assertEqual(len(positions), 10)
-        for active in range(10):
-            self.assertAlmostEqual(positions[active], pitch)
-            for tick in range(conveyor.FAST_END+1):
-                x = conveyor.pose(tick, False, fast=True)[0]
-                next_positions = [slot_x(i, active, x) for i in range(10)]
-                if tick == 0:
-                    for a, b in zip(positions, next_positions):
-                        self.assertAlmostEqual(a, b)
-                self.assertTrue(all(b-a > 1.18 for a, b in zip(next_positions, next_positions[1:])))
-                self.assertTrue(all(b-a <= 1e-6 for a, b in zip(positions, next_positions)))
-                positions = next_positions
-            self.assertEqual(positions[active], 0.)
+
+        def move(active, x):
+            next_positions = [slot_x(i, active, x) for i in range(len(positions))]
+            for a, b in zip(next_positions, next_positions[1:]):
+                self.assertAlmostEqual(b-a, pitch)
+            for before, after in zip(positions, next_positions):
+                self.assertLessEqual(after, before + 1e-9)
+                self.assertLess(before-after, .012)
+            positions[:] = next_positions
+
+        for tick in range(conveyor.FAST_END+1):
+            move(0, conveyor.pose(tick, False, fast=True)[0])
+        for active in range(conveyor.BATCH_SIZE):
+            self.assertAlmostEqual(positions[active], 0.)
             for tick in range(conveyor.END+1):
-                positions[active] = conveyor.pose(tick, True)[0]
-                self.assertTrue(all(b-a > 1.18 for a, b in zip(positions, positions[1:])))
+                move(active, conveyor.pose(tick, True, steady=True)[0])
+                if active+1 < len(positions):
+                    self.assertAlmostEqual(positions[active+1], conveyor.queued_pose(tick)[0])
+            self.assertAlmostEqual(positions[active], -pitch)
         self.assertTrue(all(x < 0 for x in positions))
+
+    def test_shared_arrival_and_docking_are_separate_continuous_strokes(self):
+        def samples(pose, end):
+            rows = []
+            for tick in range(end+1):
+                x, y, z = pose(tick)
+                rows.append(dict(step=tick, sim_s=tick/60, carrier_m=[x, y, z], landmarks_m=[[x, y, .02]]*8))
+            return rows
+
+        shared = samples(conveyor.queued_pose, conveyor.END)
+        dock = samples(conveyor.dock_pose, conveyor.VERTICAL+conveyor.SETTLE)
+        self.assertEqual(shared[-1]["carrier_m"], dock[0]["carrier_m"])
+        self.assertEqual(tuple(dock[-1]["carrier_m"]), conveyor.pose(0, True))
+        self.assertAlmostEqual(conveyor.validate_stroke(shared, False, queued=True)["travel_m"],
+                               conveyor.DISTANCE)
+        self.assertEqual(conveyor.validate_stroke(dock, False, dock_only=True)["travel_m"], 0.)
+        shared[110]["carrier_m"][0] += .002
+        with self.assertRaisesRegex(ValueError, "CARRIER_PATH"):
+            conveyor.validate_stroke(shared, False, queued=True)
+        with self.assertRaisesRegex(ValueError, "CARRIER_LENGTH"):
+            conveyor.validate_stroke(dock, False, fast=True)
+
+    def test_live_dock_does_not_repeat_the_shared_segment_but_replay_contains_it(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            task = "a"*32
+            files = [root/"handoff/0000.jpg", root/"infeed/0000.jpg", root/task/"00000001-motion.jpg"]
+            for path in files:
+                path.parent.mkdir()
+                path.write_bytes(b"image")
+            media = TaskMedia(root, "encoder")
+            self.assertEqual(media.arrival(""), ("in0", files[1]))
+            self.assertIsNone(media.arrival("in0"))
+            with patch.object(media, "_encode") as encode:
+                _, count, moving = media.video(task)
+            self.assertEqual((count, moving), (3, True))
+            encode.assert_called_once_with(files, root/task/"replay.mp4")
 
     def test_arrival_is_local_to_this_trial_and_excludes_the_docked_preview(self):
         with TemporaryDirectory() as tmp:

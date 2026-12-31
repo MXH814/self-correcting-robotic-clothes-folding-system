@@ -1,5 +1,6 @@
 """The local line changes garments only after a confirmed handoff."""
 import json
+from pathlib import Path
 import threading
 import unittest
 from http.client import HTTPConnection
@@ -44,6 +45,35 @@ class LineEntry(unittest.TestCase):
         self.assertIn('id="prepared"', page)
         self.assertEqual(self.request("/studio")["phase"], "idle")
         self.assertIsNone(self.station.process)
+
+    def test_replay_encoding_does_not_delay_handoff_and_shutdown_flushes_it(self):
+        entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+        media, engine = Mock(), Mock()
+        engine.record.return_value = {"view": {"task_id": "done"}}
+        engine.history.return_value = {"items": [{"task_id": "done"}]}
+        media.transfer.return_value = "DELIVERED"
+
+        def encode(task):
+            entered.set()
+            if release.wait(5):
+                finished.set()
+
+        media.video.side_effect = encode
+        module = "tools.simulation.a3.studio."
+        try:
+            with patch(module+"save") as save, patch(module+"export"), patch(module+"project"), patch(module+"with_camera"):
+                self.station.remember(Path("unused"), media, engine, 1, "done")
+                save.assert_called_once()
+            self.assertTrue(entered.wait(1))
+            self.assertIs(self.station.archive["done"][1], media)
+            self.assertTrue(self.station.encoder_thread.is_alive())
+            self.assertFalse(finished.is_set())
+        finally:
+            release.set()
+        self.station.shutdown_kit()
+        self.assertTrue(finished.is_set())
+        media.video.assert_called_once_with("done")
+        self.assertIsNone(self.station.encoder_thread)
 
     def test_only_local_current_and_explicit_start(self):
         v = self.request("/studio")

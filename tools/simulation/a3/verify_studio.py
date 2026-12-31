@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from .conveyor import BATCH_SIZE, SOURCE
+from .conveyor import BATCH_SIZE, DISTANCE, END, SOURCE, STRIDE
 from .fold_quality import SAMPLE_COUNT
 from .studio import DOCK_SPAN_M, matches_load, read_batch
 from .verify_fold import digest, verify_execution
@@ -102,6 +102,26 @@ def receipt(folder, profile, item):
     return row
 
 
+def verify_handoff(previous, folder, prior, row):
+    """Both sides must describe one exposure and two adjacent physical trays."""
+    shared = load(folder/"handoff.json")
+    outgoing = load(previous/"outfeed.json")
+    check(shared["prior_trial"] == prior["trial_id"] and shared["prior_task"] == prior["task_id"]
+          and shared["mesh"] != prior["mesh"] and shared["piece"] == prior["piece"]+1,
+          "mixed handoff")
+    for incoming, sent in zip(shared["rows"], outgoing["rows"], strict=True):
+        check(incoming["step"] == sent["step"] and incoming["sim_s"] == sent["sim_s"]
+              and incoming.get("frame") == sent.get("frame")
+              and abs(incoming["carrier_m"][0]-sent["carrier_m"][0]-DISTANCE) < 1e-6,
+              "unsynchronized carriers")
+    for n, sent in enumerate(outgoing["rows"][::STRIDE]):
+        frame = previous/"media"/prior["task_id"]/f'{sent["frame"]:08d}-outfeed.jpg'
+        check(digest(frame) == digest(folder/f"media/handoff/{n:04d}.jpg"), "different handoff exposure")
+    row["handoff"].update(prior_task=prior["task_id"], shared_steps=len(shared["rows"]),
+                          shared_images=END//STRIDE+1, start_step=shared["rows"][0]["step"])
+    row["sha256"]["handoff.json"] = digest(folder/"handoff.json")
+
+
 def verify(root):
     """Accept a complete A/C/B series or a complete ten-piece delivery only."""
     batch = (root/"batch.json").is_file()
@@ -137,6 +157,12 @@ def verify(root):
         if batch:
             check(matches_load(profile, number, items, loaded, fingerprint, previous), "batch handoff")
         row = receipt(folder, profile, items[number-1] if batch else None)
+        check(profile.get("coupled") == first.get("coupled"), "mixed conveyor modes")
+        if first.get("coupled"):
+            check(batch and profile.get("dock_only") is (number > 1)
+                  and items[number-1]["fabric"] == "pumpkin", "unexpected line configuration")
+            if number > 1:
+                verify_handoff(runs[number-2][0], folder, rows[-1], row)
         check(not rows or rows[-1]["last_event_utc"] < row["first_event_utc"], "overlapping tasks")
         rows.append(row)
         if batch:

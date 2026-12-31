@@ -542,7 +542,7 @@ function present(v) {
   setText("controlBy",moving && v.authority !== "NONE" ? rights[v.authority] || "" : "");
   $("cameraStop").hidden = !cameraSession || !stopped;
   setText("cameraStop",stopped ? "设备已停稳" : "");
-  setText("state",ready && arriving() ? "上游来料送入中" :
+  setText("state",ready && arriving() ? (window.autoFold?.dockOnly ? "正在确认进料停稳" : "上游来料送入中") :
     whole(v) && ready && permitted(v,"START") && !previewReady(v) ? "等待准备画面" :
     ready && window.autoFold ? (window.autoFold.armed ? "进料已停稳" : "已停靠") : headline(v));
   focusPanel.dataset.mark = warn ? "caution" : active ? "working" : "idle";

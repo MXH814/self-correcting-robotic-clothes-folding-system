@@ -430,8 +430,9 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
     elif "mesh" in profile:
         check(inbound["mesh"] == profile["mesh"], "arrival mesh")
     fast = profile.get("fast_line") is True
-    dock = conveyor.validate_stroke(inbound["rows"], False, fast=fast)
-    expected = (conveyor.FAST_END if fast else conveyor.END) // conveyor.STRIDE + 1
+    dock_only = profile.get("dock_only") is True
+    dock = conveyor.validate_stroke(inbound["rows"], False, fast=fast, dock_only=dock_only)
+    expected = (len(inbound["rows"])-1) // conveyor.STRIDE + 1
     intro = sorted((folder/"media"/"infeed").glob("????.jpg"))
     check(len(intro) == expected and all(
         p.name == f"{i:04d}.jpg" and p.stat().st_size > 0
@@ -439,6 +440,22 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
     check(np.allclose(inbound["rows"][-1]["landmarks_m"], profile["reference"]["initial_m"],
                       rtol=0, atol=.003), "arrival mismatch")
     proof = dict(infeed=dock, intro_frames=expected if moves else 0)
+    shared = sorted((folder/"media/handoff").glob("????.jpg"))
+    if dock_only:
+        arrival = load(folder/"handoff.json")
+        check(profile.get("coupled") and arrival["piece"] == profile["piece"] > 1
+              and arrival["mesh"] == inbound["mesh"] and arrival["trial"] == inbound["trial"]
+              and arrival["rows"][-1]["step"] == profile["previous_step"]
+              and arrival["rows"][-1]["sim_s"] < inbound["rows"][0]["sim_s"], "shared arrival identity")
+        proof["shared"] = conveyor.validate_stroke(arrival["rows"], False, queued=True)
+        check(np.allclose(arrival["rows"][-1]["landmarks_m"], inbound["rows"][0]["landmarks_m"],
+                          rtol=0, atol=.003), "garment changed between handoff and docking")
+        check(len(shared) == conveyor.END//conveyor.STRIDE+1 and all(
+            f.name == f"{i:04d}.jpg" and f.stat().st_size > 0 for i, f in enumerate(shared)), "shared frames")
+        if moves:
+            proof["intro_frames"] += len(shared)
+    else:
+        check(not shared and not (folder/"handoff.json").exists(), "unexpected shared arrival")
     released = folder/"released"
     outgoing = [p for p in frames if p.name.endswith("-outfeed.jpg")]
     if view["state"] != "COMPLETED" or view["result"]["quality"] != "PASS":
