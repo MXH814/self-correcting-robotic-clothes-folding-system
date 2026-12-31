@@ -54,7 +54,7 @@ def build(stage, through=False):
 
     if through:
         # Screen left is +X. Both bases are behind the rear rail at Y=0.
-        box("Deck", (0, .6, -.050), (6., 5., .10), floor)
+        box("Deck", (0, .6, -.0494), (6., 5., .10), floor)
         box("Channel", (0, .8, -.026), (4.64, 1.18, .054), dark)
         box("Belt", (0, .8, -.008), (4.54, 1.04, .020), belt)
         for i, sign in enumerate((-1, 1)):
@@ -117,14 +117,14 @@ def build(stage, through=False):
 
 # The horizontal carrier has two strokes separated by a passive docking interval.
 # The fixed ground plane supports the cloth while the pallet is below the belt.
-DISTANCE = 1.22
-TRAVEL = 198
+DISTANCE = 1.20
+TRAVEL = 240
 VERTICAL = 48
 SETTLE = 54
 END = TRAVEL + VERTICAL + SETTLE
 STRIDE = 6
 PARK = -.024
-LOAD = .012
+LOAD = .009
 HALF = .018
 
 
