@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const states = {READY:"请确认来料", VALIDATING:"正在检查启动条件", RUNNING:"正在折叠", RECOVERING:"正在检查抓持情况",
+const states = {READY:"请确认来料", VALIDATING:"正在检查启动条件", RUNNING:"作业运行中", RECOVERING:"正在检查抓持情况",
   PAUSED:"作业已暂停", WAITING_ASSISTANCE:"需要协助", ASSISTING:"已由人工接管", COMPLETED:"折叠完成",
   FAILED:"作业未完成", TERMINATED:"作业已终止"};
 const stops = {CONFIRMED:"已确认停稳", STOPPING:"正在确认停稳", NOT_REQUESTED:"未请求停止",
@@ -41,7 +41,7 @@ const reasons = {
 const names = {
   HALT_REQUESTED:"已要求设备停下", HALT_ACK:"设备已收到停止请求", REST_CONFIRMED:"设备已停稳",
   VALIDATION_ACCEPTED:"检查通过", VALIDATION_REJECTED:"检查未通过", VALIDATION_STARTED:"开始检查",
-  INTENT_ACCEPTED:"已收到操作请求", ORDER_ACCEPTED:"设备已接受动作", DISPATCH_PREPARED:"准备发送动作",
+  INTENT_ACCEPTED:"已收到操作请求", ORDER_ACCEPTED:"已批准动作，等待派发", DISPATCH_PREPARED:"准备发送动作",
   ORDER_SENT:"已通知设备执行动作", SEGMENT_FINISHED:"本步动作结束", RECOVERY_VERIFIED:"已复查衣袖是否夹稳",
   OBSERVATION:"已更新衣物位置", FINDING:"已检查衣物状态", SCORE_FINISHED:"已评估调整方式", DECISION_STARTED:"正在判断如何调整",
   REST_TIMEOUT:"等待停稳超时", OLD_GENERATION:"已忽略过期的反馈", UI_REBOUND:"已重新连接任务", UI_SESSION_LOST:"控制页面已断开",
@@ -67,6 +67,26 @@ const value = x => x === true ? "是" : x === false ? "否" : x ?? "待确认";
 const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 let token = sessionStorage.token, view, cursor = 0, events = [], pending, busy = false;
 let beforeTermination;
+// Keep dispatch evidence independently of the five recent events shown on screen.
+let dispatch = {task:null, sent:false};
+function foldOrder(e) {
+  return e.event === "ORDER_SENT" && e.state !== "ASSISTING";
+}
+function beforeFirstFold(v) {
+  return !!v.task_id && (dispatch.task !== v.task_id || !dispatch.sent);
+}
+
+// A cursor reset can omit the entire event stream (over 256 rows on reload).
+// Recover only the current task's evidence without blocking polling or controls.
+async function restoreDispatch(target) {
+  try {
+    const record = await api("tasks/"+encodeURIComponent(target.task)+"/record");
+    if (dispatch !== target || !record.read_only || record.view.task_id !== target.task) return;
+    if (record.events.some(e=>e.task_id === target.task && foldOrder(e))) target.sent = true;
+  } catch {
+    // Stay conservative until an actual dispatch arrives in a later snapshot.
+  }
+}
 let mode = "login", epoch = 0, lastBeat = 0, lastOK = 0, timer, recording, uncheckedStart;
 
 async function api(path, data, extra={}, onHeaders) {
@@ -406,6 +426,7 @@ function headline(v) {
   if (pausing(v)) return "已收到暂停请求，正在确认停稳";
   if (awaitingRest(v)) return v.stop === "REQUEST_ACCEPTED" ? stops.REQUEST_ACCEPTED : stops.STOPPING;
   if (v.state === "VALIDATING") return ({RESUME:"正在检查继续条件",RETURN:"正在检查交还条件"})[v.validation_origin] || states.VALIDATING;
+  if (v.state === "RUNNING" && beforeFirstFold(v)) return "正在核对抓持信号";
   if (v.state === "RUNNING") return ({LEFT:"正在折入左袖",RIGHT:"正在折入右袖",FINISH:"正在翻折下摆"})[v.stage] || states.RUNNING;
   if (v.state === "RECOVERING") return ({
     EXECUTING_RECOVERY:"正在重新抓取衣袖", HOLD_CHECK_PENDING:"正在复查抓持"
@@ -552,7 +573,7 @@ function paint() {
   if (terminal(v)) results("summary",v.result);
   present(v);
   const previousRest = v.stop === "CONFIRMED" && ["RUNNING","RECOVERING","VALIDATING"].includes(v.state);
-  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",stages[v.stage] ?? "未开始"],
+  fields("facts",[[previousRest ? "上次停稳检查" : "停止状态",stops[v.stop]],["控制方式",rights[v.authority] || "待确认"],["折叠阶段",beforeFirstFold(v) && !terminal(v) ? "尚未派发折叠动作" : stages[v.stage] ?? "未开始"],
     ["重新抓取",(v.attempts ?? "—")+" 次"+(v.remaining ? "，剩余 "+v.remaining.attempts+" 次" : "")],
     ["模拟剩余时间",v.remaining ? v.remaining.active_sim_s.toFixed(1)+" 秒" : "待确认"]]);
   const metadata = [
@@ -601,11 +622,13 @@ function accept(packet) {
   if (packet.reset || v.task_id !== view?.task_id) {
     events = [];
     beforeTermination = undefined;
+    dispatch = {task:v.task_id, sent:false};
   }
   if (packet.reset) cursor = 0;
   const seen = new Set(events.map(e=>e.event_cursor));
   for (const event of packet.events) {
     if (v.task_id && event.task_id === v.task_id && event.event_cursor > cursor && !seen.has(event.event_cursor)) {
+      if (foldOrder(event)) dispatch.sent = true;
       events.push(event);
       seen.add(event.event_cursor);
     }
@@ -662,6 +685,8 @@ async function poll() {
     const packet = await api("snapshot?after="+cursor);
     if (stamp !== epoch) return;
     if (!accept(packet)) throw new Error("STALE_VIEW");
+    if (packet.reset && packet.cursor > 0 && !packet.events.length && live(view) && view.task_id)
+      restoreDispatch(dispatch);
     syncCamera(packet.camera && view.source === "simulation");
     lastOK = performance.now();
     const updated = new Date().toLocaleTimeString("zh-CN",{hour12:false});
