@@ -33,6 +33,19 @@ def vertices(garment):
     return xyz
 
 
+# Frozen before the first run. Each seed selects a single independent XY offset.
+SEEDS = (1082203879, 1554827536, 470354874, 1434343211, 1816866828, 1145791834, 12412447, 1645930306, 1886243944, 1847484884, 233544095, 783096541, 1472648061, 1679148163, 1281732829, 798721729, 1102156562, 962208375, 1260324458, 1320253231, 223290049, 1804890833, 657081232, 1820331325, 842051067, 1170401578, 1401935113, 1465147456, 653728105, 222450457)
+PLAN_SHA256 = "d4cef485915d11b67401df5cb6e323360bd526df67ae30edf68f838be8ecd8cb"
+
+
+def placement(group, piece):
+    import numpy as np
+    if not (1 <= group <= 3 and 1 <= piece <= 10):
+        raise ValueError("experiment index")
+    seed = SEEDS[(group-1)*10+piece-1]
+    return seed, np.random.default_rng(seed).uniform(-.003, .003, 2).tolist()
+
+
 class Pallet:
     def __init__(self, index, garment, tray):
         self.index, self.garment, self.tray = index, garment, tray
@@ -42,12 +55,13 @@ class Pallet:
         self.mesh = garment.garment_mesh.prim.GetPath()
         self.anchor = self.approach = None
         self.removed = False
+        self.placement = {}
 
     def describe(self):
         return dict(piece=self.index+1, mesh=str(self.mesh),
                     particle_system=self.garment.particle_system_path,
                     carrier=str(self.tray.GetAttr().GetPrim().GetPath()), start_x_m=self.start_x,
-                    fabric="pumpkin")
+                    fabric="pumpkin", **self.placement)
 
     def secure(self):
         self.anchor = self.root.Get()
@@ -94,7 +108,19 @@ class Batch:
         # loads on their own colliders before the upstream retainers close.
         import numpy as np
         for slot in self.slots:
-            slot.garment.set_pose(pos=self.origin + [slot.start_x, 0., 0.], ori=zeros)
+            pos = self.origin + [slot.start_x, 0., 0.]
+            group = os.environ.get("A3_RANDOM_GROUP")
+            if group:
+                seed, offset = placement(int(group), slot.index+1)
+                pos[:2] += offset
+            slot.garment.set_pose(pos=pos, ori=zeros)
+            if group:
+                actual = np.asarray(slot.garment.garment_mesh.get_world_pose()[0], dtype=float)
+                if not np.allclose(pos, actual, rtol=0, atol=3e-6):
+                    raise RuntimeError("INITIAL_POSE_MISMATCH")
+                slot.placement = dict(placement_group=int(group), placement_seed=seed,
+                                      placement_xy_m=offset, plan_sha256=PLAN_SHA256,
+                                      initial_world_m=actual.tolist())
         for _ in range(180):
             self.world.step(render=False)
         for slot in self.slots:
@@ -104,6 +130,8 @@ class Batch:
                     or xyz[:, 2].min() < 0 or xyz[:, 2].max() > .09):
                 raise RuntimeError("GARMENT_OFF_TRAY")
             slot.flat = xyz
+            if slot.placement:
+                slot.placement["loaded_centroid_m"] = xyz.mean(axis=0).tolist()
             if slot.index:
                 slot.secure()
         self.world.step(render=False)

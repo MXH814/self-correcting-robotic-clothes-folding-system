@@ -493,11 +493,18 @@ def verify_execution(folder, profile, ledger, device, *, batch_item=None):
     name = folder.name
     transport = load(folder/"transport.json")
     task, events, view = ledger["task"], ledger["events"], ledger["view"]
+    expected_seed = PROFILE.seed
+    if "placement_group" in profile:
+        from .batch_line import PLAN_SHA256, placement
+        expected_seed, xy = placement(profile["placement_group"], profile["piece"])
+        check(batch_item and profile["plan_sha256"] == PLAN_SHA256
+              and profile["placement_seed"] == expected_seed and profile["placement_xy_m"] == xy
+              and all(profile[k] == v for k, v in batch_item.items()), "seed and placement")
     caps = profile["caps"]
     check(caps == capabilities(caps["device_session"])
           and capability_id(caps) == profile["capabilities_sha256"] == CAPABILITIES_SHA256
           and profile["joint_names"] == [JOINTS, JOINTS] and profile["pid"] != transport["pid"]
-          and profile["trial_id"] == device["trial"] and profile["seed"] == PROFILE.seed,
+          and profile["trial_id"] == device["trial"] and profile["seed"] == expected_seed,
           "unexpected rig")
     check(task == device["task"] == view["task_id"]
           and all(e["details"]["capabilities"] == caps for e in events if e["event"] == "VALIDATION_ACCEPTED"),

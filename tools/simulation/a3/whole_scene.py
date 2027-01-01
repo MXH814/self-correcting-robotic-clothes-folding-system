@@ -118,7 +118,7 @@ class Whole(Sleeve):
         self.profile.update(reference=self.contour.ref, prepared=clock(), early_open=early_open,
                             minimum_rest_steps=REST_STEPS, preflight_steps=PREFLIGHT_STEPS,
                             limits=self.motion.limits.tolist(), baseline=self.baseline.tolist(),
-                            initial_targets=self.targets().tolist(), seed=PROFILE.seed,
+                            initial_targets=self.targets().tolist(), seed=self.profile.get("placement_seed", PROFILE.seed),
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
                             faces_sha256=sha256((self.out/"faces.npy").read_bytes()).hexdigest())
         preview = self.camera.get_rgb_graph()
