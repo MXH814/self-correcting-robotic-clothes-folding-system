@@ -418,7 +418,25 @@ def verify_gap(folder, task, gap, frames):
                 frozen_at_ms=frozen["at"], resumed_at_ms=after["at"])
 
 
-def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, batch_item=None, expect_drift=False):
+def verify_continuity(shared, dock, expected):
+    """Only the offline experiment may reproduce a specific registered failure."""
+    maximum, point, axis = max(
+        (abs(a - b) * 1000, point, axis)
+        for point, (start, end) in enumerate(zip(shared["landmarks_m"], dock["landmarks_m"], strict=True), 1)
+        for axis, a, b in zip("XYZ", start, end, strict=True))
+    reason = "garment changed between handoff and docking"
+    if expected is None:
+        check(maximum <= 3, reason)
+        return None
+    check(maximum > 3, "recorded handoff failure not reproduced")
+    failure = dict(reason=reason, limit_mm=3, maximum_mm=maximum, landmark=point, axis=axis,
+                   shared_end=shared["step"], dock_start=dock["step"])
+    check(failure == expected, "handoff evidence")
+    return failure
+
+
+def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, batch_item=None,
+                    expect_drift=False, expected_handoff=None):
     """Bind transport frames and measured cloth to the same station trial."""
     inbound = load(folder/"infeed.json")
     check(inbound["trial"] == profile["trial_id"] and view["task_id"] == task, "arrival identity")
@@ -431,6 +449,8 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
         check(inbound["mesh"] == profile["mesh"], "arrival mesh")
     fast = profile.get("fast_line") is True
     dock_only = profile.get("dock_only") is True
+    check(expected_handoff is None or (batch_item and dock_only and not expect_drift
+          and view["state"] == "COMPLETED" and view["result"]["quality"] == "PASS"), "unexpected gap")
     dock = conveyor.validate_stroke(inbound["rows"], False, fast=fast, dock_only=dock_only)
     expected = (len(inbound["rows"])-1) // conveyor.STRIDE + 1
     intro = sorted((folder/"media"/"infeed").glob("????.jpg"))
@@ -448,8 +468,9 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
               and arrival["rows"][-1]["step"] == profile["previous_step"]
               and arrival["rows"][-1]["sim_s"] < inbound["rows"][0]["sim_s"], "shared arrival identity")
         proof["shared"] = conveyor.validate_stroke(arrival["rows"], False, queued=True)
-        check(np.allclose(arrival["rows"][-1]["landmarks_m"], inbound["rows"][0]["landmarks_m"],
-                          rtol=0, atol=.003), "garment changed between handoff and docking")
+        failure = verify_continuity(arrival["rows"][-1], inbound["rows"][0], expected_handoff)
+        if failure is not None:
+            proof["handoff_failure"] = failure
         check(len(shared) == conveyor.END//conveyor.STRIDE+1 and all(
             f.name == f"{i:04d}.jpg" and f.stat().st_size > 0 for i, f in enumerate(shared)), "shared frames")
         if moves:
@@ -506,7 +527,8 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
     return proof
 
 
-def verify_execution(folder, profile, ledger, device, *, batch_item=None, expect_drift=False):
+def verify_execution(folder, profile, ledger, device, *, batch_item=None, expect_drift=False,
+                     expected_handoff=None):
     """Rebuild the device, ledger and media evidence independently of the UI driver."""
     name = folder.name
     transport = load(folder/"transport.json")
@@ -597,7 +619,8 @@ def verify_execution(folder, profile, ledger, device, *, batch_item=None, expect
                  video_sha256=digest(clip))
     if profile.get("station") == "line":
         proof["transfer"] = verify_transfer(folder, profile, task, view, frames, moves,
-                                            final=final, batch_item=batch_item, expect_drift=expect_drift)
+                                            final=final, batch_item=batch_item, expect_drift=expect_drift,
+                                            expected_handoff=expected_handoff)
     proof["frames"] = len(frames) + proof.get("transfer", {}).get("intro_frames", 0)
     return proof, frames, final
 
