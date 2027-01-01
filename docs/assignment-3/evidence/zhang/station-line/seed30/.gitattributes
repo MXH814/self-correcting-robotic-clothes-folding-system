@@ -1,0 +1,3 @@
+plan.json -text whitespace=cr-at-eol
+*.csv text eol=lf
+index.json text eol=lf

@@ -83,8 +83,9 @@ def run_live(env, robot, cloth, camera, vertices, origin, zeros, out, batch, *, 
     require(points.shape == (9844,3), "GARMENT")
     pads = make_pads(world, arms, mesh) if folding else None
     if folding:
-        offset = np.random.default_rng(PROFILE.seed).uniform(-.003, .003, size=2)
-        origin = origin + np.r_[offset, 0.]
+        if batch != "fold-studio" or not os.environ.get("A3_RANDOM_GROUP"):
+            offset = np.random.default_rng(PROFILE.seed).uniform(-.003, .003, size=2)
+            origin = origin + np.r_[offset, 0.]
         velocity = np.zeros_like(points)
     if batch == "fold-studio":
         from tools.simulation.a3.batch_line import run

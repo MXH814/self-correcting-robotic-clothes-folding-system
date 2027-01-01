@@ -1,4 +1,5 @@
 """One table, one task and one immutable goal. Isaac owns all physics and actuator I/O."""
+from dataclasses import replace
 from hashlib import sha256
 from time import perf_counter as clock
 from uuid import uuid4
@@ -11,7 +12,7 @@ from a3.adapter.rest import SIDES, measured
 from a3.adapter.sleeve import PROFILE
 from a3.core.assembly import capability_id
 from . import cuff
-from .fold_motion import HOVER, ORIENTATIONS, Motion, check_path, mirror, sequence
+from .fold_motion import HOVER, ORIENTATIONS, Motion, check_path, left_lower, mirror, sequence
 from .fold_quality import Contour, SAMPLE_COUNT, STRIDE, endpoint, sane
 from .landmarks import landmarks
 from .live_scene import ROOT, Sleeve, save
@@ -54,6 +55,7 @@ class Whole(Sleeve):
             self.profile["source_sha256"][path] = sha256((ROOT/path).read_bytes()).hexdigest()
         self.motion = Motion(self.arms, self.phys, self.templates)
         self.steps = list(sequence())
+        self.follow_cuff = False
         self.left_pinches = []
         self.cursor = 0
         self.pending = None
@@ -107,7 +109,13 @@ class Whole(Sleeve):
                 "PICK_REGION")
         self.contour = Contour(flat, faces)
         if self.transfer:
-            self.steps = list(sequence(docked_cuff=self.contour.ref["initial_m"][6]))
+            self.follow_cuff = self.profile.get("coupled") is True
+            self.steps = list(sequence(docked_cuff=self.contour.ref["initial_m"][6],
+                                       follow_cuff=self.follow_cuff))
+            if self.follow_cuff:
+                pickup = self.steps[0].targets[0]
+                require(np.min(np.linalg.norm(flat-pickup, axis=1)) < .04, "LEFT_PICK_REGION")
+                self.profile["left_pick_m"] = list(pickup)
             if indexed:
                 from .fold_motion import Leg
                 self.steps.insert(0, Leg("LEFT", "approach", {0: HOVER, 1: mirror(HOVER)}))
@@ -118,7 +126,7 @@ class Whole(Sleeve):
         self.profile.update(reference=self.contour.ref, prepared=clock(), early_open=early_open,
                             minimum_rest_steps=REST_STEPS, preflight_steps=PREFLIGHT_STEPS,
                             limits=self.motion.limits.tolist(), baseline=self.baseline.tolist(),
-                            initial_targets=self.targets().tolist(), seed=PROFILE.seed,
+                            initial_targets=self.targets().tolist(), seed=self.profile.get("placement_seed", PROFILE.seed),
                             flat_sha256=sha256((self.out/"flat.npy").read_bytes()).hexdigest(),
                             faces_sha256=sha256((self.out/"faces.npy").read_bytes()).hexdigest())
         preview = self.camera.get_rgb_graph()
@@ -224,7 +232,7 @@ class Whole(Sleeve):
         if not held:
             print("CONTACT", leg.name, obs.get("input_error", "NOT_HELD"), key, flush=True)
 
-    def offer(self, obs, leg, recovery):
+    def offer(self, obs, leg, recovery, vertices):
         start = self.targets()
         if recovery:
             patch = self.vertices()[list(self.original_cuff)].mean(axis=0)
@@ -232,6 +240,15 @@ class Whole(Sleeve):
             self.pending = None
         else:
             if self.pending is None:
+                if (self.follow_cuff and not self.permit.recovered
+                        and leg.stage == "LEFT" and leg.name == "lower"):
+                    require(obs["hold"]["status"] == "HELD" and self.attached(0), "NO_LEFT_HOLD")
+                    pad = list(self.pads.pads[0].Get())
+                    marker = landmarks(vertices)[6]
+                    lower = left_lower(pad, marker)
+                    leg = replace(leg, targets={0: lower})
+                    self.trace.append(dict(left_lower_m=list(lower), pad_m=pad, cuff_m=marker,
+                                           observed_at=obs["observation_id"]))
                 self.pending = self.motion.plan(start, leg, fast=bool(self.transfer and self.transfer.fast))
             self.rows = self.pending[:60]
         check_path(start, self.rows, self.motion.limits)
@@ -322,7 +339,7 @@ class Whole(Sleeve):
                      and obs["hold"]["status"] == "NOT_HELD" and obs["embedding"][0] < .20)
             if not validating and "input_error" not in obs and (obs["deviation_clear"] or retry):
                 try:
-                    self.offer(obs, leg, retry)
+                    self.offer(obs, leg, retry, x)
                 except ValueError as err:
                     print("NO_PATH", leg.stage, leg.name, err, flush=True)
                     self.trace.append(dict(blocked=key, reason=str(err)))

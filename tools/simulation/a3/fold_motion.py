@@ -7,6 +7,7 @@ import numpy as np
 from a3.adapter.ipc import require
 from a3.adapter.rest import SIDES
 from .pads import PICK, SLEEVES, STANDOFF
+from .cuff import point
 
 ORIENTATIONS = (np.array([.579, -.579, -.406, .406]), np.array([.406, -.406, -.579, .579]))
 HZ = 60
@@ -40,10 +41,36 @@ def mirror(point):
     return (-point[0], *point[1:])
 
 
-def sequence(regrasp_dx=None, *, docked_cuff=None):
+def left_pick(cuff_m):
+    """Keep the simulated pinch just inside the left edge of a docked TCLC_018."""
+    require(point(cuff_m) and -.52 <= cuff_m[0] <= -.44 and .56 <= cuff_m[1] <= .65
+            and 0. <= cuff_m[2] <= .055, "INVALID_DOCKED_CUFF")
+    # Aiming 7 mm inboard and 12 mm toward the cuff opening also allows
+    # for the small XY approach bias of this pad. Never change contact Z.
+    x = np.clip(cuff_m[0]+.007, PICK[0]-.020, PICK[0]+.020)
+    y = np.clip(cuff_m[1]-.012, PICK[1]-.008, PICK[1]+.008)
+    return (float(x), float(y), PICK[2])
+
+
+def left_lower(pad_m, held_cuff_m):
+    """Use only the current held material and pad, before the first descent tick."""
+    require(point(pad_m) and point(held_cuff_m) and
+            min(pad_m[2], held_cuff_m[2]) >= .09 and
+            np.linalg.norm(np.subtract(pad_m, held_cuff_m)) <= .080, "INVALID_HELD_CUFF")
+    # Pad minus L07 is the overhang during transfer. Add a bounded feed-forward
+    # allowance for subsequent recoil and wrist tracking, calibrated in metres
+    # on the previous TCLC_018 runs. No quality observations enter this path.
+    dx, dy = pad_m[0]-held_cuff_m[0], pad_m[1]-held_cuff_m[1]
+    x = np.clip(.160156 + .052 + dx, .211, .234)
+    y = np.clip(1.0065818 + .017 + dy, 1.006, 1.023)
+    return (float(x), float(y), RELEASE[0][2])
+
+
+def sequence(regrasp_dx=None, *, docked_cuff=None, follow_cuff=False):
+    pick = left_pick(docked_cuff) if follow_cuff and regrasp_dx is None else PICK
     for i, stage in enumerate(("LEFT", "RIGHT")):
         transfer, lower = SLEEVES[i][0], RELEASE[i]
-        if i == 0 and docked_cuff is not None and regrasp_dx is None:
+        if i == 0 and docked_cuff is not None and regrasp_dx is None and not follow_cuff:
             # A farther-out cuff leaves more material beyond the fixed pinch.
             # Allow for its recoil without changing the inspection target.
             offset = min(.025, max(0., (-.475 - docked_cuff[0])*3.))
@@ -53,9 +80,9 @@ def sequence(regrasp_dx=None, *, docked_cuff=None):
             # positions. Constrain the adjustment to the local grasp region.
             require(np.isfinite(regrasp_dx), "RETRY_OFFSET")
             lower = (.211 + min(.014, max(0., regrasp_dx)), 1.005, .050)
-        yield Leg(stage, "approach", {i: mirror(PICK) if i else PICK})
+        yield Leg(stage, "approach", {i: mirror(PICK) if i else pick})
         yield Leg(stage, "grasp", {}, hand="close")
-        yield Leg(stage, "lift", {i: mirror(HOVER) if i else HOVER}, dwell=40 if i == 0 else 22)
+        yield Leg(stage, "lift", {i: mirror(HOVER) if i else (*pick[:2], HOVER[2])}, dwell=40 if i == 0 else 22)
         yield Leg(stage, "transfer", {i: transfer}, hold=True)
         yield Leg(stage, "lower", {i: lower}, hold=True)
         yield Leg(stage, "release", {}, hold=True, hand="open", dwell=12)
