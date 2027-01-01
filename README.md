@@ -4,17 +4,17 @@
 
 ## Assignment 3 任务清单
 
-**12/31 · [连续输送与逐件质检 #58](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/58) 和 [工位提示修正 #59](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/59) 已合入 `main`。** [Isaac 同步输送实测](docs/assignment-3/evidence/zhang/station-line/d4e9ecd-synchronized.json)中，10 件同款上衣全部合格送达，9 次交接的物理步连续。接下来交接原片和测量文件，完成最终报告与提交包。
+**01/01 · [左袖抓放调整与六组连续输送实测 #60](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/60) 已合入 `main`。** 在 Isaac Sim 中对同款上衣做了六组共 60 件测试，每件的初始位置沿横、纵两轴分别随机偏移，幅度均不超过 3 毫米。[逐件记录](docs/assignment-3/evidence/zhang/station-line/seed60/items.csv)显示，**58 件质检合格，57 件有送达回执，56 件送达且通过交接复核**。第 53 件虽有送达回执，交接时的横向偏移仍超过 3 毫米限值。
 
-[连续流水线启动与操作](prototypes/a3/README.md#连续折叠流水线) · [实测索引与复核命令](docs/assignment-3/evidence/zhang/station-line/README.md) · [前端复测](docs/assignment-3/evidence/hu/dispatch-1231/README.md)
+[连续流水线启动与操作](prototypes/a3/README.md#连续折叠流水线) · [六组实测与复核命令](docs/assignment-3/evidence/zhang/station-line/seed60/README.md) · [四件异常分析](docs/assignment-3/evidence/zhang/station-line/seed60/diagnostics/README.md) · [前端复测](docs/assignment-3/evidence/hu/dispatch-1231/README.md)
 
 **单件工位资料**　[三人交接单](docs/assignment-3/station/README.md) · [状态与文案](docs/assignment-3/station/states.md) · [接口与异常](docs/assignment-3/station/contract.md) · [复跑与回填](docs/assignment-3/station/receipt.md) · [工位验收单](docs/assignment-3/station/handoff-1225.html)
 
 | 阶段 | 负责人 | 下一步 |
 | --- | --- | --- |
-| 实测资料交接 | [张茗博](#张茗博) | 按[连续输送](docs/assignment-3/evidence/zhang/station-line/README.md)和[静态工位](docs/assignment-3/evidence/zhang/station-main/index.csv)的索引，交接报告所需的原片和测量文件。 |
+| 实测资料交接 | [张茗博](#张茗博) | 按[六组实测](docs/assignment-3/evidence/zhang/station-line/seed60/items.csv)、[连续输送](docs/assignment-3/evidence/zhang/station-line/README.md)和[静态工位](docs/assignment-3/evidence/zhang/station-main/index.csv)的索引，交接报告所需的原片和测量文件。 |
 | 工位界面 | [胡知鱼](#胡知鱼) | [首次派发提示与质检差额](docs/assignment-3/evidence/hu/dispatch-1231/README.md)已复核，本阶段前端任务已完成。 |
-| 报告与提交 | [马祥珲](#马祥珲) | 整理展平探索和课堂反馈，更新设计图与最终报告，核对原片、数据和提交包。 |
+| 报告与提交 | [马祥珲](#马祥珲) | 整理展平探索与课堂反馈，更新设计图和最终报告。分别说明质检、送达和交接结果，核对原片、数据与提交包。 |
 
 ### 胡知鱼
 
@@ -33,6 +33,9 @@
 - [x] 完成[横向输送 A、C、B](docs/assignment-3/evidence/zhang/station-line/f7dcf1f-acb.json)复测。A 正常送达，C 缺信号时未派发折叠动作，B 重抓一次后通过整件质检。
 - [x] 完成[十件顺序输送](docs/assignment-3/evidence/zhang/station-line/e686532-ten.json)和[十件同步输送](docs/assignment-3/evidence/zhang/station-line/d4e9ecd-synchronized.json)。同步批次 `d4e9ecd` 每件停稳后采样 25 次，最大出料滑移 30.62 毫米，限值为 35 毫米。
 - [x] 在 `90661a4` [另测前两件](docs/assignment-3/evidence/zhang/station-line/README.md)，核对后台录像编码、下载一致性和本件后停线。
+- [x] 按左袖口到位位置调整抓取点，根据夹持后的相对位置修正落点。完成[六组 60 件测试](docs/assignment-3/evidence/zhang/station-line/seed60/README.md)，每件停稳后采样 25 次。前 6 件的摆放条件曾用于调参，其余 54 件中有 52 件取得送达回执。
+- [x] 完成[四件异常分析与 33 次部件对照试验](docs/assignment-3/evidence/zhang/station-line/seed60/diagnostics/README.md)。第 1、31 件左袖偏差超限，第 52 件出料滑移超限，第 53 件交接偏移超限。部件试验单列，保留原批次判定。
+- [x] 修复[离线复核漏检](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/f1fe899b0cec9dea44d7d04a43120019ab8e4bbb)。遇到已登记的交接失败后继续核对出料、回执和质检记录，逐件比对 58 条出料轨迹的滑移峰值。
 - [ ] 按批次、任务号和试次号私下交接原片与测量文件，保留原始数据库。
 
 ### 马祥珲
@@ -43,6 +46,7 @@
 - [x] [复审并批准 #54](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/54#pullrequestreview-6571242259)，将新版前端合入主线，发布[工作站联调版本](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/tree/d3749cc04cb1ba8c985e201f47a1ee2c8b14bb91/prototypes/a3)。
 - [x] [复审并批准 #57](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/57#pullrequestreview-6572100520)。已核对 Z01–Z08 的 16 场[任务与试次](docs/assignment-3/evidence/zhang/station-main/index.csv)、停稳记录和 16 项[地标对照](docs/assignment-3/evidence/zhang/station-main/landmarks.csv)。[5 场未完成记录](docs/assignment-3/evidence/zhang/station-main/incomplete.json)单列。
 - [x] 复审 [#58](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/58#pullrequestreview-6575813893) 和 [#59](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/59#pullrequestreview-6573960733)，核对三份脱敏索引的 23 条记录，复测停稳编号、采样时刻和衣物网格不一致的反例。
+- [x] [复审并批准 #60](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/60#pullrequestreview-6582175447)，按逐件表和回执索引重算三项结果。用临时样本确认复核程序能检出回执冲突、滑移量误填和录像帧数不符。
 - [ ] 收到原片后核对文件哈希、任务和测量结果，确认报告引用的画面与数据来自同一场。
 - [ ] 完成需求变更说明、设计图与最终报告，复核九项材料和提交版本。
 
@@ -54,6 +58,7 @@
 - [x] 完成两轮自动复测、[重复性对照](docs/assignment-3/evidence/zhang/station-main/landmarks.csv)和异常处理核验。
 - [x] 12/31 [#57 合入 `main`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/bd85c82f1c5ed2023369378e1b460968ed01065b)。[复审时](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/57#pullrequestreview-6572100520) 498 项 Python 测试和 4 项 Node 测试全部通过。
 - [x] 12/31 [#59](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/782f1e89acbf91c5f87d81daf5403d06d24951af) 与 [#58](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/58) 完成集成。[集成版本 `f1cff89`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/f1cff8962909d4c5d912317054e2082f93256d1c) 通过 537 项 Python、5 项 Node 测试和 Edge 工位回归。11 件 T08 只读回放均未发送控制请求。
+- [x] 01/01 [#60 合入 `main`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/commit/c7eec4f3cee635619a1f89f04ce349bceb40afb6)。[复审版本 `f1fe899`](https://github.com/MXH814/self-correcting-robotic-clothes-folding-system/pull/60#pullrequestreview-6582175447) 通过 552 项 Python 测试和 5 项 Node 测试，六组实测索引及异常分析表均已核对。
 - [ ] 完成原片与测量文件的交接核对。
 - [ ] 复核提交包。
 - [ ] 完成 Canvas 上传并保存提交回执。
