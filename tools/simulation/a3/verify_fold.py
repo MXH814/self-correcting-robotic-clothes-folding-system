@@ -418,7 +418,7 @@ def verify_gap(folder, task, gap, frames):
                 frozen_at_ms=frozen["at"], resumed_at_ms=after["at"])
 
 
-def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, batch_item=None):
+def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, batch_item=None, expect_drift=False):
     """Bind transport frames and measured cloth to the same station trial."""
     inbound = load(folder/"infeed.json")
     check(inbound["trial"] == profile["trial_id"] and view["task_id"] == task, "arrival identity")
@@ -466,11 +466,17 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
     last = load(folder/"sampling.json")
     check(final is not None and view["stop"] == "CONFIRMED" and not view["pending_stop"] and moves
           and end["trial"] == inbound["trial"] and end["mesh"] == inbound["mesh"]
-          and not (folder/"delivery-failed").exists()
-          and task == final.task == last["task_id"] == end["task"] == released.read_text(encoding="ascii")
+          and task == final.task == last["task_id"] == end["task"]
           and final.stop == end["stop"] == last["stop_request_id"]
           and final.rest_sim_s == last["rest_sim_s"]
           and load(folder/"release.json") == dict(task=task, stop=final.stop), "release identity")
+    failed = folder/"delivery-failed"
+    if expect_drift:
+        check(batch_item and not released.exists()
+              and failed.read_text(encoding="ascii") == (folder/"removed").read_text(encoding="ascii") == task
+              and load(folder/"item.json")["row"]["transfer"] == "BLOCKED", "blocked receipt")
+    else:
+        check(not failed.exists() and released.read_text(encoding="ascii") == task, "release identity")
     # Tick zero records the stationary stack. Equality with the final
     # sample is expected. The first moving tick must be later.
     check(end["rows"] and final.rest_sim_s < final.last_sim_s <= end["rows"][0]["sim_s"],
@@ -483,21 +489,33 @@ def verify_transfer(folder, profile, task, view, frames, moves, *, final=None, b
     check(end["rows"][0]["step"] > inbound["rows"][-1]["step"] and np.allclose(
         end["rows"][0]["landmarks_m"], landmarks(np.load(folder/"endpoint.npy")[-1]),
         rtol=0, atol=1e-6), "departure mismatch")
-    proof["outfeed"] = conveyor.validate_stroke(
-        end["rows"], True, fast=fast_out, steady=profile.get("steady_outfeed") is True)
+    try:
+        stroke = conveyor.validate_stroke(
+            end["rows"], True, fast=fast_out, steady=profile.get("steady_outfeed") is True)
+    except ValueError as exc:
+        if not expect_drift or str(exc) != "CARRIER_DRIFT":
+            raise
+        # The next pallet can have arrived even though this garment was not delivered.
+        cloth = np.asarray([r["landmarks_m"] for r in end["rows"]])[:, :, :2]
+        tray = np.asarray([r["carrier_m"] for r in end["rows"]])[:, :2]
+        slip = np.linalg.norm(cloth - cloth[0] - (tray - tray[0])[:, None, :], axis=2)
+        proof["blocked_slip_m"] = float(slip.max())
+    else:
+        check(not expect_drift, "expected rejected outfeed")
+        proof["outfeed"] = stroke
     return proof
 
 
-def verify_execution(folder, profile, ledger, device, *, batch_item=None):
+def verify_execution(folder, profile, ledger, device, *, batch_item=None, expect_drift=False):
     """Rebuild the device, ledger and media evidence independently of the UI driver."""
     name = folder.name
     transport = load(folder/"transport.json")
     task, events, view = ledger["task"], ledger["events"], ledger["view"]
     expected_seed = PROFILE.seed
     if "placement_group" in profile:
-        from .batch_line import PLAN_SHA256, placement
+        from .batch_line import plan_digest, placement
         expected_seed, xy = placement(profile["placement_group"], profile["piece"])
-        check(batch_item and profile["plan_sha256"] == PLAN_SHA256
+        check(batch_item and profile["plan_sha256"] == plan_digest(profile["placement_group"])
               and profile["placement_seed"] == expected_seed and profile["placement_xy_m"] == xy
               and all(profile[k] == v for k, v in batch_item.items()), "seed and placement")
     caps = profile["caps"]
@@ -579,7 +597,7 @@ def verify_execution(folder, profile, ledger, device, *, batch_item=None):
                  video_sha256=digest(clip))
     if profile.get("station") == "line":
         proof["transfer"] = verify_transfer(folder, profile, task, view, frames, moves,
-                                            final=final, batch_item=batch_item)
+                                            final=final, batch_item=batch_item, expect_drift=expect_drift)
     proof["frames"] = len(frames) + proof.get("transfer", {}).get("intro_frames", 0)
     return proof, frames, final
 
